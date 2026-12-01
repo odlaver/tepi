@@ -819,6 +819,7 @@ namespace Tepi
                         bool top = any && (Native.GetWindowLong(target, -20) & 8) != 0;
                         var pin = new ToolStripMenuItem(Lang.T("Selalu di atas"), null, delegate { Native.SetWindowPos(target, top ? new IntPtr(-2) : new IntPtr(-1), 0, 0, 0, 0, 0x13); }) { Checked = top, Enabled = any };
                         m.Items.Add(pin);
+                        m.Items.Add(VolumeMenu(target, any));
                         m.Items.Add(new ToolStripSeparator());
                         add("Tutup jendela", delegate { ShellApp.Close(target); }, null, true);
                         break;
@@ -833,6 +834,22 @@ namespace Tepi
                 m.Closed += delegate { menuId = null; BeginInvoke(new Action(delegate { m.Dispose(); Render(); })); };
                 var at = spots[id];
                 m.Show(new Point(at.Left, at.Bottom + 2));
+            }
+
+            // Sound of the app in front, all its sessions together
+            ToolStripMenuItem VolumeMenu(IntPtr target, bool any)
+            {
+                var root = new ToolStripMenuItem(Lang.T("Volume aplikasi")) { Enabled = any };
+                string exe = any ? ShellApp.ProcessPath(PidOf(target)) : "";
+                if (exe.Length == 0) { root.Enabled = false; return root; }
+                var exes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { exe };
+                root.DropDownItems.Add(Lang.T("Bisukan"), null, delegate { isle.volume.SetAppLevel(exes, -1, 1, delegate { }); });
+                foreach (int pct in new[] { 25, 50, 75, 100 })
+                {
+                    float level = pct / 100f;
+                    root.DropDownItems.Add(pct + "%", null, delegate { isle.volume.SetAppLevel(exes, level, 0, delegate { }); });
+                }
+                return root;
             }
 
             // The app in front gets the keys, after the menu is gone
@@ -890,7 +907,7 @@ namespace Tepi
 
             static void Open(string what)
             {
-                try { Process.Start(new ProcessStartInfo(what) { UseShellExecute = true }); }
+                try { ShellApp.Open(what); }
                 catch (Exception ex) { Log.Write("bar open " + what + ": " + ex.Message); }
             }
 
@@ -901,9 +918,7 @@ namespace Tepi
                 m.Items.Add(Lang.T("Pengaturan Windows"), null, delegate { Open("ms-settings:"); });
                 m.Items.Add(new ToolStripSeparator());
                 m.Items.Add(Lang.T("Kunci"), null, delegate { SessionPower.Lock(); });
-                m.Items.Add(Lang.T("Tidur"), null, delegate { SessionPower.Sleep(); });
-                m.Items.Add(Lang.T("Mulai ulang"), null, delegate { SessionPower.Restart(); });
-                m.Items.Add(Lang.T("Matikan"), null, delegate { SessionPower.ShutDown(); });
+                SessionPower.AddPower(m.Items, null);
                 m.Items.Add(new ToolStripSeparator());
                 var hide = new ToolStripMenuItem(Lang.T("Sembunyikan bar atas otomatis")) { Checked = AutoHide };
                 hide.Click += delegate { isle.SetBarHide(!AutoHide); };

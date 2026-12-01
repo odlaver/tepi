@@ -579,7 +579,7 @@ namespace Tepi
 
             static void OpenSettings()
             {
-                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:taskbar") { UseShellExecute = true }); }
+                try { ShellApp.Open("ms-settings:taskbar"); }
                 catch (Exception ex) { Log.Write("dock tray settings: " + ex.Message); }
             }
         }

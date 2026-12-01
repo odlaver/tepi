@@ -14,23 +14,23 @@
 
 # Tepi
 
-Tepi duduk tenang di tepi atas layar, lalu membesar saat ada yang terjadi: lagu dan liriknya, agent coding yang minta izin, tugas yang mendekati tenggat, pesan masuk, timer, sampai waktu sholat. Tampilannya Liquid Glass dengan gerak pegas. Exe-nya 1.978 KB, native C# tanpa browser engine, dalam bahasa Indonesia dan Inggris.
+Tepi duduk tenang di tepi atas layar, lalu membesar saat ada yang terjadi: lagu dan liriknya, agent coding yang minta izin, tugas yang mendekati tenggat, pesan masuk, timer, sampai waktu sholat. Tampilannya Liquid Glass dengan gerak pegas. Exe-nya 2.049 KB, native C# tanpa browser engine, dalam bahasa Indonesia dan Inggris.
 
 Sekarang juga ada [Tepi Android](https://github.com/odlaver/tepi-android): island di sekitar kamera depan HP, yang nyambung ke laptop cukup dengan memindai QR.
 
-## Baru di 2.6.3.1
+## Baru di 2.6.4
 
-- **Masuk ke Kulia lewat browser**: tombol Masuk sekarang membuka kulia.live. Masuk di sana, lalu tekan **Hubungkan Tepi**. Cara lama dengan kode email gagal sejak kulia.live memakai verifikasi keamanan.
+- **Kapsul cari**: tekan **Win+Alt+Space** untuk kapsul cari di tengah layar: aplikasi, berkas, halaman Pengaturan, dan web. Butuh Dock.
+- **Pintasan Windows lebih lengkap**: Win+X berisi menu lengkap Windows, Win+A punya 15 tile termasuk mode pesawat, lampu malam, dan hotspot, Win+N punya sesi fokus, dan Start punya ganti pengguna. Win+angka mengikuti urutan Dock, dan klik kanan ikon Dock menampilkan berkas terakhir dan tugas aplikasinya. Win+W kembali membuka Widgets Windows.
+- **Tunjuk lalu tanya**: kotaki area di layar, dan Suruh Tepi langsung menjelaskan isinya. QR berisi tautan langsung terbuka di browser, juga lewat **Salin teks dari layar**. Ada di menu tray; pintasannya di Pengaturan › Pintasan.
+- **Lirik pilihan dan huruf latin**: lirik yang salah bisa diganti versi lain lewat klik kanan jendela lirik, dan lirik Korea serta Jepang bisa tampil dalam huruf latin.
+- **Hitung mundur ujian**: "UTS · 5 hari" di samping island dan di kartu Kuliah, dari tugas dan jadwal ujian 60 hari ke depan.
+- **Pengaturan lebih mudah**: tur singkat saat Pengaturan pertama dibuka, ukuran ikon Dock bebas, dan penanda saat Dock atau island sedang dikendalikan keyboard.
+- **Perbaikan**: dikte tidak lagi menutup Tepi saat clipboard berisi salinan dari Word.
 
-## Baru di 2.6.3
+Tetap ringan: dijalankan berdampingan dengan 2.6.3.1, bebannya sama, dan island diam memakai 0,7% CPU satu core. Fitur baru hanya bekerja saat dipakai. Angkanya di [Performa](docs/performa.md#264).
 
-- **Tampilan bar atas**: bar di tepi atas dengan menu aplikasi, status, dan jam, dan island jadi notch di tengahnya. Jendela berhenti di bawah bar, atau bar sembunyi sampai kursor menyentuh tepi atas. Pilih di Pengaturan › Dock; **Biasa** mengembalikan setelan lamamu.
-- **Jendela lirik**: lirik pindah ke jendela sendiri yang bisa digeser dan diubah ukurannya, berlatar sampul album, kaca, atau tembus. Klik kanan satu baris untuk menyamakan waktunya.
-- **Volume, Rak, Unduhan, dan Recycle Bin di Dock**: gulir di atas ikon aplikasi untuk mengatur volumenya. Jatuhkan berkas ke Rak atau Recycle Bin, dan klik Unduhan untuk sepuluh berkas terbaru.
-- **Disk dan kecepatan internet**: widget baru di Dock dan bar atas.
-- **Suruh Tepi mengatur Tepi**: "Tepi, buka pengaturan dock", "buka jendela lirik", "Tepi, pakai bar atas", atau "Tepi, buka rak", tanpa internet.
-
-Tetap ringan: island diam memakai 0,7% CPU satu core, sama dengan 2.6.2, dan jendela lirik lebih hemat daripada lirik di island. Angkanya di [Performa](docs/performa.md#263).
+Sejak 2.6.3: **tampilan bar atas** dengan island sebagai notch, **jendela lirik**, serta Unduhan dan Recycle Bin di Dock.
 
 Sejak 2.6.2: **Dengarkan terus** tanpa menekan tombol, **perintah perangkat dan lagu** lewat suara, dan halaman **Siapkan suara dan AI**.
 

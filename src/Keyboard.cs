@@ -26,6 +26,11 @@ namespace Tepi
             SetForegroundWindow(Handle);
             Kick();
             Announce(Lang.T("Navigasi keyboard. Tab untuk pindah, Enter untuk memilih, Esc untuk keluar."));
+            var hint = new KeyHint(Lang.T("Island dikendalikan keyboard"), Lang.T("Tab pindah · Enter pilih · Esc keluar"), Lang.T("Ubah pintasan"), delegate { ExitKeyboard(); OpenPrefs("keys"); });
+            hint.ShowAt(Bounds, false);
+            // Showing it can end the mode
+            if (keyboardMode) { if (keyHint != null) keyHint.Close(); keyHint = hint; }
+            else hint.Close();
         }
 
         void ExitKeyboard()
@@ -33,6 +38,7 @@ namespace Tepi
             if (!keyboardMode) return;
             keyboardMode = false;
             focusId = null;
+            if (keyHint != null) { keyHint.Close(); keyHint = null; }
             if (expanded && !pointerOver) expanded = false;
             if (keyboardReturn != IntPtr.Zero) SetForegroundWindow(keyboardReturn);
             keyboardReturn = IntPtr.Zero;
@@ -45,6 +51,8 @@ namespace Tepi
             // Focus moved elsewhere: leave without stealing it back
             if (keyboardMode) { keyboardReturn = IntPtr.Zero; ExitKeyboard(); }
         }
+
+        KeyHint keyHint;
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
@@ -90,7 +98,10 @@ namespace Tepi
             {
                 int i = key - Keys.D1;
                 if (i < tabs.Length) { SetPage(tabs[i], false); focusId = null; Announce(Lang.T(PageNames[tabs[i]])); Kick(); }
+                return true;
             }
+            // Typing by accident: back to the app, the key with it
+            if (KeyHint.Typing(keyData)) { ExitKeyboard(); KeyHint.Retype(keyData); }
             return true;
         }
 

@@ -59,6 +59,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `theme` | `gelap` | `gelap`, `terang`, atau `otomatis` (mengikuti mode aplikasi Windows) |
 | `lyrics` | `1` | Lirik tersinkron di island |
 | `lyrics.online` | `1` | Cari lirik di LRCLIB dan NetEase |
+| `lyrics.latin` | `0` | Bacaan latin untuk lirik Hangul dan kana: island memakai bacaan latin, jendela lirik menaruhnya di bawah baris asli; kanji tetap |
 | `lyrics.win` | `0` | Jendela lirik terpisah; selama terbuka, island tidak menampilkan lirik |
 | `lyrics.win.top` | `1` | Jendela lirik selalu di atas jendela lain |
 | `lyrics.win.look` | `album` | Latar jendela lirik: `album`, `kaca` (wallpaper di belakangnya, blur tipis), atau `tembus` |
@@ -93,7 +94,10 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `dockbar.magnify` | `1` | Ikon dock membesar saat disentuh kursor |
 | `dockbar.mag` | `150` | Besar ikon saat disorot, persen; `100` sama dengan mati |
 | `dockbar.style` | `float` | `float`: satu kapsul mengambang di tengah; `full`: satu bar selebar layar |
-| `dockbar.size` | `m` | Ukuran ikon dock: `s`, `m`, `l` |
+| `dockbar.keynav` | `1` | Win+T memilih aplikasi di Dock dengan keyboard; selama itu penanda tampil di atas Dock, dan ketikan huruf langsung kembali ke aplikasi |
+| `prefs.tour` | `0` | `1` setelah tur Pengaturan selesai atau dilewati; tur bisa diulang dari Tentang |
+| `dockbar.icon` | dari `dockbar.size` | Ukuran ikon dock dalam px, `28` sampai `64` |
+| `dockbar.size` | `m` | Ukuran lama `s`, `m`, `l`; dipakai bila `dockbar.icon` kosong |
 | `dockbar.hide` | `never` | `never`; `auto`: muncul saat kursor menyentuh tepi bawah; `smart`: menyingkir saat jendela menutupinya |
 | `dockbar.previews` | `1` | Pratinjau jendela saat kursor di atas aplikasi yang terbuka |
 | `dockbar.clickmin` | `1` | Klik ikon aplikasi yang sedang di depan untuk meminimalkan jendelanya; `0`: pindah ke jendela berikutnya |
@@ -129,7 +133,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `a11y.announce` | `1` | Bacakan toast ke pembaca layar yang sedang aktif |
 | `notif.banner` | `auto` | `auto`: Tepi muncul hanya untuk aplikasi yang banner Windows-nya mati; `tepi`: selalu |
 | `share.mode` | `auto` | Mode berbagi layar: `auto`, `on`, atau `off` |
-| `idle.left`, `idle.right` | kosong | Isi samping island diam: `clock`, `date`, `battery`, `weather` |
+| `idle.left`, `idle.right` | kosong | Isi samping island diam: `clock`, `date`, `battery`, `weather`, `countdown` (ujian terdekat dalam 60 hari, misalnya `UTS · 5 hari`) |
 | `tidy` | `0` | Rapikan Downloads |
 | `tidy.layout` | `type` | `type` (per jenis) atau `year` (tahun, lalu jenis) |
 | `tidy.nudge` | `15` | Jumlah berkas lepas sebelum Tepi bertanya; `0` tidak pernah |
@@ -184,6 +188,8 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `reserve.top` | `0` | Sisakan ruang di tepi atas; jendela yang dimaksimalkan mulai di bawah island |
 | `focus.hold` | `1` | Tahan notifikasi biasa selama sesi fokus, lalu rangkum |
 | `key.suruh` | kosong | Pintasan untuk membuka jendela obrolan Suruh Tepi |
+| `key.ask` | kosong | Tunjuk lalu tanya: kotaki area layar. QR berisi tautan langsung terbuka; teks dan isi QR lain masuk ke Suruh Tepi, langsung dijelaskan AI, dan tetap jadi bahan pertanyaan selama 15 menit. Ada juga di menu tray |
+| `key.search` | `Win+Alt+Space` | Kapsul cari di sepertiga atas layar, memakai pencarian Tepi Start; butuh Dock |
 | `whatsnew.seen` | versi terpasang | Versi terakhir yang ringkasannya sudah tampil; kosongkan untuk melihatnya lagi saat Pengaturan dibuka |
 | `tour.done` | `0` | Tur pengguna baru sudah selesai atau ditutup |
 | `key.rapat`, `key.dictate.paste` | `Ctrl+Alt+T`, kosong | Mulai atau hentikan rekaman rapat; tempel dikte terakhir |

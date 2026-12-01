@@ -363,7 +363,7 @@ namespace Tepi
 
         void OpenSettings(string uri)
         {
-            try { Process.Start(uri); } catch (Exception ex) { Log.Write("settings: " + ex.Message); }
+            try { ShellApp.Open(uri); } catch (Exception ex) { Log.Write("settings: " + ex.Message); }
         }
 
         // Timer: presets idle, countdown when running

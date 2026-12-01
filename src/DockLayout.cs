@@ -24,11 +24,7 @@ namespace Tepi
             // Sizes in DIPs
             float IconRest
             {
-                get
-                {
-                    string s = S.Get("dockbar.size", "m");
-                    return s == "s" ? 34f : s == "l" ? 50f : 42f;
-                }
+                get { return isle.DockIconPx(); }
             }
 
             float Mag

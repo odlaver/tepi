@@ -245,7 +245,7 @@ namespace Tepi
         // Click: open text, a transcript, the chat, or the reminder menu
         void VoiceOpen(VoiceEntry e)
         {
-            if (e.Kind == "rapat") { try { Process.Start(e.Path); } catch (Exception ex) { Log.Write("buka transkrip: " + ex.Message); } return; }
+            if (e.Kind == "rapat") { try { ShellApp.Open(e.Path); } catch (Exception ex) { Log.Write("buka transkrip: " + ex.Message); } return; }
             if (e.Kind == "nanti") { VoiceMenu(e); return; }
             if (e.Kind == "suruh") { OpenSuruh(); return; }
             if (!VoiceExpands(e)) { VoiceCopy(e); return; }

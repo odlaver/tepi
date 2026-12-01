@@ -109,6 +109,27 @@ namespace Tepi
             LogVoice("pengingat", due.Text, Lang.T("Diingatkan ") + Fmt.Hm(due.At));
         }
 
+        // What the user boxed on screen; context for 15 minutes
+        string pointed;
+        DateTime pointedUtc;
+        // The quote itself: answered by the AI, never run as a command
+        ChatMsg pointedMsg;
+
+        void PointAt(string text, string qr)
+        {
+            text = (text ?? "").Trim();
+            if (text.Length == 0 && qr == null) { ShowWarn('', Lang.T("Tidak ada teks atau QR terbaca"), "", true); return; }
+            if (suruhBusy) { DictSay(Lang.T("Perintah sebelumnya masih jalan"), "", true); return; }
+            if (text.Length > 4000) text = text.Substring(0, 4000);
+            pointed = qr == null ? text : "QR code content: " + qr + (text.Length > 0 ? "\nText around it: " + text : "");
+            pointedUtc = DateTime.UtcNow;
+            string said = qr == null ? "“" + Fmt.OneLine(text, 160) + "”" : "QR: " + Fmt.OneLine(qr, 160);
+            pointedMsg = new ChatMsg { Who = "me", Text = said };
+            AddChat(pointedMsg, null);
+            OpenSuruh();
+            Answer(pointedMsg);
+        }
+
         // Typed or spoken: into the chat, then answered
         void RunSuruh(string text)
         {
@@ -124,13 +145,17 @@ namespace Tepi
         // Offline first; else the AI, with the chat so far
         void Answer(ChatMsg me)
         {
-            if (StartFavorite(me)) return;
-            var done = TryOffline(me.Text);
-            if (done != null) { SuruhDone(me, done); return; }
-            if (StartSong(me)) return;
+            bool quote = me == pointedMsg;
+            if (!quote)
+            {
+                if (StartFavorite(me)) return;
+                var done = TryOffline(me.Text);
+                if (done != null) { SuruhDone(me, done); return; }
+                if (StartSong(me)) return;
+            }
             if (!Ai.Ready(Ai.Text))
             {
-                SuruhDone(me, new ChatMsg { Text = Lang.T("Belum paham perintahnya") + ". " + Lang.T("Coba: timer 25 menit, ingetin minum 30 menit lagi"), Fix = "ai" });
+                SuruhDone(me, new ChatMsg { Text = quote ? Lang.T("Menjelaskan teks di layar butuh layanan AI") : Lang.T("Belum paham perintahnya") + ". " + Lang.T("Coba: timer 25 menit, ingetin minum 30 menit lagi"), Fix = "ai" });
                 return;
             }
             suruhBusy = true;
@@ -245,6 +270,8 @@ namespace Tepi
             if (TimerOn) sb.Append("A timer is running. ");
             var task = SoonTask();
             if (task != null) sb.Append("Next deadline: ").Append(task.Title).Append(" at ").Append(task.DeadlineUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)).Append(". ");
+            if (pointed != null && (DateTime.UtcNow - pointedUtc).TotalMinutes < 15)
+                sb.Append("The user boxed this on their screen and may ask about it. If their message only quotes it, say briefly what it is or means, in their language:\n").Append(pointed).Append("\n");
             foreach (var o in oneShots) sb.Append("Reminder set: ").Append(o.Text).Append(" at ").Append(o.At.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)).Append(". ");
             return sb.ToString();
         }

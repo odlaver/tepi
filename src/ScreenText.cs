@@ -8,18 +8,24 @@ using System.Windows.Forms;
 
 namespace Tepi
 {
-    // Snip an area, its text is copied
+    // Snip an area: its text or QR is copied, or asked about
     partial class Island
     {
-        const int ScreenTextHotkey = 19;
+        const int ScreenTextHotkey = 19, AskHotkey = 25;
         System.Windows.Forms.Timer screenTextWait;
+        // This snip goes to Suruh Tepi, not the clipboard
+        bool snipAsk;
 
         // The next snip goes to OCR
         bool ScreenTextArmed { get { return screenTextWait != null && screenTextWait.Enabled; } }
 
-        void ReadScreenText()
+        void ReadScreenText() { ArmSnip(false); }
+
+        void AskScreen() { ArmSnip(true); }
+
+        void ArmSnip(bool ask)
         {
-            if (!OcrNow()) { ShowWarn('', Lang.T("OCR Windows belum tersedia"), Lang.T("Tambahkan bahasa di Pengaturan Windows"), true); return; }
+            snipAsk = ask;
             if (screenTextWait == null)
             {
                 screenTextWait = new System.Windows.Forms.Timer { Interval = 60000 };
@@ -29,7 +35,7 @@ namespace Tepi
             screenTextWait.Start();
             ApplyClips();
             // Windows' own snip: no overlay of ours
-            try { Process.Start(new ProcessStartInfo("ms-screenclip:") { UseShellExecute = true }); }
+            try { ShellApp.Open("ms-screenclip:"); }
             catch (Exception ex)
             {
                 Log.Write("screenclip: " + ex.Message);
@@ -52,6 +58,7 @@ namespace Tepi
             // One copy can fire twice
             if ((DateTime.UtcNow - screenTextTookUtc).TotalSeconds < 1.5) return true;
             if (!ScreenTextArmed) return false;
+            bool ask = snipAsk;
             DisarmScreenText();
             screenTextTookUtc = DateTime.UtcNow;
             Bitmap copy = null;
@@ -63,14 +70,28 @@ namespace Tepi
             catch (Exception ex) { Log.Write("screen text read: " + ex.Message); }
             if (copy == null) return false;
             ocrBusy = true;
+            bool ocr = OcrNow();
             ThreadPool.QueueUserWorkItem(delegate
             {
                 string path = Path.Combine(Path.GetTempPath(), "Tepi-teks-" + Guid.NewGuid().ToString("N") + ".png");
-                string text = null;
-                try { copy.Save(path, ImageFormat.Png); text = Ocr.Read(path); }
+                string text = null, qr = null;
+                try
+                {
+                    qr = QrScan.Read(copy);
+                    // A link just opens: no OCR
+                    if (ocr && (qr == null || (ask && QrUrl(qr) == null))) { copy.Save(path, ImageFormat.Png); text = Ocr.Read(path); }
+                }
                 catch (Exception ex) { Log.Write("screen text: " + ex.Message); }
                 finally { copy.Dispose(); TryDelete(path); }
-                Post(() => { ocrBusy = false; CopyRead(text); });
+                Post(() =>
+                {
+                    ocrBusy = false;
+                    if (!ocr && qr == null) ShowWarn('', Lang.T("OCR Windows belum tersedia"), Lang.T("Tambahkan bahasa di Pengaturan Windows"), true);
+                    else if (qr != null && OpenQr(qr)) { }
+                    else if (ask) PointAt(text, qr);
+                    else if (qr != null) CopyQr(qr);
+                    else CopyRead(text);
+                });
             });
             return true;
         }

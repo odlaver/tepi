@@ -84,7 +84,7 @@ namespace Tepi
         }
 
         // Daily release check; never downloads anything
-        public const string AppVersion = "2.6.3.1";
+        public const string AppVersion = "2.6.4";
         string newVersion, newUrl;
         bool newRebuild, checking, checkFailed;
         DateTime checkedUtc;
@@ -274,6 +274,27 @@ namespace Tepi
             SyncLyricWin();
             Kick();
         }
+
+        // Lyric picker: search off the UI thread, answer on it
+        void LyricVersions(string query, Action<List<LyricVersion>> done)
+        {
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                List<LyricVersion> list = null;
+                try { list = LyricsService.Versions(query); }
+                catch (Exception ex) { Log.Write("lyrics search: " + ex.Message); }
+                Post(() => done(list));
+            });
+        }
+
+        void UseLyricVersion(LyricVersion v)
+        {
+            var m = mediaInfo;
+            if (!m.Present) return;
+            System.Threading.Tasks.Task.Run(() => lyricsSvc.Use(m.Key, m.Title, m.Artist, v));
+        }
+
+        string LyricQuery() { return mediaInfo.Present ? LyricsService.DefaultQuery(mediaInfo.Title, mediaInfo.Artist) : ""; }
 
         bool LyricsReady { get { return lyrics != null && lyrics.Key == mediaInfo.Key && lyrics.State == LyricState.Synced; } }
 
@@ -1108,7 +1129,7 @@ namespace Tepi
         {
             Uri u;
             if (!Uri.TryCreate(url, UriKind.Absolute, out u) || (u.Scheme != Uri.UriSchemeHttps && u.Scheme != Uri.UriSchemeHttp)) return;
-            try { Process.Start(u.AbsoluteUri); } catch (Exception ex) { Log.Write("open url: " + ex.Message); }
+            try { ShellApp.Open(u.AbsoluteUri); } catch (Exception ex) { Log.Write("open url: " + ex.Message); }
         }
     }
 }

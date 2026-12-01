@@ -21,11 +21,66 @@ namespace Tepi
         [DllImport("user32.dll")] static extern bool ExitWindowsEx(uint flags, uint reason);
         [DllImport("powrprof.dll")] static extern bool SetSuspendState(bool hibernate, bool force, bool disableWake);
 
+        [DllImport("wtsapi32.dll")] static extern bool WTSDisconnectSession(IntPtr server, int session, bool wait);
+        [DllImport("powrprof.dll")] static extern bool GetPwrCapabilities(out PowerCaps caps);
+
+        // SYSTEM_POWER_CAPABILITIES up to HiberFilePresent
+        [StructLayout(LayoutKind.Sequential)]
+        struct PowerCaps
+        {
+            [MarshalAs(UnmanagedType.U1)] public bool PowerButton, SleepButton, LidPresent, S1, S2, S3, S4, S5, HiberFilePresent;
+            [MarshalAs(UnmanagedType.ByValArray, SizeConst = 64)] public byte[] Rest;
+        }
+
         public static void Lock() { LockWorkStation(); }
         public static void Sleep() { SetSuspendState(false, false, false); }
+        public static void Hibernate() { SetSuspendState(true, false, false); }
         public static void SignOut() { ExitWindowsEx(0, 0); }
         public static void Restart() { Run("/r /t 0"); }
         public static void ShutDown() { Run("/s /t 0"); }
+        // Shift+Restart on Windows: the recovery screen
+        public static void RestartAdvanced() { Run("/r /o /t 0"); }
+        // Back to the sign-in screen, this session stays open
+        public static void SwitchUser() { if (!WTSDisconnectSession(IntPtr.Zero, -1, false)) LockWorkStation(); }
+
+        // Shown in the power menu only when Windows shows it
+        public static bool CanHibernate
+        {
+            get
+            {
+                PowerCaps caps;
+                if (!GetPwrCapabilities(out caps) || !caps.S4 || !caps.HiberFilePresent) return false;
+                using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\FlyoutMenuSettings"))
+                    return k != null && Convert.ToInt32(k.GetValue("ShowHibernateOption", 0)) == 1;
+            }
+        }
+
+        // Updates waiting for a restart
+        public static bool UpdatePending
+        {
+            get
+            {
+                using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"))
+                    return k != null;
+            }
+        }
+
+        // Lock, sleep, hibernate, sign out, restart, shut down, as Windows lists them
+        public static void AddPower(ToolStripItemCollection items, Action before)
+        {
+            Action<string, Action> add = (text, act) => items.Add(Lang.T(text), null, delegate { if (before != null) before(); act(); });
+            add("&Tidur", Sleep);
+            if (CanHibernate) add("&Hibernasi", Hibernate);
+            bool update = UpdatePending;
+            // Staged updates finish on restart; plain shutdown makes no such promise
+            add("&Matikan", ShutDown);
+            items.Add(Lang.T(update ? "Perbarui dan mulai &ulang" : "Mulai &ulang"), null, delegate
+            {
+                bool shift = (Control.ModifierKeys & Keys.Shift) != 0;
+                if (before != null) before();
+                if (shift) RestartAdvanced(); else Restart();
+            });
+        }
 
         // Apps still get their chance to save or object
         static void Run(string args)
@@ -113,16 +168,23 @@ namespace Tepi
             const int Cols = 6;
             // Chip row slides in while searching
             float BodyTop { get { return 72 + ChipsH * Ease.Clamp01(searchK.Value); } }
-            float ViewH { get { return H - BodyTop - Foot; } }
+            float ViewH { get { return H - BodyTop - FootH; } }
+            // Capsule: search box alone until typing, no footer
+            readonly bool capsule;
+            const float CapsuleH = 76, CapsuleTall = 540;
+            float FootH { get { return capsule ? 0 : Foot; } }
             bool Searching { get { return query.Trim().Length > 0; } }
 
             [DllImport("secur32.dll", CharSet = CharSet.Unicode)] static extern bool GetUserNameEx(int format, StringBuilder name, ref int size);
             [DllImport("shell32.dll", EntryPoint = "#261", CharSet = CharSet.Unicode)] static extern int SHGetUserPicturePath(string user, uint flags, StringBuilder path, int len);
 
-            public StartCard(Island isle, DockWindow dock) : base(isle, dock, "start", "Tepi Start")
+            public StartCard(Island isle, DockWindow dock) : this(isle, dock, false) { }
+
+            public StartCard(Island isle, DockWindow dock, bool capsule) : base(isle, dock, capsule ? "spot" : "start", "Tepi Start")
             {
-                W = 640;
-                H = 720;
+                this.capsule = capsule;
+                W = capsule ? 600 : 640;
+                H = capsule ? CapsuleH : 720;
                 motion = new[] { selX, selY, selW, selH, selVis, pill, fileH, searchK };
                 foreach (var s in new[] { selX, selY, selW, selH }) Springs.Tune(s, 0.16f, 1f);
                 Springs.Tune(selVis, 0.12f, 1f);
@@ -590,6 +652,7 @@ namespace Tepi
                 note = null;
                 float x0 = (W - Cols * CellW) / 2, y = Head;
                 if (Searching) return ArrangeSearch();
+                if (capsule) return 0;
                 y = Grid(pins, x0, y, true);
                 if (pins.Count == 0) y += 44;
                 recentTop = y + 10;
@@ -601,6 +664,18 @@ namespace Tepi
                 y += Head;
                 if (catalog != null) y = Grid(catalog, x0, y, false);
                 return y + 8;
+            }
+
+            AppEntry web;
+
+            [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)] static extern int AssocQueryString(int flags, int str, string assoc, string extra, StringBuilder outBuf, ref int size);
+
+            // Default browser's exe, for the web row's icon
+            static string BrowserExe()
+            {
+                int size = 520;
+                var sb = new StringBuilder(size);
+                return AssocQueryString(0, 2, "https", "open", sb, ref size) == 0 ? sb.ToString() : "";
             }
 
             float ArrangeSearch()
@@ -637,6 +712,15 @@ namespace Tepi
                 fileSnap = false;
                 if (filter == 0 || filter == 3) y = Rows(3, Lang.T("Pengaturan"), settingHits, filter == 0 ? 4 : 99, x, y, w);
                 string q = query.Trim();
+                // Web, as Windows search offers, in the default browser
+                if (filter == 0 && q.Length > 0)
+                {
+                    if (web == null || web.Name != q) web = new AppEntry { Name = q, Sub = Lang.T("Cari di web"), Uri = "https://www.bing.com/search?q=" + Uri.EscapeDataString(q), Target = BrowserExe() };
+                    labels.Add(new Label { Y = y, Text = Lang.T("Web") });
+                    y += SecHead;
+                    tiles.Add(new Tile { Entry = web, Rect = new RectangleF(x, y, w, SRow), Row = true, Group = 3 });
+                    y += SRow + 6;
+                }
                 bool waiting = filesPending && !filesFailed;
                 if (tiles.Count == 0 && fileH.Target == 0)
                 {
@@ -668,7 +752,7 @@ namespace Tepi
                 return y + ((list.Count + Cols - 1) / Cols) * CellH;
             }
 
-            protected override void Backdrop(RectangleF r) { Shelf(r, Foot); }
+            protected override void Backdrop(RectangleF r) { if (!capsule) Shelf(r, Foot); }
 
             protected override void Draw()
             {
@@ -677,9 +761,24 @@ namespace Tepi
                 scroll = ClampScroll(scroll);
                 FollowSel();
                 DrawSearch();
+                if (capsule && !Searching) return;
+                FitCapsule();
                 DrawChips();
                 DrawContent();
-                DrawFoot();
+                if (!capsule) DrawFoot();
+            }
+
+            // Capsule height follows the results, in coarse steps
+            bool fitting;
+            void FitCapsule()
+            {
+                if (!capsule || fitting) return;
+                // Final height, not the file rows mid-glide
+                float end = contentH + Math.Max(0, fileH.Target - fileH.Value);
+                float want = Math.Max(CapsuleH + ChipsH + 60, Math.Min(CapsuleTall, BodyTop + end + 12));
+                if (want <= H + 1 && H - want < 32) return;
+                fitting = true;
+                BeginInvoke(new Action(delegate { fitting = false; if (!IsDisposed && Searching) Refit(want); }));
             }
 
             // Highlight glides to a new pick
@@ -802,7 +901,7 @@ namespace Tepi
             void Header(string title, float y, string action, string id)
             {
                 float cy = BodyTop - scroll + y - Head / 2;
-                if (cy < BodyTop - Head || cy > H - Foot + Head) return;
+                if (cy < BodyTop - Head || cy > H - FootH + Head) return;
                 p.Text(title, Ink.Semi(14f), p.T.Text, Pad + 8, cy, 300, StringAlignment.Near);
                 if (action == null) return;
                 var f = Ink.Small(12f);
@@ -857,7 +956,7 @@ namespace Tepi
                 {
                     var t = tiles[i];
                     var r = new RectangleF(t.Rect.X, t.Rect.Y + top - scroll + lift, t.Rect.Width, t.Rect.Height);
-                    if (r.Bottom < top || r.Top > H - Foot) continue;
+                    if (r.Bottom < top || r.Top > H - FootH) continue;
                     if (t.Group == 2 && r.Top >= filesEdge) continue;
                     hits.Add(new KeyValuePair<RectangleF, string>(r, "t" + i));
                     var inner = g.Save();
@@ -1096,6 +1195,7 @@ namespace Tepi
                 scroll = scrollTo = 0;
                 hot = -1;
                 Aim(searchK, Searching ? 1 : 0, false);
+                if (capsule && was && !Searching) Refit(CapsuleH);
                 if (Searching) AskFiles();
                 else
                 {
@@ -1217,6 +1317,11 @@ namespace Tepi
                 string dt = DockTarget(e);
                 if (dock.IsPinned(dt)) m.Items.Add(Lang.T("Lepas dari Dock"), null, delegate { dock.SetPinned(dt, false); });
                 else m.Items.Add(Lang.T("Sematkan di Dock"), null, delegate { dock.SetPinned(dt, true); });
+                string exe = ShellApp.ExpandKnown(e.Id);
+                if (!e.Target.Contains("!") && File.Exists(exe)) m.Items.Add(Lang.T("Buka lokasi berkas"), null, delegate { Open("explorer.exe", "/select,\"" + exe + "\""); Done(); });
+                m.Items.Add(new ToolStripSeparator());
+                // Windows 11 removes apps from Installed apps
+                m.Items.Add(Lang.T("Copot pemasangan"), null, delegate { Open("ms-settings:appsfeatures", null); Done(); });
                 ShowMenu(m);
             }
 
@@ -1226,6 +1331,7 @@ namespace Tepi
                 m.Items.Add(Lang.T("Ubah pengaturan akun"), null, delegate { Open("ms-settings:yourinfo", null); Done(); });
                 m.Items.Add(new ToolStripSeparator());
                 m.Items.Add(Lang.T("Kunci"), null, delegate { Done(); SessionPower.Lock(); });
+                m.Items.Add(Lang.T("Ganti pengguna"), null, delegate { Done(); SessionPower.SwitchUser(); });
                 m.Items.Add(Lang.T("Keluar"), null, delegate { Done(); SessionPower.SignOut(); });
                 ShowMenu(m);
             }
@@ -1233,9 +1339,9 @@ namespace Tepi
             void PowerMenu()
             {
                 var m = new ContextMenuStrip();
-                m.Items.Add(Lang.T("Tidur"), null, delegate { Done(); SessionPower.Sleep(); });
-                m.Items.Add(Lang.T("Mulai ulang"), null, delegate { Done(); SessionPower.Restart(); });
-                m.Items.Add(Lang.T("Matikan"), null, delegate { Done(); SessionPower.ShutDown(); });
+                SessionPower.AddPower(m.Items, Done);
+                m.Items.Add(new ToolStripSeparator());
+                m.Items.Add(Lang.T("Opsi masuk"), null, delegate { Open("ms-settings:signinoptions", null); Done(); });
                 ShowMenu(m);
             }
         }

@@ -402,8 +402,12 @@ namespace Tepi
 
         string LyricText(int i)
         {
-            return lyrics != null && i >= 0 && i < lyrics.Lines.Count ? lyrics.Lines[i].Text : "";
+            if (lyrics == null || i < 0 || i >= lyrics.Lines.Count) return "";
+            var line = lyrics.Lines[i];
+            return LatinOn && line.Roman != null ? line.Roman : line.Text;
         }
+
+        bool LatinOn { get { return settings.GetBool("lyrics.latin", false); } }
 
         float lyricW;
         string lyricWKey;
@@ -451,7 +455,7 @@ namespace Tepi
             if (lyricIndex >= 0)
             {
                 p.Alpha = alpha * fade;
-                p.Text(lyrics.Lines[lyricIndex].Text, font, p.T.Text, left + avail / 2, cy + (1 - roll) * travel, avail, StringAlignment.Center);
+                p.Text(LyricText(lyricIndex), font, p.T.Text, left + avail / 2, cy + (1 - roll) * travel, avail, StringAlignment.Center);
             }
             p.Alpha = alpha;
             // Roll at 60, wake next line

@@ -85,6 +85,7 @@ namespace Tepi
             else if (key == "notif") notifWatcher.Enabled = NotifOn;
             else if (key == "lyrics.online") { lyrics = null; SyncLyrics(); }
             else if (key == "lyrics.win") { SyncLyricWin(); Kick(); }
+            else if (key == "lyrics.latin") { if (lyricWin != null && !lyricWin.IsDisposed) lyricWin.Changed(); Kick(); }
             else if (key == "shots") ApplyClips();
             else if (key == "clipboard")
             {
@@ -317,7 +318,7 @@ namespace Tepi
             protected override void OnShown(EventArgs e)
             {
                 base.OnShown(e);
-                BeginInvoke(new Action(delegate { island.OfferWhatsNew(this); }));
+                BeginInvoke(new Action(delegate { island.OfferWhatsNew(this); MaybeTour(); }));
             }
 
             // Back from Windows settings: recheck
@@ -391,6 +392,7 @@ namespace Tepi
                 content.SetBounds(sideW, 0, Math.Max(10, ClientSize.Width - sideW), ClientSize.Height);
                 content.BackColor = KitInk.Window;
                 side.Invalidate();
+                PlaceTour();
             }
 
             RectangleF SearchWell() { return new RectangleF(12 * Ui, 16 * Ui, 220 * Ui - 24 * Ui, 32 * Ui); }
@@ -407,6 +409,8 @@ namespace Tepi
                 {
                     using (var b = new SolidBrush(KitInk.Line)) e.Graphics.FillPath(b, path);
                     if (search.Focused) using (var pen = new Pen(KitInk.Faint, 1.2f)) e.Graphics.DrawPath(pen, path);
+                    // Tour points at the search field
+                    if (TourOnSearch) using (var pen = new Pen(KitInk.Accent, 2f * Ui)) e.Graphics.DrawPath(pen, path);
                 }
                 // Magnifier leads the field
                 using (var icons = new Font(Ink.IconFamily, 13f * Ui, GraphicsUnit.Pixel))
@@ -1214,6 +1218,7 @@ namespace Tepi
                     case "music":
                         add(Row(Lang.T("Lirik di island"), null, Switch("lyrics", true, null)));
                         add(Row(Lang.T("Jendela lirik"), Lang.T("Lirik di jendela sendiri yang bisa digeser dan diubah ukurannya"), Switch("lyrics.win", false, null)));
+                        add(Row(Lang.T("Huruf latin"), Lang.T("Bacaan latin untuk lirik Korea dan Jepang; kanji tetap"), Switch("lyrics.latin", false, null)));
                         string lk = island.LyricLook;
                         add(Row(Lang.T("Latar jendela lirik"), null, Seg(new[] { Lang.T("Sampul album"), Lang.T("Kaca"), Lang.T("Tembus") }, lk == "kaca" ? 1 : lk == "tembus" ? 2 : 0, i => island.SetLyricLook(i == 1 ? "kaca" : i == 2 ? "tembus" : "album"))));
                         add(Row(Lang.T("Cari lirik online"), Lang.T("Judul, artis, dan durasi ke LRCLIB, cadangannya NetEase"), Switch("lyrics.online", true, null)));
@@ -1246,7 +1251,7 @@ namespace Tepi
                                 Button(Lang.T("Kembalikan banner Windows"), false, delegate { island.RestoreWindowsBanners(); Relayout(); })));
                         var doubled = island.DoubledApps();
                         if (tepiBanner && doubled.Count > 0)
-                            add(Row(Lang.T("Banner Windows masih nyala"), string.Join(", ", doubled.ToArray()), Button(Lang.T("Buka pengaturan Windows"), false, delegate { try { Process.Start("ms-settings:notifications"); } catch (Exception ex) { Log.Write("ms-settings: " + ex.Message); } })));
+                            add(Row(Lang.T("Banner Windows masih nyala"), string.Join(", ", doubled.ToArray()), Button(Lang.T("Buka pengaturan Windows"), false, delegate { try { ShellApp.Open("ms-settings:notifications"); } catch (Exception ex) { Log.Write("ms-settings: " + ex.Message); } })));
                         add(ListRow(Lang.T("Aplikasi chat tambahan"), Lang.T("Nama aplikasi dipisah koma, Enter menyimpan"), "notif.apps", "Element, Zalo"));
                         string share = settings.Get("share.mode", "auto");
                         add(Row(Lang.T("Mode berbagi layar"), Lang.T("Zoom, Meet, Teams: isi pesan disamarkan saat berbagi layar"),
@@ -1438,6 +1443,7 @@ namespace Tepi
                         var notes = WhatsNew.For(AppVersion);
                         if (notes != null) add(Row(Lang.T("Apa yang baru"), Lang.F("Ringkasan Tepi {0}", AppVersion), Button(Lang.T("Lihat"), false, delegate { island.ShowWhatsNew(this, new List<WhatsNew.Note> { notes }); })));
                         add(Row(Lang.T("Tur Tepi"), Lang.T("Kenalan lagi dengan fitur utama Tepi"), Button(Lang.T("Mulai tur"), false, delegate { Close(); island.StartTour(); })));
+                        add(Row(Lang.T("Tur Pengaturan"), Lang.T("Isi tiap bagian Pengaturan dan letaknya"), Button(Lang.T("Mulai tur"), false, StartPrefsTour)));
                         add(Row(Lang.T("Layanan luar"), Lang.T("Lirik, Kulia, GitHub, cuaca, integrasi, dan layanan AI; semua bisa dimatikan"), null));
                         // QRIS dialog lives on the site
                         add(Row(Lang.T("Traktir Tepi kopi"), Lang.T("QRIS, dari bank atau e-wallet mana pun"), Button(Lang.T("Traktir"), false, delegate { OpenUrl("https://odlaver.github.io/tepi/#kopi"); })));

@@ -191,6 +191,17 @@ namespace Tepi
         // Wheel on a dock icon: every session of these exes moves together; done gets -1 when none plays
         public void StepApp(ICollection<string> exes, float step, Action<float> done)
         {
+            AppLevel(exes, now => Ease.Clamp01((float)Math.Round((now + step) * 20) / 20), step > 0 ? 0 : -1, done);
+        }
+
+        // Fixed level; mute 1 mutes, 0 unmutes, -1 leaves it
+        public void SetAppLevel(ICollection<string> exes, float level, int mute, Action<float> done)
+        {
+            AppLevel(exes, now => level < 0 ? now : Ease.Clamp01(level), mute, done);
+        }
+
+        void AppLevel(ICollection<string> exes, Func<float, float> to, int mute, Action<float> done)
+        {
             Do(delegate
             {
                 float level = -1;
@@ -220,13 +231,12 @@ namespace Tepi
                 {
                     float now;
                     ((ISimpleAudioVolume)hit[0]).GetMasterVolume(out now);
-                    // Whole steps of 5%
-                    level = Ease.Clamp01((float)Math.Round((now + step) * 20) / 20);
+                    level = to(now);
                     foreach (var s in hit)
                     {
                         var v = (ISimpleAudioVolume)s;
                         v.SetMasterVolume(level, ref ctx);
-                        if (step > 0) v.SetMute(false, ref ctx);
+                        if (mute >= 0) v.SetMute(mute == 1, ref ctx);
                         Marshal.ReleaseComObject(s);
                     }
                 }

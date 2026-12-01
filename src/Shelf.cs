@@ -185,7 +185,7 @@ namespace Tepi
 
         void OpenShelfItem(ShelfItem item)
         {
-            try { Process.Start(new ProcessStartInfo(item.Path) { UseShellExecute = true }); }
+            try { ShellApp.Open(item.Path); }
             catch (Exception ex) { Log.Write("shelf open: " + ex.Message); ShowFail('', Lang.T("Berkas tidak bisa dibuka"), item.Name, true); }
         }
 

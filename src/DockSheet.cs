@@ -195,6 +195,20 @@ namespace Tepi
 
             bool down;
 
+            // New height in place; the anchored edge stays
+            protected void Refit(float h)
+            {
+                if (g == null || Math.Abs(h - H) < 0.5f) return;
+                H = h;
+                int pw = cw, ph = (int)Math.Ceiling(H * scale);
+                if (!down) baseY += ch - ph;
+                int left = Left;
+                MakeCanvas(pw, ph);
+                Bounds = new Rectangle(left, baseY + Rise(), pw, ph);
+                if (frost != null) frost.Request(new Rectangle(left, baseY, pw, ph), Ink.Base.Bg, Ink.Light, isle.LiquidOn);
+                Render();
+            }
+
             int Rise() { return Anim.Reduced ? 0 : (int)Math.Round((1 - open.Value) * 8 * scale) * (down ? -1 : 1); }
 
             void Step()
@@ -427,7 +441,7 @@ namespace Tepi
 
             protected static void Open(string what, string args)
             {
-                try { Process.Start(new ProcessStartInfo(what, args ?? "") { UseShellExecute = true }); }
+                try { ShellApp.Open(what, args); }
                 catch (Exception ex) { Log.Write("sheet open " + what + ": " + ex.Message); }
             }
 

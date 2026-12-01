@@ -96,7 +96,7 @@ namespace Tepi
             bool reused = mayReplace.Count > 0 && ReplaceTab(mayReplace, url, out hwnd);
             if (!reused)
             {
-                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+                ShellApp.Open(url);
                 hwnd = BrowserWin.WaitFront(5000);
             }
             Log.Write("youtube: " + (reused ? "tab ditimpa" : "tab baru"));

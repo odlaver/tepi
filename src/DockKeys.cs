@@ -240,8 +240,11 @@ namespace Tepi
             else if (winDown && down)
             {
                 used = true;
-                // Plain Win+letter only; Win+Shift+S stays
-                string what = Held(VkShift) || Held(VkCtrl) || Held(VkAlt) ? null : Letter(k.Vk);
+                // Plain Win+letter; Win+number with any modifier; Win+Shift+S stays
+                bool shift = Held(VkShift), ctrl = Held(VkCtrl), alt = Held(VkAlt);
+                string what = Digit(k.Vk);
+                if (what != null) what = (ctrl && shift ? "admin" : shift ? "new" : ctrl ? "cycle" : alt ? "jump" : "") + what;
+                else if (!shift && !ctrl && !alt) what = Letter(k.Vk);
                 if (what != null)
                 {
                     eaten = (int)k.Vk;
@@ -463,10 +466,17 @@ namespace Tepi
                 case 0x53: return "search";
                 case 0x41: return "quick";
                 case 0x4E: return "cal";
-                case 0x57: return "weather";
                 case 0x58: return "menu";
                 case 0x54: return "dockkeys";
             }
+            return null;
+        }
+
+        // Win+1..9, Win+0: the nth Dock app
+        static string Digit(uint vk)
+        {
+            if (vk >= 0x31 && vk <= 0x39) return "app" + (vk - 0x30);
+            if (vk == 0x30) return "app10";
             return null;
         }
 

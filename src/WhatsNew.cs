@@ -20,6 +20,19 @@ namespace Tepi
         {
             new Note
             {
+                Version = "2.6.4",
+                Items = new[]
+                {
+                    new[] { "Kapsul cari", "Tekan Win+Alt+Space untuk kapsul cari di tengah layar: aplikasi, berkas, halaman Pengaturan, dan web. Butuh Dock.", "\uE721" },
+                    new[] { "Pintasan Windows lebih lengkap", "Win+X berisi menu lengkap Windows, Win+A punya 15 tile termasuk mode pesawat, lampu malam, dan hotspot, Win+N punya sesi fokus, dan Start punya ganti pengguna. Klik kanan ikon Dock menampilkan berkas terakhir dan tugas aplikasinya.", "\uE765" },
+                    new[] { "Tunjuk lalu tanya", "Kotaki area di layar, dan Suruh Tepi langsung menjelaskan isinya. QR berisi tautan langsung terbuka di browser. Ada di menu tray, pintasannya di Pengaturan › Pintasan.", "\uE8F2" },
+                    new[] { "Lirik pilihan dan huruf latin", "Lirik yang salah bisa diganti versi lain lewat klik kanan jendela lirik, dan lirik Korea serta Jepang bisa tampil dalam huruf latin.", "\uE8D6" },
+                    new[] { "Hitung mundur ujian", "\"UTS · 5 hari\" di samping island dan di kartu Kuliah, dari tugas dan jadwal ujian 60 hari ke depan.", "\uE787" },
+                    new[] { "Pengaturan lebih mudah", "Tur singkat saat Pengaturan pertama dibuka, ukuran ikon Dock bebas, dan penanda saat Dock atau island sedang dikendalikan keyboard. Dikte tidak lagi menutup Tepi saat clipboard berisi salinan dari Word.", "\uE713" },
+                },
+            },
+            new Note
+            {
                 Version = "2.6.3.1",
                 Items = new[]
                 {

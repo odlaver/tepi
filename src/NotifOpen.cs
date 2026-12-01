@@ -59,7 +59,7 @@ namespace Tepi
         {
             Uri u;
             if (!Uri.TryCreate(uri, UriKind.Absolute, out u) || Array.IndexOf(BlockedSchemes, u.Scheme.ToLowerInvariant()) >= 0) return false;
-            try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); return true; }
+            try { ShellApp.Open(u.AbsoluteUri); return true; }
             catch (Exception ex) { Log.Write("notif uri: " + ex.Message); return false; }
         }
 

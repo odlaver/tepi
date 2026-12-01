@@ -440,7 +440,7 @@ namespace Tepi
             catch (Exception ex) { Log.Write("kulia listen: " + ex.Message); status.Text = Lang.T("Tepi tidak bisa menunggu balasan browser"); return; }
             lock (gate) { listener = l; mine = round; }
             int port = ((IPEndPoint)l.LocalEndpoint).Port;
-            try { Process.Start(new ProcessStartInfo(KuliaClient.LinkUrl(port, state)) { UseShellExecute = true }); }
+            try { ShellApp.Open(KuliaClient.LinkUrl(port, state)); }
             catch (Exception ex) { Log.Write("kulia browser: " + ex.Message); }
             status.Text = Lang.T("Menunggu kulia.live…");
 

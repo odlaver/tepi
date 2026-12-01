@@ -24,7 +24,7 @@ namespace Tepi
                 refresh.Tick += delegate
                 {
                     var list = isle.notifs;
-                    string s = string.Concat(DateTime.Now.ToString("yyyyMMddHHmm"), list.Count, list.Count > 0 ? list[0].Id : 0, isle.NotifOn, isle.QuietSwitch, Ink.Epoch);
+                    string s = string.Concat(DateTime.Now.ToString("yyyyMMddHHmm"), list.Count, list.Count > 0 ? list[0].Id : 0, isle.NotifOn, isle.QuietSwitch, Ink.Epoch, isle.timerKind);
                     if (s == drawnSig) return;
                     drawnSig = s;
                     Render();
@@ -66,6 +66,8 @@ namespace Tepi
                     p.FillRound(b, 8, hotId == "clear" ? p.T.FillHover : p.T.Fill);
                     p.TextCenter(label, f, p.T.Text, b.X + w / 2, 26);
                 }
+                float gx = list.Count > 0 ? W - Pad - p.Measure(Lang.T("Hapus semua"), Ink.Small(12f)) - 24 - 38 : W - Pad - 34;
+                Button(new RectangleF(gx, 10, 32, 32), "notifGear", (char)0xE713, Lang.T("Pengaturan notifikasi"), 13f);
                 if (list.Count == 0)
                 {
                     p.Text(Lang.T("Tidak ada notifikasi baru"), Ink.Small(12f), p.T.Sub, Pad + 4, 68, W - Pad * 2, StringAlignment.Near);
@@ -191,7 +193,33 @@ namespace Tepi
                 p.FillRound(b, 15, quiet ? p.T.Accent : hotId == "quiet" ? p.T.FillHover : p.T.Fill);
                 p.Icon(Ink.IcoQuiet, 13f, quiet ? p.T.OnAccent : p.T.Text, b.X + 17, cy);
                 p.Text(label, f, quiet ? p.T.OnAccent : p.T.Text, b.X + 32, cy, b.Width - 36, StringAlignment.Near);
+                DrawFocusRow(b.Right + 8, cy);
                 Button(new RectangleF(W - Pad - 38, cy - 19, 38, 38), "gear", (char)0xE713, Lang.T("Tanggal dan waktu"));
+            }
+
+            // Focus session as Windows offers it: length, then start; running, a stop
+            static int focusMins = 30;
+
+            void DrawFocusRow(float x, float cy)
+            {
+                var f = Ink.Small(12f);
+                if (isle.timerKind == TimerKind.Focus)
+                {
+                    string stop = Lang.T("Hentikan fokus");
+                    var s = new RectangleF(x, cy - 15, p.Measure(stop, f) + 24, 30);
+                    Hit(s, "focusStop");
+                    p.FillRound(s, 15, hotId == "focusStop" ? Ink.Mix(p.T.Accent, p.T.OnAccent, 0.1f) : p.T.Accent);
+                    p.TextCenter(stop, f, p.T.OnAccent, s.X + s.Width / 2, cy);
+                    return;
+                }
+                Button(new RectangleF(x, cy - 14, 28, 28), "focusLess", (char)0xE738, Lang.T("Lebih singkat"), 11f);
+                p.TextCenter(Lang.F("{0} mnt", focusMins), f, p.T.Text, x + 28 + 22, cy);
+                Button(new RectangleF(x + 72, cy - 14, 28, 28), "focusMore", (char)0xE710, Lang.T("Lebih lama"), 11f);
+                string go = Lang.T("Fokus");
+                var b = new RectangleF(x + 104, cy - 15, p.Measure(go, f) + 24, 30);
+                Hit(b, "focus");
+                p.FillRound(b, 15, hotId == "focus" ? p.T.FillHover : p.T.Fill);
+                p.TextCenter(go, f, p.T.Text, b.X + b.Width / 2, cy);
             }
 
             static int IndexOf(string id, char tag)
@@ -228,6 +256,11 @@ namespace Tepi
                     case "today": month = 0; break;
                     case "quiet": isle.actQuiet(); break;
                     case "gear": Open("ms-settings:dateandtime", null); Done(); break;
+                    case "notifGear": Open("ms-settings:notifications", null); Done(); break;
+                    case "focusLess": focusMins = Math.Max(5, focusMins - (focusMins > 60 ? 15 : 5)); break;
+                    case "focusMore": focusMins = Math.Min(240, focusMins + (focusMins >= 60 ? 15 : 5)); break;
+                    case "focus": isle.StartFocus(focusMins); Done(); break;
+                    case "focusStop": isle.StopTimer(); break;
                 }
             }
         }

@@ -151,7 +151,7 @@ namespace Tepi
             t.Glyph = '\uE8A5';
             t.Title = Lang.T("Transkrip rapat siap");
             t.Detail = error ?? Lang.T("Klik untuk membuka");
-            t.Data = new Action(delegate { try { Process.Start(path); } catch (Exception ex) { Log.Write("buka transkrip: " + ex.Message); } });
+            t.Data = new Action(delegate { try { ShellApp.Open(path); } catch (Exception ex) { Log.Write("buka transkrip: " + ex.Message); } });
         }
 
         class Line

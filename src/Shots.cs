@@ -247,6 +247,32 @@ namespace Tepi
             ShowOk('\uE8C8', Lang.T("Teks disalin"), Lang.F("{0} baris", lines), true);
         }
 
+        const char IcoQr = '';
+
+        // Only http and https count as links
+        static Uri QrUrl(string qr)
+        {
+            Uri u;
+            return qr != null && Uri.TryCreate(qr.Trim(), UriKind.Absolute, out u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp) ? u : null;
+        }
+
+        // A link opens, as a phone camera would
+        bool OpenQr(string qr)
+        {
+            var u = QrUrl(qr);
+            if (u == null) return false;
+            OpenUrl(u.AbsoluteUri);
+            ShowOk(IcoQr, Lang.T("Membuka tautan QR"), u.Host, true);
+            return true;
+        }
+
+        void CopyQr(string qr)
+        {
+            try { Clipboard.SetText(qr); }
+            catch (Exception ex) { Log.Write("qr copy: " + ex.Message); return; }
+            ShowOk(IcoQr, Lang.T("Isi QR disalin"), Preview(qr, 60), true);
+        }
+
         void ShelveShot()
         {
             var s = shot;
@@ -260,7 +286,7 @@ namespace Tepi
         {
             var s = shot;
             if (s == null || s.Path == null) return;
-            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(s.Path) { UseShellExecute = true }); }
+            try { ShellApp.Open(s.Path); }
             catch (Exception ex) { Log.Write("shot open: " + ex.Message); }
             DismissToast();
         }

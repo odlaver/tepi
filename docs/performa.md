@@ -12,6 +12,26 @@ Ringan. Island tidak menggambar apa pun selama tidak ada yang bergerak; bagian k
 
 Persen CPU dihitung terhadap satu core; Task Manager membaginya lagi dengan jumlah thread, jadi angka di sana lebih kecil. Sejak 2.2, bagian yang hidup digambar tepat pada refresh layar, tanpa frame kosong di antaranya, jadi musik sekitar sepertiga lebih ringan. Di 2.5, visualizer turun ke 24 kali per detik dan penangkap suaranya hanya bangun sekali per frame. Diukur 2 November 2026 dengan menghitung siklus CPU, 2.5 dan 2.4 berjalan berdampingan: musik dengan visualizer 7% lebih ringan, island diam dengan musik 10% lebih ringan, panel terbuka sama, memori selisih 1 MB. Sambungan HP mati sampai dinyalakan; selama menyala, Tepi hanya menunggu pesan dari HP.
 
+## 2.6.4
+
+Diukur 1 Desember 2026 di laptop yang sama, saat laptop juga dipakai bekerja, dengan alat ukur dan kondisi yang sama seperti 2.6.3: Tepi uji terpisah dengan pengaturan sendiri, lagu tiruan, dan semua jendela di luar layar. Tiap kondisi dibiarkan tenang 4 detik lalu diukur 8 detik, 3 putaran.
+
+2.6.3.1 dan 2.6.4 dijalankan dua kali bergantian, lalu dua kali berdampingan sekaligus, supaya gangguan dari pekerjaan lain di laptop mengenai keduanya sama rata. Median 12 putaran:
+
+| Kondisi | 2.6.3.1 | 2.6.4 |
+|---|---|---|
+| Island diam | 1,0% CPU | 0,7% CPU |
+| Musik, lirik di island | 2,6% CPU | 2,8% CPU |
+| Musik, panel Musik terbuka | 3,8% CPU | 4,5% CPU |
+| Dock tanpa widget | 0,7% CPU | 0,9% CPU |
+| Memori, island diam setelah semua kondisi | 12–14 MB | 8–13 MB |
+
+Selisih tiap baris masih di dalam derau: alat ini menghitung waktu CPU dalam langkah sekitar 0,2%, dan rentang putaran kedua versi saling menimpa (panel Musik 2,3–7,8% untuk 2.6.3.1 dan 2,5–7,6% untuk 2.6.4). Ukuran yang lebih tajam adalah siklus CPU total seluruh urutan kondisi saat keduanya berjalan berdampingan: 2.6.4 memakai 2,6% lebih banyak di putaran pertama dan 0,03% di putaran kedua, jadi bebannya sama dengan 2.6.3.1.
+
+Fitur baru hanya bekerja saat dipakai. Kapsul cari terbuka dalam 110 ms dan menjawab ketikan dalam 36 ms. Pembaca QR membaca QR versi 1–40 dalam waktu di bawah 50 ms, dan hanya berjalan pada area yang kamu kotaki. Huruf latin lirik dihitung sekali per baris saat baris itu pertama tampil. Hitung mundur ujian digambar ulang sekali per menit, sama seperti jam di samping island.
+
+Exe 2.6.4 berukuran 2.049 KB, naik 71 KB dari 2.6.3.1.
+
 ## 2.6.3
 
 Diukur 27 November 2026 di laptop yang sama, saat laptop juga dipakai bekerja. Tepi uji berjalan terpisah dari Tepi yang terpasang, dengan pengaturan sendiri, lagu dan wallpaper tiruan, dan semua jendelanya di luar layar. Tiap kondisi dibiarkan tenang 4 detik lalu diukur 8 detik.

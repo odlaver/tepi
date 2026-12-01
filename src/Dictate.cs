@@ -411,12 +411,19 @@ namespace Tepi
                 var keep = new DataObject();
                 foreach (var f in old.GetFormats(false))
                 {
+                    if (GdiHandle(f)) continue;
                     try { var v = old.GetData(f, false); if (v != null) keep.SetData(f, false, v); }
                     catch (Exception) { }
                 }
                 return keep;
             }
             catch (Exception) { return null; }
+        }
+
+        // WinForms reads these as IStream: crash
+        static bool GdiHandle(string f)
+        {
+            return f == DataFormats.EnhancedMetafile || f == DataFormats.MetafilePict || f == DataFormats.Palette;
         }
 
         void PasteText(string text, IntPtr target, string note, DataObject restore = null)

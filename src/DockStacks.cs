@@ -170,7 +170,7 @@ namespace Tepi
 
             static void Launch(string what)
             {
-                try { Process.Start(new ProcessStartInfo(what) { UseShellExecute = true }); }
+                try { ShellApp.Open(what); }
                 catch (Exception ex) { Log.Write("dock open: " + ex.Message); }
             }
 

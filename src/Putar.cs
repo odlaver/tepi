@@ -95,7 +95,7 @@ namespace Tepi
                     { "client_id", clientId }, { "response_type", "code" }, { "redirect_uri", redirect }, { "scope", Scopes },
                     { "code_challenge_method", "S256" }, { "code_challenge", challenge }, { "state", state },
                 });
-                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+                ShellApp.Open(url);
                 var query = WaitForCallback(listener, TimeSpan.FromMinutes(3), "/callback", q => q.ContainsKey("code")
                     ? new[] { Lang.T("Tepi tersambung ke Spotify"), Lang.T("Tab ini boleh ditutup.") }
                     : new[] { Lang.T("Login Spotify dibatalkan"), Lang.T("Tab ini boleh ditutup.") });
@@ -304,7 +304,7 @@ namespace Tepi
             if (id == null) Log.Write("youtube: hasil tidak terbaca " + r.Status);
             if (id == null)
             {
-                try { Process.Start(new ProcessStartInfo("https://music.youtube.com/search?q=" + Uri.EscapeDataString(query)) { UseShellExecute = true }); }
+                try { ShellApp.Open("https://music.youtube.com/search?q=" + Uri.EscapeDataString(query)); }
                 catch (Exception ex) { Log.Write("youtube buka: " + ex.Message); return Lang.T("Browser tidak bisa dibuka"); }
                 return Lang.F("Hasil YouTube Music untuk {0} dibuka, pilih sendiri", query);
             }
@@ -353,7 +353,7 @@ namespace Tepi
             {
                 // Free Spotify: open its search only
                 said = Lang.F("Hasil Spotify untuk {0} dibuka", query);
-                try { Process.Start(new ProcessStartInfo("spotify:search:" + query) { UseShellExecute = true }); return null; }
+                try { ShellApp.Open("spotify:search:" + query); return null; }
                 catch (Exception) { return Lang.T("Aplikasi Spotify tidak terpasang"); }
             }
             if (spotify && app != "youtube")

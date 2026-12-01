@@ -23,6 +23,24 @@ namespace Tepi
 
         bool DockWidget(string id) { return settings.GetBool("dockbar.w." + id, DockWidgetDefault(id)); }
 
+        const int SpotHotkey = 24;
+
+        // Search capsule rides on the Dock's search
+        void OpenSpot()
+        {
+            if (dockWin != null) { dockWin.OpenSpot(); return; }
+            ShowWarn((char)0xE721, Lang.T("Kapsul cari butuh Dock"), Lang.T("Nyalakan di Pengaturan › Dock"));
+        }
+
+        // Icon size in DIPs; old s/m/l choice as fallback
+        internal int DockIconPx()
+        {
+            int px = settings.GetInt("dockbar.icon", 0);
+            if (px > 0) return Math.Max(28, Math.Min(64, px));
+            string s = settings.Get("dockbar.size", "m");
+            return s == "s" ? 34 : s == "l" ? 50 : 42;
+        }
+
         void ApplyDock()
         {
             if (DockBarOn && dockWin == null)

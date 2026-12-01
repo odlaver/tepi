@@ -49,10 +49,9 @@ namespace Tepi
                 var styleSeg = Seg(new[] { Lang.T("Mengambang"), Lang.T("Selebar layar") }, style == "full" ? 1 : 0, i => island.SetDockChoice("dockbar.style", i == 1 ? "full" : "float"));
                 styleSeg.Enabled = on;
                 add(Row(Lang.T("Bentuk"), null, styleSeg));
-                string size = settings.Get("dockbar.size", "m");
-                var sizeSeg = Seg(new[] { Lang.T("Kecil"), Lang.T("Sedang"), Lang.T("Besar") }, size == "s" ? 0 : size == "l" ? 2 : 1, i => island.SetDockChoice("dockbar.size", i == 0 ? "s" : i == 2 ? "l" : "m"));
-                sizeSeg.Enabled = on;
-                add(Row(Lang.T("Ukuran ikon"), null, sizeSeg));
+                var sizeSlider = Slider(28, 64, 2, island.DockIconPx(), v => v + " px", v => island.SetDockChoice("dockbar.icon", v.ToString()));
+                sizeSlider.Enabled = on;
+                add(Row(Lang.T("Ukuran ikon"), null, sizeSlider));
                 int mag = settings.GetBool("dockbar.magnify", true) ? settings.GetInt("dockbar.mag", 150) : 100;
                 var magSlider = Slider(100, 200, 10, mag, v => v <= 100 ? Lang.T("Mati") : v + "%", v =>
                 {
@@ -129,9 +128,12 @@ namespace Tepi
                     add(Row(Lang.T("Tombol semua jendela"), Lang.T("Task View, sama dengan Win+Tab"), view));
                     var winkey = Switch("dockbar.winkey", true, null);
                     winkey.Enabled = on;
-                    var winkeyRow = Row(Lang.T("Tombol Windows membuka Tepi Start"), Lang.T("Juga Win+S, Win+A, Win+N, Win+W, Win+X, dan Ctrl+Esc; pintasan Win lain tetap jalan"), winkey);
+                    var winkeyRow = Row(Lang.T("Tombol Windows membuka Tepi Start"), Lang.T("Juga Win+S, Win+A, Win+N, Win+X, Ctrl+Esc, dan Win+angka sesuai urutan Dock; pintasan Win lain tetap jalan"), winkey);
                     winkeyRow.Glyph = (char)0xE765;
                     add(winkeyRow);
+                    var keynav = Switch("dockbar.keynav", true, null);
+                    keynav.Enabled = on;
+                    add(Row(Lang.T("Win+T memilih aplikasi di Dock"), Lang.T("Dock mengambil keyboard sampai Esc; ketikan huruf langsung kembali ke aplikasi"), keynav));
                 }
 
                 cap(Lang.T("Widget"));

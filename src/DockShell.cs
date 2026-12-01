@@ -11,7 +11,7 @@ using System.Text;
 namespace Tepi
 {
     // Shell lookups for the dock: icons, app ids, shortcuts
-    static class ShellApp
+    static partial class ShellApp
     {
         [StructLayout(LayoutKind.Sequential)]
         public struct PKey
@@ -413,15 +413,7 @@ namespace Tepi
         public static void Launch(string target, bool admin)
         {
             if (string.IsNullOrEmpty(target)) return;
-            try
-            {
-                var psi = new ProcessStartInfo(target) { UseShellExecute = true };
-                if (admin) psi.Verb = "runas";
-                if (!IsAppsFolder(target) && File.Exists(target)) psi.WorkingDirectory = Path.GetDirectoryName(target);
-                // The dock never takes focus, so pass ours on: the new window opens in front
-                AllowSetForegroundWindow(-1);
-                Process.Start(psi);
-            }
+            try { Open(target, null, admin ? "runas" : null); }
             catch (System.ComponentModel.Win32Exception ex)
             {
                 // 1223: the UAC prompt was cancelled

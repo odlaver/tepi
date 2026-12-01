@@ -12,6 +12,17 @@ namespace Tepi
     {
         public double AtMs;
         public string Text;
+        string roman;
+
+        // Latin reading, null when the line has no Hangul or kana
+        public string Roman
+        {
+            get
+            {
+                if (roman == null) roman = Latin.Has(Text) ? Latin.Of(Text) : "";
+                return roman.Length > 0 ? roman : null;
+            }
+        }
     }
 
     enum LyricState { Loading, Synced, Plain, Missing, Failed }
@@ -59,6 +70,13 @@ namespace Tepi
             int n = i + 1;
             return n < Lines.Count ? Lines[n].AtMs : double.MaxValue;
         }
+    }
+
+    // One LRCLIB hit the user can pick
+    class LyricVersion
+    {
+        public string Title = "", Artist = "", Synced, Plain;
+        public int Seconds;
     }
 
     // LRCLIB, then NetEase; title, artist, duration only
@@ -124,7 +142,7 @@ namespace Tepi
             // No artist: a clip or recording, not a song
             if (song.Artist.Length == 0 || song.Title.Length == 0) return outcome;
             string label = song.Artist + " - " + song.Title;
-            string stem = Path.Combine(Folder, CacheName((song.Artist + "|" + song.Title).ToLowerInvariant()));
+            string stem = Stem(song);
             try
             {
                 string synced = ReadIfThere(stem + ".lrc");
@@ -145,6 +163,55 @@ namespace Tepi
                 outcome.FailedUtc = DateTime.UtcNow;
             }
             return outcome;
+        }
+
+        static string Stem(TrackName song) { return Path.Combine(Folder, CacheName((song.Artist + "|" + song.Title).ToLowerInvariant())); }
+
+        public static string DefaultQuery(string rawTitle, string rawArtist)
+        {
+            var song = TrackName.From(rawTitle, rawArtist);
+            return (song.Artist + " " + song.Title).Trim();
+        }
+
+        // Search for the picker; same text kept once
+        public static List<LyricVersion> Versions(string query)
+        {
+            var list = new List<LyricVersion>();
+            var seen = new HashSet<string>();
+            var hits = Lrclib("https://lrclib.net/api/search?q=" + Uri.EscapeDataString(query.Trim())) as object[];
+            if (hits == null) return list;
+            foreach (var h in hits)
+            {
+                var v = new LyricVersion { Title = Json.Str(h, "trackName"), Artist = Json.Str(h, "artistName"), Synced = Field(h, "syncedLyrics"), Plain = Field(h, "plainLyrics"), Seconds = (int)Json.Num(h, "duration", 0) };
+                if ((v.Synced == null && v.Plain == null) || !seen.Add(v.Synced ?? v.Plain)) continue;
+                // "Artist - Song" titles: artist shown once
+                if (v.Artist.Length > 0 && v.Title.StartsWith(v.Artist + " - ", StringComparison.OrdinalIgnoreCase)) v.Title = v.Title.Substring(v.Artist.Length + 3);
+                list.Add(v);
+                if (list.Count == 12) break;
+            }
+            return list;
+        }
+
+        // Picked version replaces this song's cache, then shows
+        public void Use(string key, string rawTitle, string rawArtist, LyricVersion v)
+        {
+            var song = TrackName.From(rawTitle, rawArtist);
+            if (song.Artist.Length > 0 && song.Title.Length > 0)
+            {
+                string stem = Stem(song);
+                try
+                {
+                    Directory.CreateDirectory(Folder);
+                    File.Delete(stem + ".lrc");
+                    File.Delete(stem + ".txt");
+                    if (v.Synced != null) WriteUtf8(stem + ".lrc", v.Synced);
+                    else WriteUtf8(stem + ".txt", v.Plain);
+                }
+                catch (Exception ex) { Log.Write("lyrics pick: " + ex.Message); }
+            }
+            var outcome = new Lyrics { Key = key, State = LyricState.Missing };
+            Fill(outcome, v.Synced, v.Synced == null ? v.Plain : null);
+            Deliver(outcome, 0);
         }
 
         static string ReadIfThere(string path) { return File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : null; }

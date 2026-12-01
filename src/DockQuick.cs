@@ -48,18 +48,22 @@ namespace Tepi
                 var r = isle.radios;
                 return string.Concat(n.Wifi, n.Any, n.Captive, n.Online, n.Name, r.WifiOn, r.HasWifi, r.BluetoothOn, r.HasBluetooth, isle.btBattery.Count, isle.QuietSwitch, isle.winDark,
                     isle.AwakeOn, isle.AwakeLabel(), isle.micMuted, isle.micPresent, isle.muted, (int)Math.Round(isle.vol * 100), isle.audioDefault, isle.audioDevices.Count,
-                    isle.brightLevel, isle.battery, isle.onAc, Ink.Epoch);
+                    isle.brightLevel, isle.battery, isle.onAc, Ink.Epoch, isle.AirplaneOn, NightLightOn, isle.hotspot, EnergySaverOn, isle.FrontLayout(front));
             }
 
             bool HasBright { get { return isle.brightLevel >= 0; } }
 
             float TileW { get { return (W - Pad * 2 - Gap * 2) / 3; } }
-            float SlidersTop { get { return Pad + TileH * 2 + Gap + Ink.Sp16; } }
+            const int Rows = 5;
+            float SlidersTop { get { return Pad + TileH * Rows + Gap * (Rows - 1) + Ink.Sp16; } }
+            // The app in front before this card took focus
+            readonly IntPtr front = Native.GetForegroundWindow();
 
             protected override void Opening(Rectangle mon, int barTop)
             {
                 H = SlidersTop + (HasBright ? SliderH + 4 : 0) + SliderH + 14 + Foot;
                 isle.volume.RefreshDevices();
+                isle.ReadHotspot();
                 refresh.Start();
             }
 
@@ -109,6 +113,20 @@ namespace Tepi
                 Tile(new RectangleF(c1, y1, tw, TileH), "awake", "awakeMore", Lang.T("Lainnya"), IcoAwake, isle.AwakeOn, true, Lang.T("Terjaga"), AwakeState());
                 Tile(new RectangleF(c2, y1, tw, TileH), "mic", null, null, isle.micMuted ? IcoMicOff : Ink.IcoMic, isle.micPresent && !isle.micMuted, isle.micPresent, Lang.T("Mikrofon"),
                     isle.micPresent ? OnOff(!isle.micMuted) : Lang.T("Tidak tersedia"));
+                // The rest of Windows' quick settings
+                float y2 = y1 + TileH + Gap, y3 = y2 + TileH + Gap, y4 = y3 + TileH + Gap;
+                bool air = isle.AirplaneOn, night = NightLightOn, saver = EnergySaverOn;
+                Tile(new RectangleF(c0, y2, tw, TileH), "air", null, null, (char)0xE709, air, radios.HasWifi || radios.HasBluetooth, Lang.T("Mode pesawat"), OnOff(air));
+                Tile(new RectangleF(c1, y2, tw, TileH), "saver", null, null, (char)0xEBC0, saver, isle.hasBattery, Lang.T("Hemat energi"), isle.hasBattery ? OnOff(saver) : Lang.T("Tidak tersedia"));
+                Tile(new RectangleF(c2, y2, tw, TileH), "night", null, null, (char)0xF08C, night, true, Lang.T("Lampu malam"), OnOff(night));
+                Tile(new RectangleF(c0, y3, tw, TileH), "access", null, null, (char)0xE776, false, true, Lang.T("Aksesibilitas"), Lang.T("Pilih"));
+                Tile(new RectangleF(c1, y3, tw, TileH), "cast", null, null, (char)0xEC15, false, true, Lang.T("Cast"), Lang.T("Ke layar lain"));
+                Tile(new RectangleF(c2, y3, tw, TileH), "project", null, null, (char)0xEBC6, false, true, Lang.T("Proyeksi"), Lang.T("Mode layar"));
+                bool hot = isle.hotspot == 1;
+                Tile(new RectangleF(c0, y4, tw, TileH), "hotspot", null, null, (char)0xE704, hot, true, Lang.T("Hotspot"), isle.hotspot < 0 ? Lang.T("Pengaturan") : OnOff(hot));
+                Tile(new RectangleF(c1, y4, tw, TileH), "share", null, null, (char)0xE72D, false, true, Lang.T("Berbagi sekitar"), Lang.T("Pengaturan"));
+                string layout = isle.FrontLayout(front);
+                Tile(new RectangleF(c2, y4, tw, TileH), "layout", null, null, (char)0xE765, false, layout.Length > 0, Lang.T("Keyboard"), layout.Length > 0 ? layout : Lang.T("Tidak tersedia"));
 
                 float y = SlidersTop;
                 if (HasBright)
@@ -468,6 +486,10 @@ namespace Tepi
                     if (id == "wifi" || id == "wifiList") OpenWifi();
                     else if (id == "bt" || id == "btMore") BluetoothMenu();
                     else if (id == "awake" || id == "awakeMore") ShowMenu(isle.AwakeItems());
+                    else if (id == "night") SettingsMenu(Lang.T("Pengaturan lampu malam"), "ms-settings:nightlight");
+                    else if (id == "hotspot") SettingsMenu(Lang.T("Pengaturan hotspot"), "ms-settings:network-mobilehotspot");
+                    else if (id == "air") SettingsMenu(Lang.T("Pengaturan mode pesawat"), "ms-settings:network-airplanemode");
+                    else if (id == "saver") SettingsMenu(Lang.T("Pengaturan hemat energi"), "ms-settings:batterysaver");
                     else if (id == "vol" || id == "mute" || id == "device") SettingsMenu(Lang.T("Pengaturan suara"), "ms-settings:sound");
                     return;
                 }
@@ -483,6 +505,15 @@ namespace Tepi
                     case "awake": isle.actAwake(); break;
                     case "awakeMore": ShowMenu(isle.AwakeItems()); break;
                     case "mic": isle.actMic(); break;
+                    case "air": isle.ToggleAirplane(); break;
+                    case "saver": Open("ms-settings:batterysaver", null); Done(); break;
+                    case "night": isle.ToggleNightLight(); Render(); break;
+                    case "access": ShowMenu(isle.AccessItems()); break;
+                    case "cast": Open("ms-settings-connectabledevices:devicediscovery", null); Done(); break;
+                    case "project": Open("DisplaySwitch.exe", null); Done(); break;
+                    case "hotspot": isle.ToggleHotspot(); Render(); break;
+                    case "share": Open("ms-settings:crossdevice", null); Done(); break;
+                    case "layout": ShowMenu(isle.LayoutItems(front)); break;
                     case "mute": isle.actMute(); break;
                     case "device": DeviceMenu(); break;
                     case "gear": Open("ms-settings:", null); Done(); break;

@@ -288,6 +288,39 @@ namespace Tepi
                 if (!fromCard) CloseCard();
             }
 
+            // Win+number in Dock order, with the taskbar's modifiers:
+            // Shift new window, Ctrl+Shift as admin, Ctrl next window, Alt Jump List
+            void OpenNth(int n, string how)
+            {
+                if (keyMode) ExitKeys(false);
+                int i = 0;
+                DockApp a = null;
+                foreach (var s in slots)
+                {
+                    if (s.App == null || s.Sep || s.Show < 0.5f) continue;
+                    if (++i == n) { a = s.App; break; }
+                }
+                if (a == null) return;
+                switch (how)
+                {
+                    case "new": Launch(a, false); break;
+                    case "admin": Launch(a, !a.Packaged); break;
+                    case "jump":
+                        Reveal(true);
+                        var r = IconScreenRect(a);
+                        menuAt = new Point(r.Left, r.Top - (int)(6 * scale));
+                        AppMenu(a);
+                        break;
+                    case "cycle":
+                        if (!a.Running) { Launch(a, false); break; }
+                        IntPtr fg = GetForegroundWindow();
+                        int at = a.Wins.FindIndex(w => w.H == fg);
+                        ShellApp.Activate(a.Wins[at < 0 ? 0 : (at + 1) % a.Wins.Count].H);
+                        break;
+                    default: OpenApp(a, false); break;
+                }
+            }
+
             void Launch(DockApp a, bool admin)
             {
                 string target = a.Target.Length > 0 ? a.Target : a.Exe;
@@ -312,6 +345,7 @@ namespace Tepi
                         m.Items.Add(title.Length > 60 ? title.Substring(0, 57) + "…" : title, null, delegate { ShellApp.Activate(h); });
                     }
                 }
+                JumpItems(m, a);
                 m.Items.Add(new ToolStripSeparator());
                 string target = a.Target.Length > 0 ? a.Target : a.Exe;
                 if (target.Length > 0)
@@ -332,6 +366,42 @@ namespace Tepi
                     });
                 }
                 ShowMenu(m);
+            }
+
+            // Jump List: recent files, then the app's tasks
+            static void JumpItems(ContextMenuStrip m, DockApp a)
+            {
+                string id = a.AppId;
+                if (id.Length == 0) foreach (var w in a.Wins) if (w.AppId.Length > 0) { id = w.AppId; break; }
+                id = ShellApp.JumpAppId(id, a.Exe);
+                if (id.Length == 0) return;
+                var recent = ShellApp.JumpRecent(id, 6);
+                if (recent.Count > 0)
+                {
+                    m.Items.Add(new ToolStripSeparator());
+                    m.Items.Add(new ToolStripMenuItem(Lang.T("Terbaru")) { Enabled = false });
+                    foreach (var j in recent) AddJump(m, j);
+                }
+                string group = null;
+                int n = 0;
+                foreach (var j in ShellApp.JumpTasks(id))
+                {
+                    if (++n > 10) break;
+                    if (j.Group != group)
+                    {
+                        m.Items.Add(new ToolStripSeparator());
+                        if (j.Group.Length > 0) m.Items.Add(new ToolStripMenuItem(j.Group) { Enabled = false });
+                        group = j.Group;
+                    }
+                    AddJump(m, j);
+                }
+            }
+
+            static void AddJump(ContextMenuStrip m, JumpItem j)
+            {
+                var item = new ToolStripMenuItem(j.Title.Length > 60 ? j.Title.Substring(0, 57) + "…" : j.Title, null, delegate { ShellApp.RunJump(j); });
+                if (j.File.Length > 0) item.ToolTipText = j.File;
+                m.Items.Add(item);
             }
 
             static void ShowInFolder(string file)
@@ -361,7 +431,7 @@ namespace Tepi
 
             static void Open(string what)
             {
-                try { Process.Start(new ProcessStartInfo(what) { UseShellExecute = true }); }
+                try { ShellApp.Open(what); }
                 catch (Exception ex) { Log.Write("dock open " + what + ": " + ex.Message); }
             }
 
@@ -372,8 +442,12 @@ namespace Tepi
                 MenuLook.Apply(m);
                 m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };
                 MenuGuard.Watch(m);
-                m.Show(Cursor.Position);
+                m.Show(menuAt ?? Cursor.Position);
+                menuAt = null;
             }
+
+            // Keyboard-opened menus sit on their icon, not the pointer
+            Point? menuAt;
 
             void Pin(DockApp a, int at)
             {
@@ -446,6 +520,13 @@ namespace Tepi
                 sheet.OpenAt(anchor, Rectangle.Empty, mon, mon.Bottom, scale);
             }
 
+            // Search capsule: upper third, centred
+            public void OpenSpot()
+            {
+                if (keyMode) ExitKeys(false);
+                OpenSheetFrom("spot", new Rectangle(mon.Left + mon.Width / 2, mon.Top + mon.Height / 5, 0, 0));
+            }
+
             public void TrayCardFrom(Rectangle anchor)
             {
                 bool wasTray = card != null && card.Kind == DockCard.TrayKind;
@@ -480,6 +561,7 @@ namespace Tepi
                     case "quick": return new QuickSheet(isle, this);
                     case "cal": return new CalendarSheet(isle, this);
                     case "weather": return new WeatherSheet(isle, this);
+                    case "spot": return new StartCard(isle, this, true);
                     default: return new StartCard(isle, this);
                 }
             }
@@ -531,7 +613,9 @@ namespace Tepi
             {
                 if (closing) return;
                 if (what == "menu") { QuickMenuAtStart(); return; }
-                if (what == "dockkeys") { KeyNav(); return; }
+                if (what == "dockkeys") { if (S.GetBool("dockbar.keynav", true)) KeyNav(); return; }
+                int app = what.IndexOf("app", StringComparison.Ordinal);
+                if (app >= 0) { OpenNth(int.Parse(what.Substring(app + 3)), what.Substring(0, app)); return; }
                 if (what == "search")
                 {
                     if (sheet is StartCard) { ShellApp.Activate(sheet.Handle); return; }
@@ -565,7 +649,18 @@ namespace Tepi
                 ShellApp.Activate(Handle);
                 labelShow.Target = 1;
                 Animate();
+                var hint = new KeyHint(Lang.T("Dock dikendalikan keyboard"), Lang.T("← → pilih · Enter buka · Esc keluar"), Lang.T("Matikan Win+T"), delegate
+                {
+                    ExitKeys(true);
+                    isle.SetFlag("dockbar.keynav", false);
+                });
+                hint.ShowAt(ToScreen(centerPill), true);
+                // Showing it can end the mode
+                if (keyMode) { if (keyHint != null) keyHint.Close(); keyHint = hint; }
+                else hint.Close();
             }
+
+            KeyHint keyHint;
 
             void ExitKeys(bool restore)
             {
@@ -573,6 +668,7 @@ namespace Tepi
                 keyMode = false;
                 keySel = null;
                 labelShow.Target = 0;
+                if (keyHint != null) { keyHint.Close(); keyHint = null; }
                 SetWindowLong(Handle, -20, Native.GetWindowLong(Handle, -20) | Native.WS_EX_NOACTIVATE);
                 if (restore && keyPrev != IntPtr.Zero) ShellApp.Activate(keyPrev);
                 if (HideMode != "never" && !inside) { hideLater.Stop(); hideLater.Start(); }
@@ -611,7 +707,6 @@ namespace Tepi
                     case Keys.Home: at = 0; break;
                     case Keys.End: at = ids.Count - 1; break;
                     case Keys.Enter:
-                    case Keys.Space:
                         string id = keySel;
                         ExitKeys(false);
                         if (id != null && acts.TryGetValue(id, out a)) Run(a, id);
@@ -624,6 +719,8 @@ namespace Tepi
                         ExitKeys(true);
                         return true;
                     default:
+                        // Typing by accident: back to the app, the key with it
+                        if (KeyHint.Typing(key) || (key & Keys.KeyCode) == Keys.Space) { ExitKeys(true); KeyHint.Retype(key); }
                         return true;
                 }
                 if (ids.Count > 0) keySel = ids[at];
@@ -678,20 +775,38 @@ namespace Tepi
                 m.Show(new Point(at.X, at.Top - (int)(6 * scale)), ToolStripDropDownDirection.AboveRight);
             }
 
+            // Win+X: Windows' list and access keys, Tepi's look
             ContextMenuStrip QuickItems()
             {
                 var m = new ContextMenuStrip();
-                m.Items.Add(Lang.T("Task Manager"), null, delegate { Open("taskmgr.exe"); });
-                m.Items.Add(Lang.T("Pengaturan Windows"), null, delegate { Open("ms-settings:"); });
-                m.Items.Add(Lang.T("File Explorer"), null, delegate { Open("explorer.exe"); });
-                m.Items.Add(Lang.T("Terminal"), null, delegate { Open(File.Exists(Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe")) ? "wt.exe" : "powershell.exe"); });
-                m.Items.Add(Lang.T("Pengelola Perangkat"), null, delegate { Open("devmgmt.msc"); });
-                m.Items.Add(new ToolStripSeparator());
-                m.Items.Add(Lang.T("Kunci"), null, delegate { SessionPower.Lock(); });
-                m.Items.Add(Lang.T("Tidur"), null, delegate { SessionPower.Sleep(); });
-                m.Items.Add(Lang.T("Keluar"), null, delegate { SessionPower.SignOut(); });
-                m.Items.Add(Lang.T("Mulai ulang"), null, delegate { SessionPower.Restart(); });
-                m.Items.Add(Lang.T("Matikan"), null, delegate { SessionPower.ShutDown(); });
+                Action<string, Action> add = (text, act) => m.Items.Add(Lang.T(text), null, delegate { act(); });
+                Action sep = () => m.Items.Add(new ToolStripSeparator());
+                string term = File.Exists(Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe")) ? "wt.exe" : "powershell.exe";
+                add("&Aplikasi terinstal", delegate { Open("ms-settings:appsfeatures"); });
+                if (isle.hasBattery) add("Pusat Mo&bilitas", delegate { Open("mblctr.exe"); });
+                add("&Opsi Daya", delegate { Open("ms-settings:powersleep"); });
+                add("Event &Viewer", delegate { Open("eventvwr.msc"); });
+                add("S&istem", delegate { Open("ms-settings:about"); });
+                add("Pengelola Perangkat (&M)", delegate { Open("devmgmt.msc"); });
+                add("Koneksi Jaringan (&W)", delegate { Open("ms-settings:network"); });
+                add("Manajemen Dis&k", delegate { Open("diskmgmt.msc"); });
+                add("Manajemen Komputer (&G)", delegate { Open("compmgmt.msc"); });
+                sep();
+                add("Term&inal", delegate { Open(term); });
+                add("Terminal (&Admin)", delegate { ShellApp.Launch(term, true); });
+                sep();
+                add("&Task Manager", delegate { Open("taskmgr.exe"); });
+                add("Pe&ngaturan", delegate { Open("ms-settings:"); });
+                add("File &Explorer", delegate { Open("explorer.exe"); });
+                add("&Cari", delegate { ToggleSheet("start"); });
+                add("Jalanka&n", delegate { ShellVerb("FileRun"); });
+                sep();
+                var power = new ToolStripMenuItem(Lang.T("Matikan atau kel&uar"));
+                power.DropDownItems.Add(Lang.T("&Kunci"), null, delegate { SessionPower.Lock(); });
+                power.DropDownItems.Add(Lang.T("Ke&luar"), null, delegate { SessionPower.SignOut(); });
+                SessionPower.AddPower(power.DropDownItems, null);
+                m.Items.Add(power);
+                add("&Desktop", ShowDesktop);
                 return m;
             }
 
@@ -957,7 +1072,7 @@ namespace Tepi
                 {
                     var args = new System.Text.StringBuilder();
                     foreach (var f in files) args.Append('"').Append(f).Append("\" ");
-                    try { Process.Start(new ProcessStartInfo(app.Exe, args.ToString().Trim()) { UseShellExecute = true }); }
+                    try { ShellApp.Open(app.Exe, args.ToString().Trim()); }
                     catch (Exception ex) { Log.Write("dock drop: " + ex.Message); }
                     if (BounceOnce(app)) Animate();
                     return;

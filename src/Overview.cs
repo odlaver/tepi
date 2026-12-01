@@ -448,6 +448,17 @@ namespace Tepi
             }
         }
 
+        // Exam days left, caption row's right end
+        void DrawExamCount(RectangleF r)
+        {
+            var c = NextExam();
+            if (c == null) return;
+            string text = c.Short + " · " + DaysLeft(c.Days, true);
+            var f = Ink.Semi(11.5f);
+            float w = Math.Min(p.Measure(text, f), r.Width * 0.5f);
+            p.Text(text, f, c.Days <= 1 ? p.T.Accent : p.T.Sub, r.Right - 16 - w, r.Y + 22, w, StringAlignment.Far);
+        }
+
         // Small caption at the card's top
         void CardCaption(RectangleF r, char glyph, string caption)
         {
@@ -495,10 +506,12 @@ namespace Tepi
                 bool soon = !running && (next.Start - now).TotalMinutes <= 60;
                 p.Text(big, Ink.Display(20f), soon ? p.T.Accent : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
                 p.Text(next.Title + (next.Room.Length > 0 ? " · " + next.Room : ""), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
+                if (!next.Exam) DrawExamCount(r);
                 return;
             }
             CardBase(r, "homeTask", HomeCard.Class, delegate { ShowTasks(); });
             CardCaption(r, '', task.Kind == "ujian" ? Lang.T("Ujian terdekat") : Lang.T("Tenggat terdekat"));
+            if (task.Kind != "ujian") DrawExamCount(r);
             bool urgent = (task.DeadlineUtc - DateTime.UtcNow).TotalHours < 24;
             p.Text(Relative(task, DateTime.UtcNow), Ink.Display(20f), urgent ? p.T.Accent : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
             p.Text(task.Title, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);

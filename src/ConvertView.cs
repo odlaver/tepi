@@ -335,7 +335,7 @@ namespace Tepi
 
         void OpenPath(string path)
         {
-            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+            try { ShellApp.Open(path); }
             catch (Exception ex) { Log.Write("convert open: " + ex.Message); ShowFail(IcoAlert, Lang.T("Berkas tidak bisa dibuka"), Path.GetFileName(path), true); }
         }
 

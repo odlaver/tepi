@@ -32,6 +32,8 @@ namespace Tepi
             Def(SuruhHotkey, "key.suruh", "Suruh Tepi", "", false),
             Def(FixHotkey, "key.fix", "Perbaiki teks terpilih", "", false),
             Def(TranslateHotkey, "key.translate", "Terjemahkan teks terpilih", "", false),
+            Def(SpotHotkey, "key.search", "Kapsul cari", "Win+Alt+Space", false),
+            Def(AskHotkey, "key.ask", "Tunjuk lalu tanya", "", false),
             Def(PrompterHotkey, "key.prompter.pause", "Jeda dan lanjut", "Ctrl+Alt+Space", true),
             Def(PrompterRestart, "key.prompter.restart", "Ulang dari awal", "Ctrl+Alt+R", true),
             Def(PrompterBack, "key.prompter.back", "Mundur 5 detik", "Ctrl+Alt+Left", true),

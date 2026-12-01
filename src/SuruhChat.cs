@@ -213,6 +213,7 @@ namespace Tepi
             if (chat == null || chat.Count == 0 || suruhBusy) return;
             chatCleared = chat;
             chat = new List<ChatMsg>();
+            pointed = null;
             SaveChat();
             ChatChanged(null);
         }

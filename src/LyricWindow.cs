@@ -384,12 +384,14 @@ namespace Tepi
 
             Font RestFont { get { return Ink.Text(14.5f * TextK * scale); } }
             Font BigFont { get { return Ink.Display(18f * TextK * scale); } }
+            Font RomanFont { get { return Ink.Text(12f * TextK * scale); } }
 
             // Slot per line: tall enough for its larger, wrapped self
             void Relayout()
             {
                 var l = Current;
-                string want = l == null || g == null ? null : key + "|" + cw + "|" + TextK + "|" + scale + "|" + Ink.Light;
+                bool latin = isle.LatinOn;
+                string want = l == null || g == null ? null : key + "|" + cw + "|" + TextK + "|" + scale + "|" + Ink.Light + "|" + latin;
                 if (want == layoutFor) return;
                 layoutFor = want;
                 DropArt();
@@ -410,6 +412,12 @@ namespace Tepi
                     if (t.Length == 0) continue;
                     restH[i] = (float)Math.Ceiling(g.MeasureString(t, RestFont, new SizeF(widthPx, 4000), wrapFmt).Height) / scale;
                     bigH[i] = synced ? (float)Math.Ceiling(g.MeasureString(t, BigFont, new SizeF(widthPx, 4000), wrapFmt).Height) / scale : restH[i];
+                    // Latin reading below, one size for every look
+                    string r = latin ? l.Lines[i].Roman : null;
+                    if (r == null) continue;
+                    float rh = (float)Math.Ceiling(g.MeasureString(r, RomanFont, new SizeF(widthPx, 4000), wrapFmt).Height) / scale;
+                    restH[i] += rh;
+                    bigH[i] += rh;
                 }
                 g.Restore(st);
             }
@@ -435,6 +443,13 @@ namespace Tepi
                         using (var sh = new SolidBrush(Color.FromArgb(Ink.Light ? 120 : 170, Ink.Light ? 255 : 0, Ink.Light ? 255 : 0, Ink.Light ? 255 : 0)))
                             bg.DrawString(l.Lines[i].Text, font, sh, new RectangleF(0, 1.2f * scale, w, h), wrapFmt);
                     bg.DrawString(l.Lines[i].Text, font, br, new RectangleF(0, 0, w, h), wrapFmt);
+                    string r = isle.LatinOn ? l.Lines[i].Roman : null;
+                    if (r != null)
+                    {
+                        float top = bg.MeasureString(l.Lines[i].Text, font, new SizeF(w, 4000), wrapFmt).Height;
+                        using (var rb = new SolidBrush(look == Past ? p.T.Hint : p.T.Sub))
+                            bg.DrawString(r, RomanFont, rb, new RectangleF(0, top, w, h - top), wrapFmt);
+                    }
                 }
                 lineArt[k] = d;
                 return d;
@@ -913,6 +928,7 @@ namespace Tepi
                     if (now != 0) m.Items.Add(Lang.T("Kembalikan waktu asli"), null, delegate { isle.NudgeLyrics(0); });
                     m.Items.Add(new ToolStripSeparator());
                 }
+                m.Items.Add(VersionMenu());
                 var bg2 = new ToolStripMenuItem(Lang.T("Latar"));
                 foreach (var opt in new[] { new[] { "album", "Sampul album" }, new[] { "kaca", "Kaca" }, new[] { "tembus", "Tembus" } })
                 {
@@ -921,6 +937,7 @@ namespace Tepi
                 }
                 m.Items.Add(bg2);
                 m.Items.Add(new ToolStripMenuItem(Lang.T("Selalu di atas"), null, delegate { SetTop(!OnTop); }) { Checked = OnTop });
+                m.Items.Add(new ToolStripMenuItem(Lang.T("Huruf latin"), null, delegate { isle.SetFlag("lyrics.latin", !isle.LatinOn); }) { Checked = isle.LatinOn });
                 var bigger = m.Items.Add(Lang.T("Huruf lebih besar"), null, delegate { SetText(10); });
                 bigger.Enabled = TextK < 1.6f;
                 var smaller = m.Items.Add(Lang.T("Huruf lebih kecil"), null, delegate { SetText(-10); });
@@ -930,6 +947,41 @@ namespace Tepi
                 isle.StyleMenu(m);
                 m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };
                 m.Show(Cursor.Position);
+            }
+
+            // Other versions from LRCLIB, or the user's own search
+            ToolStripMenuItem VersionMenu()
+            {
+                var root = new ToolStripMenuItem(Lang.T("Versi lirik"));
+                var box = new ToolStripTextBox { AutoSize = false, Width = 260, Text = isle.LyricQuery() };
+                root.DropDownItems.Add(box);
+                root.DropDownItems.Add(new ToolStripSeparator());
+                bool asked = false;
+                Action<string> search = q =>
+                {
+                    if (q.Trim().Length == 0) return;
+                    asked = true;
+                    while (root.DropDownItems.Count > 2) root.DropDownItems.RemoveAt(2);
+                    root.DropDownItems.Add(new ToolStripMenuItem(Lang.T("Mencari…")) { Enabled = false });
+                    isle.LyricVersions(q, list =>
+                    {
+                        if (root.IsDisposed || root.DropDown.IsDisposed) return;
+                        while (root.DropDownItems.Count > 2) root.DropDownItems.RemoveAt(2);
+                        if (list == null) { root.DropDownItems.Add(new ToolStripMenuItem(Lang.T("Lirik gagal dimuat")) { Enabled = false }); return; }
+                        if (list.Count == 0) { root.DropDownItems.Add(new ToolStripMenuItem(Lang.F("Tidak ada hasil untuk \"{0}\"", q.Trim())) { Enabled = false }); return; }
+                        foreach (var v in list)
+                        {
+                            var pick = v;
+                            string name = (v.Artist.Length > 0 ? v.Artist + " – " : "") + v.Title;
+                            if (name.Length > 56) name = name.Substring(0, 55) + "…";
+                            string len = v.Seconds > 0 ? " · " + v.Seconds / 60 + ":" + (v.Seconds % 60).ToString("00") : "";
+                            root.DropDownItems.Add(name + len + (v.Synced == null ? Lang.T(" · tanpa waktu") : ""), null, delegate { isle.UseLyricVersion(pick); });
+                        }
+                    });
+                };
+                root.DropDownOpened += delegate { if (!asked) search(box.Text); };
+                box.KeyDown += (s, e) => { if (e.KeyCode != Keys.Enter) return; e.SuppressKeyPress = true; search(box.Text); };
+                return root;
             }
 
             void SetTop(bool on)
