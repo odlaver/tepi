@@ -19,21 +19,23 @@
     "note.platform": "Tepi is available for Windows 10 and 11, and Android 8 or later.",
     "cta.android": "Download for Android",
     "hero.source": "Source code",
-    "hero.update": "New in 2.6.3: the top bar look, a lyric window, and Downloads and Recycle Bin in the Dock.",
+    "hero.update": "New in 2.6.4: a search capsule, point and ask with a QR reader, and fuller Windows shortcuts.",
     "news.open": "See what's new",
     "news.title": "What's new in Tepi",
     "news.count.a": "Downloaded",
     "news.count.b": "times, across every Windows release",
-    "news.1": "Top bar look",
-    "news.1.d": "A bar along the top edge with app menus, status, and the clock, with the island as its notch. Windows stop below the bar, or the bar hides until the pointer touches the top edge. Pick it in Settings › Dock; Normal brings your old setup back.",
-    "news.2": "Lyric window",
-    "news.2.d": "Lyrics move to their own window that you can drag and resize, over the album cover, glass, or nothing at all. Right-click a line to sync its timing.",
-    "news.3": "Volume, Shelf, Downloads, and Recycle Bin in the Dock",
-    "news.3.d": "Scroll over an app icon to set its volume. Drop files on the Shelf or the Recycle Bin, and click Downloads for the ten newest files.",
-    "news.4": "Disk and internet speed",
-    "news.4.d": "New widgets in the Dock and the top bar: free space on each disk, and download and upload speed.",
-    "news.5": "Suruh Tepi controls Tepi",
-    "news.5.d": "Say \"Tepi, buka pengaturan dock\", \"buka jendela lirik\", \"Tepi, pakai bar atas\", or \"Tepi, buka rak\". Works offline.",
+    "news.1": "Search capsule",
+    "news.1.d": "Press Win+Alt+Space for a search capsule in the middle of the screen: apps, files, Settings pages, and the web. Needs the Dock.",
+    "news.2": "Fuller Windows shortcuts",
+    "news.2.d": "Win+X has the full Windows menu, Win+A has 15 tiles including airplane mode, night light, and hotspot, Win+N has focus sessions, and Start can switch users. Right-click a Dock icon for the app's recent files and tasks.",
+    "news.3": "Point and ask",
+    "news.3.d": "Box an area of the screen and Ask Tepi explains it right away. A QR code with a link opens in the browser.",
+    "news.4": "Pick your lyrics, read them in Latin letters",
+    "news.4.d": "Wrong lyrics can be swapped for another version from the lyrics window's right-click menu, and Korean and Japanese lyrics can show in Latin letters.",
+    "news.5": "Exam countdown",
+    "news.5.d": "\"Midterm · 5 days\" next to the island and on the Classes card, from exam tasks and schedules in the next 60 days.",
+    "news.6": "Easier Settings",
+    "news.6.d": "A short tour the first time Settings opens, any Dock icon size you like, and a marker while the Dock or island is under keyboard control.",
     "news.android": "Tepi Android 2.6.0",
     "news.a1": "Fits sideways and on tablets",
     "news.a1.d": "The island floats exactly at the top centre instead of missing the camera.",
@@ -46,7 +48,7 @@
     "news.a5": "Lite and Full",
     "news.a5.d": "Lite is under 1 MB for Android 8 or later on any processor. Full adds on-device translation. Also new: Ask Tepi, a power saving mode, and update checks.",
     "news.all.android": "Android release notes",
-    "news.dl": "Download Tepi 2.6.3",
+    "news.dl": "Download Tepi 2.6.4",
     "news.close": "Close",
     "news.all": "Full release notes on GitHub",
     "dock.title": "The bottom edge, too.",
@@ -295,7 +297,7 @@
     "dl.req": "Requirements",
     "dl.req.d": "Windows 10 version 2004 or later, or Windows 11, 64-bit. .NET Framework 4.8 ships with Windows.",
     "dl.ss.d": "The exe is not signed yet, so Windows SmartScreen may show a warning. Choose More info, then Run anyway.",
-    "dl.again": "Already have Tepi? Right-click the Tepi icon, then Update to Tepi 2.6.3. After that, Settings › About › Check for updates is enough.",
+    "dl.again": "Already have Tepi? Right-click the Tepi icon, then Update to Tepi 2.6.4. After that, Settings › About › Check for updates is enough.",
     "dl.copy": "Copy",
     "dl.copied": "Copied",
     "dl.releases": "All releases",
@@ -897,7 +899,7 @@
   if (location.hash === "#kopi") setTimeout(openCoffee, 0);
 
   // What's new: once per version, then from the kicker
-  var NEWS_V = "2.6.3+a2.6.0";
+  var NEWS_V = "2.6.4+a2.6.0";
   var news = $("#news");
   var fresh = new TI.Island($("#isle-n"));
   fresh.eyes.base = "happy";
