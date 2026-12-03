@@ -151,17 +151,6 @@ namespace Tepi
             return new ChatAct { Glyph = Ink.IcoOpen, Text = Lang.F("Membuka {0}", name) };
         }
 
-        // No match: let the AI answer
-        ChatMsg TryOpen(string raw)
-        {
-            var m = OpenAsk.Match(Spoken(raw));
-            string target, name;
-            if (!m.Success || !ResolveApp(m.Groups["app"].Value, out target, out name)) return null;
-            var msg = new ChatMsg();
-            msg.Acts.Add(OpenApp(m.Groups["app"].Value));
-            return msg;
-        }
-
         // Names the English recognizer can say
         internal static List<KeyValuePair<string, string>> SpeakableApps()
         {

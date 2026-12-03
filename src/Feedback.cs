@@ -17,7 +17,7 @@ namespace Tepi
 
         public static bool Ready { get { return FormUrl.Length > 0 && EntryText.Length > 0; } }
 
-        static string Windows()
+        public static string Windows()
         {
             try
             {

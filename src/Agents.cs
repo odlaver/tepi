@@ -79,6 +79,8 @@ namespace Tepi
     {
         public event Action<HookEvent> Received;
         public event Action<Approval> Expired;
+        // /activity, /item, /mcp, answered on the hub thread
+        public Func<string, Dictionary<string, object>, Socket, string> Scripts;
 
         readonly int port;
         readonly string token;
@@ -192,9 +194,10 @@ namespace Tepi
                     }
                     string got, path = parts.Length >= 2 ? parts[1] : "";
                     // "/hook": Claude; "/hook/<agent>": relay
-                    string agent = path == "/hook" ? "claude" : path == "/notify" ? "plugin" : path == "/usage" ? "usage" : path.StartsWith("/hook/") ? Uri.UnescapeDataString(path.Substring(6)).ToLowerInvariant() : null;
+                    string agent = path == "/hook" ? "claude" : path == "/notify" ? "plugin" : path == "/usage" ? "usage" : path == "/activity" || path == "/item" || path == "/mcp" ? "script" :
+                                   path.StartsWith("/hook/") ? Uri.UnescapeDataString(path.Substring(6)).ToLowerInvariant() : null;
                     // Scripts only through /notify, usage through /usage
-                    if ((agent == "plugin" && path != "/notify") || (agent == "usage" && path != "/usage")) agent = null;
+                    if ((agent == "plugin" && path != "/notify") || (agent == "usage" && path != "/usage") || (agent == "script" && path != "/activity" && path != "/item" && path != "/mcp")) agent = null;
                     // Token before body; reject browser Origin
                     if (parts[0] != "POST" || agent == null || agent.Length == 0 || agent.Length > 32 || headers.ContainsKey("Origin") ||
                         !headers.TryGetValue("X-Tepi-Token", out got) || !SameToken(got, token))
@@ -203,11 +206,18 @@ namespace Tepi
                         return;
                     }
                     byte[] body;
-                    if (!ReadBody(stream, head, early, started, agent == "usage" ? 16 * 1024 : 8 * 1024 * 1024, out body)) { Reply(stream, 400, ""); return; }
+                    if (!ReadBody(stream, head, early, started, agent == "usage" || agent == "script" ? 16 * 1024 : 8 * 1024 * 1024, out body)) { Reply(stream, 400, ""); return; }
                     Dictionary<string, object> data;
                     try { data = Json.Parse(Encoding.UTF8.GetString(body)) as Dictionary<string, object>; }
                     catch (ArgumentException) { data = null; }
                     if (data == null) { Reply(stream, 400, ""); return; }
+                    // Activities and items answer here; --wait holds the line
+                    if (agent == "script")
+                    {
+                        var scripts = Scripts;
+                        Reply(stream, 200, scripts == null ? "{\"ok\":false,\"error\":\"off\"}" : scripts(path, data, client.Client));
+                        return;
+                    }
                     var ev = new HookEvent { Agent = agent, Name = Json.Str(data, "hook_event_name"), SessionId = Json.Str(data, "session_id"), Data = data };
                     // Remember where the agent runs, for click-to-focus
                     if (agent != "usage")

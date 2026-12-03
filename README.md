@@ -1,3 +1,5 @@
+[English](README.en.md)
+
 <p align="center">
   <img src="https://odlaver.github.io/tepi/assets/img/readme-banner.jpg" alt="Tepi, dynamic island untuk Windows dan Android">
 </p>
@@ -14,21 +16,26 @@
 
 # Tepi
 
-Tepi duduk tenang di tepi atas layar, lalu membesar saat ada yang terjadi: lagu dan liriknya, agent coding yang minta izin, tugas yang mendekati tenggat, pesan masuk, timer, sampai waktu sholat. Tampilannya Liquid Glass dengan gerak pegas. Exe-nya 2.049 KB, native C# tanpa browser engine, dalam bahasa Indonesia dan Inggris.
+Tepi duduk tenang di tepi atas layar, lalu membesar saat ada yang terjadi: lagu dan liriknya, agent coding yang minta izin, tugas yang mendekati tenggat, pesan masuk, timer, sampai waktu sholat. Tampilannya Liquid Glass dengan gerak pegas. Exe-nya sekitar 2,5 MB, native C# tanpa browser engine, dalam bahasa Indonesia dan Inggris, dengan bahasa lain lewat [berkas terjemahan](docs/terjemahan.md).
 
-Sekarang juga ada [Tepi Android](https://github.com/odlaver/tepi-android): island di sekitar kamera depan HP, yang nyambung ke laptop cukup dengan memindai QR.
+Sekarang juga ada [Tepi Android](https://github.com/odlaver/tepi-android): island di sekitar kamera depan HP, yang tersambung ke laptop dengan memindai QR.
 
-## Baru di 2.6.4
+## Baru di 2.6.5
 
-- **Kapsul cari**: tekan **Win+Alt+Space** untuk kapsul cari di tengah layar: aplikasi, berkas, halaman Pengaturan, dan web. Butuh Dock.
-- **Pintasan Windows lebih lengkap**: Win+X berisi menu lengkap Windows, Win+A punya 15 tile termasuk mode pesawat, lampu malam, dan hotspot, Win+N punya sesi fokus, dan Start punya ganti pengguna. Win+angka mengikuti urutan Dock, dan klik kanan ikon Dock menampilkan berkas terakhir dan tugas aplikasinya. Win+W kembali membuka Widgets Windows.
-- **Tunjuk lalu tanya**: kotaki area di layar, dan Suruh Tepi langsung menjelaskan isinya. QR berisi tautan langsung terbuka di browser, juga lewat **Salin teks dari layar**. Ada di menu tray; pintasannya di Pengaturan › Pintasan.
-- **Lirik pilihan dan huruf latin**: lirik yang salah bisa diganti versi lain lewat klik kanan jendela lirik, dan lirik Korea serta Jepang bisa tampil dalam huruf latin.
-- **Hitung mundur ujian**: "UTS · 5 hari" di samping island dan di kartu Kuliah, dari tugas dan jadwal ujian 60 hari ke depan.
-- **Pengaturan lebih mudah**: tur singkat saat Pengaturan pertama dibuka, ukuran ikon Dock bebas, dan penanda saat Dock atau island sedang dikendalikan keyboard.
-- **Perbaikan**: dikte tidak lagi menutup Tepi saat clipboard berisi salinan dari Word.
+- **Liquid glass yang bening**: kaca bening dengan garis kilau tipis di tepinya. Island, Dock, kartu, jendela lirik, bar atas, dan menu klik kanan memakainya. Ada pilihan **Tingkat bening** (Pekat, Seimbang, Bening), Kilau ikut kursor, Bentuk cair, dan Ikuti Windows, serta lima latar untuk jendela lirik.
+- **Clipboard lengkap**: gambar dan berkas ikut tercatat, bisa dicari dan disematkan, dan angka 1 sampai 9 langsung menempel. Kata sandi dan token tidak disimpan. **Simpan riwayat** dan **Tempel teks polos** ada sebagai pilihan.
+- **Tangkapan layar**: **Rekam layar** ke MP4 atau GIF lewat ffmpeg yang terpasang, **Screenshot tertunda**, dan **Sematkan screenshot**. Nyalakan di Pengaturan › Rak dan berkas.
+- **Terima berkas lewat QR**: HP di Wi-Fi yang sama memindai QR di island dan mengirim berkas lewat browser, tanpa aplikasi. Port hanya terbuka selama QR tampil.
+- **Jendela dan desktop**: **Tata jendela** (separuh, sepertiga, seperempat) dari menu bar atas atau pintasan, **Akhiri tugas** di Dock, dan penanda desktop virtual di bar atas.
+- **Dock lebih lengkap**: folder di Dock sebagai daftar atau kisi, atur ikon tray, grup ikon, ikon pilihan sendiri, Dock di kiri atau kanan, dan ikut posisi taskbar Windows. **Sudut aktif** menjalankan aksi saat kursor didorong ke pojok layar.
+- **Kapsul cari dan profil**: kapsul mencari aplikasi, berkas, dan halaman Pengaturan. Setelah **Hasil tambahan di kapsul cari** dinyalakan di Pengaturan › Dock › Perilaku, ia juga memahami hitungan, konversi, dan perintah offline, serta mencari jendela terbuka, baris Pengaturan, jalur seperti Win+R, dan clipboard. Empat **profil** siap pakai di Pengaturan › Dasar › Profil.
+- **Agent dan skrip**: Cursor dan Factory Droid (pantau saja), agent di WSL dan lewat SSH, riwayat agent 7 hari, **server MCP**, serta `--activity` dan `--item` untuk aktivitas dan butir dari skrip. Lihat [Protokol](docs/protokol.md).
+- **Pengaturan lebih ringkas**: tiap halaman dimulai dari sakelar utama fiturnya, pilihan yang jarang dipakai pindah ke halaman di dalamnya, dan Dock terbagi per bagian. **Tur Pengaturan** 12 langkah mengenalkan pintasan utama.
+- **Yang kecil**: mode gelap Windows otomatis, lirik dan menu aplikasi di bar atas, terjemahan lirik, jatuhkan berkas .lrc ke jendela lirik, mata ikut irama, layar santai, sudut layar membulat, hemat daya saat pakai baterai, bahasa lain lewat berkas terjemahan, serta halaman **Beban** dan **Cek kesehatan** di Pengaturan › Tentang.
 
-Tetap ringan: dijalankan berdampingan dengan 2.6.3.1, bebannya sama, dan island diam memakai 0,7% CPU satu core. Fitur baru hanya bekerja saat dipakai. Angkanya di [Performa](docs/performa.md#264).
+Fitur yang berjalan terus di latar mati sampai dinyalakan di Pengaturan.
+
+Sejak 2.6.4: **kapsul cari** (Win+Alt+Space), **tunjuk lalu tanya**, **lirik pilihan dan huruf latin**, **hitung mundur ujian**, dan pintasan Windows yang lebih lengkap.
 
 Sejak 2.6.3: **tampilan bar atas** dengan island sebagai notch, **jendela lirik**, serta Unduhan dan Recycle Bin di Dock.
 
@@ -44,18 +51,18 @@ Catatan lengkapnya ada di [halaman rilis](https://github.com/odlaver/tepi/releas
 
 | | |
 |---|---|
-| **Musik dan lirik** | Spotify, YouTube, Apple Music, dan pemutar lain. Lirik tersinkron menyapu kata demi kata, atau tampil di jendela lirik sendiri; visualizer membaca suara yang benar-benar diputar. |
-| **Agent coding** | Claude Code, Codex, Antigravity, dan Copilot CLI, tiap sesi bertanda agentnya. Status sesi, rencana kerja, kuota tiap agent, dan izin yang bisa dijawab dari island. [Selengkapnya](docs/agen.md) |
+| **Musik dan lirik** | Spotify, YouTube, Apple Music, dan pemutar lain. Lirik tersinkron menyapu kata demi kata, atau tampil di jendela lirik sendiri dengan terjemahan di bawah barisnya; visualizer membaca suara yang benar-benar diputar. |
+| **Agent coding** | Claude Code, Codex, Antigravity, Copilot CLI, Cursor, dan Factory Droid, juga yang berjalan di WSL atau lewat SSH; tiap sesi bertanda agentnya. Status sesi, rencana kerja, kuota tiap agent, riwayat 7 hari, dan izin Claude Code dan Codex yang bisa dijawab dari island. Agent lain yang mendukung MCP bisa memakai island lewat `Tepi.exe --mcp`. [Selengkapnya](docs/agen.md) |
 | **Kuliah** | Tugas dan jadwal dari [Kulia](https://kulia.live), Notion, Todoist, dan kalender iCal. [Selengkapnya](docs/integrasi.md) |
 | **Pesan** | WhatsApp, Telegram, Discord, Teams, Slack, dan email dari pusat notifikasi Windows. Satu pesan, satu banner: tidak dobel dengan banner Windows atau HP. |
 | **Dikte dan rapat** | Tahan Ctrl kanan, bicara, lepas: teksnya ditempel di aplikasi mana pun, dalam bahasa Indonesia yang bercampur istilah Inggris. Kamus istilah dan snippet; suaranya diubah jadi teks oleh Groq, OpenAI, server kustom, atau offline di laptop ini. Rekam panggilan tanpa bot jadi transkrip Kamu dan Lawan bicara, plus ringkasan dan to-do. Suruh Tepi memasang pengingat, timer, dan catatan dari kalimat biasa, dan meneruskan perintah lain ke layanan teks pilihanmu (Groq, OpenAI, Claude, Gemini, Ollama, dan lainnya). [Selengkapnya](docs/fitur.md) |
-| **HP** | Kode OTP, notifikasi, baterai, dan kirim berkas dua arah dengan Tepi Android. [Selengkapnya](docs/hp.md) |
-| **Rak dan Ubah format** | Seret berkas ke island untuk disimpan sementara, atau ubah ke JPG, PDF, MP3, DOCX, dan lainnya. Rapikan Downloads dengan Urungkan. |
+| **HP** | Kode OTP, notifikasi, baterai, dan kirim berkas dua arah dengan Tepi Android. HP mana pun juga bisa mengirim berkas lewat QR tanpa aplikasi. [Selengkapnya](docs/hp.md) |
+| **Rak, clipboard, dan Ubah format** | Seret berkas ke island untuk disimpan sementara, atau ubah ke JPG, PDF, MP3, DOCX, dan lainnya. Riwayat clipboard berisi teks, gambar, dan berkas, bisa dicari dan disematkan. Rapikan Downloads dengan Urungkan. |
 | **Kontrol** | Volume per aplikasi, kecerahan, Wi-Fi, Bluetooth, mikrofon, mode gelap, laptop tetap terjaga, dan timer. |
 | **Pengingat** | Sholat (dihitung di laptop, tanpa internet), cuaca dan hujan, minum, istirahat mata, peregangan. |
 | **Mini** | Sliver kecil yang tembus klik, dengan dua mata yang berkedip dan berekspresi. |
-| **Dock dan bar atas** | Dock kaca di tepi bawah yang bisa menggantikan taskbar, dan tampilan bar atas dengan menu, status, dan jam, dengan island sebagai notch. Keduanya pilihan, tidak menyala sendiri saat dipasang. |
-| **Lainnya** | [Teleprompter](docs/teleprompter.md), cermin kamera, catatan kilat, preview screenshot, mode rapat, flashdisk, [skrip](docs/skrip.md), dan navigasi keyboard penuh. |
+| **Dock dan bar atas** | Dock kaca di tepi bawah yang bisa menggantikan taskbar, dan tampilan bar atas dengan menu, status, dan jam, dengan island sebagai notch. Folder, grup ikon, tata jendela, dan sudut aktif ikut tersedia. Semuanya pilihan, tidak menyala sendiri saat dipasang. |
+| **Lainnya** | [Teleprompter](docs/teleprompter.md), cermin kamera, catatan kilat, preview dan rekam layar, mode rapat, flashdisk, [skrip](docs/skrip.md), dan navigasi keyboard penuh. |
 
 Daftar fitur lengkap dan cara pakainya ada di [Fitur dan cara pakai](docs/fitur.md).
 
@@ -76,11 +83,14 @@ Untuk HP: pasang APK dari [tepi-android](https://github.com/odlaver/tepi-android
 | [Fitur dan cara pakai](docs/fitur.md) | Semua fitur, gestur, menu, dan navigasi keyboard |
 | [Pengaturan](docs/pengaturan.md) | Isi tiap halaman Pengaturan dan semua kunci `settings.ini` |
 | [Tepi Android dan HP](docs/hp.md) | Apa saja yang lewat sambungan HP, dan cara memasangkan |
-| [Agent coding](docs/agen.md) | Menghubungkan agent, menjawab izin, chat ke sesi, kuota tiap agent |
+| [Agent coding](docs/agen.md) | Menghubungkan agent, WSL dan SSH, menjawab izin, chat ke sesi, kuota tiap agent, server MCP |
 | [Integrasi](docs/integrasi.md) | Kulia, Notion, Todoist, kalender iCal, dan notifikasi pesan |
 | [Paket tema](docs/paket-tema.md) | Warna, lambang, maskot, sapaan, dan suara buatan sendiri |
 | [Teleprompter](docs/teleprompter.md) | Naskah di tepi atas layar, dekat kamera |
-| [Skrip](docs/skrip.md) | `Tepi.exe --notify` dan `--run` dari terminal |
+| [Skrip](docs/skrip.md) | `Tepi.exe --notify`, `--run`, `--activity`, `--item`, dan `--mcp` dari terminal |
+| [Protokol](docs/protokol.md) | Kontrak `Tepi.exe` dan alamat lokal untuk skrip dan plugin |
+| [Contoh skrip](docs/contoh-skrip.md) | Build, GitHub Actions, ffmpeg, dan yt-dlp di island |
+| [Terjemahan](docs/terjemahan.md) | Membuat berkas bahasa sendiri untuk Tepi |
 | [Performa](docs/performa.md) | Hasil ukur CPU dan memori |
 | [Privasi dan keamanan](docs/privasi-keamanan.md) | Layanan luar yang dihubungi, model keamanan, tanda tangan kode |
 

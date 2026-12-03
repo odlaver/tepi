@@ -1119,8 +1119,21 @@ namespace Tepi
             StrokeRound(body, 4f, Ink.A(c, 0.55f), 1.4f);
             FillRound(new RectangleF(body.Right + 1.6f, cy - 2.6f, 2.2f, 5.2f), 1f, Ink.A(c, 0.55f));
             float w = Math.Max(2f, (body.Width - 5) * Ease.Clamp01(level));
-            FillRound(new RectangleF(body.X + 2.5f, body.Y + 2.5f, w, body.Height - 5), 2f, c);
-            if (charging) Icon(Ink.IcoBolt, 10f, T.Bg, body.X + body.Width / 2, cy);
+            FillRound(new RectangleF(body.X + 2.5f, body.Y + 2.5f, w, body.Height - 5), 2f, charging ? T.Positive : c);
+            if (!charging) return;
+            // Dark rim reads on fill and on glass
+            float bx = body.X + body.Width / 2;
+            Bolt(bx, cy, 1.4f, Ink.A(Color.FromArgb(12, 12, 14), 0.82f));
+            Bolt(bx, cy, 1f, Color.White);
+        }
+
+        static readonly float[] BoltShape = { 1.1f, -4.6f, -2.9f, 0.8f, -0.4f, 0.8f, -1.1f, 4.6f, 2.9f, -0.8f, 0.4f, -0.8f };
+
+        void Bolt(float cx, float cy, float k, Color c)
+        {
+            var pts = new PointF[6];
+            for (int i = 0; i < 6; i++) pts[i] = new PointF(cx + BoltShape[i * 2] * k, cy + BoltShape[i * 2 + 1] * k);
+            G.FillPolygon(B(c), pts);
         }
     }
 

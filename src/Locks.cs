@@ -14,12 +14,12 @@ namespace Tepi
         [DllImport("user32.dll")] static extern int GetKeyboardLayoutList(int n, IntPtr[] list);
         [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, IntPtr pid);
 
-        System.Windows.Forms.Timer locksTimer;
+        SlackTimer locksTimer;
         bool capsOn, numOn, scrollOn, locksRead, capsPref = true;
 
         void StartLocks()
         {
-            locksTimer = new System.Windows.Forms.Timer { Interval = 120 };
+            locksTimer = new SlackTimer { Interval = 120, Slack = 40 };
             locksTimer.Tick += delegate { ReadLocks(); };
             locksTimer.Start();
         }

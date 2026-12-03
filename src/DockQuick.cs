@@ -19,6 +19,14 @@ namespace Tepi
             List<Wifi.Net> nets = new List<Wifi.Net>();
             Wifi.Net asking;
             string password = "", status;
+            // Join in flight: which network, how it went
+            const int Busy = 1, Linked = 2, Failed = 3, Dropping = 4;
+            string joinSsid;
+            int joinState;
+            DateTime joinUtc;
+            // Tile switches Windows applies late
+            readonly Dictionary<string, bool> wantOn = new Dictionary<string, bool>();
+            readonly Dictionary<string, DateTime> wantUtc = new Dictionary<string, DateTime>();
             int first;
             // Keyboard focus; ring shows after a key
             string focusId;
@@ -80,7 +88,30 @@ namespace Tepi
             bool drawnWifi;
             DateTime viewUtc = DateTime.MinValue;
 
-            protected override bool Animating(float dt) { return (DateTime.UtcNow - viewUtc).TotalSeconds < 0.24; }
+            protected override bool Animating(float dt) { return (DateTime.UtcNow - viewUtc).TotalSeconds < 0.24 || Spinning; }
+
+            bool JoinBusy { get { return joinState == Busy || joinState == Dropping; } }
+            float JoinAge { get { return (float)(DateTime.UtcNow - joinUtc).TotalSeconds; } }
+            // Spinner or check on screen
+            bool Spinning { get { return wifiView ? scanning || JoinBusy || (joinState == Linked && JoinAge < 2.6f) : wantOn.Count > 0; } }
+            static float Phase { get { return (float)(DateTime.UtcNow.TimeOfDay.TotalSeconds % 1.0); } }
+
+            void Expect(string id, bool on)
+            {
+                wantOn[id] = on;
+                wantUtc[id] = DateTime.UtcNow;
+                Animate();
+            }
+
+            // Shows the wanted state until Windows catches up
+            bool Waiting(string id, ref bool on)
+            {
+                bool want;
+                if (!wantOn.TryGetValue(id, out want)) return false;
+                if (on == want || (DateTime.UtcNow - wantUtc[id]).TotalSeconds > 6) { wantOn.Remove(id); wantUtc.Remove(id); return false; }
+                on = want;
+                return true;
+            }
 
             protected override void Draw()
             {
@@ -170,6 +201,8 @@ namespace Tepi
             void Tile(RectangleF r, string id, string more, string moreTip, char glyph, bool on, bool available, string label, string state)
             {
                 bool split = more != null && available;
+                bool wait = available && Waiting(id, ref on);
+                if (wait) state = on ? Lang.T("Menyalakan…") : Lang.T("Mematikan…");
                 float segX = split ? r.Right - SegW : r.Right;
                 var main = RectangleF.FromLTRB(r.X, r.Y, segX, r.Bottom);
                 var seg = RectangleF.FromLTRB(segX, r.Y, r.Right, r.Bottom);
@@ -192,8 +225,9 @@ namespace Tepi
                 }
                 float room = main.Width - 12 - 6;
                 p.Icon(glyph, 16f, ink, r.X + 20, r.Y + 22);
+                if (wait) p.Orbit(main.Right - 16, r.Y + 22, 6, Phase, ink);
                 p.Text(label, Ink.Semi(12.5f), available ? ink : p.T.Faint, r.X + 12, r.Bottom - 31, room, StringAlignment.Near);
-                p.Text(state, Ink.Caption, available ? Ink.Mix(p.T.Sub, Ink.A(p.T.OnAccent, 0.8f), ok) : p.T.Faint, r.X + 12, r.Bottom - 15, room, StringAlignment.Near);
+                p.Text(state, Ink.Caption, wait ? ink : available ? Ink.Mix(p.T.Sub, Ink.A(p.T.OnAccent, 0.8f), ok) : p.T.Faint, r.X + 12, r.Bottom - 15, room, StringAlignment.Near);
                 Unsquish(r, s);
             }
 
@@ -277,7 +311,12 @@ namespace Tepi
             {
                 Button(new RectangleF(Pad - 6, 14, 36, 36), "back", (char)0xE72B, Lang.T("Kembali"));
                 p.Text(Lang.T("Wi-Fi"), Ink.Headline, p.T.Text, Pad + 38, 32, 120, StringAlignment.Near);
-                if (scanning) p.Text(Lang.T("Mencari…"), Ink.Caption, p.T.Sub, W - Pad - 40, 32, 100, StringAlignment.Far);
+                if (scanning)
+                {
+                    string find = Lang.T("Mencari…");
+                    p.Text(find, Ink.Caption, p.T.Text, W - Pad - 40, 32, 100, StringAlignment.Far);
+                    p.Orbit(W - Pad - 40 - p.Measure(find, Ink.Caption) - 12, 32, 5, Phase, p.T.Text);
+                }
                 Button(new RectangleF(W - Pad - 30, 14, 36, 36), "rescan", (char)0xE72C, Lang.T("Cari ulang"));
                 float bottom = H - Foot - 6;
                 if (!isle.radios.WifiOn) Note(Lang.T("Wi-Fi mati"));
@@ -293,23 +332,37 @@ namespace Tepi
                     var row = new RectangleF(Pad - 8, y, W - Pad * 2 + 16, open ? RowH + 50 : RowH);
                     var head = new RectangleF(row.X, row.Y, row.Width, RowH);
                     string id = "w" + i, offId = "off" + i;
-                    Hit(head, id);
+                    bool mine = joinState != 0 && n.Ssid == joinSsid, turning = mine && JoinBusy;
+                    // One join at a time; the rest wait dimmed
+                    if (!JoinBusy) Hit(head, id);
+                    float rowKeep = p.Alpha;
+                    if (JoinBusy && !mine) p.Alpha = rowKeep * 0.45f;
                     float hk = HotK(id), s = Squish(id, head, 0.98f);
-                    if (open) p.Module(row, Ink.RadiusControl, p.T.Fill);
+                    if (open || turning) p.Module(row, Ink.RadiusControl, p.T.Fill);
                     else if (hk > 0 || pressId == id) p.FillRound(row, Ink.RadiusControl, pressId == id ? p.T.FillPressed : Ink.A(p.T.Fill, hk));
                     float cy = y + RowH / 2;
                     char bars = n.Signal < 25 ? (char)0xE872 : n.Signal < 50 ? (char)0xE873 : n.Signal < 75 ? (char)0xE874 : (char)0xE701;
                     // Missing arcs stay faintly there
-                    if (n.Signal < 75) p.Icon((char)0xE701, 16f, Ink.A(p.T.Text, 0.22f), row.X + 24, cy);
-                    p.Icon(bars, 16f, p.T.Text, row.X + 24, cy);
-                    if (n.Secured && !n.Open) p.Icon((char)0xE72E, 8f, p.T.Sub, row.X + 32, cy + 6);
+                    bool fresh = mine && joinState == Linked && JoinAge < 2.6f;
+                    if (turning) p.Orbit(row.X + 24, cy, 8, Phase, p.T.Text);
+                    else if (fresh) p.Check(row.X + 24, cy, 16, p.T.Accent, JoinAge / 0.4f);
+                    else
+                    {
+                        if (n.Signal < 75) p.Icon((char)0xE701, 16f, Ink.A(p.T.Text, 0.22f), row.X + 24, cy);
+                        p.Icon(bars, 16f, p.T.Text, row.X + 24, cy);
+                        if (n.Secured && !n.Open) p.Icon((char)0xE72E, 8f, p.T.Sub, row.X + 32, cy + 6);
+                    }
                     p.Text(n.Ssid, Ink.Semi(13f), p.T.Text, row.X + 46, cy - 8, row.Width - 140, StringAlignment.Near);
                     var now = isle.net.Current;
                     string sub = n.Connected && now.Captive ? Lang.T("Perlu login, klik untuk masuk") : n.Connected && now.Any && !now.Online ? Lang.T("Tersambung, tanpa internet")
                                : n.Connected ? Lang.T("Tersambung") : n.Known ? Lang.T("Tersimpan") : n.Open ? Lang.T("Terbuka") : n.Personal ? Lang.T("Butuh kata sandi") : Lang.T("Masuk lewat Pengaturan");
-                    p.Text(sub, Ink.Small(11f), n.Connected ? p.T.Accent : p.T.Sub, row.X + 46, cy + 9, row.Width - 140, StringAlignment.Near);
+                    if (turning) p.Text(joinState == Busy ? Lang.T("Menyambungkan…") : Lang.T("Memutus…"), Ink.Semi(11.5f), p.T.Text, row.X + 46, cy + 9, row.Width - 60, StringAlignment.Near);
+                    else if (mine && joinState == Failed && !n.Connected)
+                        p.Text(n.Personal && !n.Known ? Lang.T("Gagal menyambung, cek kata sandi") : Lang.T("Gagal menyambung"), Ink.Semi(11.5f), p.T.Negative, row.X + 46, cy + 9, row.Width - 60, StringAlignment.Near);
+                    else p.Text(sub, Ink.Small(11f), n.Connected ? p.T.Accent : p.T.Sub, row.X + 46, cy + 9, row.Width - 140, StringAlignment.Near);
                     Unsquish(head, s);
-                    if (n.Connected && (hotId == id || hotId == offId || focusId == id || focusId == offId))
+                    p.Alpha = rowKeep;
+                    if (n.Connected && !JoinBusy && (hotId == id || hotId == offId || focusId == id || focusId == offId))
                     {
                         var off = new RectangleF(row.Right - 96, cy - 14, 86, 28);
                         Hit(off, offId);
@@ -322,7 +375,15 @@ namespace Tepi
                     y += row.Height + 2;
                 }
                 g.Restore(st);
-                if (status != null) p.Text(status, Ink.Small(11.5f), p.T.Sub, Pad + 4, H - Foot / 2, W - Pad * 2 - 120, StringAlignment.Near);
+                if (status != null)
+                {
+                    float fy = H - Foot / 2;
+                    bool bad = joinState == Failed;
+                    if (JoinBusy) p.Orbit(Pad + 10, fy, 6, Phase, p.T.Text);
+                    else if (bad) p.Icon((char)0xE7BA, 14f, p.T.Negative, Pad + 10, fy);
+                    else if (joinState == Linked) p.Check(Pad + 10, fy, 14, p.T.Accent, JoinAge / 0.4f);
+                    p.Text(status, Ink.Semi(12f), bad ? p.T.Negative : p.T.Text, Pad + 26, fy, W - Pad * 2 - 146, StringAlignment.Near);
+                }
                 var link = new RectangleF(W - Pad - 120, H - Foot / 2 - 15, 124, 30);
                 Hit(link, "wifiSettings");
                 float lk = HotK("wifiSettings"), ls = Squish("wifiSettings", link, 0.94f);
@@ -359,6 +420,7 @@ namespace Tepi
                 wifiView = true;
                 asking = null;
                 status = null;
+                if (!JoinBusy) joinState = 0;
                 first = 0;
                 focusId = keyMode ? "back" : null;
                 Rescan();
@@ -376,6 +438,7 @@ namespace Tepi
             {
                 if (scanning) return;
                 scanning = true;
+                Animate();
                 var t = new Thread(delegate ()
                 {
                     List<Wifi.Net> quick = null, full = null;
@@ -396,8 +459,13 @@ namespace Tepi
             void Join(Wifi.Net n, string pass)
             {
                 status = Lang.F("Menyambungkan ke {0}…", n.Ssid);
+                joinSsid = n.Ssid;
+                joinState = Busy;
+                joinUtc = DateTime.UtcNow;
+                bool typed = pass != null;
                 asking = null;
                 password = "";
+                Animate();
                 Render();
                 var t = new Thread(delegate ()
                 {
@@ -413,6 +481,11 @@ namespace Tepi
                     {
                         if (list != null) nets = list;
                         status = ok ? Lang.F("Tersambung ke {0}", n.Ssid) : Lang.F("Gagal menyambung ke {0}", n.Ssid);
+                        joinState = ok ? Linked : Failed;
+                        joinUtc = DateTime.UtcNow;
+                        // Wrong password: the field comes back
+                        if (!ok && typed) { asking = nets.Find(x => x.Ssid == n.Ssid); if (asking != null) ShowRow(nets.IndexOf(asking)); }
+                        Animate();
                         Render();
                     });
                 }) { IsBackground = true, Name = "wifi join" };
@@ -496,22 +569,22 @@ namespace Tepi
                 if (button != MouseButtons.Left) return;
                 switch (id)
                 {
-                    case "wifi": isle.actWifi(); break;
+                    case "wifi": if (!isle.radios.Denied) Expect(id, !isle.radios.WifiOn); isle.actWifi(); break;
                     case "wifiList": OpenWifi(); break;
-                    case "bt": isle.actBt(); break;
+                    case "bt": if (!isle.radios.Denied) Expect(id, !isle.radios.BluetoothOn); isle.actBt(); break;
                     case "btMore": BluetoothMenu(); break;
                     case "quiet": isle.actQuiet(); break;
-                    case "dark": isle.actDark(); break;
+                    case "dark": Expect(id, !isle.winDark); isle.actDark(); break;
                     case "awake": isle.actAwake(); break;
                     case "awakeMore": ShowMenu(isle.AwakeItems()); break;
                     case "mic": isle.actMic(); break;
-                    case "air": isle.ToggleAirplane(); break;
+                    case "air": Expect(id, !isle.AirplaneOn); isle.ToggleAirplane(); break;
                     case "saver": Open("ms-settings:batterysaver", null); Done(); break;
                     case "night": isle.ToggleNightLight(); Render(); break;
                     case "access": ShowMenu(isle.AccessItems()); break;
                     case "cast": Open("ms-settings-connectabledevices:devicediscovery", null); Done(); break;
                     case "project": Open("DisplaySwitch.exe", null); Done(); break;
-                    case "hotspot": isle.ToggleHotspot(); Render(); break;
+                    case "hotspot": if (isle.hotspot >= 0) Expect(id, isle.hotspot != 1); isle.ToggleHotspot(); Render(); break;
                     case "share": Open("ms-settings:crossdevice", null); Done(); break;
                     case "layout": ShowMenu(isle.LayoutItems(front)); break;
                     case "mute": isle.actMute(); break;
@@ -528,13 +601,19 @@ namespace Tepi
                 if (off >= 0 && off < nets.Count)
                 {
                     var n = nets[off];
-                    new Thread(delegate () { Wifi.Disconnect(n); Thread.Sleep(1500); Post(Rescan); }) { IsBackground = true }.Start();
+                    if (JoinBusy) return;
+                    new Thread(delegate () { Wifi.Disconnect(n); Thread.Sleep(1500); Post(delegate { joinState = 0; status = null; Rescan(); }); }) { IsBackground = true }.Start();
                     status = Lang.F("Memutus {0}…", n.Ssid);
+                    joinSsid = n.Ssid;
+                    joinState = Dropping;
+                    joinUtc = DateTime.UtcNow;
+                    Animate();
                     return;
                 }
                 if (i >= 0 && i < nets.Count)
                 {
                     var n = nets[i];
+                    if (JoinBusy) return;
                     // Hotel or campus login page
                     if (n.Connected && isle.net.Current.Captive) { Open("http://www.msftconnecttest.com/redirect", null); Done(); return; }
                     if (n.Connected) return;

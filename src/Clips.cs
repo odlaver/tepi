@@ -1,22 +1,45 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace Tepi
 {
-    // Clipboard history: text only, memory only; images go to Shots
+    // Clipboard history: text, images, files; memory unless saved
     partial class Island
     {
-        class ClipItem { public string Text; public DateTime Utc; }
+        enum ClipKind { Text, Image, Files }
 
-        const int ClipMax = 25, ClipChars = 100000;
-        const float ClipRowH = 50;
+        class ClipItem
+        {
+            public int Id;
+            public ClipKind Kind;
+            public string Text;
+            public string[] Files;
+            // Image: PNG original, null once over budget
+            public byte[] Png;
+            public Bitmap Thumb;
+            public int W, H;
+            public uint Hash;
+            public bool Pinned;
+            public DateTime Utc;
+        }
+
+        const int ClipMax = 25, ClipPinMax = 20, ClipChars = 100000, ClipFilesMax = 200;
+        // Image originals: total and per image
+        const int ClipImageBudget = 6 << 20, ClipImageOne = 3 << 20;
+        const float ClipRowH = 50, ClipThumbW = 44, ClipThumbH = 34;
         readonly List<ClipItem> clips = new List<ClipItem>();
         readonly Spring clipScroll = new Spring(0, 300, 34, 0.2f);
         readonly System.Windows.Forms.Timer clipRetry = new System.Windows.Forms.Timer { Interval = 120 };
         bool clipListening;
+        int clipSeq, clipVersion;
 
         [DllImport("user32.dll", SetLastError = true)] static extern bool AddClipboardFormatListener(IntPtr hwnd);
         [DllImport("user32.dll", SetLastError = true)] static extern bool RemoveClipboardFormatListener(IntPtr hwnd);
@@ -26,7 +49,8 @@ namespace Tepi
         void ApplyClips()
         {
             bool want = ClipsOn || ShotsOn || ScreenTextArmed;
-            if (!ClipsOn) clips.Clear();
+            if (!ClipsOn && clips.Count > 0) DropClips();
+            ApplyClipSave();
             if (want == clipListening) return;
             if (want) clipListening = AddClipboardFormatListener(Handle);
             else { RemoveClipboardFormatListener(Handle); clipListening = false; clipRetry.Stop(); }
@@ -48,47 +72,286 @@ namespace Tepi
         {
             // Tepi putting the old clipboard back
             if (DateTime.UtcNow < clipQuietUtc) return;
-            string text;
             try
             {
                 var data = System.Windows.Forms.Clipboard.GetDataObject();
-                if (data == null) return;
-                // Password managers flag secrets this way
-                if (data.GetDataPresent("ExcludeClipboardContentFromMonitorProcessing") || data.GetDataPresent("Clipboard Viewer Ignore")) return;
-                if (data.GetDataPresent("CanIncludeInClipboardHistory"))
-                {
-                    var flag = data.GetData("CanIncludeInClipboardHistory") as System.IO.MemoryStream;
-                    if (flag != null && flag.Length >= 4 && BitConverter.ToInt32(flag.ToArray(), 0) == 0) return;
-                }
+                if (data == null || ClipGuard.Excluded(data)) return;
                 // Picture without text: preview it
                 if (data.GetDataPresent(DataFormats.Bitmap) && !data.GetDataPresent(DataFormats.UnicodeText))
                 {
                     if (TakeScreenText(data)) return;
                     if (ShotsOn) OnClipImage(data);
-                    return;
                 }
-                if (!ClipsOn || !data.GetDataPresent(DataFormats.UnicodeText)) return;
-                text = data.GetData(DataFormats.UnicodeText) as string;
+                if (ClipsOn) TakeClip(data);
             }
             catch (ExternalException)
             {
                 // Another app holds the clipboard
                 if (retry) clipRetry.Start();
+            }
+        }
+
+        // One copy, from any data object
+        void TakeClip(IDataObject data)
+        {
+            if (ClipGuard.Excluded(data)) return;
+            if (data.GetDataPresent(DataFormats.FileDrop))
+            {
+                var files = data.GetData(DataFormats.FileDrop) as string[];
+                if (files == null || files.Length == 0) return;
+                if (files.Length > ClipFilesMax) Array.Resize(ref files, ClipFilesMax);
+                PutClip(new ClipItem { Kind = ClipKind.Files, Files = files, Utc = DateTime.UtcNow });
                 return;
             }
-            if (string.IsNullOrWhiteSpace(text)) return;
-            if (text.Length > ClipChars) text = text.Substring(0, ClipChars);
-            clips.RemoveAll(c => c.Text == text);
-            clips.Insert(0, new ClipItem { Text = text, Utc = DateTime.UtcNow });
-            if (clips.Count > ClipMax) clips.RemoveRange(ClipMax, clips.Count - ClipMax);
+            if (data.GetDataPresent(DataFormats.UnicodeText))
+            {
+                string text = data.GetData(DataFormats.UnicodeText) as string;
+                if (string.IsNullOrWhiteSpace(text) || ClipGuard.Secret(text)) return;
+                if (text.Length > ClipChars) text = text.Substring(0, ClipChars);
+                PutClip(new ClipItem { Kind = ClipKind.Text, Text = text, Utc = DateTime.UtcNow });
+                return;
+            }
+            if (data.GetDataPresent(DataFormats.Bitmap)) TakeImage(data);
+        }
+
+        void TakeImage(IDataObject data)
+        {
+            Bitmap full = null;
+            try
+            {
+                using (var bmp = data.GetData(DataFormats.Bitmap, true) as Bitmap)
+                    if (bmp != null && bmp.Width >= 8 && bmp.Height >= 8) full = OwnCopy(bmp);
+            }
+            catch (Exception ex) { Log.Write("clip image: " + ex.Message); }
+            if (full == null) return;
+            var c = new ClipItem { Kind = ClipKind.Image, W = full.Width, H = full.Height, Utc = DateTime.UtcNow };
+            float k = scale;
+            // Thumb and PNG once, off the UI thread
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                Bitmap thumb = null;
+                byte[] png = null;
+                try
+                {
+                    thumb = ClipThumb(full, k);
+                    png = EncodePng(full);
+                }
+                catch (Exception ex) { Log.Write("clip thumb: " + ex.Message); }
+                finally { full.Dispose(); }
+                uint hash = png != null ? Fnv(png) : 0;
+                Post(delegate
+                {
+                    if (!ClipsOn || thumb == null) { if (thumb != null) thumb.Dispose(); return; }
+                    c.Thumb = thumb;
+                    c.Hash = hash;
+                    c.Png = png != null && png.Length <= ClipImageOne ? png : null;
+                    PutClip(c);
+                });
+            });
+        }
+
+        static byte[] EncodePng(Image img)
+        {
+            using (var ms = new MemoryStream())
+            {
+                img.Save(ms, ImageFormat.Png);
+                return ms.ToArray();
+            }
+        }
+
+        static uint Fnv(byte[] data)
+        {
+            uint h = 2166136261;
+            foreach (byte b in data) { h ^= b; h *= 16777619; }
+            return h;
+        }
+
+        // Center crop for the row slot
+        static Bitmap ClipThumb(Image full, float scale)
+        {
+            int tw = (int)Math.Ceiling(ClipThumbW * scale), th = (int)Math.Ceiling(ClipThumbH * scale);
+            float want = (float)tw / th, have = (float)full.Width / full.Height;
+            var src = have > want
+                ? new RectangleF((full.Width - full.Height * want) / 2, 0, full.Height * want, full.Height)
+                : new RectangleF(0, (full.Height - full.Width / want) / 2, full.Width, full.Width / want);
+            var bmp = new Bitmap(tw, th, PixelFormat.Format32bppPArgb);
+            using (var g2 = Graphics.FromImage(bmp))
+            {
+                g2.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g2.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g2.DrawImage(full, new RectangleF(0, 0, tw, th), src, GraphicsUnit.Pixel);
+            }
+            return bmp;
+        }
+
+        static bool SameClip(ClipItem a, ClipItem b)
+        {
+            if (a.Kind != b.Kind) return false;
+            if (a.Kind == ClipKind.Text) return a.Text == b.Text;
+            if (a.Kind == ClipKind.Image) return a.Hash != 0 && a.Hash == b.Hash && a.W == b.W && a.H == b.H;
+            if (a.Files.Length != b.Files.Length) return false;
+            for (int i = 0; i < a.Files.Length; i++) if (!string.Equals(a.Files[i], b.Files[i], StringComparison.OrdinalIgnoreCase)) return false;
+            return true;
+        }
+
+        // New copy: newest unpinned, or a repeat moves up
+        void PutClip(ClipItem c)
+        {
+            var same = clips.Find(x => SameClip(x, c));
+            if (same != null)
+            {
+                same.Utc = c.Utc;
+                if (same.Kind == ClipKind.Image && same.Png == null && c.Png != null) { same.Png = c.Png; SaveClipItem(same); }
+                if (c.Thumb != null && c.Thumb != same.Thumb) c.Thumb.Dispose();
+                if (!same.Pinned) { clips.Remove(same); InsertUnpinned(same); }
+            }
+            else
+            {
+                c.Id = ++clipSeq;
+                InsertUnpinned(c);
+                SaveClipItem(c);
+                TrimClips();
+            }
+            ClipsChanged();
+        }
+
+        // Pinned first, then newest to oldest
+        void InsertUnpinned(ClipItem c)
+        {
+            int at = 0;
+            while (at < clips.Count && (clips[at].Pinned || clips[at].Utc > c.Utc)) at++;
+            clips.Insert(at, c);
+        }
+
+        // Count limit, then the image byte budget
+        void TrimClips()
+        {
+            int loose = 0;
+            foreach (var c in clips) if (!c.Pinned) loose++;
+            for (int i = clips.Count - 1; i >= 0 && loose > ClipMax; i--)
+            {
+                if (clips[i].Pinned) continue;
+                ForgetClip(clips[i]);
+                clips.RemoveAt(i);
+                loose--;
+            }
+            long total = ClipImageBytes();
+            while (total > ClipImageBudget)
+            {
+                ClipItem drop = null;
+                // Oldest unpinned original first
+                for (int i = clips.Count - 1; i >= 0 && drop == null; i--) if (!clips[i].Pinned && clips[i].Png != null) drop = clips[i];
+                for (int i = clips.Count - 1; i >= 0 && drop == null; i--) if (clips[i].Png != null) drop = clips[i];
+                if (drop == null) break;
+                total -= drop.Png.Length;
+                drop.Png = null;
+                SaveClipItem(drop);
+            }
+        }
+
+        long ClipImageBytes()
+        {
+            long n = 0;
+            foreach (var c in clips) if (c.Png != null) n += c.Png.Length;
+            return n;
+        }
+
+        // Everything the history holds, in bytes
+        long ClipMemory()
+        {
+            long n = 0;
+            foreach (var c in clips)
+            {
+                if (c.Png != null) n += c.Png.Length;
+                if (c.Thumb != null) n += (long)c.Thumb.Width * c.Thumb.Height * 4;
+                if (c.Text != null) n += c.Text.Length * 2;
+                if (c.Files != null) foreach (var f in c.Files) n += f.Length * 2;
+            }
+            return n;
+        }
+
+        void ForgetClip(ClipItem c)
+        {
+            if (c.Thumb != null) { c.Thumb.Dispose(); c.Thumb = null; }
+            c.Png = null;
+            DeleteClipFile(c);
+        }
+
+        void DropClips()
+        {
+            foreach (var c in clips) if (c.Thumb != null) { c.Thumb.Dispose(); c.Thumb = null; }
+            clips.Clear();
+            ClipsChanged();
+        }
+
+        void ClipsChanged()
+        {
+            clipVersion++;
+            SaveClipIndex();
             if (expanded && page == PageShelf && shelfSeg == 1) Kick();
+        }
+
+        void TogglePin(ClipItem c)
+        {
+            if (!c.Pinned)
+            {
+                int pins = 0;
+                foreach (var x in clips) if (x.Pinned) pins++;
+                if (pins >= ClipPinMax) { ShowWarn('\uE718', Lang.F("Maksimal {0} sematan", ClipPinMax), "", true); return; }
+            }
+            clips.Remove(c);
+            c.Pinned = !c.Pinned;
+            if (c.Pinned) clips.Insert(0, c);
+            else InsertUnpinned(c);
+            TrimClips();
+            ClipsChanged();
+        }
+
+        // Data object for putting a clip back
+        static DataObject ClipData(ClipItem c)
+        {
+            var d = new DataObject();
+            if (c.Kind == ClipKind.Text) { d.SetText(c.Text, TextDataFormat.UnicodeText); return d; }
+            if (c.Kind == ClipKind.Files)
+            {
+                var list = new StringCollection();
+                foreach (var f in c.Files) if (File.Exists(f) || Directory.Exists(f)) list.Add(f);
+                if (list.Count == 0) return null;
+                d.SetFileDropList(list);
+                // Copy, not move
+                d.SetData("Preferred DropEffect", new MemoryStream(BitConverter.GetBytes(1)));
+                return d;
+            }
+            if (c.Png == null) return null;
+            // Bitmap for most apps, PNG keeps alpha
+            d.SetData(DataFormats.Bitmap, true, new Bitmap(new MemoryStream(c.Png)));
+            d.SetData("PNG", false, new MemoryStream(c.Png));
+            return d;
+        }
+
+        // Put back without recording it again
+        bool SetClip(ClipItem c)
+        {
+            var d = ClipData(c);
+            if (d == null)
+            {
+                if (c.Kind == ClipKind.Files) ShowWarn('\uE8B7', Lang.T("Berkasnya sudah tidak ada"), "", true);
+                else ShowWarn('\uEB9F', Lang.T("Gambar asli tidak disimpan"), Lang.T("Terlalu besar untuk riwayat"), true);
+                return false;
+            }
+            clipQuietUtc = DateTime.UtcNow.AddSeconds(1.5);
+            try { System.Windows.Forms.Clipboard.SetDataObject(d, true, 5, 40); }
+            catch (ExternalException ex) { Log.Write("clipboard set: " + ex.Message); return false; }
+            c.Utc = DateTime.UtcNow;
+            if (!c.Pinned) { clips.Remove(c); InsertUnpinned(c); }
+            ClipsChanged();
+            return true;
         }
 
         void CopyClip(ClipItem c)
         {
-            try { System.Windows.Forms.Clipboard.SetText(c.Text); }
-            catch (ExternalException ex) { Log.Write("clipboard set: " + ex.Message); return; }
-            ShowOk('', Lang.T("Disalin lagi"), Preview(c.Text, 60), true);
+            if (!SetClip(c)) return;
+            ShowOk('\uE8C8', Lang.T("Disalin lagi"), ClipTitle(c), true);
         }
 
         static string Preview(string text, int max)
@@ -105,44 +368,24 @@ namespace Tepi
             return sb.ToString();
         }
 
-        float ClipsHeight()
+        // First line of a row or card
+        static string ClipTitle(ClipItem c)
         {
-            if (!ClipsOn || clips.Count == 0) return 252;
-            return Clamp(PanelTop + 14 + clips.Count * ClipRowH, 150, 372);
+            if (c.Kind == ClipKind.Text) return Preview(c.Text, 140);
+            if (c.Kind == ClipKind.Image) return Lang.T("Gambar");
+            string name = Path.GetFileName(c.Files[0].TrimEnd('\\'));
+            if (name.Length == 0) name = c.Files[0];
+            return c.Files.Length == 1 ? name : Lang.F("{0} dan {1} lainnya", name, c.Files.Length - 1);
         }
 
-        void DrawClipsPage(float w, float h, DateTime now)
+        // Second line: size, age, where
+        static string ClipMeta(ClipItem c)
         {
-            if (!ClipsOn)
-            {
-                float by = Empty(w, '', Lang.T("Riwayat clipboard mati"), Lang.T("Teks yang disalin hanya disimpan di memori dan hilang saat Tepi ditutup"));
-                Button(new RectangleF(w / 2 - 74, by, 148, 34), "clipsOn", Lang.T("Nyalakan"), true, delegate { SetFlag("clipboard", true); });
-                return;
-            }
-            if (clips.Count == 0)
-            {
-                Empty(w, '', Lang.T("Belum ada yang disalin"), Lang.T("Teks yang kamu salin muncul di sini"));
-                return;
-            }
-            var area = new RectangleF(10, PanelTop + 4, w - 20, h - PanelTop - 14);
-            var st = g.Save();
-            g.IntersectClip(area);
-            float y = area.Y - clipScroll.Value;
-            for (int i = 0; i < clips.Count; i++, y += ClipRowH)
-            {
-                if (y + ClipRowH < area.Top || y > area.Bottom) continue;
-                var c = clips[i];
-                var row = new RectangleF(area.X + 4, y + 2, area.Width - 8, ClipRowH - 4);
-                string id = "clip" + c.Utc.Ticks;
-                if (HoverK(id) > 0) p.FillRound(row, 14, Ink.A(p.T.Fill, HoverK(id)));
-                float rcy = row.Y + row.Height / 2;
-                p.Text(Preview(c.Text, 140), Ink.Semi(12.5f), p.T.Text, row.X + 14, rcy - 8, row.Width - 28, StringAlignment.Near);
-                string meta = Lang.F("{0} karakter", c.Text.Length) + " · " + Fmt.Ago(c.Utc);
-                p.Text(meta, Ink.Small(11f), p.T.Hint, row.X + 14, rcy + 9, row.Width - 28, StringAlignment.Near);
-                var pick = c;
-                if (row.Top >= area.Top && row.Bottom <= area.Bottom) AddHit(row, id, delegate { CopyClip(pick); });
-            }
-            g.Restore(st);
+            string ago = Fmt.Ago(c.Utc);
+            if (c.Kind == ClipKind.Text) return Lang.F("{0} karakter", c.Text.Length) + " · " + ago;
+            if (c.Kind == ClipKind.Image) return c.W + " × " + c.H + " · " + ago + (c.Png == null ? " · " + Lang.T("pratinjau saja") : "");
+            string dir = Path.GetDirectoryName(c.Files[0].TrimEnd('\\')) ?? "";
+            return Lang.F("{0} berkas", c.Files.Length) + " · " + ago + (dir.Length > 0 ? " · " + dir : "");
         }
     }
 }

@@ -124,6 +124,9 @@ namespace Tepi
         // Every bar visible, whatever Tepi remembered
         public static void ShowAll() { foreach (var h in Bars()) Native.ShowWindow(h, 8); }
 
+        // Re-hides the bar Explorer shows
+        public static bool Watching { get { return hook != IntPtr.Zero; } }
+
         // Something showed it again
         public static bool Showing()
         {

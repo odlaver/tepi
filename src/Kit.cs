@@ -650,6 +650,9 @@ namespace Tepi
     // Rounded group of rows with hairline separators
     class KitGroup : Panel
     {
+        // Accent ring, e.g. a tour step
+        public bool Lit;
+
         public KitGroup()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
@@ -665,6 +668,9 @@ namespace Tepi
             float s = w != null ? w.Ui : 1;
             using (var path = Ink.Round(new RectangleF(0, 0, Width - 1, Height - 1), 12 * s))
             using (var b = new SolidBrush(KitInk.Group)) g.FillPath(b, path);
+            if (Lit)
+                using (var ring = Ink.Round(new RectangleF(s, s, Width - 1 - 2 * s, Height - 1 - 2 * s), 11 * s))
+                using (var pen = new Pen(KitInk.Accent, 2f * s)) g.DrawPath(pen, ring);
             using (var pen = new Pen(KitInk.Line, 1f))
                 for (int i = 1; i < Controls.Count; i++)
                 {
@@ -808,6 +814,7 @@ namespace Tepi
             var fade = new Timer { Interval = 15 };
             fade.Tick += delegate
             {
+                if (IsDisposed) { fade.Stop(); fade.Dispose(); return; }
                 double k = Math.Min(1, (DateTime.UtcNow - start).TotalMilliseconds / 160);
                 Opacity = 1 - (1 - k) * (1 - k);
                 if (k >= 1) { fade.Stop(); fade.Dispose(); }

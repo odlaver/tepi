@@ -134,7 +134,7 @@ namespace Tepi
 
             protected override void Clicked(string id, MouseButtons button)
             {
-                if (button == MouseButtons.Left && id == "setup") { Done(); isle.OpenPrefs("system"); }
+                if (button == MouseButtons.Left && id == "setup") { Done(); isle.OpenPrefs("remind"); }
             }
         }
     }

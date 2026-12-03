@@ -11,6 +11,15 @@ namespace Tepi
 
         bool ShowInCapture { get { return settings.GetBool("capture.show", false); } }
 
+        // Old Dock switch joins the one switch
+        void MigrateCapture()
+        {
+            if (!settings.GetBool("dockbar.capture", false)) return;
+            settings.Set("capture.show", 1);
+            settings.Set("dockbar.capture", 0);
+            settings.Save();
+        }
+
         static bool ScreenReaderOn()
         {
             bool on = false;
@@ -67,10 +76,12 @@ namespace Tepi
                     return MicTitle();
                 case View.Convert:
                     return DescribeConvert();
+                case View.Terima:
+                    return DescribeTerima();
                 case View.Dictate:
                     return DescribeDictate();
                 case View.Record:
-                    return rapatWriting ? Lang.T("Menulis transkrip…") : RapatTitle();
+                    return CaptureShown ? CaptureTitle() : rapatWriting ? Lang.T("Menulis transkrip…") : RapatTitle();
                 case View.Otp:
                     return Lang.F("Kode dari {0}", otpApp) + ". " + Lang.F("Berakhiran {0}", otpCode.Length > 2 ? otpCode.Substring(otpCode.Length - 2) : "");
                 case View.Shot:
@@ -78,6 +89,8 @@ namespace Tepi
                     return sh == null ? "" : (sh.Found != null ? Lang.T("Screenshot") : Lang.T("Gambar disalin")) + ". " + sh.W + " × " + sh.H;
                 case View.Locks:
                     return toast == null ? "" : toast.Title + " " + LockState();
+                case View.Activity:
+                    return DescribeAct();
                 case View.Class:
                     var c = ClassNow();
                     return c == null ? "" : Lang.F("Kelas berlangsung: {0}", c.Title);

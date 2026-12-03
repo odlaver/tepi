@@ -22,7 +22,7 @@ namespace Tepi
             try { data = LiteJson.Parse(Encoding.UTF8.GetString(input)) as Dictionary<string, object>; }
             catch (Exception) { }
             var settings = new Settings();
-            Lang.English = settings.Get("lang", "id") == "en";
+            Lang.English = settings.Get("lang", "id") != "id";
             bool agy = Json.Str(data, "product") == "antigravity";
             string name = agy ? StatusSetup.AgyName : ConfigName(data);
             var usage = agy ? AgyUsage(data) : Usage(data, name);
@@ -1100,6 +1100,7 @@ namespace Tepi
             string home = Path.GetDirectoryName(AgentSetup.ConfigFile(agent));
             new Thread(delegate ()
             {
+                Eco.ThisThread();
                 Dictionary<string, object> usage = null;
                 try { usage = agent == "codex" ? CodexLog.Usage(Path.Combine(home, "sessions")) : CopilotLog.Usage(Path.Combine(home, "session-state")); }
                 catch (Exception ex) { Log.Write(agent + " quota: " + ex.Message); }

@@ -136,12 +136,14 @@ namespace Tepi
             eyeLid.Target = sleepy ? 1 : 0;
             eyeLid.Step(dt);
             float close = BlinkClose(now, sleepy);
-            bool still = lookX.Settled && lookY.Settled && eyeLid.Settled && close <= 0 && !MoodMoving(now);
+            float hop = BeatHop(now);
+            bool still = lookX.Settled && lookY.Settled && eyeLid.Settled && close <= 0 && !MoodMoving(now) && hop == 0;
             // Outer corners sag; worried wider and lighter
             slant = mood == EyeMood.Sad ? k : mood == EyeMood.Worried ? 0.6f * k : 0;
             float wide = mood == EyeMood.Surprised ? k : mood == EyeMood.Worried ? 0.5f * k : 0;
-            PaintEyePair(eyeCx + lookX.Value * eyeK, eyeCy + lookY.Value * eyeK, close, mood == EyeMood.Happy ? k : 0, wide,
+            PaintEyePair(eyeCx + lookX.Value * eyeK, eyeCy + (lookY.Value + hop) * eyeK, close, mood == EyeMood.Happy ? k : 0, wide,
                          Ease.Clamp01(eyeLid.Value), Math.Abs(lookX.Value) / EyeReachX, still, p.T.Text);
+            if (hop != 0) return 1 / LiveFps;
             if (!still) return EyesPace(now, close);
             // At rest: wake for next event
             double wait = (blinkUtc - now).TotalSeconds;
@@ -173,7 +175,7 @@ namespace Tepi
             else if (saccading && now >= saccadeBackUtc)
             {
                 saccading = false;
-                saccadeUtc = now.AddSeconds(Between(6, 12));
+                saccadeUtc = now.AddSeconds(Between(6, 12) * (PowerLow ? 2 : 1));
                 Gaze(2);
             }
             tx = saccading ? saccadeX : 0;
@@ -204,7 +206,7 @@ namespace Tepi
         void NextBlink(DateTime now, bool slow)
         {
             bool reduced = Anim.Reduced;
-            blinkUtc = now.AddSeconds(slow ? Between(3, 6) : reduced ? Between(4, 8) : Between(2.5, 6));
+            blinkUtc = now.AddSeconds((slow ? Between(3, 6) : reduced ? Between(4, 8) : Between(2.5, 6)) * (PowerLow ? 2 : 1));
             blinkTwice = !slow && !reduced && eyeRandom.NextDouble() < 0.18;
         }
 

@@ -577,24 +577,105 @@ namespace Tepi
         }
     }
 
-    // TEPI_FPS=1: per-section frame cost
+    // TEPI_FPS frame cost; Beban page parts
     static class Prof
     {
         public static readonly bool On = Environment.GetEnvironmentVariable("TEPI_FPS") == "1";
         static readonly Dictionary<string, double> sums = new Dictionary<string, double>();
         static readonly System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
 
-        public static double T() { return On ? watch.Elapsed.TotalMilliseconds : 0; }
+        // On for TEPI_FPS or the Beban page
+        static volatile bool timing = On;
+        static int readers;
+        public const int PartIsland = 0, PartDock = 1, PartBar = 2, PartLyric = 3, PartCount = 4;
+        static readonly long[] parts = new long[PartCount];
+
+        public static double T() { return timing ? watch.Elapsed.TotalMilliseconds : 0; }
+
+        // UI thread: exclusive microseconds per part
+        static int part = -1;
+        static double partAt;
+
+        // Wake counts for the pilot, TEPI_HITUNG=1
+        public static readonly bool Counting = Environment.GetEnvironmentVariable("TEPI_HITUNG") == "1";
+        public static readonly Dictionary<string, int> Counts = new Dictionary<string, int>();
+        public static readonly long[] Enters = new long[PartCount], Nested = new long[PartCount];
+
+        public static void Count(string key)
+        {
+            if (!Counting) return;
+            lock (Counts)
+            {
+                int n;
+                Counts.TryGetValue(key, out n);
+                Counts[key] = n + 1;
+            }
+        }
+
+        // Same, keyed by the first caller outside skip
+        public static void Cause(string key, string skip)
+        {
+            if (!Counting) return;
+            var st = new System.Diagnostics.StackTrace(1, false);
+            for (int i = 0; i < st.FrameCount; i++)
+            {
+                var m = st.GetFrame(i).GetMethod();
+                if (m == null || m.Name == skip || m.Name == "Cause") continue;
+                Count(key + " <- " + (m.DeclaringType != null ? m.DeclaringType.Name + "." : "") + m.Name);
+                return;
+            }
+        }
+
+        public static int Enter(int p)
+        {
+            if (!timing) return -2;
+            if (Counting) { Enters[p]++; if (part == p) Nested[p]++; }
+            double now = watch.Elapsed.TotalMilliseconds;
+            if (part >= 0) parts[part] += (long)((now - partAt) * 1000);
+            int prev = part;
+            part = p;
+            partAt = now;
+            return prev;
+        }
+
+        public static void Leave(int prev)
+        {
+            if (prev == -2) return;
+            double now = watch.Elapsed.TotalMilliseconds;
+            if (part >= 0) parts[part] += (long)((now - partAt) * 1000);
+            part = prev;
+            partAt = now;
+        }
+
+        public static long PartUs(int p) { return parts[p]; }
+
+        // Top level: drop a part left open
+        public static void Settle() { part = -1; }
+
+        public static void Watch(bool on)
+        {
+            lock (parts)
+            {
+                readers = Math.Max(0, readers + (on ? 1 : -1));
+                timing = On || readers > 0;
+            }
+        }
 
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern int GetCurrentThreadId();
 
         // OS thread id to name
         public static readonly System.Collections.Concurrent.ConcurrentDictionary<int, string> Threads = new System.Collections.Concurrent.ConcurrentDictionary<int, string>();
 
+        // Named once at start, dropped at exit
         public static System.Threading.ThreadStart Wrap(System.Threading.ThreadStart run)
         {
-            if (!On) return run;
-            return delegate { Threads[GetCurrentThreadId()] = System.Threading.Thread.CurrentThread.Name ?? "?"; run(); };
+            return delegate
+            {
+                int id = GetCurrentThreadId();
+                Threads[id] = System.Threading.Thread.CurrentThread.Name ?? "?";
+                try { run(); }
+                finally { string gone; Threads.TryRemove(id, out gone); }
+            };
         }
 
         static readonly Dictionary<string, double> frame = new Dictionary<string, double>();

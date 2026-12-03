@@ -100,7 +100,7 @@ namespace Tepi
             }
 
             const string NotionTokenUrl = "https://www.notion.so/my-integrations", TodoistTokenUrl = "https://app.todoist.com/app/settings/integrations/developer";
-            const string KuliaUrl = "https://kulia.live", SpotifyDashUrl = "https://developer.spotify.com/dashboard", SpotifyRedirect = "http://127.0.0.1/callback";
+            const string KuliaUrl = "https://kulia.live", SpotifyDashUrl = "https://developer.spotify.com/dashboard", SpotifyRedirect = SpotifyLink.Redirect;
             const string GoogleCalUrl = "https://calendar.google.com/calendar/r/settings", ICloudCalUrl = "https://www.icloud.com/calendar/";
             const string OutlookHomeUrl = "https://outlook.live.com/calendar/0/options/calendar/SharedCalendars", OutlookWorkUrl = "https://outlook.office.com/calendar/options/calendar/SharedCalendars";
 

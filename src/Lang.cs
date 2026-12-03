@@ -5,7 +5,7 @@ using System.Globalization;
 namespace Tepi
 {
     // UI text: Indonesian source, English on request
-    static class Lang
+    static partial class Lang
     {
         public static bool English;
         static readonly Dictionary<string, string> en = new Dictionary<string, string>
@@ -893,6 +893,67 @@ namespace Tepi
             { "Samakan waktu ke baris ini", "Sync timing to this line" },
             { "Selalu di atas", "Always on top" },
             { "Volume aplikasi", "App volume" },
+            { "Aplikasi yang punya menu klasik menampilkan menunya sendiri di bar, bukan Berkas, Edit, dan Tampilan", "Apps with a classic menu show their own menus in the bar instead of File, Edit, and View" },
+            { "Baris yang sedang dinyanyikan, di kanan island. Selama itu island tidak menampilkan lirik, dan disk serta kecepatan internet di bar disembunyikan", "The line being sung, right of the island. Meanwhile the island shows no lyrics, and disk and internet speed in the bar step aside" },
+            { "Bawah", "Bottom" },
+            { "Berkas lirik dipasang ke lagu yang sedang diputar", "A lyrics file goes with the song that is playing" },
+            { "Berkas lirik tidak terbaca", "Can't read the lyrics file" },
+            { "Bongkar grup", "Ungroup" },
+            { "Di bawah tiap baris jendela lirik, lewat layanan teks AI pilihanmu; sekali per lagu, lalu disimpan", "Under each line in the lyrics window, through your AI text service; once per song, then saved" },
+            { "Di kiri atau kanan, Dock hanya berisi aplikasi; widget dan pratinjau jendela tampil di tepi bawah saja", "On the left or right the Dock holds apps only; widgets and window previews show at the bottom edge only" },
+            { "Dock belum menyala. Bilang \"Tepi, nyalakan dock\" untuk melihatnya.", "The Dock is off. Say \"Tepi, turn on the dock\" to see it." },
+            { "Dock di bawah", "Dock at the bottom" },
+            { "Dock di kanan", "Dock on the right" },
+            { "Dock di kiri", "Dock on the left" },
+            { "Dock mengambang", "Floating Dock" },
+            { "Dock menggantikan taskbar", "Dock replaces the taskbar" },
+            { "Dock menyingkir saat tertutup jendela", "Dock moves aside when a window covers it" },
+            { "Dock selalu tampil", "Dock always shows" },
+            { "Dock selebar layar", "Full-width Dock" },
+            { "Dock sembunyi otomatis", "Dock hides automatically" },
+            { "Gambar pilihanmu", "Your picture" },
+            { "Ganti ikon…", "Change icon…" },
+            { "Ganti nama…", "Rename…" },
+            { "Grup", "Group" },
+            { "Grup baru…", "New group…" },
+            { "Ikon Dock membesar saat disorot", "Dock icons grow on hover" },
+            { "Ikon Dock tidak membesar", "Dock icons don't grow" },
+            { "Ikon Dock {0} px", "Dock icons {0} px" },
+            { "Ikon Start", "Start icon" },
+            { "Ikon tidak bisa dipakai", "Can't use that icon" },
+            { "Ikut irama", "Follow the beat" },
+            { "Jam besar, tanggal, dan lagu yang diputar saat laptop lama tidak disentuh. Hilang saat mouse bergerak; tidak muncul selama video, rapat, atau aplikasi layar penuh", "A big clock, the date, and the song playing when the laptop sits untouched. Gone when the mouse moves; never during video, calls, or full-screen apps" },
+            { "Jawaban AI tidak sesuai format", "The AI reply wasn't in the expected format" },
+            { "Kanan", "Right" },
+            { "Kelompokkan", "Group" },
+            { "Keluarkan dari grup", "Take out of group" },
+            { "Kembalikan ikon asli", "Restore original icon" },
+            { "Kiri", "Left" },
+            { "Kiri dan kanan tersedia saat Dock tidak menggantikan taskbar, atau saat tampilan bar atas dipakai", "Left and right are available when the Dock doesn't replace the taskbar, or with the top bar look" },
+            { "Layar santai", "Idle screen" },
+            { "Lirik dari berkas dipakai", "Using lyrics from the file" },
+            { "Lirik di bar atas", "Lyrics in the top bar" },
+            { "Lirik tanpa waktu dipakai", "Using lyrics without timing" },
+            { "Logo Windows. Ikon tiap aplikasi diganti lewat klik kanan ikonnya.", "Windows logo. Change any app's icon by right-clicking it." },
+            { "Masukkan ke {0}", "Add to {0}" },
+            { "Mata di Mini melompat kecil mengikuti ketukan lagu", "The Mini eyes hop to the song's beat" },
+            { "Menu asli aplikasi", "App's own menus" },
+            { "Menu ini kosong", "This menu is empty" },
+            { "Muncul setelah", "Shows after" },
+            { "Nama grup", "Group name" },
+            { "Pilih gambar…", "Choose picture…" },
+            { "Pilih ikon", "Choose icon" },
+            { "Pojok layar melengkung; tidak ikut screenshot", "Curved screen corners; left out of screenshots" },
+            { "Putar lagunya dulu", "Play the song first" },
+            { "Selama Dock menggantikan taskbar, posisi samping butuh tampilan bar atas untuk tray dan jam.", "While the Dock replaces the taskbar, a side position needs the top bar look for the tray and clock." },
+            { "Sudut layar membulat", "Rounded screen corners" },
+            { "Taskbar Windows kembali", "Windows taskbar is back" },
+            { "Terjemahan", "Translation" },
+            { "Terjemahan lirik", "Lyrics translation" },
+            { "Terjemahan lirik belum jalan", "Lyrics translation isn't working yet" },
+            { "menit", "min" },
+            { "Internet", "Internet" },
+            { "Gambar, ikon, atau program|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.ico;*.exe;*.dll;*.lnk", "Pictures, icons, or programs|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.ico;*.exe;*.dll;*.lnk" },
             { "Tekan Win+Alt+Space untuk kapsul cari di tengah layar: aplikasi, berkas, halaman Pengaturan, dan web. Butuh Dock.", "Press Win+Alt+Space for a search capsule in the middle of the screen: apps, files, Settings pages, and the web. Needs the Dock." },
             { "Pintasan Windows lebih lengkap", "Fuller Windows shortcuts" },
             { "Win+X berisi menu lengkap Windows, Win+A punya 15 tile termasuk mode pesawat, lampu malam, dan hotspot, Win+N punya sesi fokus, dan Start punya ganti pengguna. Klik kanan ikon Dock menampilkan berkas terakhir dan tugas aplikasinya.", "Win+X has the full Windows menu, Win+A has 15 tiles including airplane mode, night light, and hotspot, Win+N has focus sessions, and Start can switch users. Right-click a Dock icon for the app's recent files and tasks." },
@@ -2114,9 +2175,36 @@ namespace Tepi
             { "Toggle dan Pengaturan bergerak lebih halus, lingkaran pengirim memakai warna aplikasinya, dan toast bisa digeser. Pesan, isi rak, dan tugas yang dihapus atau ditandai selesai bisa diurungkan selama 5 detik.", "Toggles and Settings move more smoothly, sender circles use the app's colour, and toasts can be swiped away. Deleted messages, shelf items, and tasks marked done can be undone for 5 seconds." },
         };
 
+        // Per-feature text, later wins
+        static Lang()
+        {
+            Merge(enKaca);
+            Merge(enHidup);
+            Merge(enPapan);
+            Merge(enAktivitas);
+            Merge(enTangkap);
+            Merge(enTerima);
+            Merge(enJendela);
+            Merge(enDock);
+            Merge(enCari);
+            Merge(enAgen);
+            Merge(enSehat);
+            Merge(enKaca2);
+            Merge(enMcp);
+            Merge(enRingan);
+            Merge(enBahasa);
+            Merge(enBaru);
+        }
+
+        static void Merge(string[] p)
+        {
+            for (int i = 0; i + 1 < p.Length; i += 2) en[p[i]] = p[i + 1];
+        }
+
         public static string T(string id)
         {
-            string s;
+            string s = pack != null ? Pack(id) : null;
+            if (s != null) return s;
             return English && en.TryGetValue(id, out s) ? s : id;
         }
 

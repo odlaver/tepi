@@ -14,6 +14,12 @@ namespace Tepi
         // Holds the focus on an empty desktop
         public IntPtr KeeperHandle { get { var k = keeper; return k != null ? k.Handle : IntPtr.Zero; } }
 
+        // Health page reads
+        public bool Hooked { get { return hookThread != null && hook != IntPtr.Zero; } }
+        public bool Guarding { get { return helpThread != null && watch != IntPtr.Zero; } }
+        public DateTime LastKeyUtc { get { long t = Interlocked.Read(ref keyTicks); return t == 0 ? DateTime.MinValue : new DateTime(t, DateTimeKind.Utc); } }
+        public void Rehook() { if (hookThread != null) PostThreadMessage(hookId, RehookMsg, IntPtr.Zero, IntPtr.Zero); }
+
         // Hook thread: hook only, never blocked
         Thread hookThread, helpThread;
         uint hookId, helpId;

@@ -28,7 +28,11 @@ namespace Tepi
 
         void ToggleWindowsDark()
         {
-            bool dark = !winDark;
+            if (SetWindowsDark(!winDark)) AutoDarkHeld(DateTime.Now);
+        }
+
+        bool SetWindowsDark(bool dark)
+        {
             try
             {
                 using (var k = Registry.CurrentUser.CreateSubKey(PersonalizeKey))
@@ -37,7 +41,7 @@ namespace Tepi
                     k.SetValue("SystemUsesLightTheme", dark ? 0 : 1, RegistryValueKind.DWord);
                 }
             }
-            catch (Exception ex) { Log.Write("dark mode: " + ex.Message); return; }
+            catch (Exception ex) { Log.Write("dark mode: " + ex.Message); return false; }
             winDark = dark;
             ApplyThemeMode();
             Kick();
@@ -47,6 +51,7 @@ namespace Tepi
                 UIntPtr r;
                 SendMessageTimeout(new IntPtr(0xFFFF), 0x001A, UIntPtr.Zero, "ImmersiveColorSet", 0x0002, 1000, out r);
             });
+            return true;
         }
 
         // WM_SETTINGCHANGE "ImmersiveColorSet"
@@ -55,6 +60,8 @@ namespace Tepi
             bool dark = ReadWindowsDark();
             if (dark == winDark) return;
             winDark = dark;
+            // Changed outside Tepi: a manual flip too
+            AutoDarkHeld(DateTime.Now);
             ApplyThemeMode();
             Kick();
         }

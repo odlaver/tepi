@@ -472,7 +472,7 @@ namespace Tepi
         // Mirrored spectrum bars, one live area
         void DrawWideBars(float x, float baseY, float width, float maxH)
         {
-            LiveRect(new RectangleF(x, baseY - maxH, width, maxH * 1.35f + 3), BarsFps(), () => BarsSig(18, maxH), t => PaintWideBars(x, baseY, width, maxH));
+            LiveRect(new RectangleF(x, baseY - maxH, width, maxH * 1.35f + 3), BarsDeclared(), () => BarsSig(18, maxH), t => PaintWideBars(x, baseY, width, maxH));
         }
 
         void PaintWideBars(float x, float baseY, float width, float maxH)
@@ -546,7 +546,7 @@ namespace Tepi
                 }
             float lr = r * 0.36f;
             // Label spins alone; cover redrawn on top
-            LiveRect(new RectangleF(cx - lr, cy - lr, lr * 2, lr * 2), mediaInfo.Playing ? LiveFps : 0, t =>
+            LiveRect(new RectangleF(cx - lr, cy - lr, lr * 2, lr * 2), mediaInfo.Playing ? (PowerLow ? LiveFps / 2 : LiveFps) : 0, t =>
             {
                 PaintLabel(cx, cy, lr, vinylAngle, mode);
                 if (!cover.IsEmpty && inSlot) { DrawCoverShadow(cover, 14); DrawCover(cover, 14); }

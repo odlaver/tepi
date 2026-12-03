@@ -167,6 +167,7 @@ namespace Tepi
         // Partial frame: due areas, dirty rect only
         void LiveFrame(DateTime now, double t)
         {
+            Prof.Count("island: frame area hidup");
             frameNow = now;
             int hot = 0;
             for (int i = 0; i < slotCount; i++)
@@ -174,10 +175,11 @@ namespace Tepi
                 var s = slots[i];
                 s.Hot = s.Due > 0 && s.Due - t <= s.Slack;
                 // Unchanged picture: skip, poll again later
-                if (s.Hot && s.Sig != null && s.Sig() == s.LastSig) { s.Hot = false; s.Due = t + s.Period * livePower; }
+                if (s.Hot && s.Sig != null && s.Sig() == s.LastSig) { s.Hot = false; s.Due = t + s.Period * livePower; if (Prof.Counting) CountSlot("sama", s); }
                 if (s.Hot) hot++;
             }
             if (hot == 0) return;
+            if (Prof.Counting) for (int i = 0; i < slotCount; i++) if (slots[i].Hot) CountSlot("gambar", slots[i]);
             // Fast slots due next vsync join now
             for (int i = 0; i < slotCount; i++)
             {
@@ -464,7 +466,17 @@ namespace Tepi
             kickFrom[key] = n + 1;
         }
 
-        void CountWhy(int why) { if (fpsLog) fullWhy[why]++; }
+        void CountSlot(string what, LiveSlot s)
+        {
+            var m = s.Draw != null ? s.Draw.Method : s.Next.Method;
+            Prof.Count("area hidup " + what + ": " + m.Name + " " + s.Px.Width + "x" + s.Px.Height);
+        }
+
+        void CountWhy(int why)
+        {
+            if (fpsLog) fullWhy[why]++;
+            if (Prof.Counting) Prof.Count("island: render penuh karena " + (why == 0 ? "Kick" : why == 1 ? "gerak" : why == 2 ? "area belum siap" : why == 3 ? "periode penuh" : "seluruh hidup") + " (" + current + ")");
+        }
 
         // Every 10 s: CPU split, frame reasons
         void ProfTick()

@@ -32,10 +32,15 @@ namespace Tepi
         uint threadId;
         IntPtr hook;
         HookProc proc;
+        long keyTicks;
 
         public KeyThread(string name, Filter filter) { this.name = name; this.filter = filter; }
 
         public bool Running { get { return thread != null; } }
+
+        // Health page reads
+        public bool Hooked { get { return thread != null && hook != IntPtr.Zero; } }
+        public DateTime LastKeyUtc { get { long t = Interlocked.Read(ref keyTicks); return t == 0 ? DateTime.MinValue : new DateTime(t, DateTimeKind.Utc); } }
 
         public void Start()
         {
@@ -82,6 +87,7 @@ namespace Tepi
         {
             if (code >= 0)
             {
+                Interlocked.Exchange(ref keyTicks, DateTime.UtcNow.Ticks);
                 try
                 {
                     var k = (KeyInfo)Marshal.PtrToStructure(info, typeof(KeyInfo));

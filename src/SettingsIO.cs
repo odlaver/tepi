@@ -13,14 +13,14 @@ namespace Tepi
         // Preferences only; tokens, ports, pairing and state stay out
         static readonly HashSet<string> Portable = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "material", "theme", "lyrics", "lyrics.online", "visualizer", "music.view", "notif", "notif.content", "notif.apps", "notif.vip",
+            "material", "glass.clarity", "glass.cursor", "glass.followwin", "glass.morph", "theme", "lyrics", "lyrics.online", "visualizer", "music.view", "notif", "notif.content", "notif.apps", "notif.vip",
             "agent.wait", "agent.quota", "update.check", "accent", "monitor", "focus.break", "dock", "position", "panel.width", "panel.tabs",
             "place", "place.inset", "place.y", "home.cards", "home.sort", "tabs.trigger",
             "dockbar.on", "dockbar.replace", "dockbar.reserve", "dockbar.magnify", "dockbar.pins",
-            "dockbar.w.clock", "dockbar.w.media", "dockbar.w.ai", "dockbar.w.timer", "dockbar.w.weather", "dockbar.w.battery", "dockbar.w.system", "dockbar.style", "dockbar.size", "dockbar.icon", "dockbar.keynav", "dockbar.mag", "dockbar.hide", "dockbar.previews", "dockbar.clickmin", "dockbar.fly", "dockbar.badges", "dockbar.search", "dockbar.taskview", "dockbar.capture",
+            "dockbar.w.clock", "dockbar.w.media", "dockbar.w.ai", "dockbar.w.timer", "dockbar.w.weather", "dockbar.w.battery", "dockbar.w.system", "dockbar.style", "dockbar.size", "dockbar.icon", "dockbar.keynav", "dockbar.mag", "dockbar.hide", "dockbar.previews", "dockbar.clickmin", "dockbar.fly", "dockbar.badges", "dockbar.search", "dockbar.taskview",
             "panel.first", "panel.open", "panel.delay", "tabs.style", "mini", "mini.notif", "island.eyes", "island.follow", "idle.face", "island.except",
             "prompter.wpm", "prompter.size", "prompter.mirror", "prompter.width", "prompter.height", "prompter.bg", "lang", "capture.show",
-            "a11y.announce", "clipboard", "downloads", "class.island", "shelf", "shelf.keep", "shelf.expire", "convert", "shots", "drives",
+            "a11y.announce", "clipboard", "clip.save", "downloads", "class.island", "shelf", "shelf.keep", "shelf.expire", "convert", "shots", "drives",
             "meeting", "keys.caps", "keys.num", "keys.lang", "battery.unplug", "note.to", "dnd", "dnd.follow", "motion.reduce", "motion.feel",
             "pray", "pray.city", "pray.before", "drink", "drink.every", "drink.goal", "eyes", "stretch", "stretch.every", "theme.pack",
             "theme.voice", "weather", "clock.24", "look.custom", "look.bg", "look.text", "look.accent", "sound.agent", "phone.notifs", "phone.otp",
@@ -28,10 +28,17 @@ namespace Tepi
             "notif.banner", "share.mode", "idle.left", "idle.right", "tidy", "tidy.layout", "tidy.nudge", "ai.text", "ai.stt",
             "dictate", "dictate.key", "dictate.lang", "dictate.model", "dictate.engine", "dictate.fillers", "dictate.commands", "dictate.style", "dictate.duck",
             "listen", "listen.free", "listen.wake", "listen.aec", "fav.music", "rapat.summary",
+            "activity.on", "items.on", "mcp.on", "power.follow", "power.eco",
+            "screenrec", "screenrec.format", "screenrec.fps", "screenrec.cursor", "shots.delay", "shots.pin",
+            "terima", "terima.max", "terima.keep", "theme.auto", "theme.auto.dark", "theme.auto.light",
+            "corners.on", "corners.tl", "corners.tr", "corners.bl", "corners.br", "corners.delay",
+            "agent.history", "bar.desktops", "dockbar.alldesktops", "dockbar.downloads.view", "search.more",
+            "eyes.beat", "idle.screen", "idle.screen.min", "lyrics.translate", "screen.corners", "screen.corners.r",
+            "bar.lyric", "bar.appmenu", "dockbar.pos",
         };
 
         // Kept on reset: identity, links, internal state
-        static readonly string[] KeepOnReset = { "agent.token", "agent.port", "phone", "phone.port", "kulia.url", "kulia.key", "settings.v", "tabs.convert", "whatsnew.seen", "tour.done" };
+        static readonly string[] KeepOnReset = { "agent.token", "agent.port", "phone", "phone.port", "kulia.url", "kulia.key", "settings.v", "tabs.convert", "whatsnew.seen", "tour.done", "support.asked", "support.row" };
 
         static bool IsPortable(string key) { return Portable.Contains(key) || key.StartsWith("key.", StringComparison.OrdinalIgnoreCase) || key.StartsWith("ibadah.", StringComparison.OrdinalIgnoreCase); }
 

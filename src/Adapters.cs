@@ -6,68 +6,55 @@ namespace Tepi
     // Other agents' events as Claude events
     static class AgentAdapters
     {
-        public static string Label(string agent)
-        {
-            switch (agent)
-            {
-                case "codex": return "Codex";
-                case "antigravity": return "Antigravity";
-                case "copilot": return "Copilot";
-            }
-            return "Claude";
-        }
+        public static string Label(string agent) { return AgentKinds.Tag(agent); }
 
         public static bool Normalize(HookEvent ev)
         {
-            switch (ev.Agent)
-            {
-                case "codex": return true; // same schema as Claude Code
-                case "antigravity": return Antigravity(ev);
-                case "copilot": return Copilot(ev);
-            }
-            return false;
+            var k = AgentKinds.Find(ev.Agent);
+            if (k == null) return false;
+            if (k.Id == "antigravity") return Antigravity(ev);
+            // Same schema as Claude Code
+            if (k.Native) return true;
+            return FromTable(ev, k);
         }
 
-        // camelCase payload; relay adds event name
-        static bool Copilot(HookEvent ev)
+        // Event, session, tool, cwd from the table
+        static bool FromTable(HookEvent ev, AgentKind k)
         {
             var d = ev.Data;
-            ev.SessionId = Json.Str(d, "sessionId");
-            switch (ev.Name)
+            if (k.SessionKeys != null)
             {
-                case "sessionStart": ev.Name = "SessionStart"; break;
-                case "userPromptSubmitted": ev.Name = "UserPromptSubmit"; break;
-                case "preToolUse": ev.Name = "PreToolUse"; break;
-                case "postToolUse": ev.Name = "PostToolUse"; break;
-                case "agentStop": ev.Name = "Stop"; break;
-                case "sessionEnd": ev.Name = "SessionEnd"; break;
-                default: return false;
+                ev.SessionId = "";
+                foreach (var key in k.SessionKeys)
+                    if (ev.SessionId.Length == 0) ev.SessionId = Json.Str(d, key);
             }
-            var args = Json.Obj(d, "toolArgs");
-            if (args != null)
+            var h = k.Hook(ev.Name);
+            if (h == null) return false;
+            ev.Name = h.As;
+            if (h.ToolAs != null)
             {
-                if (!args.ContainsKey("file_path") && args.ContainsKey("path")) args["file_path"] = args["path"];
-                d["tool_name"] = CopilotTool(Json.Str(d, "toolName"));
-                d["tool_input"] = args;
+                // Copy: the payload itself is the input
+                d["tool_input"] = new Dictionary<string, object>(d);
+                d["tool_name"] = h.ToolAs;
             }
+            else if (k.ToolKey != null)
+            {
+                var args = Json.Obj(d, k.InputKey);
+                if (args != null)
+                {
+                    if (!args.ContainsKey("file_path") && args.ContainsKey("path")) args["file_path"] = args["path"];
+                    d["tool_name"] = k.Tool(Json.Str(d, k.ToolKey));
+                    d["tool_input"] = args;
+                }
+            }
+            if (k.RootsKey != null && Json.Str(d, "cwd").Length == 0)
+            {
+                var roots = Json.Arr(d, k.RootsKey);
+                if (roots.Length > 0) d["cwd"] = LocalPath(roots[0] as string);
+            }
+            if (ev.Name == "Stop" && k.FailKey != null && Json.Str(d, k.FailKey) == k.FailValue) ev.Name = "StopFailure";
             d["hook_event_name"] = ev.Name;
             return true;
-        }
-
-        static string CopilotTool(string tool)
-        {
-            switch (tool)
-            {
-                case "powershell":
-                case "bash": return "Bash";
-                case "edit": return "Edit";
-                case "create": return "Write";
-                case "view": return "Read";
-                case "glob": return "Glob";
-                case "grep": return "Grep";
-                case "web_fetch": return "WebFetch";
-            }
-            return tool;
         }
 
         // camelCase payload; relay adds event name

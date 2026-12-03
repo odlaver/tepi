@@ -84,7 +84,7 @@ namespace Tepi
         }
 
         // Daily release check; never downloads anything
-        public const string AppVersion = "2.6.4";
+        public const string AppVersion = "2.6.5";
         string newVersion, newUrl;
         bool newRebuild, checking, checkFailed;
         DateTime checkedUtc;
@@ -263,6 +263,7 @@ namespace Tepi
             if (lyrics == null || lyrics.Key != l.Key) { lyricIndex = lyricPrev = -1; lyricScroll.Snap(0); }
             ApplyLyricOffset(l);
             lyrics = l;
+            MaybeTranslate(l);
         }
 
         void OnLyrics(Lyrics l)
@@ -272,6 +273,7 @@ namespace Tepi
             lyrics = l;
             lyricIndex = lyricPrev = -1;
             SyncLyricWin();
+            MaybeTranslate(l);
             Kick();
         }
 
@@ -300,7 +302,7 @@ namespace Tepi
 
         bool LyricOnIsland()
         {
-            if (!settings.GetBool("lyrics", true) || !LyricsReady || !mediaInfo.Playing || LyricWinShown) return false;
+            if (!settings.GetBool("lyrics", true) || !LyricsReady || !mediaInfo.Playing || LyricWinShown || BarLyricOn) return false;
             double pos = mediaInfo.Position(DateTime.UtcNow);
             int i = lyrics.IndexAt(pos);
             if (i < 0 || lyrics.Lines[i].Text.Length == 0) return false;
@@ -574,6 +576,7 @@ namespace Tepi
             hub = new AgentHub(settings.GetInt("agent.port", 47821), settings.Get("agent.token", ""), settings.GetInt("agent.wait", 110));
             hub.Received += ev => Post(() => OnHook(ev));
             hub.Expired += a => Post(() => DropApproval(a));
+            hub.Scripts = OnScript;
             hub.Start();
         }
 
@@ -649,7 +652,7 @@ namespace Tepi
                 {
                     string err = AgentSetup.Install(id);
                     if (err != null) ShowFail(Ink.IcoTerminal, Lang.T("Belum terhubung"), err, true);
-                    else ShowOk(Ink.IcoTerminal, Lang.F("{0} terhubung", name), id == "codex" ? Lang.T("percayai lewat /hooks di Codex") : Lang.T("pantau saja · berlaku di sesi baru"), true);
+                    else ShowOk(Ink.IcoTerminal, Lang.F("{0} terhubung", name), Lang.T(AgentKinds.Find(id).Note), true);
                 }
             }
             catch (Exception ex)
@@ -733,7 +736,7 @@ namespace Tepi
                     s.Tool = tool;
                     s.Activity = AgentHub.Describe(tool, input);
                     // Codex has no PostToolUse hook here
-                    if (ev.Agent == "codex") { Tally(s, tool, input); TakePlan(s, tool, input); }
+                    if (AgentKinds.TallyPre(ev.Agent)) { Tally(s, tool, input); TakePlan(s, tool, input); }
                     break;
                 case "PostToolUse":
                 case "PostToolUseFailure":

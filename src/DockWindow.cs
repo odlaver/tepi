@@ -32,7 +32,8 @@ namespace Tepi
             bool registered, shown = true, closing;
             const int AppBarMsg = Native.WM_APP + 0x32;
             static readonly int ShellMsg = Taskbar.RegisterWindowMessage("SHELLHOOK"), FrameMsg = Taskbar.RegisterWindowMessage("TepiDockFrame");
-            readonly Timer tick = new Timer { Interval = 1000 }, dwell = new Timer { Interval = 420 }, hideLater = new Timer { Interval = 700 };
+            readonly SlackTimer tick = new SlackTimer { Interval = 1000, Slack = 30 };
+            readonly Timer dwell = new Timer { Interval = 420 }, hideLater = new Timer { Interval = 700 };
             readonly Stopwatch clock = Stopwatch.StartNew();
             double lastT;
             DockPacer pacer;
@@ -92,7 +93,7 @@ namespace Tepi
                 SetBounds(-32000, -32000, 1, 1);
                 Tune(reveal, 170, 0.86f);
                 Tune(hover, 260, 0.9f);
-                tick.Tick += delegate { Tick(); };
+                tick.Tick += delegate { int pp = Prof.Enter(Prof.PartDock); try { Tick(); } finally { Prof.Leave(pp); } };
                 dwell.Tick += delegate { dwell.Stop(); Dwell(); };
                 hideLater.Tick += delegate { hideLater.Stop(); AutoHide(); };
                 trayPop.Tick += delegate { TrayPopup(); };
@@ -138,7 +139,6 @@ namespace Tepi
             // Only the island closes the dock; outside WM_CLOSE is ignored
             public void Shutdown()
             {
-                if (netsWatch != null) System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= netsWatch;
                 allowClose = true;
                 Close();
             }
@@ -155,6 +155,7 @@ namespace Tepi
                 tick.Stop();
                 dwell.Stop();
                 hideLater.Stop();
+                EndHold();
                 DeregisterShellHookWindow(Handle);
                 if (pacer != null) pacer.Stop();
                 if (frost != null) frost.Stop();
@@ -176,10 +177,17 @@ namespace Tepi
             protected override void WndProc(ref Message m)
             {
                 if (m.Msg == Native.WM_MOUSEACTIVATE) { m.Result = (IntPtr)Native.MA_NOACTIVATE; return; }
-                if (m.Msg == FrameMsg) { OnFrame(); return; }
+                if (m.Msg == FrameMsg) { int pp = Prof.Enter(Prof.PartDock); try { OnFrame(); } finally { Prof.Leave(pp); } return; }
                 if (m.Msg == ShellMsg && ShellMsg != 0) { OnShell(ref m); return; }
                 // The Windows taskbar moved: claim the strip again
-                if (m.Msg == AppBarMsg) { if (m.WParam.ToInt64() == 1) { Reserve(Reserving && !Dry); Place(); Render(); } return; }
+                if (m.Msg == AppBarMsg)
+                {
+                    if (m.WParam.ToInt64() <= 1) TaskbarMoved();
+                    if (m.WParam.ToInt64() == 1) { Reserve(Reserving && !Dry); Place(); Render(); }
+                    return;
+                }
+                // Work area changed: taskbar may move
+                if (m.Msg == 0x1A && m.WParam.ToInt64() == 0x2F) TaskbarMoved();
                 // Explorer restarted (not our own tray echo)
                 if (m.Msg == Taskbar.Created && Taskbar.Created != 0 && (tray == null || !tray.JustBroadcast)) BeginInvoke(new Action(ExplorerBack));
                 base.WndProc(ref m);
@@ -196,7 +204,7 @@ namespace Tepi
             bool Reserving { get { return HideMode == "never" && (Replacing || S.GetBool("dockbar.reserve", true)); } }
 
             // Glass reads the screen behind, so it cannot also appear in captures
-            public bool Glass { get { return isle.GlassOn && !S.GetBool("dockbar.capture", false); } }
+            public bool Glass { get { return isle.GlassOn; } }
 
             // Settings, pins or monitor changed
             // Island hidden or back: the dock follows
@@ -213,11 +221,14 @@ namespace Tepi
             {
                 if (!IsHandleCreated || closing) return;
                 scale = isle.scale;
+                // Capture margin follows the scale
+                frost.Pad = LiquidLook.Reach(scale);
                 mon = isle.monitorPx;
                 Native.SetWindowDisplayAffinity(Handle, Glass ? Native.WDA_EXCLUDEFROMCAPTURE : 0);
                 // Taskbar first: it changes the strip the dock gets
                 if (Replacing && !Dry) Taskbar.Hide(S, isle.monitorHandle);
                 else if (!Dry) Taskbar.Restore(S);
+                bool moved = ReadTaskbar();
                 Reserve(Reserving && !Dry);
                 if (Replacing && !Dry && S.GetBool("dockbar.tray", true)) StartTray();
                 else StopTray();
@@ -234,6 +245,7 @@ namespace Tepi
                 Place();
                 drawnSig = "";
                 Render();
+                if (moved && isle.topBar != null) isle.topBar.Changed();
             }
 
             // Strip along the bottom; reserved, maximized windows stop above it
@@ -248,11 +260,29 @@ namespace Tepi
                     Native.GetMonitorInfo(isle.monitorHandle, ref mi);
                     var work = Rectangle.FromLTRB(mi.rcWork.Left, mi.rcWork.Top, mi.rcWork.Right, mi.rcWork.Bottom);
                     // Auto-hide sits on the monitor edge, over everything
-                    int bottom = HideMode == "never" ? work.Bottom : mon.Bottom;
-                    area = new Rectangle(mon.Left, bottom - want, mon.Width, want);
+                    var edge = Beside(HideMode == "never" ? work : mon);
+                    var span = Span;
+                    if (Pos == "left") area = new Rectangle(edge.Left, work.Top, want, work.Height);
+                    else if (Pos == "right") area = new Rectangle(edge.Right - want, work.Top, want, work.Height);
+                    else area = new Rectangle(span.Left, edge.Bottom - want, span.Width, want);
                     return;
                 }
                 if (!registered) { Native.SHAppBarMessage(0, ref abd); registered = true; }
+                if (Vertical)
+                {
+                    // Left or right strip, full height
+                    bool left = Pos == "left";
+                    abd.uEdge = left ? 0 : 2;
+                    abd.rc = new Native.RECT { Left = left ? mon.Left : mon.Right - want, Right = left ? mon.Left + want : mon.Right, Top = mon.Top, Bottom = mon.Bottom };
+                    Native.SHAppBarMessage(2, ref abd);
+                    // Leave an auto-hide taskbar's sliver
+                    if (left) abd.rc.Left = Math.Max(abd.rc.Left, mon.Left + EdgeGap(0));
+                    else abd.rc.Right = Math.Min(abd.rc.Right, mon.Right - EdgeGap(2));
+                    if (left) abd.rc.Right = abd.rc.Left + want; else abd.rc.Left = abd.rc.Right - want;
+                    Native.SHAppBarMessage(3, ref abd);
+                    area = Rectangle.FromLTRB(abd.rc.Left, abd.rc.Top, abd.rc.Right, abd.rc.Bottom);
+                    return;
+                }
                 abd.uEdge = 3;
                 abd.rc = new Native.RECT { Left = mon.Left, Right = mon.Right, Top = mon.Bottom - want, Bottom = mon.Bottom };
                 // Windows moves the strip above its own taskbar
@@ -381,6 +411,8 @@ namespace Tepi
                 {
                     var a = apps[i];
                     if (inNext.Contains(a)) continue;
+                    // Back again under the same key: the fading copy goes
+                    if (next.Exists(n => n.Key == a.Key)) continue;
                     if (!a.Leaving) { a.Leaving = true; a.Show.Target = 0; CloseCardFor(a); }
                     if (a.Show.Value < 0.02f) continue;
                     int at = 0;
@@ -460,10 +492,21 @@ namespace Tepi
                 }
             }
 
+            const int IconKeep = 96;
+
             // Icon at the biggest size it will be drawn
             void LoadIcon(DockApp a)
             {
                 if (icons.ContainsKey(a.Key)) return;
+                // Bounded: icons of apps gone from the dock go
+                if (icons.Count >= IconKeep)
+                {
+                    var live = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var x in apps) live.Add(x.Key);
+                    foreach (var k in new List<string>(icons.Keys)) if (!live.Contains(k)) icons.Remove(k);
+                }
+                var own = LoadCustomIcon(CustomIconPath(a.Key));
+                if (own != null) { icons[a.Key] = own; return; }
                 int px = IconSourcePx();
                 Bitmap bmp = null;
                 string item = a.Pinned ? a.Target : a.Packaged && a.AppId.Length > 0 ? ShellApp.AppsFolderOf(a.AppId) : a.Exe;
@@ -587,13 +630,23 @@ namespace Tepi
             string Signature()
             {
                 var sb = new StringBuilder();
-                sb.Append(Fmt.Clock(DateTime.Now)).Append('|').Append(hoverKey).Append('|').Append(pressId).Append('|').Append(FocusKey());
+                // Only readings the dock draws now
+                var shown = LeftWidgets();
+                bool right = Replacing && !isle.TopBarOn;
+                if (right || shown.Contains("clock")) sb.Append(Fmt.Clock(DateTime.Now));
+                sb.Append('|').Append(hoverKey).Append('|').Append(pressId).Append('|').Append(FocusKey());
+                foreach (var id in shown) sb.Append(id).Append(',');
                 foreach (var a in apps) sb.Append(a.Key.Length).Append(a.Wins.Count).Append(a.Badge).Append(a.Attention ? '!' : '.');
                 var mi = isle.mediaInfo;
                 if (mi.Present) sb.Append(mi.Title).Append(mi.Playing);
-                if (isle.TimerOn) sb.Append(isle.TimerClock());
-                sb.Append(isle.battery).Append(isle.onAc).Append(cpuPct).Append(ramPct).Append(diskSig).Append(NetShown(netDown)).Append(NetShown(netUp)).Append(isle.BusyCount()).Append(isle.quotaVersion);
-                sb.Append(isle.vol).Append(isle.muted).Append(isle.unread).Append(Ink.Epoch).Append(Lang.English);
+                if (isle.TimerOn && shown.Contains("timer")) sb.Append(isle.TimerClock());
+                if (right || shown.Contains("battery")) sb.Append(isle.battery).Append(isle.onAc);
+                if (shown.Contains("system")) sb.Append(cpuPct).Append(ramPct);
+                if (shown.Contains("disk")) sb.Append(diskSig);
+                if (shown.Contains("net")) sb.Append(NetShown(netDown)).Append(NetShown(netUp));
+                sb.Append(isle.BusyCount()).Append(isle.quotaVersion);
+                if (right) sb.Append(isle.vol).Append(isle.muted).Append(isle.unread).Append(isle.net.Current.Sig);
+                sb.Append(Ink.Epoch).Append(Lang.English);
                 if (DownloadsTile) sb.Append((int)(DownloadProgress() * 50));
                 if (isle.weather != null) sb.Append(isle.weather.Temp);
                 return sb.ToString();
@@ -603,7 +656,7 @@ namespace Tepi
             void Animate()
             {
                 if (closing || pacer == null) return;
-                if (pacer.Want()) lastT = clock.Elapsed.TotalSeconds - 1 / 60.0;
+                if (pacer.Want()) { lastT = clock.Elapsed.TotalSeconds - 1 / 60.0; Prof.Cause("dock: animasi mulai", "Animate"); }
             }
 
             void OnFrame()
@@ -617,6 +670,7 @@ namespace Tepi
                 try
                 {
                     more = Step(dt);
+                    if (more) LiquidLook.Busy();
                     Render();
                     // A widget set off during this render
                     more |= WidgetsMoving();
@@ -657,7 +711,11 @@ namespace Tepi
                 Native.RECT r;
                 if (!Native.GetWindowRect(fg, out r)) return false;
                 var bar = Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
-                return bar.IntersectsWith(new Rectangle(mon.Left, area.Bottom - (int)(BarH * scale), mon.Width, (int)(BarH * scale)));
+                int band = (int)(BarH * scale);
+                if (Pos == "left") return bar.IntersectsWith(new Rectangle(area.Left, area.Top, band, area.Height));
+                if (Pos == "right") return bar.IntersectsWith(new Rectangle(area.Right - band, area.Top, band, area.Height));
+                var span = Span;
+                return bar.IntersectsWith(new Rectangle(span.Left, area.Bottom - band, span.Width, band));
             }
 
             // CPU from system times; RAM load
@@ -718,64 +776,16 @@ namespace Tepi
                 foreach (var d in disks) diskSig = diskSig * 31 + d.Free / 1048576;
             }
 
-            // Adapters that are up, listed again only when the network changes; their byte counters every 2 s
-            System.Net.NetworkInformation.NetworkInterface[] nets;
-            volatile bool netsStale = true;
-            System.Net.NetworkInformation.NetworkAddressChangedEventHandler netsWatch;
-            long netIn0 = -1, netOut0;
-            long netAt0;
-            double netDown = -1, netUp;
-            // Last minute of download speed for the sparkline
-            readonly float[] netHist = new float[30];
-            int netHistAt;
+            // Speed comes from the island's shared meter
+            double netDown { get { return isle.netMeter.Down; } }
+            double netUp { get { return isle.netMeter.Up; } }
+            float[] netHist { get { return isle.netMeter.Hist; } }
+            int netHistAt { get { return isle.netMeter.HistAt; } }
 
             void ReadNet()
             {
-                if (!isle.WantsNet) { netDown = -1; nets = null; netIn0 = -1; return; }
-                try
-                {
-                    if (netsWatch == null)
-                    {
-                        netsWatch = delegate { netsStale = true; };
-                        System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += netsWatch;
-                    }
-                    if (nets == null || netsStale)
-                    {
-                        netsStale = false;
-                        var up = new List<System.Net.NetworkInformation.NetworkInterface>();
-                        foreach (var n in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
-                        {
-                            var t = n.NetworkInterfaceType;
-                            if (n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up && t != System.Net.NetworkInformation.NetworkInterfaceType.Loopback && t != System.Net.NetworkInformation.NetworkInterfaceType.Tunnel) up.Add(n);
-                        }
-                        nets = up.ToArray();
-                        netIn0 = -1;
-                    }
-                    long rx = 0, tx = 0;
-                    foreach (var n in nets)
-                    {
-                        var st = n.GetIPStatistics();
-                        rx += st.BytesReceived;
-                        tx += st.BytesSent;
-                    }
-                    long now = System.Diagnostics.Stopwatch.GetTimestamp();
-                    if (netIn0 >= 0)
-                    {
-                        double secs = (double)(now - netAt0) / System.Diagnostics.Stopwatch.Frequency;
-                        if (secs > 0.2)
-                        {
-                            netDown = Math.Max(0, (rx - netIn0) / secs);
-                            netUp = Math.Max(0, (tx - netOut0) / secs);
-                            netHist[netHistAt] = (float)netDown;
-                            netHistAt = (netHistAt + 1) % netHist.Length;
-                        }
-                    }
-                    else if (netDown < 0) netDown = netUp = 0;
-                    netIn0 = rx;
-                    netOut0 = tx;
-                    netAt0 = now;
-                }
-                catch (Exception ex) { nets = null; Log.Write("dock net: " + ex.Message); }
+                if (isle.WantsNet) isle.netMeter.Sample();
+                else if (!isle.SlotNet) isle.netMeter.Reset();
             }
 
             // Redraw only when the shown figure changes

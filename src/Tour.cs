@@ -76,6 +76,7 @@ namespace Tepi
                 settings.Set("tour.done", true);
                 settings.Save();
                 tour = null;
+                BeginInvoke(new Action(OfferProfiles));
             };
             tour.Show();
             PlaceTour();

@@ -85,7 +85,7 @@ namespace Tepi
             else if (topBar != null) topBar.Changed();
         }
 
-        sealed class TopBar : Form
+        sealed partial class TopBar : Form
         {
             readonly Island isle;
             readonly DockWindow dock;
@@ -102,6 +102,9 @@ namespace Tepi
             readonly Dictionary<string, Rectangle> spots = new Dictionary<string, Rectangle>();
             string hotId, pressId, drawnSig = "";
             readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 1000 };
+            // Lines change between seconds: 5 checks a second, only while a song plays
+            readonly System.Windows.Forms.Timer lyricTick = new System.Windows.Forms.Timer { Interval = 200 };
+            int drawnLyric = -1;
             readonly ToolTip tip = new ToolTip { ShowAlways = true, InitialDelay = 400 };
             Tone tone, toneFrom;
             string appName = "", menuId;
@@ -154,8 +157,8 @@ namespace Tepi
                 if (DockWindow.Dry || ch <= 0) return;
                 var mi = new MonInfo { Size = Marshal.SizeOf(typeof(MonInfo)) };
                 if (!GetMonitorInfo(MonitorFromPoint(new Point(mon.Left + 1, mon.Top + 1), 2), ref mi)) return;
-                int barBottom = mon.Top + ch, top = mi.Work.Top;
-                int want = reserve ? barBottom : mon.Top;
+                int barBottom = Top0 + ch, top = mi.Work.Top;
+                int want = reserve ? barBottom : Top0;
                 // Freed: only undo what the bar itself took
                 if (top == want || (!reserve && top != barBottom)) return;
                 var r = mi.Work;
@@ -174,7 +177,8 @@ namespace Tepi
                 StartPosition = FormStartPosition.Manual;
                 AutoScaleMode = AutoScaleMode.None;
                 Text = Lang.T("Bar atas");
-                tick.Tick += delegate { Tick(); };
+                tick.Tick += delegate { int pp = Prof.Enter(Prof.PartBar); try { Tick(); } finally { Prof.Leave(pp); } };
+                lyricTick.Tick += delegate { if (shown && isle.BarLyricIndex() != drawnLyric) Render(); };
                 edge.Tick += delegate { Edge(); };
                 slider.Tick += delegate { Slide(); };
             }
@@ -222,8 +226,10 @@ namespace Tepi
             {
                 closing = true;
                 tick.Stop();
+                lyricTick.Stop();
                 edge.Stop();
                 slider.Stop();
+                StopLiquid(true);
                 if (frontHook != IntPtr.Zero) Native.UnhookWinEvent(frontHook);
                 if (movedHook != IntPtr.Zero) Native.UnhookWinEvent(movedHook);
                 frontHook = movedHook = IntPtr.Zero;
@@ -235,10 +241,12 @@ namespace Tepi
             protected override void OnFormClosed(FormClosedEventArgs e)
             {
                 tick.Dispose();
+                lyricTick.Dispose();
                 edge.Dispose();
                 slider.Dispose();
                 tip.Dispose();
                 if (wall != null) wall.Dispose();
+                StopLiquid(true);
                 if (g != null) { g.Dispose(); canvas.Dispose(); surface.Dispose(); }
                 p.Dispose();
                 base.OnFormClosed(e);
@@ -248,6 +256,7 @@ namespace Tepi
             void Place()
             {
                 mon = isle.monitorPx;
+                topGap = dock.TopGap;
                 scale = DpiScale(isle.monitorHandle);
                 bool auto = AutoHide;
                 // Turned on: starts tucked away
@@ -261,6 +270,7 @@ namespace Tepi
                 var rc = new Rectangle(mon.Left, DockWindow.Dry ? -30000 : TopAt(h), mon.Width, h);
                 Bounds = rc;
                 if (rc.Width != cw || rc.Height != ch) MakeCanvas(rc.Width, rc.Height);
+                SyncLiquid();
                 RefreshWall(true);
                 drawnSig = "";
                 Render();
@@ -270,7 +280,11 @@ namespace Tepi
                 if (!auto) KeepBelow(GetAncestor(GetForegroundWindow(), 2));
             }
 
-            int TopAt(int h) { return mon.Top - (int)Math.Round((1 - Ease.OutCubic(slide)) * h); }
+            int TopAt(int h) { return Top0 - (int)Math.Round((1 - Ease.OutCubic(slide)) * h); }
+
+            // Below a Windows taskbar at the top
+            int topGap;
+            int Top0 { get { return mon.Top + topGap; } }
 
             void SyncVisible()
             {
@@ -294,7 +308,7 @@ namespace Tepi
                     if (edgeHits >= 2) SlideTo(1);
                     return;
                 }
-                bool near = across && c.Y < mon.Top + ch + (int)(8 * scale) && c.Y >= mon.Top;
+                bool near = across && c.Y < Top0 + ch + (int)(8 * scale) && c.Y >= mon.Top;
                 bool busy = menuId != null || pressId != null || dock.Busy;
                 awayMs = near || busy ? 0 : awayMs + edge.Interval;
                 if (awayMs >= 500) SlideTo(0);
@@ -306,6 +320,7 @@ namespace Tepi
                 if (to == slideTo) return;
                 slideFrom = slide;
                 slideTo = to;
+                SyncLiquid();
                 if (to > 0 && slide == 0) { drawnSig = ""; Render(); }
                 if (Anim.Reduced) { slide = to; Slide(); return; }
                 slideClock.Restart();
@@ -317,7 +332,7 @@ namespace Tepi
                 if (closing) { slider.Stop(); return; }
                 float t = Anim.Reduced ? 1 : Math.Min(1, (float)slideClock.Elapsed.TotalSeconds / 0.18f);
                 slide = slideFrom + (slideTo - slideFrom) * t;
-                if (t >= 1) { slide = slideTo; slider.Stop(); }
+                if (t >= 1) { slide = slideTo; slider.Stop(); SyncLiquid(); }
                 SetWindowPos(Handle, IntPtr.Zero, mon.Left, TopAt(ch), 0, 0, 0x0001 | 0x0004 | 0x0010);
                 SyncVisible();
             }
@@ -348,7 +363,7 @@ namespace Tepi
                 if (f.Left <= mon.Left && f.Top <= mon.Top && f.Right >= mon.Right && f.Bottom >= mon.Bottom) return;
                 var mid = new Point((f.Left + f.Right) / 2, (f.Top + f.Bottom) / 2);
                 if (!mon.Contains(mid)) return;
-                int barBottom = mon.Top + ch, dy = barBottom - f.Top;
+                int barBottom = Top0 + ch, dy = barBottom - f.Top;
                 if (dy <= 0 || f.Bottom <= mon.Top) return;
                 var work = Screen.FromHandle(h).WorkingArea;
                 int top = w.Top + dy, height = w.Bottom - w.Top;
@@ -371,6 +386,7 @@ namespace Tepi
                 abd.uEdge = 1;
                 abd.rc = new Native.RECT { Left = mon.Left, Right = mon.Right, Top = mon.Top, Bottom = mon.Top + h };
                 Native.SHAppBarMessage(2, ref abd);
+                abd.rc.Top = Math.Max(abd.rc.Top, Top0);
                 abd.rc.Bottom = abd.rc.Top + h;
                 Native.SHAppBarMessage(3, ref abd);
             }
@@ -378,7 +394,7 @@ namespace Tepi
             protected override void WndProc(ref Message m)
             {
                 // Wallpaper or theme changed
-                if (m.Msg == 0x1A && !closing && cw > 0) { Wallpaper.Forget(); if (RefreshWall(true)) Render(); }
+                if (m.Msg == 0x1A && !closing && cw > 0) { Wallpaper.Forget(); Nudge(); if (RefreshWall(true)) Render(); }
                 if (m.Msg == AppBarMsg)
                 {
                     if (m.WParam.ToInt64() == 1 && !closing) Place();
@@ -398,7 +414,7 @@ namespace Tepi
             // True when the picture behind changed
             bool RefreshWall(bool force)
             {
-                if (!GlassLook || cw <= 0)
+                if (!GlassLook || cw <= 0 || (LiquidBar && barExcluded))
                 {
                     bool had = wall != null;
                     if (wall != null) wall.Dispose();
@@ -406,12 +422,12 @@ namespace Tepi
                     wallKey = null;
                     return had;
                 }
-                string k = Wallpaper.Key(mon) + "|" + cw + "x" + ch + "|" + Ink.Light;
+                string k = Wallpaper.Key(mon) + "|" + cw + "x" + ch + "|" + topGap + "|" + Ink.Light;
                 if (!force && k == wallKey) return false;
                 wallKey = k;
                 if (wall != null) wall.Dispose();
                 float lo, hi;
-                wall = Wallpaper.Cut(mon, new Rectangle(mon.X, mon.Y, mon.Width, ch), cw, ch, out lo, out hi);
+                wall = Wallpaper.Cut(mon, new Rectangle(mon.X, Top0, mon.Width, ch), cw, ch, out lo, out hi);
                 veil = Ink.Light ? Math.Min(0.72f, 0.22f + 0.45f * (1 - lo)) : Math.Min(0.72f, 0.08f + 0.5f * hi);
                 return true;
             }
@@ -435,6 +451,8 @@ namespace Tepi
             void Tick()
             {
                 if (closing) return;
+                bool live = isle.BarLyricLive;
+                if (live != lyricTick.Enabled) lyricTick.Enabled = live;
                 bool want = !isle.fullscreen && !isle.dormant;
                 if (want != shown)
                 {
@@ -442,6 +460,7 @@ namespace Tepi
                     SyncVisible();
                     if (shown && AutoHide) edge.Start(); else edge.Stop();
                 }
+                SyncLiquid();
                 // Explorer can reset it later, e.g. when the taskbar is hidden again
                 if (++wallTick % 3 == 0 && !AutoHide) HoldWork(true);
                 if (!shown || slide == 0) return;
@@ -458,8 +477,9 @@ namespace Tepi
                 sb.Append(net.Any).Append(net.Wifi).Append(net.Online);
                 if (ShowNet) sb.Append(NetText(dock.NetDown)).Append(NetText(dock.NetUp));
                 if (ShowDisk) sb.Append(dock.DiskSig);
+                sb.Append(isle.BarLyricIndex()).Append(isle.IslandHalfWidth.ToString("0")).Append(frontH.ToInt64()).Append(ClassicOn);
                 foreach (var ic in dock.TrayInline()) sb.Append(ic.Key).Append(ic.BmpStamp);
-                sb.Append(dock.TrayOverflow().Count > 0);
+                sb.Append(dock.TrayOverflow().Count > 0).Append(DesksSig());
                 return sb.ToString();
             }
 
@@ -516,6 +536,7 @@ namespace Tepi
             void Render()
             {
                 if (g == null || IsDisposed || closing) return;
+                int pp = Prof.Enter(Prof.PartBar);
                 drawnSig = Signature();
                 hits.Clear();
                 acts.Clear();
@@ -526,12 +547,13 @@ namespace Tepi
                 g.ResetTransform();
                 g.Clear(Color.Transparent);
                 // Clear glass: the wallpaper's colours, text with a soft shadow
-                if (wall != null)
+                bool lensed = DrawLiquid();
+                if (!lensed && wall != null)
                 {
                     g.DrawImageUnscaledAndClipped(wall, new Rectangle(0, 0, cw, ch));
                     g.FillRectangle(p.B(Ink.A(Ink.Base.Bg, veil)), 0, 0, cw, ch);
                 }
-                else g.FillRectangle(p.B(Ink.Base.Bg), 0, 0, cw, ch);
+                else if (!lensed) g.FillRectangle(p.B(Ink.Base.Bg), 0, 0, cw, ch);
                 p.Shadow = wall != null && !Ink.Light;
                 g.ScaleTransform(scale, scale);
                 float W = cw / scale, H = ch / scale, cy = H / 2;
@@ -543,9 +565,22 @@ namespace Tepi
                 if (isle.hasBattery) x = DrawBattery(x, cy, H);
                 x = DrawWifi(x, cy, H);
                 x = DrawVolume(x, cy, H);
-                if (ShowNet) x = DrawNet(x, cy, H);
-                if (ShowDisk) x = DrawDisk(x, cy, H);
+                // A sung line needs the room: disk and speed step aside
+                bool singing = isle.BarLyricIndex() >= 0;
+                if (ShowNet && !singing) x = DrawNet(x, cy, H);
+                if (ShowDisk && !singing) x = DrawDisk(x, cy, H);
+                if (isle.barItems.Length > 0) x = DrawItems(x, cy, H);
                 x = DrawTray(x, cy, H);
+                x = DrawDesks(x, cy, H);
+                // One lyric line, right of the notch
+                string lyr = isle.BarLyric();
+                drawnLyric = isle.BarLyricIndex();
+                float lyrL = W / 2 + isle.IslandHalfWidth + 16, lyrR = x - 12;
+                if (lyr.Length > 0 && lyrR - lyrL > 90)
+                {
+                    p.Icon((char)0xE8D6, 11.5f, Ink.A(p.T.Text, 0.7f), lyrL + 7, cy);
+                    p.Text(lyr, Ink.Text(13f), p.T.Text, lyrL + 20, cy, lyrR - lyrL - 20, StringAlignment.Near);
+                }
                 // Left: Tepi's eyes, the app in bold, then its menus
                 float islandLeft = W / 2 - 110;
                 var eyes = new RectangleF(Pad - 2, 4, 32, H - 8);
@@ -565,23 +600,26 @@ namespace Tepi
                     lx = ar.Right;
                 }
                 var reg = Ink.Text(13f);
-                foreach (var m in MenuIds)
+                foreach (var mi in BarMenus())
                 {
-                    string label = MenuName(m);
+                    string label = mi.Value;
                     float mw = p.Measure(label, reg) + 18;
                     if (lx + mw > islandLeft) break;
                     var mr = new RectangleF(lx, 4, mw, H - 8);
-                    string id = m;
+                    string id = mi.Key;
                     Spot(mr, id, delegate { OpenMenu(id); });
                     p.Text(label, reg, p.T.Text, mr.X + 9, cy, mw - 10, StringAlignment.Near);
                     lx = mr.Right;
                 }
                 p.Shadow = false;
                 g.Flush(FlushIntention.Sync);
-                if (!IsHandleCreated) return;
-                IntPtr hdc = Native.GetDC(Handle);
-                BitBlt(hdc, 0, 0, cw, ch, surface.Dc, 0, 0, 0x00CC0020);
-                Native.ReleaseDC(Handle, hdc);
+                if (IsHandleCreated)
+                {
+                    IntPtr hdc = Native.GetDC(Handle);
+                    BitBlt(hdc, 0, 0, cw, ch, surface.Dc, 0, 0, 0x00CC0020);
+                    Native.ReleaseDC(Handle, hdc);
+                }
+                Prof.Leave(pp);
             }
 
             protected override void OnPaint(PaintEventArgs e)
@@ -678,13 +716,7 @@ namespace Tepi
                 return r.X;
             }
 
-            static string NetText(double perSec)
-            {
-                if (perSec < 1024) return "0 KB/s";
-                if (perSec < 1048576) return (int)(perSec / 1024) + " KB/s";
-                double mb = perSec / 1048576;
-                return mb.ToString(mb >= 10 ? "0" : "0.0", Fmt.Id) + " MB/s";
-            }
+            static string NetText(double perSec) { return NetMeter.Text(perSec); }
 
             // Drive glyph over one hairline per drive; free space in the tooltip
             float DrawDisk(float right, float cy, float H)
@@ -763,6 +795,7 @@ namespace Tepi
 
             void OpenMenu(string id)
             {
+                if (id.StartsWith("m:c", StringComparison.Ordinal)) { OpenClassic(id); return; }
                 IntPtr target = frontH;
                 bool any = target != IntPtr.Zero && IsWindow(target);
                 string exe = any ? System.IO.Path.GetFileNameWithoutExtension(ShellApp.ProcessPath(PidOf(target))) : "";
@@ -812,8 +845,9 @@ namespace Tepi
                         add("Minimalkan", delegate { ShellApp.Minimize(target); }, null, true);
                         add(any && IsZoomed(target) ? "Pulihkan ukuran" : "Maksimalkan", delegate { ShowWindowAsync(target, IsZoomed(target) ? 9 : 3); }, null, true);
                         m.Items.Add(new ToolStripSeparator());
-                        add("Rapatkan ke kiri", delegate { Half(target, true); }, null, true);
-                        add("Rapatkan ke kanan", delegate { Half(target, false); }, null, true);
+                        add("Rapatkan ke kiri", delegate { Tile.Apply(target, "left"); }, NullIfEmpty(isle.HotkeyText(TileHotkeys)), true);
+                        add("Rapatkan ke kanan", delegate { Tile.Apply(target, "right"); }, NullIfEmpty(isle.HotkeyText(TileHotkeys + 1)), true);
+                        m.Items.Add(isle.TileMenu(target, any, "left", "right"));
                         add("Pindah ke layar lain", delegate { NextScreen(target); }, null, Screen.AllScreens.Length > 1);
                         m.Items.Add(new ToolStripSeparator());
                         bool top = any && (Native.GetWindowLong(target, -20) & 8) != 0;
@@ -877,15 +911,6 @@ namespace Tepi
                 int pid;
                 GetWindowThreadProcessId(h, out pid);
                 return pid;
-            }
-
-            // Half of the work area its window is on
-            static void Half(IntPtr h, bool left)
-            {
-                var work = Screen.FromHandle(h).WorkingArea;
-                ShowWindowAsync(h, 9);
-                int w = work.Width / 2;
-                Native.SetWindowPos(h, IntPtr.Zero, left ? work.Left : work.Left + w, work.Top, w, work.Height, 0x14);
             }
 
             // Same spot, next screen; maximized stays maximized
@@ -953,7 +978,7 @@ namespace Tepi
                 Cursor = id != null ? Cursors.Hand : Cursors.Default;
                 tip.Hide(this);
                 var ic = TrayById(id);
-                string text = id == "disk" ? DiskTip() : ic != null ? ic.Tip : null;
+                string text = id == "disk" ? DiskTip() : id == DesksId ? DesksTip() : ic != null ? ic.Tip : null;
                 if (!string.IsNullOrEmpty(text)) tip.Show(text.Split('\n')[0], this, e.X, ch + 6, 4000);
                 Render();
             }

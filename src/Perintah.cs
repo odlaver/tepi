@@ -272,16 +272,5 @@ namespace Tepi
             Kick();
             return Done(Ink.IcoSun, Lang.F("Kecerahan {0}%", pct));
         }
-
-        // Typed or transcribed; null if none
-        ChatMsg TryCommand(string raw)
-        {
-            int n;
-            var c = Perintah.Match(raw, out n);
-            if (c == null) return null;
-            var done = RunCmd(c.Key, n);
-            if (done == null) return null;
-            return done.Ok ? Did(done.Glyph, done.Text) : Said(done.Text);
-        }
     }
 }

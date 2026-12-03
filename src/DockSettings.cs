@@ -73,12 +73,12 @@ namespace Tepi
             };
 
             static List<AppEntry> all;
-            static bool allEnglish;
+            static int allGen;
 
             // Prepared once per language
             public static List<AppEntry> All()
             {
-                if (all != null && allEnglish == Lang.English) return all;
+                if (all != null && allGen == Lang.Gen) return all;
                 var list = new List<AppEntry>();
                 foreach (var page in Pages)
                 {
@@ -95,7 +95,7 @@ namespace Tepi
                     });
                 }
                 all = list;
-                allEnglish = Lang.English;
+                allGen = Lang.Gen;
                 return all;
             }
         }

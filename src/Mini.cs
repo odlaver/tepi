@@ -23,7 +23,7 @@ namespace Tepi
         const char IcoMini = '\uE898';
         const int ExStyle = -20, ExTransparent = 0x20;
 
-        readonly WinTimer miniTimer = new WinTimer { Interval = MiniPollMs };
+        readonly SlackTimer miniTimer = new SlackTimer { Interval = MiniPollMs };
         readonly StringBuilder fgClass = new StringBuilder(64);
         static readonly uint ownPid = GetCurrentProcessId();
         bool miniCovered, miniPeek, miniBlocked, clickThrough, fgDesktop, fgOwn, fgPopup;
@@ -429,6 +429,7 @@ namespace Tepi
                 case View.Agent:
                     var s = BusySession();
                     return s != null && s.Plan != null && s.Plan.Count > 0 ? (float)PlanDone(s) / s.Plan.Count : -1;
+                case View.Activity: return ActFraction();
                 case View.Run:
                 case View.Meet: return -1;
                 case View.Task:

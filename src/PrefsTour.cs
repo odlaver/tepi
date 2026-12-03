@@ -8,21 +8,28 @@ namespace Tepi
     {
         partial class PrefsWindow
         {
-            // First visit: each step opens the real page, the sidebar shows where it lives
+            // Steps: page, group to light, title, text
             static readonly string[][] TourSteps =
             {
-                new[] { "cat:0", "Umum", "Bahasa, format jam, pembaruan, layanan AI, sambungan HP, serta tugas dan jadwal dari Kulia, Notion, Todoist, atau iCal. Baru pasang? Buka Siapkan suara dan AI di sini." },
-                new[] { "cat:1", "Tampilan", "Tema terang atau gelap, kaca atau warna pekat, warna aksen, dan paket tema berisi gambar, sapaan, dan suara." },
-                new[] { "cat:2", "Dynamic Island", "Letak island, kapan ia menyingkir, isi saat diam seperti jam, cuaca, atau hitung mundur ujian, kartu Ringkasan, dan urutan tab panel." },
-                new[] { "dock", "Dock", "Dock di tepi bawah, pengganti taskbar, tampilan bar atas, widget, dan tombol Windows yang membuka Tepi Start." },
-                new[] { "cat:4", "Fitur", "Lirik dan jendela lirik, notifikasi pesan, HUD sistem, rak berkas, agen AI, dikte, dan pengingat sholat, minum, atau mata." },
-                new[] { "keys", "Pintasan", "Semua pintasan keyboard Tepi. Klik kolomnya lalu tekan kombinasi baru; kosongkan untuk mematikan." },
-                new[] { "access", "Aksesibilitas", "Bacakan toast ke pembaca layar, kurangi gerak, dan mode Senyap." },
-                new[] { "search", "Cari pengaturan", "Lupa letaknya? Ketik di kotak cari kiri atas, misalnya lirik, dock, atau pintasan." },
+                new[] { "cat:0", null, "Umum", "Bahasa, jam, pembaruan, layanan AI, HP, serta tugas dan jadwal dari Kulia, Notion, Todoist, atau iCal. Baru pasang? Mulai dari Siapkan suara dan AI." },
+                new[] { "cat:1", null, "Tampilan", "Tema terang atau gelap, material kaca, warna aksen, dan paket tema berisi gambar, sapaan, dan suara." },
+                new[] { "cat:2", null, "Dynamic Island", "Letak island, kapan ia menyingkir, isi saat diam, kartu Ringkasan, dan urutan tab panel." },
+                new[] { "dock", "Dock", "Dock", "Nyalakan Dock di sini. Tampilan, perilaku, aplikasi, dan widget-nya masing-masing punya halaman sendiri." },
+                new[] { "cat:4", null, "Fitur", "Musik, pesan, sistem, rak, agen, dikte, dan pengingat. Pilihan tambahan sebuah fitur baru muncul setelah sakelarnya dinyalakan." },
+                new[] { "files", "Lainnya", "Halaman di dalam halaman", "Baris berpanah membuka halaman di dalamnya, misalnya Rekam layar. Alt+← atau nama halaman di judul membawa kembali." },
+                new[] { "keys", "Pintasan utama", "Pintasan utama", "@main" },
+                new[] { "keys", "Teks", "Pasang pintasan", "@unset" },
+                new[] { "dikte", "Dikte", "Dikte", "@dictate" },
+                new[] { "access", null, "Aksesibilitas", "Bacakan toast ke pembaca layar, kurangi gerak, mode Senyap, dan hemat daya saat pakai baterai." },
+                new[] { "about", "Tur Pengaturan", "Tentang", "Versi, pembaruan, Beban, dan Cek kesehatan. Tur ini bisa diulang dari sini kapan saja." },
+                new[] { "search", null, "Cari pengaturan", "Lupa letaknya? Ketik di kotak cari kiri atas; tiap hasil menyebut halaman tempat barisnya berada." },
             };
 
             TourCard tour;
             int tourAt;
+            // Lit group's text; scroll once per step
+            string tourSpot;
+            bool tourScroll;
 
             bool TourOnSearch { get { return tour != null && TourSteps[tourAt][0] == "search"; } }
 
@@ -47,15 +54,55 @@ namespace Tepi
             {
                 tourAt = Math.Max(0, Math.Min(TourSteps.Length - 1, i));
                 string id = TourSteps[tourAt][0];
+                tourSpot = TourSteps[tourAt][1];
+                tourScroll = true;
+                Unlight();
+                // Card first: page leaves it room
+                TourText(true);
                 if (id != "search")
                 {
                     Go(id);
                     side.Selected = SideId(id);
                     side.Invalidate();
                 }
-                PlaceTour();
-                tour.Show(tourAt, TourSteps.Length, Lang.T(TourSteps[tourAt][1]), Lang.T(TourSteps[tourAt][2]));
                 Invalidate(new Rectangle(0, 0, (int)(220 * Ui), (int)(64 * Ui)));
+            }
+
+            // Card text in the current language
+            void TourText(bool focus)
+            {
+                if (tour == null) return;
+                tour.Show(tourAt, TourSteps.Length, Lang.T(TourSteps[tourAt][2]), TourBody(TourSteps[tourAt][3]), focus);
+                PlaceTour();
+            }
+
+            // Shortcut steps read this install
+            string TourBody(string text)
+            {
+                if (text == "@main")
+                    return Lang.F("Navigasi keyboard ({0}): Tab pindah, Enter memilih, Esc keluar. Kapsul cari ({1}): aplikasi, berkas, dan baris Pengaturan dari satu kotak.",
+                        TourCombo(KeysHotkey), TourCombo(SpotHotkey));
+                if (text == "@unset")
+                {
+                    int open = 0;
+                    HotkeyDef first = null;
+                    foreach (int id in KeysText) { var d = HotkeyById(id); if (island.HotkeyText(id).Length == 0 && first == null) first = d; }
+                    foreach (var d in Hotkeys) if (island.HotkeyText(d.Id).Length == 0) { open++; if (first == null) first = d; }
+                    if (open == 0) return Lang.T("Semua pintasan sudah terpasang. Klik kolomnya lalu tekan kombinasi baru untuk mengganti; Backspace mengosongkan.");
+                    return Lang.F("{0} dari {1} pintasan belum terpasang, misalnya {2}. Klik kolomnya lalu tekan kombinasi baru; Backspace mengosongkan.", open, Hotkeys.Length, Lang.T(first.Name));
+                }
+                if (text == "@dictate")
+                {
+                    string key = settings.Get("dictate.key", "rctrl") == "ralt" ? Lang.T("Alt kanan") : Lang.T("Ctrl kanan");
+                    return Lang.F("Tahan {0}, bicara, lalu lepas; teksnya ditempel di aplikasi yang aktif. Nyalakan dulu di sini.", key);
+                }
+                return Lang.T(text);
+            }
+
+            string TourCombo(int id)
+            {
+                string combo = island.HotkeyText(id);
+                return combo.Length > 0 ? combo : Lang.T("belum terpasang");
             }
 
             void EndTour()
@@ -66,14 +113,64 @@ namespace Tepi
                 Controls.Remove(tour);
                 tour.Dispose();
                 tour = null;
+                tourSpot = null;
+                Unlight();
                 Invalidate();
+                // Offer waited for the tour
+                if (IsDisposed || !IsHandleCreated) return;
+                if (!settings.GetBool("support.row", false)) Fill(Soft);
+                MaybeSupport();
+            }
+
+            void Unlight()
+            {
+                foreach (Control c in content.Controls) { var g = c as KitGroup; if (g != null && g.Lit) { g.Lit = false; g.Invalidate(); } }
+            }
+
+            // Ring the step's group, after each build
+            void LightTour()
+            {
+                if (tour == null || tourSpot == null || section != TourSteps[tourAt][0]) return;
+                string want = Lang.T(tourSpot);
+                int capTop = -1;
+                foreach (Control c in content.Controls)
+                {
+                    var l = c as Label;
+                    if (l != null && l.Text == want) { capTop = l.Top; break; }
+                }
+                KitGroup lit = null;
+                foreach (Control c in content.Controls)
+                {
+                    var g = c as KitGroup;
+                    if (g == null) continue;
+                    if (capTop >= 0) { if (g.Top > capTop && (lit == null || g.Top < lit.Top)) lit = g; continue; }
+                    foreach (Control r in g.Controls)
+                    {
+                        var row = r as KitRow;
+                        if (row != null && row.Title == want) { lit = g; break; }
+                    }
+                    if (lit != null) break;
+                }
+                if (lit == null) return;
+                lit.Lit = true;
+                if (!tourScroll) return;
+                tourScroll = false;
+                content.AutoScrollPosition = new Point(0, Math.Max(0, lit.Top - content.AutoScrollPosition.Y - (int)(46 * Ui)));
+            }
+
+            // Escape ends the tour, not the window
+            protected override bool ProcessDialogKey(Keys key)
+            {
+                if (key == Keys.Escape && tour != null) { EndTour(); return true; }
+                return base.ProcessDialogKey(key);
             }
 
             void PlaceTour()
             {
                 if (tour == null) return;
                 float s = Ui;
-                int w = (int)(400 * s), h = (int)(176 * s), m = (int)(20 * s);
+                int w = (int)(400 * s), m = (int)(20 * s);
+                int h = (int)((tour.BodyHeight(400 - 32) + 118) * s);
                 tour.SetBounds(ClientSize.Width - w - m, ClientSize.Height - h - m, w, h);
             }
 
@@ -103,25 +200,46 @@ namespace Tepi
                     Controls.Add(next);
                 }
 
-                public void Show(int at, int total, string t, string b)
+                public void Show(int at, int total, string t, string b, bool focus)
                 {
                     count = Lang.F("{0} dari {1}", at + 1, total);
                     title = t;
                     body = b;
+                    AccessibleName = t;
+                    AccessibleDescription = count + ". " + b;
                     back.Enabled = at > 0;
+                    // Labels follow a language switch
+                    foreach (var k in new[] { skip, back })
+                    {
+                        k.Text = Lang.T(k == skip ? "Lewati" : "Kembali");
+                        k.Width = TextRenderer.MeasureText(k.Text, k.Font).Width + (int)(32 * owner.Ui);
+                    }
                     next.Text = at + 1 >= total ? Lang.T("Selesai") : Lang.T("Lanjut");
                     next.Width = TextRenderer.MeasureText(next.Text, next.Font).Width + (int)(32 * owner.Ui);
+                    PlaceButtons();
+                    Visible = true;
+                    Invalidate();
+                    if (focus) next.Focus();
+                }
+
+                // Body height in DIPs at this width
+                public float BodyHeight(float w)
+                {
+                    using (var bmp = new Bitmap(1, 1))
+                    using (var g = Graphics.FromImage(bmp))
+                        return (float)Math.Ceiling(g.MeasureString(body, Ink.Text(12.5f), (int)w).Height);
+                }
+
+                void PlaceButtons()
+                {
                     float s = owner.Ui;
                     int y = Height - (int)(16 * s) - next.Height;
                     next.Location = new Point(Width - (int)(16 * s) - next.Width, y);
                     back.Location = new Point(next.Left - (int)(8 * s) - back.Width, y);
                     skip.Location = new Point((int)(16 * s), y);
-                    Visible = true;
-                    Invalidate();
-                    next.Focus();
                 }
 
-                protected override void OnResize(EventArgs e) { base.OnResize(e); if (title.Length > 0) Show(owner.tourAt, TourSteps.Length, title, body); }
+                protected override void OnResize(EventArgs e) { base.OnResize(e); PlaceButtons(); Invalidate(); }
 
                 protected override void OnPaint(PaintEventArgs e)
                 {
@@ -143,7 +261,7 @@ namespace Tepi
                     p.Text(title, Ink.Semi(15f), KitInk.Text, 16, 44, w - 32, StringAlignment.Near);
                     using (var f = new StringFormat { Trimming = StringTrimming.EllipsisWord })
                     using (var br = new SolidBrush(KitInk.Sub))
-                        g.DrawString(body, Ink.Text(12.5f), br, new RectangleF(16, 58, w - 32, 64), f);
+                        g.DrawString(body, Ink.Text(12.5f), br, new RectangleF(16, 58, w - 32, Height / s - 58 - 58), f);
                 }
             }
         }

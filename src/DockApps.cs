@@ -82,6 +82,9 @@ namespace Tepi
 
         public int Count { get { return wins.Count; } }
 
+        // Set when windows of other desktops count too
+        public Func<IntPtr, bool> Elsewhere;
+
         public DockWin Find(IntPtr h)
         {
             DockWin w;
@@ -99,12 +102,14 @@ namespace Tepi
             }
             // Other virtual desktops and parked store apps are cloaked
             int cloaked;
-            if (DwmGetWindowAttribute(h, 14, out cloaked, 4) == 0 && cloaked != 0) return false;
+            if (DwmGetWindowAttribute(h, 14, out cloaked, 4) != 0) cloaked = 0;
+            if (cloaked != 0 && (cloaked != 2 || Elsewhere == null)) return false;
             if (GetWindowTextLength(h) == 0) return false;
             sb.Length = 0;
             Native.GetClassName(h, sb, 64);
             string c = sb.ToString();
-            return c != "Progman" && c != "WorkerW" && c != "Shell_TrayWnd" && c != "Shell_SecondaryTrayWnd";
+            if (c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || c == "Shell_SecondaryTrayWnd") return false;
+            return cloaked == 0 || Elsewhere(h);
         }
 
         // Full pass; true when the window set changed
@@ -269,6 +274,7 @@ namespace Tepi
             if (w.Packaged && w.AppId.Length > 0) name = ShellApp.DisplayName(ShellApp.AppsFolderOf(w.AppId));
             if (name.Length == 0 && w.Exe.Length > 0 && !w.Exe.EndsWith("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)) name = ExeName(w.Exe);
             if (name.Length == 0) return w.Title;
+            if (names.Count >= 512) names.Clear();
             names[key] = name;
             return name;
         }

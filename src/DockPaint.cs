@@ -28,6 +28,8 @@ namespace Tepi
                 if (!shown || closing) return;
                 Place();
                 if (g == null) return;
+                int pp = Prof.Enter(Prof.PartDock);
+                Prof.Count("dock: render");
                 drawnSig = Signature();
                 hits.Clear();
                 acts.Clear();
@@ -47,19 +49,20 @@ namespace Tepi
                     Hit(centerPill, "pill", null, null);
                     // Text on the bar needs the guarded glass; icons alone get the vivid one
                     bool text = !leftPill.IsEmpty || !rightPill.IsEmpty;
-                    if (Full) DrawBar(new RectangleF(-1, barTop, cw / scale + 2, BarH + Edge + 2), 0, true);
+                    if (Full) DrawBar(V2R(new RectangleF(-1, barTop, AlongDip + 2, BarH + Edge + 2)), 0, true);
                     else
                     {
-                        Shadow(centerPill);
-                        DrawBar(centerPill, Radius, text);
+                        Shadow(V2R(centerPill));
+                        DrawBar(V2R(centerPill), Radius, text);
                     }
-                    Dividers();
+                    if (!Vertical) Dividers();
                     DrawSpan(leftPill, true);
                     DrawSpan(rightPill, false);
                     DrawCenter();
                     DrawTop();
                 }
                 Present();
+                Prof.Leave(pp);
             }
 
             void Present()
@@ -89,8 +92,9 @@ namespace Tepi
             void DrawSensor()
             {
                 float h = 2 / scale;
-                g.FillRectangle(p.B(Color.FromArgb(1, 0, 0, 0)), 0, ch / scale - h, cw / scale, h);
-                Hit(new RectangleF(0, ch / scale - h, cw / scale, h), "sensor", null, null);
+                var strip = new RectangleF(0, AcrossDip - h, AlongDip, h);
+                g.FillRectangle(p.B(Color.FromArgb(1, 0, 0, 0)), V2R(strip));
+                Hit(strip, "sensor", null, null);
             }
 
             // Elevation from a cached nine-slice tile; the middle hides under glass
@@ -101,7 +105,9 @@ namespace Tepi
             void Shadow(RectangleF r)
             {
                 if (r.IsEmpty) return;
-                int key = (int)(Radius * 100) * 1000 + (int)(scale * 100);
+                float shade = DockShade();
+                if (shade <= 0) return;
+                int key = ((int)(Radius * 100) * 1000 + (int)(scale * 100)) * 8 + (int)(shade * 4);
                 if (shadowTile == null || key != shadowKey) ShadowTile(key);
                 int c = shadowPad + shadowCore;
                 var b = Rectangle.FromLTRB((int)Math.Floor(r.Left * scale) - shadowPad, (int)Math.Floor(r.Top * scale) - shadowPad, (int)Math.Ceiling(r.Right * scale) + shadowPad, (int)Math.Ceiling(r.Bottom * scale) + shadowPad);
@@ -143,7 +149,7 @@ namespace Tepi
                     tg.SmoothingMode = SmoothingMode.AntiAlias;
                     tg.ScaleTransform(scale, scale);
                     float pad = shadowPad / scale, side = (size - shadowPad * 2) / scale;
-                    ShadowLayers(sp, new RectangleF(pad, pad, side, side), Radius, 0.85f);
+                    ShadowLayers(sp, new RectangleF(pad, pad, side, side), Radius, 0.85f * (key % 8) / 4f);
                 }
             }
 
@@ -157,10 +163,10 @@ namespace Tepi
                     bool glass = plate != null && Glass;
                     var img = glass ? (text ? plate.Text : plate.Image) : null;
                     if (glass) Backdrop(img, r, 1f);
-                    if (glass && isle.LiquidOn && radius > 0) Lens(img, r, radius);
                     // Solid until glass arrives; over glass only a light veil
-                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, glass ? (isle.LiquidOn ? 0.1f : 0.06f) : 0.9f)), path);
+                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, glass ? (isle.LiquidOn ? LiquidLook.Wash(0.1f) : 0.06f) : 0.9f)), path);
                     Sheen(r);
+                    if (glass && inside) DockGlow(path);
                     g.Restore(st);
                     RimLight(r, path);
                     Rim(r, radius);
@@ -181,33 +187,6 @@ namespace Tepi
                 dst.Offset(-offX, -offY);
                 g.DrawImage(img, dst, src.X, src.Y, src.Width, src.Height, GraphicsUnit.Pixel);
                 g.Restore(inner);
-            }
-
-            // Thick glass bends light at its rim: along the top and bottom edges
-            // the backdrop shows a little magnified, as through a lens
-            void Lens(Bitmap img, RectangleF r, float radius)
-            {
-                float rim = Math.Min(7f, r.Height * 0.13f), x0 = r.X + radius * 0.55f, x1 = r.Right - radius * 0.55f;
-                if (x1 - x0 < 4) return;
-                LensStrip(img, r, new RectangleF(x0, r.Y, x1 - x0, rim));
-                LensStrip(img, r, new RectangleF(x0, r.Bottom - rim, x1 - x0, rim));
-            }
-
-            void LensStrip(Bitmap img, RectangleF bar, RectangleF strip)
-            {
-                const float s = 1.14f;
-                var o = WindowOrigin();
-                var dst = Rectangle.FromLTRB((int)Math.Floor(strip.Left * scale), (int)Math.Floor(strip.Top * scale), (int)Math.Ceiling(strip.Right * scale), (int)Math.Ceiling(strip.Bottom * scale));
-                float cx = (bar.X + bar.Width / 2) * scale + o.X, cy = (bar.Y + bar.Height / 2) * scale + o.Y;
-                var src = new RectangleF((dst.X + o.X - cx) / s + cx - plate.Rect.X, (dst.Y + o.Y - cy) / s + cy - plate.Rect.Y, dst.Width / s, dst.Height / s);
-                var st = g.Save();
-                g.ResetTransform();
-                g.InterpolationMode = InterpolationMode.Bilinear;
-                g.PixelOffsetMode = PixelOffsetMode.Half;
-                dst.Offset(-offX, -offY);
-                g.DrawImage(img, dst, src.X, src.Y, src.Width, src.Height, GraphicsUnit.Pixel);
-                g.FillRectangle(p.B(Ink.A(Ink.Base.Bg, 0.08f)), dst);
-                g.Restore(st);
             }
 
             // Glass catches light on its top edge, a little on the bottom
@@ -283,7 +262,7 @@ namespace Tepi
                     if (s.Sep)
                     {
                         float cx = s.Icon.X + s.Icon.Width / 2;
-                        g.DrawLine(p.P(Ink.A(p.T.Line, s.Show * 1.6f), 1f), cx, s.Icon.Top, cx, s.Icon.Bottom);
+                        g.DrawLine(p.P(Ink.A(p.T.Line, s.Show * 1.6f), 1f), P2R(new PointF(cx, s.Icon.Top)), P2R(new PointF(cx, s.Icon.Bottom)));
                         continue;
                     }
                     if (s.App == null) DrawSys(s);
@@ -295,8 +274,13 @@ namespace Tepi
             {
                 string id = "sys:" + s.Id;
                 float hk = keyMode && keySel == id ? 1 : HotK(id), dk = HeldK(id);
-                var r = Inset(s.Icon, s.Icon.Width * 0.05f * dk);
+                var r = V2R(Inset(s.Icon, s.Icon.Width * 0.05f * dk));
                 Action act = null, menu = null;
+                int grpAt = GroupIndex(s.Id);
+                if (grpAt >= 0) { act = delegate { GroupMenu(grpAt); }; menu = delegate { GroupEditMenu(grpAt); }; }
+                int stkAt = StackIndex(s.Id);
+                if (stkAt >= 0) { string sid = s.Id; act = delegate { OpenStack(sid, StackPathAt(stkAt), false); }; menu = delegate { StackMenu(stkAt); }; }
+                if (stackOn == s.Id) hk = 1;
                 switch (s.Id)
                 {
                     case "start": act = delegate { ToggleSheet("start"); }; menu = QuickMenu; break;
@@ -309,13 +293,31 @@ namespace Tepi
                 // Files held over Rak or the bin light it up
                 if ((s.Id == "shelf" || s.Id == "trash") && dropHover == id) hk = 1;
                 Hit(s.Hit, id, act, menu);
-                Plate(OnBar(s.Icon, 0, dk), hk, dk, 1);
-                if (keyMode && keySel == id) FocusRing(s.Icon);
+                Plate(V2R(OnBar(s.Icon, 0, dk)), hk, dk, 1);
+                if (keyMode && keySel == id) FocusRing(V2R(s.Icon));
                 float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2, u = r.Width / 42f;
                 Color ink = Ink.Mix(Ink.Mix(p.T.Sub, p.T.Text, 0.55f), p.T.Text, hk);
+                if (grpAt >= 0)
+                {
+                    DrawGroupTile(r, grpAt);
+                    float sk = StackK(s.Id);
+                    if (sk > 0) { var gs = isle.DockGroups(); StackCue(V2R(s.Icon), grpAt < gs.Count ? gs[grpAt].Items.Count : 4, sk); }
+                    return;
+                }
+                if (stkAt >= 0) { DrawStackTile(r, stkAt, ink); return; }
                 switch (s.Id)
                 {
                     case "start":
+                        var own = StartIcon();
+                        if (own != null)
+                        {
+                            var keep = g.InterpolationMode;
+                            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                            float sz = 22 * u;
+                            g.DrawImage(own, new RectangleF(cx - sz / 2, cy - sz / 2, sz, sz));
+                            g.InterpolationMode = keep;
+                            break;
+                        }
                         float q = 6.6f * u, gap = 1.7f * u;
                         for (int i = 0; i < 4; i++)
                             p.FillRound(new RectangleF(cx - q - gap / 2 + (i % 2) * (q + gap), cy - q - gap / 2 + (i / 2) * (q + gap), q, q), 1.4f * u, ink);
@@ -374,10 +376,17 @@ namespace Tepi
                 icon.Offset(a.X.Value, 0);
                 Hit(s.Hit, s.Id, delegate { OpenApp(app, false); }, delegate { AppMenu(app); });
                 bool focus = keyMode && keySel == s.Id;
-                float hk = focus ? 1 : HotK(s.Id), dk = HeldK(s.Id);
-                Plate(OnBar(icon, HopLift(a), dk), hk, dk, s.Show);
-                if (focus) FocusRing(icon);
-                var r = Glyph(Inset(icon, icon.Width * 0.05f * dk));
+                float hk = focus || stackOn == s.Id ? 1 : HotK(s.Id), dk = HeldK(s.Id);
+                Plate(V2R(OnBar(icon, HopLift(a), dk)), hk, dk, s.Show);
+                if (focus) FocusRing(V2R(icon));
+                var r = Glyph(V2R(Inset(icon, icon.Width * 0.05f * dk)));
+                float sk = StackK(s.Id);
+                // Stack target: icon steps into the group's first spot
+                if (sk > 0)
+                {
+                    StackCue(V2R(icon), 1, sk);
+                    r = Toward(r, GroupCell(V2R(icon), 0), sk);
+                }
                 DrawIconImage(a, r, s.Show);
                 Indicator(a, icon);
                 if (a.Badge != a.BadgeShown)
@@ -387,7 +396,7 @@ namespace Tepi
                     a.BadgeUtc = Anim.Reduced ? DateTime.MinValue : DateTime.UtcNow;
                     Animate();
                 }
-                if (a.Badge > 0 && s.Show > 0.5f) Badge(icon, a.Badge, 0.6f + 0.4f * Ease.Pop((float)(DateTime.UtcNow - a.BadgeUtc).TotalSeconds / 0.3f));
+                if (a.Badge > 0 && s.Show > 0.5f) Badge(V2R(icon), a.Badge, 0.6f + 0.4f * Ease.Pop((float)(DateTime.UtcNow - a.BadgeUtc).TotalSeconds / 0.3f));
             }
 
             // Apps and system buttons sit on one tile shape
@@ -636,7 +645,8 @@ namespace Tepi
                 if (left)
                 {
                     foreach (var id in LeftWidgets()) sb.Append(id).Append(',');
-                    foreach (var id in DockWidgetIds) sb.Append((int)(WidgetShown(id) * 1000)).Append(',');
+                    foreach (var id in DockSpanIds) sb.Append((int)(WidgetShown(id) * 1000)).Append(',');
+                    foreach (var it in isle.dockItems) sb.Append(it.Glyph).Append(it.Text).Append(',');
                     sb.Append(Fmt.Clock(now)).Append(now.Day);
                     var mi = isle.mediaInfo;
                     if (mi.Present) sb.Append(mi.Title).Append(mi.Artist).Append(mi.App).Append(mi.Playing).Append(mi.Cover != null ? mi.Cover.GetHashCode() : 0);
@@ -669,6 +679,7 @@ namespace Tepi
                 restIcons.Clear();
                 bigIcons.Clear();
                 DropGhosts();
+                FreeStackIcons();
                 leftSide.Drop();
                 rightSide.Drop();
             }
@@ -691,7 +702,7 @@ namespace Tepi
                 float focus = Ease.Clamp01(v - 1), cx = r.X + r.Width / 2, cy = barBottom - 4.6f;
                 float w = 4 + 12 * focus, h = 3.6f;
                 Color c = a.Attention ? p.T.Accent : Ink.Mix(Ink.A(p.T.Text, 0.62f), p.T.Text, focus);
-                p.FillRound(new RectangleF(cx - w / 2, cy - h / 2, w, h), h / 2, Ink.A(c, Ease.Clamp01(v)));
+                p.FillRound(V2R(new RectangleF(cx - w / 2, cy - h / 2, w, h)), h / 2, Ink.A(c, Ease.Clamp01(v)));
             }
 
             // White numbers on it reach 4.77:1
@@ -737,6 +748,9 @@ namespace Tepi
                     else if (s.Id == id.Replace("sys:", "") && id.StartsWith("sys:", StringComparison.Ordinal))
                     {
                         anchor = s.Icon;
+                        int gl = GroupIndex(s.Id);
+                        if (gl >= 0) { var gs = isle.DockGroups(); return gl < gs.Count ? gs[gl].Name + " · " + gs[gl].Items.Count : ""; }
+                        if (StackIndex(s.Id) >= 0) return StackTileLabel(s.Id);
                         return s.Id == "start" ? "Start" : s.Id == "search" ? Lang.T("Cari") : s.Id == "shelf" ? Lang.T("Rak") : s.Id == "downloads" || s.Id == "trash" ? StackLabel(s.Id) : Lang.T("Semua jendela");
                     }
                 // Disk: free space only on hover
@@ -758,11 +772,10 @@ namespace Tepi
                 return (n >= 0 ? s.Substring(0, n) : s).Trim();
             }
 
-            // Label glides between icons, words crossfade
+            // Label glides between icons, words swap at once
             RectangleF labelAnchor;
-            string labelId, labelPrev = "";
+            string labelId;
             readonly Spring labelX = new Spring(0, 1, 1, 0.05f), labelW = new Spring(0, 1, 1, 0.05f);
-            float labelSwap = 1;
 
             void AimLabel(string id, string text, RectangleF anchor, float t)
             {
@@ -775,11 +788,12 @@ namespace Tepi
                 {
                     Springs.Tune(labelX, 0.2f, 1f);
                     Springs.Tune(labelW, 0.2f, 1f);
-                    if (text != labelText) { labelPrev = labelText; labelSwap = 0; }
                 }
                 labelX.Target = cx;
                 labelW.Target = w;
-                if (hidden || follow) { labelX.Snap(cx); labelW.Snap(w); }
+                // New word: width fits at once, no ellipsis
+                if (hidden || follow || text != labelText) labelW.Snap(w);
+                if (hidden || follow) labelX.Snap(cx);
                 if (id != labelId || hidden) labelAnchor = anchor;
                 else labelAnchor = new RectangleF(labelAnchor.X, anchor.Y, labelAnchor.Width, anchor.Height);
                 labelId = id;
@@ -792,16 +806,17 @@ namespace Tepi
                 float w = labelW.Value, h = 26, cx = labelX.Value;
                 float bottom = labelAnchor.Y - 9 + (1 - t) * 5;
                 var r = new RectangleF(cx - w / 2, bottom - h, w, h);
+                if (Vertical)
+                {
+                    // Beside the icon, on the screen's side
+                    var ar = V2R(labelAnchor);
+                    float slide = (1 - t) * 5;
+                    r = Pos == "left" ? new RectangleF(ar.Right + 9 - slide, cx - h / 2, w, h) : new RectangleF(ar.Left - 9 - w + slide, cx - h / 2, w, h);
+                    cx = r.X + w / 2;
+                }
                 p.Alpha = t;
                 p.FillRound(r, 9, Ink.A(Ink.Base.Bg, 0.9f));
                 p.StrokeRound(r, 9, p.T.Line, 1f);
-                float k = Ease.OutCubic(labelSwap);
-                if (k < 1 && labelPrev.Length > 0)
-                {
-                    p.Alpha = t * (1 - k);
-                    p.Text(labelPrev, f, p.T.Text, cx, r.Y + h / 2, w - 22, StringAlignment.Center);
-                }
-                p.Alpha = t * k;
                 p.Text(labelText, f, p.T.Text, cx, r.Y + h / 2, w - 22, StringAlignment.Center);
                 // Level under the words while the wheel turns it
                 var va = AppById(labelId);
@@ -819,9 +834,8 @@ namespace Tepi
                 labelShow.Step(dt);
                 labelX.Step(dt);
                 labelW.Step(dt);
-                if (labelSwap < 1) labelSwap = Math.Min(1, labelSwap + dt / Anim.Response(0.14f));
                 if (labelShow.Settled && labelShow.Value < 0.01f) labelAnchor = RectangleF.Empty;
-                return !labelShow.Settled || !labelX.Settled || !labelW.Settled || labelSwap < 1;
+                return !labelShow.Settled || !labelX.Settled || !labelW.Settled;
             }
 
             // Tray, network and sound, battery, clock, the desktop sliver
@@ -928,7 +942,7 @@ namespace Tepi
                 if (leftPill.IsEmpty) return;
                 float x = leftPill.X;
                 var want = LeftWidgets();
-                foreach (var id in DockWidgetIds)
+                foreach (var id in DockSpanIds)
                 {
                     float s = WidgetShown(id);
                     if (s < 0.01f) { DropGhost(id); continue; }
@@ -959,7 +973,7 @@ namespace Tepi
             void KeepGhosts(Bitmap old)
             {
                 var want = LeftWidgets();
-                foreach (var id in DockWidgetIds)
+                foreach (var id in DockSpanIds)
                 {
                     Point cols;
                     if (want.Contains(id)) { DropGhost(id); continue; }
@@ -1050,6 +1064,7 @@ namespace Tepi
                         break;
                     case "disk": DrawDisks(r, cy); break;
                     case "net": DrawNet(r, cy); break;
+                    default: DrawItemWidget(id, r, cy); break;
                 }
             }
 

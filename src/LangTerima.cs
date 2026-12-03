@@ -1,0 +1,66 @@
+namespace Tepi
+{
+    // English text, pairs: Indonesian then English
+    static partial class Lang
+    {
+        static readonly string[] enTerima =
+        {
+            "Terima berkas lewat QR", "Receive files by QR",
+            "Terima berkas", "Receive files",
+            "Terima", "Receive",
+            "Terima dari HP", "Receive from phone",
+            "Tidak ada jaringan lokal", "No local network",
+            "Sambungkan laptop ke Wi-Fi dulu", "Connect the laptop to Wi-Fi first",
+            "Folder tujuan tidak bisa dibuat", "The target folder can't be created",
+            "Terima berkas ditutup", "Receiving files closed",
+            "Terlalu banyak alamat salah dari jaringan", "Too many wrong addresses from the network",
+            "Port tidak bisa dibuka", "The port can't be opened",
+            "Berkas diterima", "File received",
+            "Menyelesaikan kiriman", "Finishing uploads",
+            "Pindai dengan kamera HP", "Scan with the phone camera",
+            "Satu Wi-Fi dengan laptop", "Same Wi-Fi as the laptop",
+            "Masuk ke {0} dan Rak", "Saved to {0} and the shelf",
+            "Tetap buka", "Keep open",
+            "Dari HP", "From a phone",
+            "HP satu Wi-Fi memindai QR di island, lalu mengunggah lewat browser", "A phone on the same Wi-Fi scans the QR on the island, then uploads in its browser",
+            "Tampilkan QR", "Show QR",
+            "Mulai terima", "Start receiving",
+            "Port terbuka selama QR tampil, paling lama 5 menit. Juga dari tray dan Rak", "The port is open while the QR shows, 5 minutes at most. Also from the tray and shelf",
+            "Pilih folder…", "Choose folder…",
+            "Folder untuk berkas dari HP", "Folder for files from the phone",
+            "Folder tujuan", "Target folder",
+            "Batas per berkas", "Limit per file",
+            "Satu sesi menerima paling banyak 50 berkas dan 2 GB", "One session takes at most 50 files and 2 GB",
+            "Tetap buka sesudah kiriman selesai", "Keep open after an upload finishes",
+            "Kalau mati, QR tertutup begitu HP selesai mengirim", "When off, the QR closes once the phone finishes sending",
+            "Menunggu", "Waiting",
+            "Terlalu besar", "Too large",
+            "Batas jumlah berkas", "File limit reached",
+            "Disk laptop penuh", "Laptop disk is full",
+            "Sesi berakhir", "Session ended",
+            "{0} berkas terkirim.", "{0} files sent.",
+            "Laptop sudah menutup sesi ini.", "The laptop closed this session.",
+            "Kirim ke {0}", "Send to {0}",
+            "Berkas masuk ke laptop dan Rak Tepi. Paling besar {0} per berkas.", "Files go to the laptop and the Tepi shelf. Up to {0} per file.",
+
+            "Mode gelap Windows otomatis", "Automatic Windows dark mode",
+            "Matahari", "Sun",
+            "Mode gelap dan terang Windows berganti sendiri", "Windows switches between dark and light on its own",
+            "Ganti manual bertahan sampai jadwal berikutnya", "A manual switch holds until the next scheduled one",
+            "Hari ini di {0}: gelap {1}, terang {2}", "Today in {0}: dark at {1}, light at {2}",
+            "Butuh kota di Pengaturan › Pengingat", "Needs a city in Settings › Reminders",
+            "Mulai gelap", "Dark from",
+            "Mulai terang", "Light from",
+
+            "Sudut aktif", "Hot corners",
+            "Kursor yang didorong ke pojok layar menjalankan aksi pilihan", "Pushing the pointer into a screen corner runs the chosen action",
+            "Klik tepat di titik pojok tertahan sekali, misalnya tombol tutup", "A click on the exact corner pixel is held once, like a close button",
+            "Pojok kiri bawah", "Bottom left corner",
+            "Pojok kanan bawah", "Bottom right corner",
+            "Tepi Start dan kapsul cari butuh Dock", "Tepi Start and the search capsule need the Dock",
+            "Tepi Start butuh Dock", "Tepi Start needs the Dock",
+            "Jeda sudut", "Corner delay",
+            "Kursor diam di pojok selama ini sebelum aksi jalan", "How long the pointer rests in the corner before the action runs",
+        };
+    }
+}

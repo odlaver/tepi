@@ -32,7 +32,7 @@ Data diperbarui tiap 10 menit, dan saat tab Tugas atau Jadwal dibuka. Token dan 
 Tanpa pengaturan apa pun, "putar Evaluasi dari Hindia" memutar hasil teratas di YouTube Music lewat browser bawaanmu. Sambungkan Spotify kalau ingin lagunya main di aplikasi Spotify. Butuh Spotify **Premium**: Spotify hanya mengizinkan aplikasi lain memutar lagu untuk akun Premium, dan pemilik app developer juga wajib Premium. Tanpa Premium, "putar Evaluasi di Spotify" hanya membuka hasil pencarian Spotify.
 
 1. Buka [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) dengan akun Spotify-mu, lalu **Create app**.
-2. Isi nama dan deskripsi bebas. Di **Redirect URIs**, isi `http://127.0.0.1/callback` (tanpa port, bukan `localhost`). Centang **Web API**, lalu simpan.
+2. Isi nama dan deskripsi bebas. Di **Redirect URIs**, isi `http://127.0.0.1:43897/callback` persis seperti itu (pakai `http` dan `127.0.0.1`, bukan `localhost`), lalu klik **Add**. Centang **Web API**, lalu simpan.
 3. Salin **Client ID** dari halaman app itu.
 4. Di Tepi, buka **Pengaturan > Integrasi > Spotify**, tempel Client ID, lalu **Masuk**. Browser terbuka; setujui izinnya.
 

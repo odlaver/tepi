@@ -241,7 +241,7 @@ namespace Tepi
             if (hub != null && hub.Error != null)
             {
                 float hy = Empty(w, Ink.IcoTerminal, Lang.T("Server hook mati"), hub.Error + Lang.T(" · agent.port di settings.ini"));
-                Button(new RectangleF(w / 2 - 80, hy, 160, 34), "agentPort", Lang.T("Ganti port"), false, delegate { OpenPrefs("agents"); });
+                Button(new RectangleF(w / 2 - 80, hy, 160, 34), "agentPort", Lang.T("Ganti port"), false, delegate { OpenPrefs("agents-hook"); });
                 return;
             }
             float qh = DrawQuotaBlock(w, PanelTop + 2);

@@ -12,7 +12,7 @@ namespace Tepi
     {
         // Glass card above the dock: live window previews, or the tray grid.
         // Not layered, so DWM can draw live thumbnails on it.
-        sealed class DockCard : Form
+        sealed partial class DockCard : Form
         {
             public const int WindowsKind = 1, TrayKind = 2;
             public readonly int Kind;
@@ -92,7 +92,7 @@ namespace Tepi
                 Text = "Tepi Dock";
                 SetBounds(-32000, -32000, 10, 10);
                 Tune(open, 420, 0.86f);
-                closeSoon.Tick += delegate { closeSoon.Stop(); if (!over) dock.CardDone(this); };
+                closeSoon.Tick += delegate { closeSoon.Stop(); if (MenuGuard.Showing) closeSoon.Start(); else if (!over) dock.CardDone(this); };
                 frames.Tick += delegate { Step(); };
             }
 
@@ -221,7 +221,7 @@ namespace Tepi
             public void Refill()
             {
                 if (IsDisposed || leaving) return;
-                if (Kind == TrayKind) icons = dock.TrayOverflow();
+                if (Kind == TrayKind) icons = arranging ? dock.TrayAll() : dock.TrayOverflow();
                 if (Kind == WindowsKind)
                 {
                     if (App == null || App.Wins.Count == 0) { dock.CardDone(this); return; }
@@ -272,7 +272,7 @@ namespace Tepi
                 {
                     int cols = Math.Max(1, Math.Min(5, icons.Count));
                     int rows = Math.Max(1, (icons.Count + cols - 1) / cols);
-                    w = Math.Max(Pad * 2 + cols * Cell, 176);
+                    w = Math.Max(Pad * 2 + cols * Cell, arranging ? 236 : 176);
                     h = Pad * 2 + rows * Cell + 34;
                 }
                 int pw2 = (int)Math.Ceiling(w * scale), ph2 = (int)Math.Ceiling(h * scale);
@@ -300,10 +300,10 @@ namespace Tepi
                 {
                     if (frost == null)
                     {
-                        frost = new DockFrost(pl => { try { BeginInvoke(new Action(() => TakePlate(pl))); } catch (Exception) { pl.Dispose(); } });
+                        frost = new DockFrost(pl => { try { BeginInvoke(new Action(() => TakePlate(pl))); } catch (Exception) { pl.Dispose(); } }) { Pad = LiquidLook.Reach(scale) };
                         frost.Start();
                     }
-                    frost.Request(glass, Ink.Base.Bg, Ink.Light, isle.LiquidOn);
+                    frost.Request(glass, Ink.Base.Bg, Ink.Light, isle.LiquidOn, GlassShape.Flat, scale);
                 }
                 Render();
             }
@@ -398,7 +398,7 @@ namespace Tepi
                             }
                         g.Restore(inner);
                     }
-                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, plate != null && dock.Glass ? 0.3f : 0.94f)), path);
+                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, plate != null && dock.Glass ? (isle.LiquidOn ? LiquidLook.Wash(0.3f) : 0.3f) : 0.94f)), path);
                     using (var lg = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, 40), Color.FromArgb((int)(fade * (Ink.Light ? 80 : 22)), 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f))
                         g.FillRectangle(lg, r.X, r.Y, r.Width, 39);
                     g.Restore(st);
@@ -468,6 +468,7 @@ namespace Tepi
 
             void DrawTray()
             {
+                if (arranging) { DrawArrange(); return; }
                 int cols = Math.Max(1, Math.Min(5, icons.Count));
                 float x0 = (cw / scale - cols * Cell) / 2;
                 string tip = "";
@@ -488,7 +489,8 @@ namespace Tepi
                 hits.Add(new KeyValuePair<RectangleF, string>(gear, "gear"));
                 if (hot == "gear") p.FillRound(gear, 7, p.T.FillHover);
                 p.Icon('\uE713', 12f, hot == "gear" ? p.T.Text : p.T.Sub, gear.X + gear.Width / 2, gear.Y + gear.Height / 2);
-                p.Text(tip.Length > 0 ? tip : Lang.T("Ikon lain di tray"), Ink.Small(11f), p.T.Sub, Pad + 2, fy, gear.X - Pad - 6, StringAlignment.Near);
+                var edit = FootButton(gear.X - 26, fy, "arrange", (char)0xE70F);
+                p.Text(tip.Length > 0 ? tip : Lang.T("Ikon lain di tray"), Ink.Small(11f), p.T.Sub, Pad + 2, fy, edit.X - Pad - 6, StringAlignment.Near);
             }
 
             static RectangleF Inset(RectangleF r, float d) { return new RectangleF(r.X + d, r.Y + d, r.Width - d * 2, r.Height - d * 2); }
@@ -537,6 +539,7 @@ namespace Tepi
             {
                 base.OnMouseMove(e);
                 if (leaving) return;
+                if (arranging && ArrangeMove(e)) return;
                 string id = HitAt(e.Location);
                 if (id == hot) return;
                 hot = id;
@@ -547,6 +550,7 @@ namespace Tepi
             {
                 base.OnMouseDown(e);
                 if (leaving) return;
+                if (arranging) { ArrangeDown(e); return; }
                 press = HitAt(e.Location);
                 var ic = TrayAt(press);
                 if (ic != null) dock.TrayDown(ic, e.Button);
@@ -557,10 +561,12 @@ namespace Tepi
             {
                 base.OnMouseUp(e);
                 if (leaving) return;
+                if (arranging) { ArrangeUp(e); return; }
                 string id = HitAt(e.Location);
                 string was = press;
                 press = null;
                 if (id == null || id != was) { Render(); return; }
+                if (id == "arrange") { StartArranging(); return; }
                 var ic = TrayAt(id);
                 if (ic != null) { dock.TrayUp(ic, e.Button); if (e.Button == MouseButtons.Left) dock.CardDone(this); return; }
                 if (id == "gear") { dock.CardDone(this); OpenSettings(); return; }

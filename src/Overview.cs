@@ -448,15 +448,19 @@ namespace Tepi
             }
         }
 
-        // Exam days left, caption row's right end
-        void DrawExamCount(RectangleF r)
+        // Caption; exam days beside when room
+        void ExamCaption(RectangleF r, char glyph, string caption, bool exam)
         {
-            var c = NextExam();
+            CardCaption(r, glyph, caption);
+            var c = exam ? NextExam() : null;
             if (c == null) return;
-            string text = c.Short + " · " + DaysLeft(c.Days, true);
             var f = Ink.Semi(11.5f);
-            float w = Math.Min(p.Measure(text, f), r.Width * 0.5f);
-            p.Text(text, f, c.Days <= 1 ? p.T.Accent : p.T.Sub, r.Right - 16 - w, r.Y + 22, w, StringAlignment.Far);
+            float room = r.Width - 50 - p.Measure(caption, f) - 10;
+            string text = c.Short + " · " + DaysLeft(c.Days, true);
+            if (p.Measure(text, f) > room) text = c.Short + " · " + DaysLeft(c.Days, false);
+            float w = p.Measure(text, f);
+            if (w > room) return;
+            p.Text(text, f, c.Days <= 1 ? p.T.Accent : p.T.Sub, r.Right - 16, r.Y + 22, w + 2, StringAlignment.Far);
         }
 
         // Small caption at the card's top
@@ -500,18 +504,16 @@ namespace Tepi
                 CardBase(r, "homeClass", HomeCard.Class, delegate { ShowSchedule(); });
                 bool running = now >= next.Start;
                 bool kuliaClass = next.Source == "kulia";
-                CardCaption(r, Ink.IcoCalendar, running ? (kuliaClass ? Lang.T("Kelas berjalan") : Lang.T("Acara berjalan")) : kuliaClass ? Lang.T("Kelas berikutnya") : Lang.T("Acara berikutnya"));
+                ExamCaption(r, Ink.IcoCalendar, running ? (kuliaClass ? Lang.T("Kelas berjalan") : Lang.T("Acara berjalan")) : kuliaClass ? Lang.T("Kelas berikutnya") : Lang.T("Acara berikutnya"), !next.Exam);
                 string big = running ? Lang.F("sampai {0}", Fmt.Hm(next.End)) : Fmt.Left(next.Start - now);
                 // Starting within the hour: the accent
                 bool soon = !running && (next.Start - now).TotalMinutes <= 60;
                 p.Text(big, Ink.Display(20f), soon ? p.T.Accent : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
                 p.Text(next.Title + (next.Room.Length > 0 ? " · " + next.Room : ""), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
-                if (!next.Exam) DrawExamCount(r);
                 return;
             }
             CardBase(r, "homeTask", HomeCard.Class, delegate { ShowTasks(); });
-            CardCaption(r, '', task.Kind == "ujian" ? Lang.T("Ujian terdekat") : Lang.T("Tenggat terdekat"));
-            if (task.Kind != "ujian") DrawExamCount(r);
+            ExamCaption(r, '', task.Kind == "ujian" ? Lang.T("Ujian terdekat") : Lang.T("Tenggat terdekat"), task.Kind != "ujian");
             bool urgent = (task.DeadlineUtc - DateTime.UtcNow).TotalHours < 24;
             p.Text(Relative(task, DateTime.UtcNow), Ink.Display(20f), urgent ? p.T.Accent : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
             p.Text(task.Title, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
@@ -585,7 +587,7 @@ namespace Tepi
         {
             if (!WeatherOn)
             {
-                CardBase(r, "homeWeather", HomeCard.Weather, delegate { BeginInvoke(new Action(delegate { OpenPrefs("system"); })); });
+                CardBase(r, "homeWeather", HomeCard.Weather, delegate { BeginInvoke(new Action(delegate { OpenPrefs("remind"); })); });
                 CardCaption(r, '', Lang.T("Cuaca"));
                 CardSetup(r, Lang.T("Pilih kota"), Lang.T("Untuk cuaca dan peringatan hujan"));
                 return;
@@ -663,8 +665,9 @@ namespace Tepi
             CardBase(r, "homeClips", HomeCard.Clips, delegate { ShowClips(); });
             CardCaption(r, '', Lang.T("Clipboard"));
             var c = clips[0];
-            p.TextBox(Preview(c.Text, 160), Ink.Text(12.5f), p.T.Text, new RectangleF(r.X + 16, r.Y + 36, r.Width - 30, 36), StringAlignment.Near);
-            p.Text(Lang.F("{0} karakter", c.Text.Length) + " · " + Fmt.Ago(c.Utc), Ink.Small(11f), p.T.Hint, r.X + 16, r.Y + 78, r.Width - 30, StringAlignment.Near);
+            foreach (var x in clips) if (x.Utc > c.Utc) c = x;
+            p.TextBox(c.Kind == ClipKind.Text ? Preview(c.Text, 160) : ClipTitle(c), Ink.Text(12.5f), p.T.Text, new RectangleF(r.X + 16, r.Y + 36, r.Width - 30, 36), StringAlignment.Near);
+            p.Text(ClipMeta(c), Ink.Small(11f), p.T.Hint, r.X + 16, r.Y + 78, r.Width - 30, StringAlignment.Near);
         }
 
         void DrawHomePray(RectangleF r)

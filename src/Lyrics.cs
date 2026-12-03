@@ -12,6 +12,8 @@ namespace Tepi
     {
         public double AtMs;
         public string Text;
+        // AI translation, null when off or the same
+        public string Tr;
         string roman;
 
         // Latin reading, null when the line has no Hangul or kana
@@ -34,6 +36,7 @@ namespace Tepi
         public List<LyricLine> Lines = new List<LyricLine>();
         public DateTime FailedUtc;
         public int Fails;
+        public bool Translated;
         // User shift already added to AtMs
         public double Shift;
 

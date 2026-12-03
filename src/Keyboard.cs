@@ -57,6 +57,8 @@ namespace Tepi
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (!keyboardMode) return base.ProcessCmdKey(ref msg, keyData);
+            int clipKey = ClipKey(keyData);
+            if (clipKey >= 0) return clipKey == 1;
             Keys key = keyData & Keys.KeyCode;
             bool shift = (keyData & Keys.Shift) != 0;
             switch (key)
@@ -162,6 +164,8 @@ namespace Tepi
                 case "shuffle": return Lang.T(mediaInfo.Shuffle ? "Acak nyala" : "Acak mati");
                 case "repeat": return Lang.T(mediaInfo.Repeat == 1 ? "Ulang satu lagu" : mediaInfo.Repeat == 2 ? "Ulang semua" : "Ulang mati");
             }
+            string clip = ClipLabel(id);
+            if (clip != null) return clip;
             if (id.StartsWith("send", StringComparison.Ordinal)) return Lang.T("Chat");
             if (id.StartsWith("chip", StringComparison.Ordinal)) return id.Length > 4 && id[4] != '*' ? id.Substring(4) : Lang.T("Semua");
             return "";

@@ -171,6 +171,11 @@ namespace Tepi
 
         public bool Active { get { return worker != null; } }
 
+        // Battery: half the FFT rate
+        public static volatile bool SlowFft;
+        // Nothing heard for a second
+        public volatile bool Quiet;
+
         public void Restart()
         {
             reopen = true;
@@ -238,9 +243,12 @@ namespace Tepi
                     var now = DateTime.UtcNow;
                     if (now >= fftDueUtc)
                     {
-                        fftDueUtc = now.AddMilliseconds(42);
+                        double heardMs = (now - soundUtc).TotalMilliseconds;
+                        // Silent a while: look less often
+                        fftDueUtc = now.AddMilliseconds(heardMs > 1000 || SlowFft ? 84 : 42);
+                        Quiet = heardMs > 1000;
                         // Silent window: zero bands, no FFT
-                        bool hearing = (now - soundUtc).TotalMilliseconds < 80;
+                        bool hearing = heardMs < 80;
                         if (hearing) Analyse(re, im, tap.Rate);
                         else if (!zeroed) Silence();
                         zeroed = !hearing;

@@ -85,7 +85,7 @@ namespace Tepi
             if (downloadDir == null) { ApplyScan(new List<KeyValuePair<string, long>>()); return; }
             if (System.Threading.Interlocked.CompareExchange(ref scanBusy, 1, 0) != 0) return;
             string dir = downloadDir;
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            System.Threading.ThreadPool.QueueUserWorkItem(Eco.Pool(delegate
             {
                 var found = new List<KeyValuePair<string, long>>();
                 try
@@ -98,7 +98,7 @@ namespace Tepi
                 }
                 catch (Exception ex) { Log.Write("downloads scan: " + ex.Message); }
                 Post(() => { scanBusy = 0; ApplyScan(found); });
-            });
+            }));
         }
 
         void ApplyScan(List<KeyValuePair<string, long>> found)

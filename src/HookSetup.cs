@@ -189,8 +189,15 @@ namespace Tepi
             sb.Append('\n');
             string tmp = file + ".tmp";
             File.WriteAllText(tmp, sb.ToString(), new UTF8Encoding(false));
-            if (File.Exists(file)) File.Replace(tmp, file, null);
-            else File.Move(tmp, file);
+            if (!File.Exists(file)) { File.Move(tmp, file); return; }
+            try { File.Replace(tmp, file, null); }
+            catch (IOException)
+            {
+                // WSL shares may refuse ReplaceFile
+                if (!file.StartsWith(@"\\")) throw;
+                File.Copy(tmp, file, true);
+                File.Delete(tmp);
+            }
         }
 
         // Two-space JSON like Claude Code writes

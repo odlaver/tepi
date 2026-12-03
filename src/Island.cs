@@ -13,7 +13,7 @@ using WinTimer = System.Windows.Forms.Timer;
 
 namespace Tepi
 {
-    enum View { Idle, Media, Lyric, Track, Agent, Approve, Done, Notif, Volume, Power, Network, Privacy, Info, Task, Deadline, Timer, Prompter, Class, Download, Brightness, AudioDevice, ShelfDrop, Pray, Remind, Locks, Shot, Mic, Drive, Run, Meet, Mirror, Convert, Otp, Dictate, Record, Mini, Panel }
+    enum View { Idle, Media, Lyric, Track, Agent, Approve, Done, Notif, Volume, Power, Network, Privacy, Info, Task, Deadline, Timer, Prompter, Class, Download, Brightness, AudioDevice, ShelfDrop, Pray, Remind, Locks, Shot, Mic, Drive, Run, Meet, Mirror, Convert, Otp, Dictate, Record, Mini, Panel, Activity, Terima }
 
     class Toast
     {
@@ -110,7 +110,9 @@ namespace Tepi
         int page;
         PointF mouse = new PointF(-100, -100);
         string hoverKey, pressKey;
-        readonly WinTimer clockTimer = new WinTimer { Interval = 1000 }, toastTimer = new WinTimer();
+        // Lands just after each second turns, with the Dock's
+        readonly SlackTimer clockTimer = new SlackTimer { Interval = 1000, Slack = 30 };
+        readonly WinTimer toastTimer = new WinTimer();
         readonly WinTimer hoverTimer = new WinTimer { Interval = 330 }, leaveTimer = new WinTimer { Interval = 420 }, fsTimer = new WinTimer { Interval = 350 };
         Toast toast;
         NotifyIcon tray;
@@ -194,6 +196,7 @@ namespace Tepi
             winProc = (hook, evt, hwnd, idObject, idChild, thread, time) =>
             {
                 // Cursor and caret moves: only whole windows count
+                if (Prof.Counting) Prof.Count("island: WinEvent 0x" + evt.ToString("X"));
                 if (evt == 0x0B && (idObject != 0 || idChild != 0 || hwnd == IntPtr.Zero)) return;
                 fsTimer.Stop(); fsTimer.Start(); NudgeFrost(); NudgeDock();
             };
@@ -204,6 +207,7 @@ namespace Tepi
             powerSrc = PowerNotice(AcDcGuid);
             powerPct = PowerNotice(PercentGuid);
             powerDisplay = PowerNotice(DisplayGuid);
+            FollowPower();
             SystemEvents.DisplaySettingsChanged += OnDisplaySettings;
             SystemEvents.SessionSwitch += OnSessionSwitch;
         }
@@ -230,6 +234,7 @@ namespace Tepi
             bool now = locked || screenOff;
             if (now == dormant) return;
             dormant = now;
+            EcoDormant();
             if (!now) NudgeFrost();
             Kick();
         }
@@ -245,7 +250,7 @@ namespace Tepi
             base.OnLoad(e);
             CleanUpdate();
             ShellApp.EnsureStartEntry();
-            Lang.English = settings.Get("lang", "id") == "en";
+            Lang.Use(settings.Get("lang", "id"));
             LoadPack();
             LoadLayout();
             BuildTray();
@@ -255,6 +260,7 @@ namespace Tepi
             StartHotkeys();
             MiniInit();
             StartGlass();
+            StartSurfaces();
             ApplyNotifLists();
             StartFeeds();
             StartLocks();
@@ -265,10 +271,12 @@ namespace Tepi
             LoadOneShots();
             ApplyReserve();
             ApplyDock();
+            ApplyCorners();
+            ApplyHotCorners();
             // Left hidden by a crash: the taskbar comes back
             if (dockWin == null) Taskbar.Restore(settings);
             // New installs: tour, not notes
-            if (settings.Fresh) settings.Set("whatsnew.seen", AppVersion);
+            if (settings.Fresh) { settings.Set("whatsnew.seen", AppVersion); settings.Save(); }
             TourOnFirstRun();
             // Test copies: TEPI_OPEN opens a page
             string openAt = Settings.TestMode ? Environment.GetEnvironmentVariable("TEPI_OPEN") : null;
@@ -307,14 +315,17 @@ namespace Tepi
             AppBar(false);
             foreach (var hook in new[] { winHook, moveHook, minHook })
                 if (hook != IntPtr.Zero) Native.UnhookWinEvent(hook);
-            foreach (var reg in new[] { powerSrc, powerPct, powerDisplay })
+            foreach (var reg in new[] { powerSrc, powerPct, powerDisplay, powerSaverRg })
                 if (reg != IntPtr.Zero) Native.UnregisterPowerSettingNotification(reg);
             ReleaseApprovals();
             // Bar first: its strip of screen goes back before the dock's
             if (topBar != null) { topBar.Shutdown(); topBar = null; }
             if (dockWin != null) { dockWin.Shutdown(); dockWin = null; }
             CleanShots(true);
+            EndCapture();
             CloseMirror();
+            CloseTerima();
+            foreach (var s in hotSensors) s.Close();
             CloseConvert();
             StopDictate();
             hearTick.Stop();
@@ -337,7 +348,11 @@ namespace Tepi
                     {
                         var setting = (Guid)Marshal.PtrToStructure(m.LParam, typeof(Guid));
                         if (setting == DisplayGuid) { SetDormant(locked, Marshal.ReadInt32(m.LParam, 20) == 0); m.Result = (IntPtr)1; return; }
+                        SaverSeen(setting, m.LParam);
+                        if (SaverNotice(setting, m.LParam)) { m.Result = (IntPtr)1; return; }
                     }
+                    // PBT_APMRESUMEAUTOMATIC: look at the schedule again
+                    if (m.WParam.ToInt64() == 0x12) AutoDarkSoon();
                     ReadPower();
                     m.Result = (IntPtr)1;
                     return;
@@ -346,6 +361,9 @@ namespace Tepi
                     // ABN_POSCHANGED: claim the strip again
                     else if (m.WParam.ToInt64() == 1 && reservedPx > 0) { reservedPx = -1; ApplyReserve(); }
                     return;
+                case 0x001E: // WM_TIMECHANGE
+                    AutoDarkSoon();
+                    break;
                 case 0x0219: // WM_DEVICECHANGE
                     OnDeviceChange(m.WParam, m.LParam);
                     break;
@@ -377,6 +395,9 @@ namespace Tepi
                     else if (m.WParam.ToInt32() == TranslateHotkey) BeginInvoke(new Action(delegate { RewriteSelection(true); }));
                     else if (m.WParam.ToInt32() == SpotHotkey) BeginInvoke(new Action(OpenSpot));
                     else if (m.WParam.ToInt32() == AskHotkey) BeginInvoke(new Action(AskScreen));
+                    else if (IsWindowHotkey(m.WParam.ToInt32())) { int wk = m.WParam.ToInt32(); BeginInvoke(new Action(delegate { WindowHotkey(wk); })); }
+                    else if (m.WParam.ToInt32() == ScreenRecHotkey) BeginInvoke(new Action(ToggleScreenRec));
+                    else if (m.WParam.ToInt32() == PlainHotkey) BeginInvoke(new Action(PastePlain));
                     return;
                 case 0x020E: // WM_MOUSEHWHEEL: sideways swipe changes tab
                     if (expanded) WheelTab((short)((m.WParam.ToInt64() >> 16) & 0xFFFF));
@@ -385,7 +406,9 @@ namespace Tepi
                     return;
                 case 0x001A: // WM_SETTINGCHANGE: animation effects, light or dark
                     if (m.WParam.ToInt64() == 0x1043) { Anim.Read(settings); Retune(); Kick(); }
-                    else if (m.LParam != IntPtr.Zero && Marshal.PtrToStringUni(m.LParam) == "ImmersiveColorSet") OnColorSetChanged();
+                    else if (m.LParam != IntPtr.Zero && Marshal.PtrToStringUni(m.LParam) == "ImmersiveColorSet") { OnColorSetChanged(); FollowWindows(); }
+                    // High contrast switched
+                    else if (m.WParam.ToInt64() == 0x0043) FollowWindows();
                     break;
                 case Native.WM_DPICHANGED:
                     // We scale ourselves: no default resize
@@ -437,6 +460,8 @@ namespace Tepi
             UpdateMonitor();
             if (reservedPx > 0) { reservedPx = -1; ApplyReserve(); }
             if (dockWin != null) dockWin.Changed();
+            ApplyCorners();
+            ApplyHotCorners();
             Kick();
         }
 
@@ -530,6 +555,7 @@ namespace Tepi
         // Canvas to screen at the current opacity
         bool Present(int left, int top, int w, int h)
         {
+            Prof.Count("island: UpdateLayeredWindow");
             var at = new Native.POINT(left, top);
             var from = new Native.POINT(0, 0);
             var extent = new Native.SIZE(w, h);
@@ -566,8 +592,11 @@ namespace Tepi
             if (dropActive) return View.ShelfDrop;
             if (PrompterOn) return View.Prompter;
             if (MirrorOn) return View.Mirror;
+            if (TerimaShown()) return View.Terima;
             if (ConvertOn) return View.Convert;
             if (expanded) return View.Panel;
+            // A script waits for an answer: only urgent toasts cover it
+            if (ActAsking && (toast == null || toast.Priority < 3)) return View.Activity;
             // Retracted: only urgent toasts pop out
             if (MiniOn() && (toast == null || !MiniLets(toast.View, toast.Priority))) return View.Mini;
             if (toast != null) return toast.View;
@@ -577,10 +606,11 @@ namespace Tepi
         // What runs underneath toasts and panel
         View ActivityView()
         {
-            if (RapatOn || rapatWriting) return View.Record;
+            if (CaptureShown || RapatOn || rapatWriting) return View.Record;
             if (MeetingOn) return View.Meet;
             if (TimerOn && !MediaVisible()) return View.Timer;
             if (MediaVisible()) return LyricOnIsland() ? View.Lyric : View.Media;
+            if (actView.Length > 0) return View.Activity;
             if (ActiveDownload() != null) return View.Download;
             if (BusySession() != null) return View.Agent;
             if (runs.Count > 0) return View.Run;
@@ -597,6 +627,7 @@ namespace Tepi
             // Locks first: easy to miss while typing
             if (LockShown) return View.Locks;
             if (BusySession() != null) return View.Agent;
+            if (actView.Length > 0) return View.Activity;
             if (ActiveDownload() != null) return View.Download;
             if (TimerOn) return View.Timer;
             if (SoonTask() != null) return View.Task;
@@ -610,6 +641,7 @@ namespace Tepi
             if (g == null) return;
             frameDirty = true;
             if (fpsLog) CountKick();
+            Prof.Cause(animating ? "island: Kick saat animasi" : "island: Kick", "Kick");
             View want = DesiredView();
             if (want != current)
             {
@@ -643,7 +675,8 @@ namespace Tepi
             topGap.Target = current == View.Mini && !Docked ? 0 : Gap;
             bubble.Target = BubbleKind() != View.Idle ? 1 : 0;
             opacity.Target = (fullscreen || hiddenByUser) && current != View.Approve && current != View.Dictate ? 0 : 1;
-            spectrum.SetActive(VisualizerVisible() && !spectrum.Failed);
+            spectrum.SetActive((VisualizerVisible() || EyesBeatLive()) && !spectrum.Failed);
+            SyncBeat();
             if (!animating)
             {
                 if (!ambientTimer.Enabled) lastT = clock.Elapsed.TotalSeconds;
@@ -665,6 +698,7 @@ namespace Tepi
                 case View.Approve:
                 case View.Prompter:
                 case View.Mirror:
+                case View.Terima:
                 case View.Convert:
                 case View.Mini:
                 case View.Dictate:
@@ -742,15 +776,17 @@ namespace Tepi
         // One frame per vsync while moving
 
         const int Stopped = 0, Ambient = 1, Motion = 2, Paced = 3;
-        readonly WinTimer ambientTimer = new WinTimer { Interval = 40 };
+        readonly SlackTimer ambientTimer = new SlackTimer { Interval = 40, Slack = 0 };
 
         void OnIdle(object sender, EventArgs e)
         {
             while (animating && !IsDisposed && !Native.HasPendingMessage())
             {
+                int pf = Prof.Enter(Prof.PartIsland);
                 int mode = Frame();
+                Prof.Leave(pf);
                 inMotion = mode == Motion;
-                if (mode == Motion) lastMotionUtc = DateTime.UtcNow;
+                if (mode == Motion) { lastMotionUtc = DateTime.UtcNow; LiquidLook.Busy(); }
                 if (mode != Motion && mode != Paced)
                 {
                     animating = false;
@@ -772,7 +808,9 @@ namespace Tepi
         void AmbientTick()
         {
             if (animating) { ambientTimer.Stop(); return; }
+            int pf = Prof.Enter(Prof.PartIsland);
             int mode = Frame();
+            Prof.Leave(pf);
             if (mode == Motion || mode == Paced) { ambientTimer.Stop(); animating = true; }
             else if (mode == Stopped) ambientTimer.Stop();
             else
@@ -871,7 +909,7 @@ namespace Tepi
             return !sw.Settled || !sh.Settled || !sr.Settled || !bubble.Settled || !opacity.Settled || !topGap.Settled || PlaceMoving() ||
                    (flipLinear != 0 && flipLinear != 1) || (now - viewSinceUtc).TotalSeconds < 0.5 || snapshot != null ||
                    (toast != null && (now - toast.ShownUtc).TotalSeconds < 1.2) || PanelMoving() || ViewsMoving(now) || (current == View.Idle && clockRoller.Moving(now)) || ApproveArming(now) ||
-                   ThemeMoving(now) ||
+                   ThemeMoving(now) || GlassFading(now) ||
                    FlyersMoving(now) || SwitchesMoving() || prompterSizeMoved || !collapse.Settled || !tabNudge.Settled || brightRoller.Moving(now) || !brightBar.Settled || EdgeMoving(now);
         }
 
@@ -879,6 +917,7 @@ namespace Tepi
 
         void Render(DateTime now)
         {
+            Prof.Count("island: render penuh");
             float jelly = Anim.Reduced ? 0 : 1;
             float W = Math.Max(10, sw.Value - jelly * Clamp(sh.Velocity * 0.012f, -6, 6));
             float H = Math.Max(6, sh.Value - jelly * Clamp(sw.Velocity * 0.005f, -3, 3));
@@ -922,11 +961,13 @@ namespace Tepi
 
             double t0 = Prof.T();
             // Glass pills skip the drop shadow
-            if ((!GlassOn || H > 60) && current != View.Prompter)
+            // Liquid: shadow follows the backdrop's brightness
+            float shade = LiquidOn ? IslandShade(H) : 1f;
+            if ((!GlassOn || H > 60) && current != View.Prompter && shade > 0)
             {
                 // Target radius while morphing: one bake
-                DrawShadow(shell, sr.Settled ? R : Math.Min(sr.Target, Math.Min(W, H) / 2), 1f);
-                if (!bubbleRect.IsEmpty) DrawShadow(bubbleRect, br, 0.7f);
+                DrawShadow(shell, sr.Settled ? R : Math.Min(sr.Target, Math.Min(W, H) / 2), shade);
+                if (!bubbleRect.IsEmpty) DrawShadow(bubbleRect, br, 0.7f * shade);
             }
             DrawHalo(now, shell, R);
             Prof.Add("shadow", t0);
@@ -1278,6 +1319,8 @@ namespace Tepi
         {
             bridge.Reset();
             bridgeOn = false;
+            RectangleF morphed;
+            if (MorphBubble(cy, bx, br, out morphed)) { FillSurface(bridge, morphed, Ink.Base, 0.42f, pxW); return; }
             bool lefty = RightHanded;
             float capR = CapR, capX = lefty ? shell.Left + capR : shell.Right - capR;
             float gapNow = lefty ? shell.Left - (bx + br) : bx - br - shell.Right;
@@ -1526,6 +1569,7 @@ namespace Tepi
             string id = inside ? HitAt(mouse) : null;
             // Redraw only when the hovered control changes
             if (id != hoverKey) { hoverKey = id; Kick(); if (expanded) TabHoverCheck(id); PointerShape(id); }
+            else if (inside) GlowMoved();
         }
 
         // Hand over what acts; prompter edges set their own
@@ -1819,6 +1863,7 @@ namespace Tepi
 
         void ClockTick()
         {
+            clockTimer.Interval = Math.Max(200, 1000 - DateTime.Now.Millisecond + 20);
             var nowUtc = DateTime.UtcNow;
             string hm = Fmt.Clock(DateTime.Now);
             bool minute = hm != clockRoller.Value;
@@ -1826,6 +1871,12 @@ namespace Tepi
             // The clock rolls only where it shows
             bool redraw = minute && current == View.Idle && (!IdleEyes || SlotsTimed());
             redraw |= LifeTick(minute);
+            redraw |= NetSlotTick();
+            CornersTick();
+            HotCornersTick();
+            TickTerima();
+            AutoDarkTick();
+            IdleScreenTick();
             // Running timers tick in their live areas
             TimerTick(nowUtc);
             TickRapat();
@@ -1866,6 +1917,7 @@ namespace Tepi
             hasBattery = hb;
             onAc = ac;
             battery = level;
+            FollowPower();
             if (baseline || !hb) return;
             if (!ac) unplugWarned = false;
             // Battery care: unplug at the chosen level
@@ -1920,7 +1972,9 @@ namespace Tepi
             var askItem = new ToolStripMenuItem(Lang.T("Tunjuk lalu tanya"), null, delegate { BeginInvoke(new Action(AskScreen)); });
             var exit = new ToolStripMenuItem(Lang.T("Keluar"), null, delegate { Close(); });
             var prefsItem = new ToolStripMenuItem(Lang.T("Pengaturan…"), null, delegate { OpenPrefs(); });
-            menu.Items.AddRange(new ToolStripItem[] { title, new ToolStripSeparator(), updateItem, miniItem, hideItem, keysItem, focusItem, noteItem, suruhItem, rapatItem, mirrorItem, pickerItem, screenTextItem, askItem, prompterItem, lyricWinItem, barItem, hookItem, kuliaItem, new ToolStripSeparator(), prefsItem, dataItem, exit });
+            menu.Items.AddRange(new ToolStripItem[] { title, new ToolStripSeparator(), updateItem, miniItem, hideItem, keysItem, focusItem, noteItem, suruhItem, rapatItem, mirrorItem, TerimaTrayItem(), pickerItem, screenTextItem, askItem });
+            menu.Items.AddRange(CaptureMenu());
+            menu.Items.AddRange(new ToolStripItem[] { prompterItem, lyricWinItem, barItem, hookItem, kuliaItem, new ToolStripSeparator(), prefsItem, dataItem, exit });
             menu.Opening += delegate
             {
                 // Style submenus after they're rebuilt
@@ -1938,6 +1992,7 @@ namespace Tepi
                 pickerItem.ShortcutKeyDisplayString = HotkeyText(PickerHotkey);
                 screenTextItem.ShortcutKeyDisplayString = HotkeyText(ScreenTextHotkey);
                 askItem.ShortcutKeyDisplayString = HotkeyText(AskHotkey);
+                SyncCaptureMenu();
                 hideItem.Checked = hiddenByUser;
                 miniItem.Checked = MiniWanted();
                 prompterItem.Checked = PrompterOn;

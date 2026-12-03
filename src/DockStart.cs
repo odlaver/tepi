@@ -93,7 +93,7 @@ namespace Tepi
     partial class Island
     {
         // An app, a pin or a recent file on Tepi Start
-        sealed class AppEntry
+        sealed partial class AppEntry
         {
             public string Name = "", Id = "", Target = "", Sub = "";
             // Settings pages open by address; Target is only their icon
@@ -110,7 +110,7 @@ namespace Tepi
 
         // Start: Tepi's own launcher above the dock, in the dock's glass.
         // Pinned, recent, all apps; takes focus for typing, closes when focus leaves.
-        sealed class StartCard : GlassSheet
+        sealed partial class StartCard : GlassSheet
         {
             static List<AppEntry> catalog;
             static DateTime catalogUtc = DateTime.MinValue;
@@ -185,6 +185,8 @@ namespace Tepi
                 this.capsule = capsule;
                 W = capsule ? 600 : 640;
                 H = capsule ? CapsuleH : 720;
+                // Glass ready for every height
+                if (capsule) PlateReach = CapsuleTall;
                 motion = new[] { selX, selY, selW, selH, selVis, pill, fileH, searchK };
                 foreach (var s in new[] { selX, selY, selW, selH }) Springs.Tune(s, 0.16f, 1f);
                 Springs.Tune(selVis, 0.12f, 1f);
@@ -216,6 +218,8 @@ namespace Tepi
                 LoadCatalog();
                 LoadPins();
                 LoadRecent();
+                PrimeMore();
+                isle.BeginInvoke(new Action(delegate { if (!IsDisposed) PrimeRows(); }));
             }
 
             static string UserName()
@@ -444,7 +448,12 @@ namespace Tepi
                     if (bmp == null)
                     {
                         bmp = ShellApp.Icon(e.Target, iconPx);
-                        lock (iconGate) if (bmp != null) iconCache[e.IconKey] = bmp;
+                        lock (iconGate)
+                            if (bmp != null)
+                            {
+                                if (iconCache.Count >= 512) iconCache.Clear();
+                                iconCache[e.IconKey] = bmp;
+                            }
                     }
                     lock (iconGate) { e.Icon = bmp; e.IconUtc = Anim.Reduced ? DateTime.MinValue : DateTime.UtcNow; }
                     iconUtc = DateTime.UtcNow;
@@ -492,6 +501,7 @@ namespace Tepi
                 fileHits.Clear();
                 settingHits.Clear();
                 best = null;
+                FindMore();
                 if (!Searching) return;
                 string learned = StartUsage.PickFor(mq.Lower);
                 if (catalog != null && filter <= 1) Rank(catalog, results, learned, 0);
@@ -621,6 +631,7 @@ namespace Tepi
                 int sig = best == null ? 17 : RuntimeHelpers.GetHashCode(best);
                 foreach (var list in new[] { results, fileHits, settingHits })
                     for (int i = 0; i < list.Count && i < 6; i++) sig = sig * 31 + RuntimeHelpers.GetHashCode(list[i]);
+                sig = MoreSig(sig);
                 if (sig == listSig) return;
                 listSig = sig;
                 if (!Anim.Reduced) listUtc = DateTime.UtcNow;
@@ -681,6 +692,8 @@ namespace Tepi
             float ArrangeSearch()
             {
                 float x = Pad - 6, w = W - 2 * x, y = 4;
+                bool appWins = AppWins();
+                if (!appWins) y = MoreTop(x, y, w);
                 if (filter == 0 && best != null)
                 {
                     labels.Add(new Label { Y = y, Text = Lang.T("Terbaik") });
@@ -688,7 +701,9 @@ namespace Tepi
                     tiles.Add(new Tile { Entry = best, Rect = new RectangleF(x, y, w, BestH), Row = true, Group = 0 });
                     y += BestH + 6;
                 }
+                if (appWins) y = MoreTop(x, y, w);
                 if (filter <= 1) y = Rows(1, Lang.T("Aplikasi"), results, filter == 0 ? 6 : 60, x, y, w);
+                y = MoreMiddle(x, y, w);
                 if (filter == 0 || filter == 2)
                 {
                     // Late files: group grows, rows glide
@@ -711,6 +726,7 @@ namespace Tepi
                 }
                 fileSnap = false;
                 if (filter == 0 || filter == 3) y = Rows(3, Lang.T("Pengaturan"), settingHits, filter == 0 ? 4 : 99, x, y, w);
+                y = MoreRows(x, y, w);
                 string q = query.Trim();
                 // Web, as Windows search offers, in the default browser
                 if (filter == 0 && q.Length > 0)
@@ -778,7 +794,7 @@ namespace Tepi
                 float want = Math.Max(CapsuleH + ChipsH + 60, Math.Min(CapsuleTall, BodyTop + end + 12));
                 if (want <= H + 1 && H - want < 32) return;
                 fitting = true;
-                BeginInvoke(new Action(delegate { fitting = false; if (!IsDisposed && Searching) Refit(want); }));
+                BeginInvoke(new Action(delegate { fitting = false; if (!IsDisposed && Searching) Refit(want, true); }));
             }
 
             // Highlight glides to a new pick
@@ -917,7 +933,8 @@ namespace Tepi
             {
                 var st = g.Save();
                 float top = BodyTop;
-                g.SetClip(new RectangleF(0, top - 2, W, ViewH + 2));
+                // Inside the card while its height glides
+                g.IntersectClip(new RectangleF(0, top - 2, W, ViewH + 2));
                 float keep = p.Alpha, lift = 0;
                 // Growing files group: clip at edge
                 float filesEdge = top - scroll + filesTop + Math.Max(0, fileH.Value);
@@ -1011,7 +1028,8 @@ namespace Tepi
                 var ir = new RectangleF(r.X + 14, cy - size / 2, size, size);
                 IconIn(icon, ir, big ? 10 : 7, ik, keepA);
                 if (icon == null && e.File && ik <= 0) p.Icon(e.Folder ? (char)0xE8B7 : (char)0xE8A5, big ? 18f : 14f, p.T.Sub, ir.X + size / 2, cy);
-                string sub = e.File ? e.Where : e.Uri.Length > 0 ? e.Sub : big ? Lang.T("Aplikasi") : "";
+                if (icon == null && e.Glyph != '\0') p.Icon(e.Glyph, big ? 18f : 14f, p.T.Text, ir.X + size / 2, cy);
+                string sub = e.Kind != 0 ? e.Sub : e.File ? e.Where : e.Uri.Length > 0 ? e.Sub : big ? Lang.T("Aplikasi") : "";
                 // Files: open the folder from the row
                 bool folderBtn = e.File && (hot == i || (hot < 0 && sel == i));
                 float tx = ir.Right + 12, tw = r.Right - tx - (folderBtn ? 50 : 14);
@@ -1195,7 +1213,7 @@ namespace Tepi
                 scroll = scrollTo = 0;
                 hot = -1;
                 Aim(searchK, Searching ? 1 : 0, false);
-                if (capsule && was && !Searching) Refit(CapsuleH);
+                if (capsule && was && !Searching) Refit(CapsuleH, true);
                 if (Searching) AskFiles();
                 else
                 {
@@ -1274,6 +1292,7 @@ namespace Tepi
 
             void Launch(AppEntry e, bool admin)
             {
+                if (e.Kind != 0) { LaunchMore(e, admin); return; }
                 StartUsage.Record(UsageKey(e), Searching ? mq.Lower : "");
                 if (e.Uri == SettingsPages.TepiPrefs) { Done(); isle.OpenPrefs(); return; }
                 if (e.Uri.StartsWith(SettingsPages.TepiPrefs + ":", StringComparison.Ordinal)) { Done(); isle.OpenPrefs(e.Uri.Substring(SettingsPages.TepiPrefs.Length + 1)); return; }
@@ -1298,7 +1317,7 @@ namespace Tepi
                 m.Items.Add(new ToolStripMenuItem(e.Name) { Enabled = false });
                 m.Items.Add(new ToolStripSeparator());
                 m.Items.Add(Lang.T("Buka"), null, delegate { Launch(e, false); });
-                if (e.Uri.Length > 0) { ShowMenu(m); return; }
+                if (e.Uri.Length > 0 || e.Kind != 0) { ShowMenu(m); return; }
                 if (e.File)
                 {
                     m.Items.Add(Lang.T("Buka lokasi berkas"), null, delegate { Open("explorer.exe", "/select,\"" + e.Target + "\""); Done(); });

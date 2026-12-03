@@ -6,70 +6,48 @@ using System.Text;
 
 namespace Tepi
 {
-    // Relay hooks: Codex, Antigravity, Copilot CLI
+    // Relay hooks from the AgentKinds table
     static class AgentSetup
     {
-        public static readonly string[] Ids = { "codex", "antigravity", "copilot" };
+        public static readonly string[] Ids = OfferedIds();
 
-        class Hook
+        static string[] OfferedIds()
         {
-            public string Event;
-            public bool Tool, Reply;
-            public Hook(string ev, bool tool, bool reply) { Event = ev; Tool = tool; Reply = reply; }
-        }
-
-        static Hook[] HooksFor(string id)
-        {
-            switch (id)
-            {
-                case "codex":
-                    return new[] { new Hook("SessionStart", false, false), new Hook("UserPromptSubmit", false, false), new Hook("PreToolUse", true, false),
-                                   new Hook("PermissionRequest", true, true), new Hook("Stop", false, false) };
-                case "gemini":
-                    return new[] { new Hook("SessionStart", false, false), new Hook("BeforeAgent", false, false), new Hook("BeforeTool", true, false),
-                                   new Hook("AfterTool", true, false), new Hook("Notification", false, false), new Hook("AfterAgent", false, false),
-                                   new Hook("SessionEnd", false, false) };
-                case "copilot":
-                    return new[] { new Hook("sessionStart", false, false), new Hook("userPromptSubmitted", false, false), new Hook("preToolUse", false, false),
-                                   new Hook("postToolUse", false, false), new Hook("agentStop", false, false), new Hook("sessionEnd", false, false) };
-                default:
-                    return new[] { new Hook("SessionStart", false, false), new Hook("PreInvocation", false, false), new Hook("PreToolUse", true, false),
-                                   new Hook("PostToolUse", true, false), new Hook("Stop", false, false) };
-            }
+            var ids = new List<string>();
+            foreach (var k in AgentKinds.All) if (k.Offered) ids.Add(k.Id);
+            return ids.ToArray();
         }
 
         public static string Label(string id)
         {
-            return id == "codex" ? "Codex" : id == "gemini" ? "Gemini CLI" : id == "copilot" ? "Copilot CLI" : "Antigravity";
+            var k = AgentKinds.Find(id);
+            return k != null ? k.Label : id;
         }
 
         static string Home { get { return Settings.Home; } }
 
         public static string ConfigFile(string id)
         {
-            if (id == "codex")
+            var k = AgentKinds.Find(id);
+            if (k.HomeEnv != null)
             {
-                string ch = Environment.GetEnvironmentVariable("CODEX_HOME");
-                bool own = !string.IsNullOrEmpty(ch) && !Settings.FakeHome;
-                return Path.Combine(own ? ch : Path.Combine(Home, ".codex"), "hooks.json");
+                string ch = Environment.GetEnvironmentVariable(k.HomeEnv);
+                if (!string.IsNullOrEmpty(ch) && !Settings.FakeHome) return Path.Combine(ch, k.File);
             }
-            if (id == "gemini") return Path.Combine(Home, ".gemini", "settings.json");
-            if (id == "copilot")
-            {
-                string ch = Environment.GetEnvironmentVariable("COPILOT_HOME");
-                bool own = !string.IsNullOrEmpty(ch) && !Settings.FakeHome;
-                return Path.Combine(own ? ch : Path.Combine(Home, ".copilot"), "settings.json");
-            }
-            return Path.Combine(Home, ".gemini", "config", "hooks.json");
+            return Path.Combine(Path.Combine(Home, k.Dir), k.File);
         }
 
         public static bool Present(string id)
         {
-            if (id == "codex") return Directory.Exists(Path.GetDirectoryName(ConfigFile(id)));
-            if (id == "gemini") return File.Exists(ConfigFile(id)) || OnPath("gemini");
-            if (id == "copilot") return Directory.Exists(Path.GetDirectoryName(ConfigFile(id))) || OnPath("copilot");
-            string g = Path.Combine(Home, ".gemini");
-            return Directory.Exists(Path.Combine(g, "config")) || Directory.Exists(Path.Combine(g, "antigravity-cli")) || Directory.Exists(Path.Combine(g, "antigravity-ide"));
+            var k = AgentKinds.Find(id);
+            foreach (var p in k.Present)
+            {
+                if (p == "cfgdir" && Directory.Exists(Path.GetDirectoryName(ConfigFile(id)))) return true;
+                if (p == "cfgfile" && File.Exists(ConfigFile(id))) return true;
+                if (p.StartsWith("dir:") && Directory.Exists(Path.Combine(Home, p.Substring(4)))) return true;
+                if (p.StartsWith("path:") && OnPath(p.Substring(5))) return true;
+            }
+            return false;
         }
 
         static bool OnPath(string name)
@@ -99,16 +77,21 @@ namespace Tepi
             return "\"" + path + "\"";
         }
 
-        // PowerShell won't wait for GUI exes
-        static string Command(string id, Hook h)
+        // linux: relay prefix on Linux; null: Windows
+        internal static string Command(AgentKind k, AgentHook h, string linux)
         {
-            string relay = Exe() + " --relay " + id;
-            if (id == "codex") return relay + (h.Reply ? " --reply" : "");
-            if (id == "gemini") return "cmd /c " + relay + " --json";
-            // Copilot: silence keeps its own permissions
-            if (id == "copilot") return "cmd /c " + relay + " --event " + h.Event;
-            // Antigravity adds cmd /c and escapes quotes; {} denies tools
-            return relay + " --json --event " + h.Event + (h.Event == "PreToolUse" ? " || exit /b 0" : " || echo {}");
+            return Fill(linux != null ? k.LinuxCmd : h.Cmd ?? k.Cmd, k, h, linux);
+        }
+
+        static string Fill(string template, AgentKind k, AgentHook h, string linux)
+        {
+            string exe = linux ?? Exe();
+            var vars = new Dictionary<string, string>
+            {
+                { "exe", exe }, { "fwd", exe.Replace('\\', '/') }, { "id", k.Id }, { "ev", h.Event },
+                { "relay", exe + " --relay " + k.Id }, { "reply", h.Reply ? " --reply" : "" },
+            };
+            return AgentKinds.Expand(template, vars);
         }
 
         // Rewrite stale Antigravity hooks
@@ -126,23 +109,17 @@ namespace Tepi
             catch (Exception ex) { Log.Write("agent refresh: " + ex.Message); }
         }
 
-        static Dictionary<string, object> Handler(string id, Hook h)
+        static Dictionary<string, object> Handler(AgentKind k, AgentHook h, string linux)
         {
             var d = new Dictionary<string, object>();
-            if (id == "copilot")
+            for (int i = 0; i + 1 < k.Handler.Length; i += 2)
             {
-                // Copilot picks the shell field itself
-                d["type"] = "command";
-                d["powershell"] = Command(id, h);
-                d["bash"] = Exe().Replace('\\', '/') + " --relay copilot --event " + h.Event;
-                d["timeoutSec"] = 10;
-                return d;
+                object v = k.Handler[i + 1];
+                if ("$cmd".Equals(v)) v = Command(k, h, linux);
+                else if ("$bash".Equals(v)) v = linux != null ? Command(k, h, linux) : Fill(k.Bash, k, h, null);
+                else if ("$timeout".Equals(v)) v = h.Reply ? k.ReplyTimeout : k.Timeout;
+                d[(string)k.Handler[i]] = v;
             }
-            if (id == "gemini") d["name"] = "tepi";
-            d["type"] = "command";
-            d["command"] = Command(id, h);
-            // Gemini counts milliseconds; the others seconds
-            d["timeout"] = id == "gemini" ? 5000 : h.Reply ? 130 : 10;
             return d;
         }
 
@@ -153,21 +130,28 @@ namespace Tepi
             return false;
         }
 
-        public static bool Installed(string id)
+        static Dictionary<string, object> Events(AgentKind k, Dictionary<string, object> root)
         {
-            var root = HookSetup.Load(ConfigFile(id));
+            return k.Group.Length == 0 ? root : Json.Obj(root, k.Group);
+        }
+
+        public static bool Installed(string id) { return Installed(AgentKinds.Find(id), ConfigFile(id), null); }
+
+        internal static bool Installed(AgentKind k, string file, string linux)
+        {
+            var root = HookSetup.Load(file);
             if (root == null) return false;
-            var events = id == "antigravity" ? Json.Obj(root, "tepi") : Json.Obj(root, "hooks");
+            var events = Events(k, root);
             if (events == null) return false;
-            foreach (var h in HooksFor(id))
+            foreach (var h in k.Hooks)
             {
                 bool found = false;
                 foreach (var item in HookSetup.AsList(HookSetup.Get(events, h.Event)))
                 {
-                    bool flat = id == "copilot" || (id == "antigravity" && !h.Tool);
+                    bool flat = k.FlatAll || (k.FlatPlain && !h.Tool);
                     var handlers = flat ? new[] { item } : HookSetup.AsList(HookSetup.Get(item, "hooks"));
                     foreach (var x in handlers)
-                        if (Json.Str(x, id == "copilot" ? "powershell" : "command") == Command(id, h)) found = true;
+                        if (Json.Str(x, k.CmdKey) == Command(k, h, linux)) found = true;
                 }
                 if (!found) return false;
             }
@@ -176,41 +160,50 @@ namespace Tepi
 
         public static string Install(string id)
         {
+            var k = AgentKinds.Find(id);
             string file = ConfigFile(id);
-            string dir = Path.GetDirectoryName(file);
-            if (id == "codex" && !Directory.Exists(dir)) return Lang.T("Folder Codex tidak ditemukan");
+            if (k.NeedDir != null && !Directory.Exists(Path.GetDirectoryName(file))) return Lang.T(k.NeedDir);
             // cmd would read these as operators
             if (Exe().IndexOfAny("&|<>^%".ToCharArray()) >= 0) return Lang.T("Pindahkan Tepi.exe ke folder tanpa & | < > ^ %");
-            if (id == "antigravity" && Exe().IndexOf('"') >= 0) return Lang.T("Pindahkan Tepi.exe ke folder tanpa spasi");
-            Directory.CreateDirectory(dir);
+            if (k.NoQuote && Exe().IndexOf('"') >= 0) return Lang.T("Pindahkan Tepi.exe ke folder tanpa spasi");
+            string err = Write(k, file, null);
+            // Quota comes through its status line
+            if (err == null && id == "antigravity" && new Settings().GetBool(StatusSetup.AgentsKey, true)) StatusSetup.AgyInstall();
+            return err;
+        }
+
+        internal static string Write(AgentKind k, string file, string linux)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
             var root = File.Exists(file) ? HookSetup.Load(file) : new Dictionary<string, object>();
             if (root == null) return Path.GetFileName(file) + Lang.T(" tidak terbaca");
             HookSetup.Backup(file);
-            if (id == "antigravity")
+            if (k.Seed != null)
+                for (int i = 0; i + 1 < k.Seed.Length; i += 2)
+                    if (!root.ContainsKey((string)k.Seed[i])) root[(string)k.Seed[i]] = k.Seed[i + 1];
+            if (k.Whole)
             {
                 // Named group: replaced whole
                 var group = new Dictionary<string, object>();
-                foreach (var h in HooksFor(id))
+                foreach (var h in k.Hooks)
                 {
-                    object handler = Handler(id, h);
-                    group[h.Event] = new List<object> { h.Tool ? new Dictionary<string, object> { { "matcher", "*" }, { "hooks", new List<object> { handler } } } : handler };
+                    object handler = Handler(k, h, linux);
+                    bool flat = k.FlatAll || (k.FlatPlain && !h.Tool);
+                    group[h.Event] = new List<object> { flat ? handler : new Dictionary<string, object> { { "matcher", k.Matcher }, { "hooks", new List<object> { handler } } } };
                 }
-                root["tepi"] = group;
-                // Quota comes through its status line
-                if (new Settings().GetBool(StatusSetup.AgentsKey, true)) StatusSetup.AgyInstall();
+                root[k.Group] = group;
             }
             else
             {
-                var hooks = Json.Obj(root, "hooks");
-                if (hooks == null) root["hooks"] = hooks = new Dictionary<string, object>();
-                foreach (var h in HooksFor(id))
+                var hooks = Events(k, root);
+                if (hooks == null) root[k.Group] = hooks = new Dictionary<string, object>();
+                foreach (var h in k.Hooks)
                 {
-                    var groups = Strip(hooks, h.Event, id);
-                    // Copilot lists handlers directly
-                    if (id == "copilot") { groups.Add(Handler(id, h)); hooks[h.Event] = groups; continue; }
+                    var groups = Strip(k, hooks, h.Event);
+                    if (k.FlatAll) { groups.Add(Handler(k, h, linux)); hooks[h.Event] = groups; continue; }
                     var entry = new Dictionary<string, object>();
-                    if (h.Tool) entry["matcher"] = id == "gemini" ? ".*" : "*";
-                    entry["hooks"] = new List<object> { Handler(id, h) };
+                    if (h.Tool && k.Matcher != null) entry["matcher"] = k.Matcher;
+                    entry["hooks"] = new List<object> { Handler(k, h, linux) };
                     groups.Add(entry);
                     hooks[h.Event] = groups;
                 }
@@ -221,37 +214,52 @@ namespace Tepi
 
         public static void Remove(string id)
         {
-            string file = ConfigFile(id);
+            var k = AgentKinds.Find(id);
+            Erase(k, ConfigFile(id));
+            if (id == "antigravity") StatusSetup.AgyRemove();
+        }
+
+        internal static void Erase(AgentKind k, string file)
+        {
             var root = HookSetup.Load(file);
             if (root == null) return;
             HookSetup.Backup(file);
-            if (id == "antigravity") { root.Remove("tepi"); StatusSetup.AgyRemove(); }
+            if (k.Whole) root.Remove(k.Group);
             else
             {
-                var hooks = Json.Obj(root, "hooks");
+                var hooks = Events(k, root);
                 if (hooks == null) return;
-                foreach (var h in HooksFor(id))
+                foreach (var h in k.Hooks)
                 {
                     if (!hooks.ContainsKey(h.Event)) continue;
-                    var groups = Strip(hooks, h.Event, id);
+                    var groups = Strip(k, hooks, h.Event);
                     if (groups.Count == 0) hooks.Remove(h.Event);
                     else hooks[h.Event] = groups;
                 }
-                if (hooks.Count == 0) root.Remove("hooks");
+                if (hooks.Count == 0 && k.Group.Length > 0) root.Remove(k.Group);
             }
             // Leave shared settings files in place
-            if (root.Count == 0 && id != "gemini" && id != "copilot") File.Delete(file);
+            if (OnlySeed(k, root) && !k.KeepFile) File.Delete(file);
             else HookSetup.Save(file, root);
         }
 
-        static List<object> Strip(Dictionary<string, object> hooks, string ev, string id)
+        static bool OnlySeed(AgentKind k, Dictionary<string, object> root)
+        {
+            int seeded = 0;
+            if (k.Seed != null)
+                for (int i = 0; i + 1 < k.Seed.Length; i += 2)
+                    if (root.ContainsKey((string)k.Seed[i])) seeded++;
+            return root.Count == seeded;
+        }
+
+        static List<object> Strip(AgentKind k, Dictionary<string, object> hooks, string ev)
         {
             var kept = new List<object>();
             foreach (var gr in HookSetup.AsList(HookSetup.Get(hooks, ev)))
             {
-                bool ours = id == "copilot" && IsOurs(gr, id);
+                bool ours = k.FlatAll && IsOurs(gr, k.Id);
                 foreach (var x in HookSetup.AsList(HookSetup.Get(gr, "hooks")))
-                    if (IsOurs(x, id)) ours = true;
+                    if (IsOurs(x, k.Id)) ours = true;
                 if (!ours) kept.Add(gr);
             }
             return kept;

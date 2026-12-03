@@ -63,21 +63,35 @@ namespace Tepi
             float mouseX = -10000, mouseY = -10000;
             bool inside;
 
-            Point WindowOrigin() { return new Point(mon.Left - (Dry ? 40000 : 0), area.Bottom - ch); }
+            Point WindowOrigin()
+            {
+                int dry = Dry ? 40000 : 0;
+                if (Pos == "left") return new Point(area.Left - dry, area.Top);
+                if (Pos == "right") return new Point(area.Right - cw - dry, area.Top);
+                return new Point(Span.Left - dry, area.Bottom - ch);
+            }
 
             void Place()
             {
                 if (closing) return;
-                int wantW = Math.Max(64, mon.Width) & ~1;
-                int wantH = (int)Math.Ceiling((Lift + BarH + Edge) * scale);
+                // A side dock keeps room for names beside the icons
+                int deep = (int)Math.Ceiling((Lift + BarH + Edge + (Vertical ? SideLabelRoom : 0)) * scale);
+                int wantW = Vertical ? deep : Math.Max(64, Span.Width) & ~1;
+                int wantH = Vertical ? Math.Max(64, area.Height) & ~1 : deep;
                 var at = WindowOrigin();
                 if (wantW != cw || wantH != ch) MakeCanvas(wantW, wantH);
                 at = WindowOrigin();
                 // Glass reads the strip under the bar
                 if (frost != null && Glass)
                 {
-                    int top = area.Bottom - (int)Math.Ceiling((BarH + Edge) * scale);
-                    frost.Request(new Rectangle(at.X, top, cw, area.Bottom - top), Ink.Base.Bg, Ink.Light, isle.LiquidOn);
+                    int band = (int)Math.Ceiling((BarH + Edge) * scale);
+                    Rectangle rect;
+                    if (Pos == "left") rect = new Rectangle(area.Left, at.Y, band, ch);
+                    else if (Pos == "right") rect = new Rectangle(area.Right - band, at.Y, band, ch);
+                    else rect = new Rectangle(at.X, area.Bottom - band, cw, band);
+                    // Hidden: no captures
+                    if (reveal.Value < 0.02f && reveal.Target == 0) rect = Rectangle.Empty;
+                    frost.Request(rect, Ink.Base.Bg, Ink.Light, isle.LiquidOn, isle.LiquidOn ? GlassShape.Flat : null, scale);
                 }
                 if (tray != null) tray.SetArea(TrayArea());
             }
@@ -116,6 +130,7 @@ namespace Tepi
 
             Rectangle ToScreen(RectangleF r)
             {
+                r = V2R(r);
                 var o = WindowOrigin();
                 return Rectangle.FromLTRB(o.X + (int)Math.Floor(r.Left * scale), o.Y + (int)Math.Floor(r.Top * scale), o.X + (int)Math.Ceiling(r.Right * scale), o.Y + (int)Math.Ceiling(r.Bottom * scale));
             }
@@ -150,12 +165,17 @@ namespace Tepi
                     if (apps.Count > 0) slots.Add(new Slot { Id = "sep", Sep = true });
                 }
                 foreach (var a in apps) slots.Add(new Slot { Id = "app:" + a.Key, App = a, Show = Ease.Clamp01(a.Show.Value) });
+                // Groups sit right after the apps
+                int groups = isle.DockGroups().Count;
+                for (int gi = 0; gi < groups; gi++) slots.Add(new Slot { Id = "grp:" + gi });
                 // Rak closes the row, like a stack beside the apps
                 bool shelf = S.GetBool("dockbar.shelf", true);
-                if (shelf || DownloadsTile || TrashTile)
+                int stacks = isle.DockStacks().Count;
+                if (shelf || stacks > 0 || DownloadsTile || TrashTile)
                 {
                     if (slots.Count > 0) slots.Add(new Slot { Id = "sepShelf", Sep = true });
                     if (shelf) slots.Add(new Slot { Id = "shelf" });
+                    for (int si = 0; si < stacks; si++) slots.Add(new Slot { Id = "stk:" + si });
                     if (DownloadsTile) slots.Add(new Slot { Id = "downloads" });
                     if (TrashTile) slots.Add(new Slot { Id = "trash" });
                 }
@@ -169,7 +189,7 @@ namespace Tepi
             // widgets | Start and apps | tray and clock
             void Compose()
             {
-                float dipW = cw / scale, dipH = ch / scale;
+                float dipW = AlongDip, dipH = AcrossDip;
                 float drop = (1 - reveal.Value) * (BarH + Edge + 8);
                 barBottom = dipH - Edge + drop;
                 barTop = barBottom - BarH;
@@ -177,7 +197,7 @@ namespace Tepi
                 widgetCap = int.MaxValue;
                 fit = 1;
                 iconSize = IconRest;
-                float restW = RestWidth(), wl = LeftWidth(), wr = RightWidth();
+                float restW = RestWidth(), wl = Vertical ? 0 : LeftWidth(), wr = Vertical ? 0 : RightWidth();
                 // Too wide for the screen: icons shrink first, then widgets drop from the end
                 float room = dipW - Side * 2 - PadX * 2;
                 float sides = wl + wr + SegGap * 2;
@@ -195,7 +215,7 @@ namespace Tepi
                 }
                 // Fit by final widths, layout by springs
                 AimWidgets();
-                wl = LeftShown();
+                wl = Vertical ? 0 : LeftShown();
                 bool hasL = wl > 0.5f, hasC = slots.Count > 0, hasR = wr > 0;
                 float gapL = hasL && (hasC || hasR) ? SegGap * leftPresence : 0, gapR = hasR && hasC ? SegGap : 0;
                 float leftBlock = hasL ? wl + gapL : 0, rightBlock = hasR ? wr + gapR : 0;
@@ -361,7 +381,7 @@ namespace Tepi
             void AimWidgets()
             {
                 var want = LeftWidgets();
-                foreach (var id in DockWidgetIds)
+                foreach (var id in DockSpanIds)
                 {
                     var s = WidgetSpring(id);
                     s.Target = want.Contains(id) ? 1 : 0;
@@ -380,7 +400,7 @@ namespace Tepi
             float LeftShown()
             {
                 float w = 0, sum = 0;
-                foreach (var id in DockWidgetIds)
+                foreach (var id in DockSpanIds)
                 {
                     float s = WidgetShown(id);
                     w += (WidgetW(id) + 6) * s;
@@ -430,12 +450,14 @@ namespace Tepi
                 if (isle.DockWidget("system") && cpuPct >= 0) list.Add("system");
                 if (isle.DockWidget("disk") && disks.Length > 0) list.Add("disk");
                 if (isle.DockWidget("net") && netDown >= 0) list.Add("net");
+                isle.AddDockItems(list);
                 if (list.Count > widgetCap) list.RemoveRange(widgetCap, list.Count - widgetCap);
                 return list;
             }
 
             static float WidgetW(string id)
             {
+                if (IsDockItem(id)) return DockItemW(id);
                 switch (id)
                 {
                     case "clock": return 86;
@@ -460,14 +482,14 @@ namespace Tepi
             List<TrayIcon> InlineTray()
             {
                 var list = new List<TrayIcon>();
-                foreach (var ic in trayIcons) if (Listed(ic) && TrayPromo.Promoted(ic)) list.Add(ic);
+                foreach (var ic in TrayOrdered()) if (InBar(ic)) list.Add(ic);
                 return list;
             }
 
             List<TrayIcon> OverflowTray()
             {
                 var list = new List<TrayIcon>();
-                foreach (var ic in trayIcons) if (Listed(ic) && !TrayPromo.Promoted(ic)) list.Add(ic);
+                foreach (var ic in TrayOrdered()) if (!InBar(ic)) list.Add(ic);
                 return list;
             }
         }

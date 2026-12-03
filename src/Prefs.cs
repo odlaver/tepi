@@ -86,6 +86,7 @@ namespace Tepi
             else if (key == "lyrics.online") { lyrics = null; SyncLyrics(); }
             else if (key == "lyrics.win") { SyncLyricWin(); Kick(); }
             else if (key == "lyrics.latin") { if (lyricWin != null && !lyricWin.IsDisposed) lyricWin.Changed(); Kick(); }
+            else if (key == "lyrics.translate") { if (on) MaybeTranslate(lyrics); if (lyricWin != null && !lyricWin.IsDisposed) lyricWin.Changed(); Kick(); }
             else if (key == "shots") ApplyClips();
             else if (key == "clipboard")
             {
@@ -94,9 +95,12 @@ namespace Tepi
             }
             else if (key == "downloads") ApplyDownloads();
             else if (key == "tidy") ApplyTidy();
-            else if (key == "capture.show") ApplyGlass();
+            else if (key == "capture.show") { ApplyGlass(); if (dockWin != null) dockWin.Changed(); }
             else if (key == "shelf" || key == "convert") InitShelfDrop();
             else if (key.StartsWith("dockbar.", StringComparison.Ordinal)) ApplyDock();
+            else if (key == "screen.corners") ApplyCorners();
+            else if (key == "power.follow") FollowPower();
+            else if (key == "power.eco") EcoDormant();
             Kick();
         }
 
@@ -105,6 +109,7 @@ namespace Tepi
             settings.Set(key, value);
             settings.Save();
             if (key == "material") { ApplyGlass(); ResetFrost(); if (dockWin != null) dockWin.Changed(); }
+            else if (key == "glass.clarity") { LiquidLook.SetClarity(value); GlassLookChanged(); }
             else if (key == "motion.reduce" || key == "motion.feel") { Anim.Read(settings); Retune(); }
             else if (key == "notif.tint") { AppTint.Mode = value; Kick(); }
             else if (key == "tabs.style") tabSnap = true;
@@ -112,11 +117,12 @@ namespace Tepi
             Kick();
         }
 
-        void SetLanguage(bool english)
+        void SetLanguage(string code)
         {
-            settings.Set("lang", english ? "en" : "id");
+            settings.Set("lang", code);
             settings.Save();
-            Lang.English = english;
+            Lang.Use(code);
+            Ink.Epoch++;
             BuildTray();
             if (chatWin != null && !chatWin.IsDisposed) chatWin.Relayout();
             Kick();
@@ -198,8 +204,8 @@ namespace Tepi
             // Sidebar: categories only; pages are listed inside
             static readonly string[][] Categories =
             {
-                new[] { "Umum", "" }, new[] { "Tampilan", "" }, new[] { "Dynamic Island", "" },
-                new[] { "Dock", "" }, new[] { "Fitur", "" }, new[] { "Bantuan", "" },
+                new[] { "Umum", "\uE713" }, new[] { "Tampilan", "\uE790" }, new[] { "Dynamic Island", "\uE737" },
+                new[] { "Dock", "\uE90E" }, new[] { "Fitur", "\uE71D" }, new[] { "Bantuan", "\uE897" },
             };
 
             // Under each category title on its page list
@@ -215,6 +221,7 @@ namespace Tepi
             // Sidebar row for a page or page list
             static string SideId(string id)
             {
+                id = ParentOf(id) ?? id;
                 int cat = CatOf(id);
                 return cat == HelpCat ? "p" + id : "c" + cat;
             }
@@ -231,6 +238,7 @@ namespace Tepi
 
             static int CategoryOf(string id)
             {
+                id = ParentOf(id) ?? id;
                 foreach (var s in Sections) if (s[0] == id) return int.Parse(s[3]);
                 return 0;
             }
@@ -243,13 +251,13 @@ namespace Tepi
 
             static readonly string[][] Sections =
             {
-                new[] { "general", "Dasar", "", "0" }, new[] { "siap", "Siapkan suara dan AI", "", "0" }, new[] { "ai", "AI","", "0" }, new[] { "phone", "HP", "", "0" }, new[] { "integrasi", "Integrasi", "", "0" },
-                new[] { "look", "Tema dan warna", "", "1" }, new[] { "packs", "Paket tema", "", "1" },
-                new[] { "island", "Letak dan bentuk", "", "2" }, new[] { "behave", "Perilaku", "", "2" }, new[] { "idle", "Saat diam", "", "2" }, new[] { "home", "Ringkasan", "", "2" }, new[] { "tabs", "Tab panel", "", "2" },
-                new[] { "dock", "Dock dan taskbar", "", "3" },
-                new[] { "music", "Musik", "", "4" }, new[] { "messages", "Pesan", "", "4" }, new[] { "system", "Sistem", "", "4" }, new[] { "files", "Rak dan berkas", "", "4" },
-                new[] { "agents", "Agen", "", "4" }, new[] { "dikte", "Dikte", "", "4" }, new[] { "remind", "Pengingat", "", "4" },
-                new[] { "access", "Aksesibilitas", "", "5" }, new[] { "keys", "Pintasan", "", "5" }, new[] { "about", "Tentang", "", "5" },
+                new[] { "general", "Dasar", "\uE713", "0" }, new[] { "siap", "Siapkan suara dan AI", "\uE9D5", "0" }, new[] { "ai", "AI","\uE8F2", "0" }, new[] { "phone", "HP", "\uE8EA", "0" }, new[] { "integrasi", "Integrasi", "\uE71B", "0" },
+                new[] { "look", "Tema dan warna", "\uE790", "1" }, new[] { "packs", "Paket tema", "\uE771", "1" },
+                new[] { "island", "Letak dan bentuk", "\uE737", "2" }, new[] { "behave", "Perilaku", "\uE8A7", "2" }, new[] { "idle", "Saat diam", "\uE890", "2" }, new[] { "home", "Ringkasan", "\uE80F", "2" }, new[] { "tabs", "Tab panel", "\uE8A9", "2" },
+                new[] { "dock", "Dock dan taskbar", "\uE90E", "3" },
+                new[] { "music", "Musik", "\uE8D6", "4" }, new[] { "messages", "Pesan", "\uE8BD", "4" }, new[] { "system", "Sistem", "\uE9D9", "4" }, new[] { "files", "Rak dan berkas", "\uE7B8", "4" },
+                new[] { "agents", "Agen", "\uE756", "4" }, new[] { "dikte", "Dikte", "\uE720", "4" }, new[] { "remind", "Pengingat", "\uE823", "4" },
+                new[] { "access", "Aksesibilitas", "\uE776", "5" }, new[] { "keys", "Pintasan", "\uE765", "5" }, new[] { "about", "Tentang", "\uE946", "5" },
             };
 
             // One line under each page title
@@ -318,7 +326,7 @@ namespace Tepi
             protected override void OnShown(EventArgs e)
             {
                 base.OnShown(e);
-                BeginInvoke(new Action(delegate { island.OfferWhatsNew(this); MaybeTour(); }));
+                BeginInvoke(new Action(delegate { island.OfferWhatsNew(this); MaybeTour(); MaybeSupport(); }));
             }
 
             // Back from Windows settings: recheck
@@ -373,6 +381,7 @@ namespace Tepi
                 search.ForeColor = KitInk.Text;
                 // Hint stays while focused
                 SendMessage(search.Handle, 0x1501, (IntPtr)1, Lang.T("Cari pengaturan"));
+                TourText(false);
                 Place();
                 // A toggle's own motion plays out before the page is rebuilt
                 later.Stop();
@@ -446,15 +455,15 @@ namespace Tepi
                     string q = search.Text.Trim();
                     Heading(Lang.F("Hasil untuk \"{0}\"", q));
                     int found = 0;
-                    foreach (var s in Sections)
+                    foreach (var id in SearchPages())
                     {
                         var rows = new List<KitRow>();
-                        Build(s[0], rows, false);
+                        Build(id, rows, false);
                         var hits = rows.FindAll(r => r.Title.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0 || r.Detail.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0);
                         foreach (var r in rows) if (!hits.Contains(r)) r.Dispose();
                         if (hits.Count == 0) continue;
                         found += hits.Count;
-                        Caption(Lang.T(s[1]));
+                        Caption(PlaceName(id));
                         Group(hits);
                     }
                     if (found == 0) Caption(Lang.T("Tidak ada yang cocok"));
@@ -466,20 +475,63 @@ namespace Tepi
                     int cat = CatOf(section);
                     side.Selected = SideId(section);
                     side.Invalidate();
-                    if (section.StartsWith("cat:", StringComparison.Ordinal)) { Head(cat, null); PageList(cat); }
+                    if (section.StartsWith("cat:", StringComparison.Ordinal)) { Head(cat, null); Offer(); PageList(cat); }
                     else
                     {
                         Head(cat, section);
+                        Offer();
                         Build(section, new List<KitRow>(), true);
                     }
                 }
-                // Room under the last group
-                var spacer = new Panel { Location = new Point(0, (int)y), Size = new Size(1, (int)(16 * Ui)), BackColor = KitInk.Window };
+                // Room under the group, or tour card
+                int room = tour != null ? tour.Height + (int)(40 * Ui) : (int)(16 * Ui);
+                var spacer = new Panel { Location = new Point(0, (int)y), Size = new Size(1, room), BackColor = KitInk.Window };
                 content.Controls.Add(spacer);
                 content.ResumeLayout();
                 if (mode == Soft) content.AutoScrollPosition = new Point(-keep.X, -keep.Y);
+                LightTour();
                 building = false;
                 if (cover != null) cover.Play(mode == Slide ? 0.3f : 0.18f, mode == Slide ? 12 * Ui : 0);
+            }
+
+            SupportWindow support;
+
+            // Asked once, in its own window
+            void MaybeSupport()
+            {
+                if (IsDisposed || !Visible || tour != null || OwnedForms.Length > 0 || settings.GetBool("support.asked", false)) return;
+                settings.Set("support.asked", true);
+                settings.Save();
+                ShowSupport(false);
+            }
+
+            void ShowSupport(bool code)
+            {
+                if (support != null && !support.IsDisposed) support.Close();
+                support = new SupportWindow(code);
+                support.Accepted += HideOffer;
+                support.Show(this);
+            }
+
+            void HideOffer()
+            {
+                if (settings.GetBool("support.row", false)) return;
+                settings.Set("support.row", true);
+                settings.Save();
+                Rebuild();
+            }
+
+            // Row stays until answered from the row or accepted
+            void Offer()
+            {
+                if (tour != null || settings.GetBool("support.row", false)) return;
+                Action<bool> answer = yes =>
+                {
+                    HideOffer();
+                    if (yes) ShowSupport(true);
+                };
+                Group(new List<KitRow> { Row(Lang.T("Mau dukung pembuat Tepi?"), Lang.T("Tepi gratis. Dukungan lewat QRIS."),
+                    Pair(Button(Lang.T("Nanti saja"), false, delegate { answer(false); }), Button(Lang.T("Mau"), true, delegate { answer(true); }))) });
             }
 
             // Blank a Label draws before its first letter
@@ -518,12 +570,16 @@ namespace Tepi
                 string[] sec = null;
                 foreach (var s in Sections) if (s[0] == page) sec = s;
                 if (page != null) SectionNotes.TryGetValue(page, out note);
-                bool crumb = sec != null && PageCount(cat) > 1 && cat != HelpCat;
+                if (page == "keys") note = KeysHint;
+                // Sub page: its parent is the crumb
+                var sub = SubPage(page);
+                if (sub != null) { sec = sub; note = sub[4]; }
+                bool crumb = sub != null || (sec != null && PageCount(cat) > 1 && cat != HelpCat);
                 var head = new PageHeader
                 {
                     Glyph = sec != null ? sec[2][0] : Categories[cat][1][0],
                     Title = sec != null ? Lang.T(sec[1]) : Lang.T(Categories[cat][0]),
-                    Crumb = crumb ? Lang.T(Categories[cat][0]) : null,
+                    Crumb = crumb ? (sub != null ? PageName(sub[3]) : Lang.T(Categories[cat][0])) : null,
                     Note = note != null ? Lang.T(note) : Lang.T(CategoryNotes[cat]),
                 };
                 head.AccessibleName = crumb ? head.Crumb + ", " + head.Title : head.Title;
@@ -568,6 +624,8 @@ namespace Tepi
             void GoUp()
             {
                 if (section.StartsWith("cat:", StringComparison.Ordinal) || section == "search") return;
+                string parent = ParentOf(section);
+                if (parent != null) { section = parent; Fill(Slide); return; }
                 int cat = CatOf(section);
                 if (PageCount(cat) < 2 || cat == HelpCat) return;
                 string from = PageName(section);
@@ -659,7 +717,18 @@ namespace Tepi
                     var tile = new RectangleF(0, 4 * s, 52 * s, 52 * s);
                     Fill(g, tile, 15 * s, KitInk.Group);
                     using (var icons = new Font(Ink.IconFamily, 22f * s, GraphicsUnit.Pixel)) KitInk.Draw(g, Ink.Str(Glyph), icons, KitInk.Accent, tile, ContentAlignment.MiddleCenter);
-                    using (var tf = new Font(Ink.MenuFamily, 24f * s, GraphicsUnit.Pixel))
+                    float px = 24f;
+                    // Long crumb and title: shrink to fit
+                    if (Crumb != null)
+                        using (var big = new Font(Ink.MenuFamily, 24f * s, GraphicsUnit.Pixel))
+                        {
+                            var flags = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+                            float words = TextRenderer.MeasureText(g, Crumb, big, Size.Empty, flags).Width + TextRenderer.MeasureText(g, Title, big, Size.Empty, flags).Width;
+                            // GDI+ draws wider than GDI measures
+                            float room = (Width - 68 * s - 40 * s) / 1.12f;
+                            if (words > room) px = Math.Max(16f, 24f * room / words);
+                        }
+                    using (var tf = new Font(Ink.MenuFamily, px * s, GraphicsUnit.Pixel))
                     {
                         float x = 68 * s;
                         var line = new RectangleF(x, 2 * s, Width - x, 32 * s);
@@ -749,7 +818,7 @@ namespace Tepi
                 new[] { "Minum air", "\uEB42" }, new[] { "Selang minum", "\uE916" }, new[] { "Target harian", "\uE73E" },
                 new[] { "Istirahat mata 20-20-20", "\uE890" }, new[] { "Peregangan", "\uE805" }, new[] { "Selang peregangan", "\uE916" },
                 new[] { "Tampil di rekaman layar", "\uE7F4" }, new[] { "Umumkan ke pembaca layar", "\uE7F5" }, new[] { "Kurangi gerak", "\uE7AD" }, new[] { "Gerak", "\uE7AD" },
-                new[] { "Senyap", "\uE708" }, new[] { "Pembaruan", "\uE72C" }, new[] { "Layanan luar", "\uE774" }, new[] { "Traktir Tepi kopi", "\uEC32" },
+                new[] { "Senyap", "\uE708" }, new[] { "Pembaruan", "\uE72C" }, new[] { "Layanan luar", "\uE774" }, new[] { "Traktir Tepi kopi", "\uEC32" }, new[] { "Mau dukung pembuat Tepi?", "\uEC32" },
                 new[] { "Ringkasan", "\uE80F" }, new[] { "Musik", "\uE8D6" }, new[] { "Agen", "\uE756" }, new[] { "Kuliah", "\uE7BE" },
                 new[] { "Pesan", "\uE8BD" }, new[] { "Rak", "\uE7B8" }, new[] { "Kontrol", "\uE9E9" }, new[] { "Pengingat", "\uEA8F" },
                 new[] { "HP", "\uE8EA" }, new[] { "Ubah", "\uE8AB" }, new[] { "Ubah format", "\uE8AB" },
@@ -952,9 +1021,19 @@ namespace Tepi
                 preview.Start();
             }
 
+            // Search builds hidden rows too
+            bool listing;
+
+            // Switch whose rows below follow it
+            KitSwitch ParentSwitch(string key, bool fallback)
+            {
+                return Switch(key, fallback, on => { island.SetFlag(key, on); Relayout(); });
+            }
+
             // Sections; search only fills the list
             void Build(string id, List<KitRow> rows, bool show)
             {
+                listing = !show;
                 var group = new List<KitRow>();
                 Action flush = delegate { if (show) Group(group); group = new List<KitRow>(); };
                 Action<string> cap = c => { if (show) { flush(); Caption(c); } };
@@ -963,8 +1042,9 @@ namespace Tepi
                 {
                     case "general":
                         add(VersionRow(null));
+                        add(SubRow("profil"));
                         cap(Lang.T("Bahasa dan jam"));
-                        add(Row(Lang.T("Bahasa"), null, Seg(new[] { "Indonesia", "English" }, Lang.English ? 1 : 0, i => { island.SetLanguage(i == 1); Relayout(); })));
+                        LanguageRows(add);
                         add(Row(Lang.T("Format jam"), null, Seg(new[] { "14.30", "2.30 pm" }, Fmt.H24 ? 0 : 1, i => island.SetClock24(i == 0))));
                         cap(Lang.T("Sistem"));
                         add(Row(Lang.T("Mulai bersama Windows"), null, StartupSwitch()));
@@ -1031,9 +1111,18 @@ namespace Tepi
                                 island.SetThemeMode(i == 1 ? "terang" : i == 2 ? "otomatis" : "gelap");
                                 BeginInvoke(new Action(Relayout));
                             })));
-                        string mat = island.MaterialName;
-                        add(Row(Lang.T("Material"), Lang.T("Hitam paling hemat daya"),
-                            Seg(new[] { "Liquid", "Frost", Lang.T("Hitam") }, mat == "frost" ? 1 : mat == "solid" ? 2 : 0, i => island.SetChoice("material", i == 1 ? "frost" : i == 2 ? "solid" : "liquid"))));
+                        AutoDarkRows(add);
+                        cap(Lang.T("Material"));
+                        string mat = island.MaterialChoice;
+                        add(Row(Lang.T("Material"), island.winPlainGlass ? Lang.T("Windows meminta tanpa transparansi, Hitam dipakai") : Lang.T("Hitam paling hemat daya"),
+                            Seg(new[] { "Liquid", "Frost", Lang.T("Hitam") }, mat == "frost" ? 1 : mat == "solid" ? 2 : 0, i =>
+                            {
+                                island.SetChoice("material", i == 1 ? "frost" : i == 2 ? "solid" : "liquid");
+                                BeginInvoke(new Action(Relayout));
+                            })));
+                        GlassRows(add, mat);
+                        MorphRows(add);
+                        cap(Lang.T("Warna"));
                         var names = new List<string>();
                         int at = 0;
                         string accent = settings.Get("accent", "");
@@ -1042,7 +1131,6 @@ namespace Tepi
                         var accentPick = Popup(names.ToArray(), at, i => island.SetAccentHex(Accents[i][1]));
                         accentPick.Enabled = !custom;
                         add(Row(Lang.T("Aksen"), custom ? Lang.T("Warna sendiri sedang dipakai") : settings.Get("theme.pack", "").Length > 0 ? Lang.T("Paket tema bisa menimpanya") : null, accentPick));
-                        cap(Lang.T("Warna sendiri"));
                         add(Row(Lang.T("Pakai warna sendiri"), Lang.T("Menimpa warna paket tema, gambarnya tetap"), Switch("look.custom", false, on =>
                         {
                             island.SetCustom(on);
@@ -1126,9 +1214,10 @@ namespace Tepi
                         add(Row(Lang.T("Buka panel"), null, Seg(new[] { Lang.T("Arahkan kursor"), Lang.T("Klik") }, byClick ? 1 : 0, i =>
                         {
                             island.SetChoice("panel.open", i == 1 ? "click" : "hover");
-                            delay.Enabled = i == 0;
+                            Relayout();
                         })));
-                        add(Row(Lang.T("Jeda buka"), Lang.T("Sebelum panel terbuka"), delay));
+                        if (!byClick || listing) add(Row(Lang.T("Jeda buka"), Lang.T("Sebelum panel terbuka"), delay));
+                        else delay.Dispose();
                         cap(Lang.T("Pengecualian aplikasi"));
                         var rules = island.ExceptRules();
                         foreach (var rule in rules)
@@ -1170,12 +1259,28 @@ namespace Tepi
                     case "idle":
                         add(Row(Lang.T("Mata"), null, Switch("island.eyes", true, on => { island.SetFlag("island.eyes", on); BeginInvoke(new Action(Relayout)); })));
                         // Only means something while eyes show
-                        var follow = Switch("island.follow", true, null);
-                        follow.Enabled = settings.GetBool("island.eyes", true);
-                        add(Row(Lang.T("Ikuti kursor"), follow.Enabled ? Lang.T("Mata melirik ke arah kursor") : Lang.T("Nyalakan Mata dulu"), follow));
-                        var face = Seg(new[] { Lang.T("Mata"), Lang.T("Jam") }, settings.Get("idle.face", "eyes") == "clock" ? 1 : 0, i => island.SetChoice("idle.face", i == 1 ? "clock" : "eyes"));
-                        face.Enabled = follow.Enabled;
-                        add(Row(Lang.T("Saat diam"), face.Enabled ? Lang.T("Isi island ketika tidak ada aktivitas") : Lang.T("Nyalakan Mata dulu"), face));
+                        bool eyesOn = settings.GetBool("island.eyes", true);
+                        if (eyesOn || listing)
+                        {
+                            var follow = Switch("island.follow", true, null);
+                            follow.Enabled = eyesOn;
+                            add(Row(Lang.T("Ikuti kursor"), follow.Enabled ? Lang.T("Mata melirik ke arah kursor") : Lang.T("Nyalakan Mata dulu"), follow));
+                            var beat = Switch("eyes.beat", false, on => { island.SetFlag("eyes.beat", on); island.Kick(); });
+                            beat.Enabled = eyesOn;
+                            add(Row(Lang.T("Ikut irama"), beat.Enabled ? Lang.T("Mata di Mini melompat kecil mengikuti ketukan lagu") : Lang.T("Nyalakan Mata dulu"), beat));
+                            var face = Seg(new[] { Lang.T("Mata"), Lang.T("Jam") }, settings.Get("idle.face", "eyes") == "clock" ? 1 : 0, i => island.SetChoice("idle.face", i == 1 ? "clock" : "eyes"));
+                            face.Enabled = eyesOn;
+                            add(Row(Lang.T("Saat diam"), face.Enabled ? Lang.T("Isi island ketika tidak ada aktivitas") : Lang.T("Nyalakan Mata dulu"), face));
+                        }
+                        add(Row(Lang.T("Layar santai"), Lang.T("Jam besar, tanggal, dan lagu yang diputar saat laptop lama tidak disentuh. Hilang saat mouse bergerak; tidak muncul selama video, rapat, atau aplikasi layar penuh"), Switch("idle.screen", false, on => { island.SetFlag("idle.screen", on); BeginInvoke(new Action(Relayout)); })));
+                        bool idleOn = settings.GetBool("idle.screen", false);
+                        if (idleOn || listing)
+                        {
+                            int idleMin = settings.GetInt("idle.screen.min", 5);
+                            var idleAfter = Seg(new[] { "2 " + Lang.T("menit"), "5 " + Lang.T("menit"), "10 " + Lang.T("menit") }, idleMin <= 2 ? 0 : idleMin >= 10 ? 2 : 1, i => island.SetChoice("idle.screen.min", (i == 0 ? 2 : i == 1 ? 5 : 10).ToString()));
+                            idleAfter.Enabled = idleOn;
+                            add(Row(Lang.T("Muncul setelah"), null, idleAfter));
+                        }
                         cap(Lang.T("Isi samping"));
                         var slotNames = Array.ConvertAll(SlotNames, n => Lang.T(n));
                         foreach (var side in new[] { new[] { "idle.left", "Isi kiri" }, new[] { "idle.right", "Isi kanan" } })
@@ -1205,6 +1310,33 @@ namespace Tepi
                     case "dock":
                         DockRows(cap, add);
                         break;
+                    case "dock-look":
+                        DockLookRows(add);
+                        break;
+                    case "dock-behave":
+                        DockBehaveRows(cap, add);
+                        break;
+                    case "dock-items":
+                        DockItemRows(cap, add);
+                        break;
+                    case "dock-widgets":
+                        DockWidgetRows(add);
+                        break;
+                    case "dock-taskbar":
+                        DockTaskbarRows(add);
+                        break;
+                    case "dock-bar":
+                        DockBarRows(add);
+                        break;
+                    case "dock-corners":
+                        DockCornerRows(add);
+                        break;
+                    case "profil":
+                        ProfileRows(add, cap);
+                        break;
+                    case "dikte-hasil":
+                        DictateResultRows(add);
+                        break;
                     case "home":
                         add(Row(Lang.T("Urutan kartu"), Lang.T("Otomatis: yang sedang berjalan naik ke atas"),
                             Seg(new[] { Lang.T("Otomatis"), Lang.T("Sesuai daftar") }, island.HomeAuto ? 0 : 1, i => { island.SetChoice("home.sort", i == 1 ? "list" : "auto"); Preview(PageHome); })));
@@ -1217,22 +1349,34 @@ namespace Tepi
                         break;
                     case "music":
                         add(Row(Lang.T("Lirik di island"), null, Switch("lyrics", true, null)));
-                        add(Row(Lang.T("Jendela lirik"), Lang.T("Lirik di jendela sendiri yang bisa digeser dan diubah ukurannya"), Switch("lyrics.win", false, null)));
+                        add(Row(Lang.T("Jendela lirik"), Lang.T("Lirik di jendela sendiri yang bisa digeser dan diubah ukurannya"), ParentSwitch("lyrics.win", false)));
+                        if (settings.GetBool("lyrics.win", false) || listing)
+                        {
+                            string lk = island.LyricLook;
+                            string[] looks = { "album", "kaca", "liquid", "live", "tembus" };
+                            add(Row(Lang.T("Latar jendela lirik"), null, Popup(new[] { Lang.T("Sampul album"), Lang.T("Kaca"), Lang.T("Liquid glass"), Lang.T("Liquid hidup"), Lang.T("Tembus") }, Math.Max(0, Array.IndexOf(looks, lk)), i => island.SetLyricLook(looks[i]))));
+                            add(Row(Lang.T("Terjemahan lirik"), Lang.T("Di bawah tiap baris jendela lirik, lewat layanan teks AI pilihanmu; sekali per lagu, lalu disimpan"), Switch("lyrics.translate", false, null)));
+                        }
                         add(Row(Lang.T("Huruf latin"), Lang.T("Bacaan latin untuk lirik Korea dan Jepang; kanji tetap"), Switch("lyrics.latin", false, null)));
-                        string lk = island.LyricLook;
-                        add(Row(Lang.T("Latar jendela lirik"), null, Seg(new[] { Lang.T("Sampul album"), Lang.T("Kaca"), Lang.T("Tembus") }, lk == "kaca" ? 1 : lk == "tembus" ? 2 : 0, i => island.SetLyricLook(i == 1 ? "kaca" : i == 2 ? "tembus" : "album"))));
                         add(Row(Lang.T("Cari lirik online"), Lang.T("Judul, artis, dan durasi ke LRCLIB, cadangannya NetEase"), Switch("lyrics.online", true, null)));
+                        cap(Lang.T("Lainnya"));
                         add(Row(Lang.T("Visualizer"), null, Switch("visualizer", true, null)));
                         add(FavRow());
                         break;
                     case "messages":
                         add(Row(Lang.T("Notifikasi pesan"), null, Switch("notif", true, on => { island.SetFlag("notif", on); Relayout(); })));
+                        // The rest only while messages show
+                        if (!settings.GetBool("notif", true) && !listing) break;
                         var body = Switch("notif.content", true, null);
                         body.Enabled = settings.GetBool("notif", true);
                         add(Row(Lang.T("Tampilkan isi pesan"), body.Enabled ? null : Lang.T("Ikut notifikasi pesan"), body));
                         string tint = settings.Get("notif.tint", "penuh");
                         add(Row(Lang.T("Warna aplikasi"), Lang.T("Lingkaran pengirim memakai warna aplikasinya, misalnya hijau untuk WhatsApp"),
                             Seg(new[] { Lang.T("Penuh"), Lang.T("Lembut"), Lang.T("Mati") }, tint == "lembut" ? 1 : tint == "mati" ? 2 : 0, i => island.SetChoice("notif.tint", i == 1 ? "lembut" : i == 2 ? "mati" : "penuh"))));
+                        string share = settings.Get("share.mode", "auto");
+                        add(Row(Lang.T("Mode berbagi layar"), Lang.T("Zoom, Meet, Teams: isi pesan disamarkan saat berbagi layar"),
+                            Seg(new[] { Lang.T("Otomatis"), Lang.T("Nyala"), Lang.T("Mati") }, share == "on" ? 1 : share == "off" ? 2 : 0, i => island.SetChoice("share.mode", i == 1 ? "on" : i == 2 ? "off" : "auto"))));
+                        cap(Lang.T("Banner"));
                         bool tepiBanner = settings.Get("notif.banner", "auto") == "tepi";
                         add(Row(Lang.T("Banner pesan"), tepiBanner ? Lang.T("Tepi selalu muncul; matikan banner Windows supaya tidak dobel") : Lang.T("Tepi muncul hanya untuk aplikasi yang banner Windows-nya mati"),
                             Seg(new[] { Lang.T("Otomatis"), "Tepi" }, tepiBanner ? 1 : 0, i => { settings.Set("notif.banner", i == 1 ? "tepi" : "auto"); settings.Save(); Relayout(); })));
@@ -1243,7 +1387,7 @@ namespace Tepi
                                 Button(Lang.T("Jadikan utama"), true, delegate
                                 {
                                     int n = island.MakeTepiPrimary();
-                                    island.ShowOk('', n > 0 ? Lang.F("Banner Windows dimatikan untuk {0} aplikasi", n) : Lang.T("Banner Windows sudah mati"), Lang.T("Semua notifikasi lewat Tepi"), true);
+                                    island.ShowOk('\uE73E', n > 0 ? Lang.F("Banner Windows dimatikan untuk {0} aplikasi", n) : Lang.T("Banner Windows sudah mati"), Lang.T("Semua notifikasi lewat Tepi"), true);
                                     Relayout();
                                 })));
                         else
@@ -1252,10 +1396,8 @@ namespace Tepi
                         var doubled = island.DoubledApps();
                         if (tepiBanner && doubled.Count > 0)
                             add(Row(Lang.T("Banner Windows masih nyala"), string.Join(", ", doubled.ToArray()), Button(Lang.T("Buka pengaturan Windows"), false, delegate { try { ShellApp.Open("ms-settings:notifications"); } catch (Exception ex) { Log.Write("ms-settings: " + ex.Message); } })));
+                        cap(Lang.T("Aplikasi dan pengirim"));
                         add(ListRow(Lang.T("Aplikasi chat tambahan"), Lang.T("Nama aplikasi dipisah koma, Enter menyimpan"), "notif.apps", "Element, Zalo"));
-                        string share = settings.Get("share.mode", "auto");
-                        add(Row(Lang.T("Mode berbagi layar"), Lang.T("Zoom, Meet, Teams: isi pesan disamarkan saat berbagi layar"),
-                            Seg(new[] { Lang.T("Otomatis"), Lang.T("Nyala"), Lang.T("Mati") }, share == "on" ? 1 : share == "off" ? 2 : 0, i => island.SetChoice("share.mode", i == 1 ? "on" : i == 2 ? "off" : "auto"))));
                         add(ListRow(Lang.T("Pengirim prioritas"), Lang.T("Tetap muncul saat Senyap, Enter menyimpan"), "notif.vip", Lang.T("Ibu, dosen")));
                         break;
                     case "system":
@@ -1267,28 +1409,59 @@ namespace Tepi
                         int[] unplugAt = { 0, 80, 85, 90 };
                         add(Row(Lang.T("Ingatkan cabut charger"), Lang.T("Menjaga umur baterai"), Popup(new[] { Lang.T("Mati"), "80%", "85%", "90%" }, Math.Max(0, Array.IndexOf(unplugAt, settings.GetInt("battery.unplug", 0))), i => { settings.Set("battery.unplug", unplugAt[i]); settings.Save(); })));
                         add(Row(Lang.T("Flashdisk"), Lang.T("Saat dicolok, dengan tombol Buka dan Keluarkan"), Switch("drives", true, null)));
-                        cap(Lang.T("Lainnya"));
+                        cap(Lang.T("Aktivitas"));
                         add(Row(Lang.T("Kelas yang berlangsung"), null, Switch("class.island", true, null)));
                         add(Row(Lang.T("Progres unduhan"), null, Switch("downloads", true, null)));
                         add(Row(Lang.T("Mode rapat"), Lang.T("Mikrofon dipakai lebih dari 20 detik: durasi tampil, notifikasi biasa ditahan"), Switch("meeting", true, null)));
                         break;
                     case "files":
-                        cap(Lang.T("Rak"));
-                        add(Row(Lang.T("Rak berkas"), Lang.T("Jalur berkas saja, hanya di memori"), Switch("shelf", true, null)));
-                        add(Row(Lang.T("Simpan isi rak"), Lang.T("Jalur berkas tetap ada setelah Tepi dibuka lagi"), Switch("shelf.keep", false, on => { settings.Set("shelf.keep", on); settings.Save(); island.SaveShelf(); })));
-                        int[] expireAt = { 0, 24, 72 };
-                        add(Row(Lang.T("Kosongkan rak otomatis"), null, Popup(new[] { Lang.T("Tidak"), Lang.T("Setelah 1 hari"), Lang.T("Setelah 3 hari") },
-                            Math.Max(0, Array.IndexOf(expireAt, settings.GetInt("shelf.expire", 0))), i => { settings.Set("shelf.expire", expireAt[i]); settings.Save(); })));
-                        cap(Lang.T("Berkas dan gambar"));
+                        add(Row(Lang.T("Rak berkas"), Lang.T("Jalur berkas saja, hanya di memori"), ParentSwitch("shelf", true)));
+                        bool shelfOn = settings.GetBool("shelf", true);
+                        if (shelfOn || listing)
+                        {
+                            var keepSw = Switch("shelf.keep", false, on => { settings.Set("shelf.keep", on); settings.Save(); island.SaveShelf(); });
+                            keepSw.Enabled = shelfOn;
+                            add(Row(Lang.T("Simpan isi rak"), Lang.T("Jalur berkas tetap ada setelah Tepi dibuka lagi"), keepSw));
+                            int[] expireAt = { 0, 24, 72 };
+                            var expire = Popup(new[] { Lang.T("Tidak"), Lang.T("Setelah 1 hari"), Lang.T("Setelah 3 hari") },
+                                Math.Max(0, Array.IndexOf(expireAt, settings.GetInt("shelf.expire", 0))), i => { settings.Set("shelf.expire", expireAt[i]); settings.Save(); });
+                            expire.Enabled = shelfOn;
+                            add(Row(Lang.T("Kosongkan rak otomatis"), null, expire));
+                        }
                         add(Row(Lang.T("Ubah format"), Lang.T("Kotak di samping Rak saat berkas diseret ke island"), Switch("convert", true, null)));
-                        add(Row(Lang.T("Riwayat clipboard"), Lang.T("Hanya di memori"), Switch("clipboard", false, null)));
-                        add(Row(Lang.T("Preview screenshot"), Lang.T("Gambar yang disalin tampil di island"), Switch("shots", true, null)));
-                        cap(Lang.T("Downloads"));
+                        cap(Lang.T("Clipboard"));
+                        add(Row(Lang.T("Riwayat clipboard"), Lang.T("Teks, gambar, dan berkas; kata sandi dan token dilewati"), ParentSwitch("clipboard", false)));
+                        bool clipOn = settings.GetBool("clipboard", false);
+                        if (clipOn || listing)
+                        {
+                            var clipKeep = Switch("clip.save", false, on => island.SetClipSave(on));
+                            clipKeep.Enabled = clipOn;
+                            add(Row(Lang.T("Simpan riwayat"), Lang.T("Tetap ada setelah Tepi dibuka lagi, terenkripsi untuk akun Windows ini"), clipKeep));
+                        }
+                        CaptureRows(cap, add);
+                        cap(Lang.T("Lainnya"));
+                        add(SubRow("files-rec", settings.GetBool("screenrec", false) ? Lang.T("Nyala") : Lang.T("Mati")));
+                        add(SubRow("files-terima", settings.GetBool("terima", false) ? Lang.T("Nyala") : Lang.T("Mati")));
+                        add(SubRow("files-tidy", settings.GetBool("tidy", false) ? Lang.T("Nyala") : Lang.T("Mati")));
+                        break;
+                    case "files-rec":
+                        ScreenRecRows(add);
+                        break;
+                    case "files-terima":
+                        TerimaRows(add);
+                        break;
+                    case "files-tidy":
                         add(Row(Lang.T("Rapikan Downloads"), Lang.T("Berkas lepas dipindah ke folder per jenis; bisa diurungkan 1 jam"), Switch("tidy", false, on => { island.SetFlag("tidy", on); Relayout(); })));
+                        bool tidyOn = settings.GetBool("tidy", false);
+                        if (tidyOn || listing)
+                        {
+                            int[] nudgeAt = { 0, 5, 15, 30 };
+                            var nudge = Popup(new[] { Lang.T("Tidak pernah"), Lang.F("{0} berkas", 5), Lang.F("{0} berkas", 15), Lang.F("{0} berkas", 30) },
+                                Math.Max(0, Array.IndexOf(nudgeAt, settings.GetInt("tidy.nudge", 15))), i => { settings.Set("tidy.nudge", nudgeAt[i]); settings.Save(); });
+                            nudge.Enabled = tidyOn;
+                            add(Row(Lang.T("Tawarkan saat"), Lang.T("Jumlah berkas lepas sebelum Tepi bertanya"), nudge));
+                        }
                         add(Row(Lang.T("Susunan folder"), Lang.T("Folder lama tidak diubah"), Seg(new[] { Lang.T("Per jenis"), Lang.T("Tahun, lalu jenis") }, settings.Get("tidy.layout", "type") == "year" ? 1 : 0, i => { settings.Set("tidy.layout", i == 1 ? "year" : "type"); settings.Save(); })));
-                        int[] nudgeAt = { 0, 5, 15, 30 };
-                        add(Row(Lang.T("Tawarkan saat"), Lang.T("Jumlah berkas lepas sebelum Tepi bertanya"), Popup(new[] { Lang.T("Tidak pernah"), Lang.F("{0} berkas", 5), Lang.F("{0} berkas", 15), Lang.F("{0} berkas", 30) },
-                            Math.Max(0, Array.IndexOf(nudgeAt, settings.GetInt("tidy.nudge", 15))), i => { settings.Set("tidy.nudge", nudgeAt[i]); settings.Save(); })));
                         add(Row(Lang.T("Rapikan sekarang"), Lang.T("Berkas yang masih diunduh atau dipakai dilewati"), Button(Lang.T("Rapikan"), false, delegate { island.RunTidy(); })));
                         int undoLeft = island.TidyUndoLeft();
                         if (undoLeft > 0) add(Row(Lang.T("Urungkan rapikan terakhir"), Lang.F("Masih bisa {0} menit lagi", undoLeft), Button(Lang.T("Urungkan"), false, delegate { island.UndoTidy(); Relayout(); })));
@@ -1307,17 +1480,44 @@ namespace Tepi
                             agentRow.Glyph = '\uE756';
                             add(agentRow);
                         }
+                        cap(Lang.T("Saat agen bekerja"));
                         // One switch: every agent's quota
                         var quota = new KitSwitch { Checked = island.QuotaOn, Size = new Size((int)(46 * Ui), (int)(26 * Ui)) };
                         quota.CheckedChanged += delegate { if (building) return; island.SetQuota(quota.Checked); Relayout(); };
                         add(Row(Lang.T("Kuota agent"), island.QuotaNote(), quota));
-                        cap(Lang.T("Pemberitahuan"));
                         add(Row(Lang.T("Suara"), Lang.T("Saat agen minta izin atau selesai, dan saat --run selesai"), Switch("sound.agent", false, null)));
-                        cap(Lang.T("Server hook"));
+                        AgentHistoryRows(add);
+                        cap(Lang.T("Lainnya"));
+                        add(SubRow("agents-skrip"));
+                        add(SubRow("agents-hook"));
+                        add(SubRow("agents-remote"));
+                        break;
+                    case "agents-skrip":
+                        var actRow = Row(Lang.T("Aktivitas dari skrip"), Lang.T("Tepi.exe --activity menaruh judul, progres, dan tombol di island sampai selesai atau habis waktunya"), Switch("activity.on", false, on => island.SetScriptActs(on)));
+                        actRow.Glyph = '\uE756';
+                        add(actRow);
+                        var itemRow = Row(Lang.T("Butir dari skrip"), Lang.T("Tepi.exe --item menaruh teks dan ikon di bar atas atau Dock, paling banyak 3"), Switch("items.on", false, on => island.SetScriptItems(on)));
+                        itemRow.Glyph = '\uE8EC';
+                        add(itemRow);
+                        cap(Lang.T("MCP"));
+                        var mcpRow = Row(Lang.T("Server MCP"), Lang.T("Agent yang mendukung MCP memakai toast, progres, pertanyaan bertombol, timer, dan pengingat; tiap agent menjalankan Tepi.exe --mcp, sekitar 28 MB"), Switch("mcp.on", false, on => { island.SetMcp(on); Relayout(); }));
+                        mcpRow.Glyph = '\uE943';
+                        add(mcpRow);
+                        if (settings.GetBool("mcp.on", false) || listing)
+                        {
+                            var mcpCopy = Row(Lang.T("Konfigurasi MCP"), Lang.T("Perintah Tepi.exe dengan argumen --mcp, dalam format JSON untuk pengaturan agent"), Button(Lang.T("Salin konfigurasi"), false, delegate { island.CopyMcpConfig(); }));
+                            mcpCopy.Glyph = '\uE8C8';
+                            add(mcpCopy);
+                        }
+                        break;
+                    case "agents-hook":
                         int port = island.hub != null ? island.hub.Port : settings.GetInt("agent.port", 47821);
                         add(Row(Lang.F("Port {0}", port), port == 47821 ? Lang.T("Port bawaan lama; port acak lebih sulit ditebak") : Lang.T("Hanya bisa dijangkau dari laptop ini"),
                             Button(Lang.T("Ganti port acak"), false, delegate { island.MoveToRandomPort(); Relayout(); })));
                         add(Row(Lang.T("Menahan izin"), Lang.T("Lewat batas ini, izin dijawab di terminal"), Slider(30, 300, 10, settings.GetInt("agent.wait", 110), v => v + Lang.T(" dtk"), v => { settings.Set("agent.wait", v); settings.Save(); })));
+                        break;
+                    case "agents-remote":
+                        AgentRemoteRows(add);
                         break;
                     case "dikte":
                         DictateRows(add, cap);
@@ -1359,9 +1559,10 @@ namespace Tepi
                                 add(qrRow);
                             }
                         }
-                        cap(Lang.T("Dari HP"));
                         // Meaningless until a phone is linked
                         bool linked = island.phone != null;
+                        if (!linked && !listing) break;
+                        cap(Lang.T("Dari HP"));
                         var fromNotifs = Switch("phone.notifs", true, null);
                         var fromOtp = Switch("phone.otp", true, null);
                         fromNotifs.Enabled = fromOtp.Enabled = linked;
@@ -1377,7 +1578,8 @@ namespace Tepi
                         int cityAt = 0;
                         string city = settings.Get("pray.city", "");
                         foreach (var c in Cities.List) { if ((string)c[0] == city) cityAt = cities.Count; cities.Add((string)c[0]); }
-                        cap(Lang.T("Ibadah"));
+                        bool prayOn = settings.GetBool("pray", false);
+                        add(Row(Lang.T("Kota"), Lang.T("Untuk sholat dan cuaca"), Popup(cities.ToArray(), cityAt, i => { settings.Set("pray.city", cities[i]); settings.Save(); island.prayToday = null; island.Kick(); Relayout(); })));
                         add(Row(Lang.T("Sholat"), Lang.T("Dihitung di laptop ini, metode Kemenag"), Switch("pray", false, on =>
                         {
                             if (on && city.Length == 0) settings.Set("pray.city", cities[cityAt]);
@@ -1387,34 +1589,45 @@ namespace Tepi
                             island.Kick();
                             BeginInvoke(new Action(Relayout));
                         })));
-                        add(Row(Lang.T("Kota"), null, Popup(cities.ToArray(), cityAt, i => { settings.Set("pray.city", cities[i]); settings.Save(); island.prayToday = null; island.Kick(); })));
-                        var weatherSw = Switch("weather", false, null);
-                        weatherSw.Enabled = island.PrayCity() != null;
-                        add(Row(Lang.T("Cuaca dan hujan"), weatherSw.Enabled ? Lang.T("Suhu di Ringkasan dan peringatan hujan, dari Open-Meteo") : Lang.T("Pilih kota dulu"), weatherSw));
-                        add(Row(Lang.T("Ingatkan sebelum"), null, Slider(0, 30, 5, settings.GetInt("pray.before", 10), v => v == 0 ? Lang.T("tidak") : v + Lang.T(" menit"), v => { settings.Set("pray.before", v); settings.Save(); })));
+                        if (prayOn || listing)
+                        {
+                            var before = Slider(0, 30, 5, settings.GetInt("pray.before", 10), v => v == 0 ? Lang.T("tidak") : v + Lang.T(" menit"), v => { settings.Set("pray.before", v); settings.Save(); });
+                            before.Enabled = prayOn;
+                            add(Row(Lang.T("Ingatkan sebelum"), null, before));
+                        }
                         // Adzan rows only once Sholat is on
-                        if (settings.GetBool("pray", false))
+                        if (prayOn)
                         {
                             add(Row(Lang.T("Suara adzan"), null, SoundSetting("sound.pray", Lang.T("Bawaan"))));
                             add(Row(Lang.T("Suara sebelum waktu"), null, SoundSetting("sound.pray.before", Lang.T("Bawaan"))));
                         }
+                        var weatherSw = Switch("weather", false, null);
+                        weatherSw.Enabled = island.PrayCity() != null;
+                        add(Row(Lang.T("Cuaca dan hujan"), weatherSw.Enabled ? Lang.T("Suhu di Ringkasan dan peringatan hujan, dari Open-Meteo") : Lang.T("Pilih kota dulu"), weatherSw));
                         IbadahRows(add, cap);
                         cap(Lang.T("Kesehatan"));
-                        add(Row(Lang.T("Minum air"), null, Switch("drink", false, null)));
-                        add(Row(Lang.T("Selang minum"), null, Slider(30, 120, 15, settings.GetInt("drink.every", 60), v => v + Lang.T(" menit"), v => { settings.Set("drink.every", v); settings.Save(); })));
-                        add(Row(Lang.T("Target harian"), null, Slider(4, 12, 1, island.DrinkGoal, v => v + Lang.T(" gelas"), v => { settings.Set("drink.goal", v); settings.Save(); })));
-                        add(Row(Lang.T("Suara minum"), null, SoundSetting("sound.drink", Lang.T("Bawaan"))));
-                        add(Row(Lang.T("Istirahat mata 20-20-20"), Lang.T("Tiap 20 menit di layar, pandang jauh 20 detik"), Switch("eyes", false, null)));
-                        add(Row(Lang.T("Suara istirahat mata"), null, SoundSetting("sound.eyes", Lang.T("Bawaan"))));
-                        add(Row(Lang.T("Peregangan"), null, Switch("stretch", false, null)));
-                        add(Row(Lang.T("Selang peregangan"), null, Slider(30, 120, 15, settings.GetInt("stretch.every", 60), v => v + Lang.T(" menit"), v => { settings.Set("stretch.every", v); settings.Save(); })));
-                        add(Row(Lang.T("Suara peregangan"), null, SoundSetting("sound.stretch", Lang.T("Bawaan"))));
+                        add(Row(Lang.T("Minum air"), null, ParentSwitch("drink", false)));
+                        if (settings.GetBool("drink", false) || listing)
+                        {
+                            add(Row(Lang.T("Selang minum"), null, Slider(30, 120, 15, settings.GetInt("drink.every", 60), v => v + Lang.T(" menit"), v => { settings.Set("drink.every", v); settings.Save(); })));
+                            add(Row(Lang.T("Target harian"), null, Slider(4, 12, 1, island.DrinkGoal, v => v + Lang.T(" gelas"), v => { settings.Set("drink.goal", v); settings.Save(); })));
+                            add(Row(Lang.T("Suara minum"), null, SoundSetting("sound.drink", Lang.T("Bawaan"))));
+                        }
+                        add(Row(Lang.T("Istirahat mata 20-20-20"), Lang.T("Tiap 20 menit di layar, pandang jauh 20 detik"), ParentSwitch("eyes", false)));
+                        if (settings.GetBool("eyes", false) || listing)
+                            add(Row(Lang.T("Suara istirahat mata"), null, SoundSetting("sound.eyes", Lang.T("Bawaan"))));
+                        add(Row(Lang.T("Peregangan"), null, ParentSwitch("stretch", false)));
+                        if (settings.GetBool("stretch", false) || listing)
+                        {
+                            add(Row(Lang.T("Selang peregangan"), null, Slider(30, 120, 15, settings.GetInt("stretch.every", 60), v => v + Lang.T(" menit"), v => { settings.Set("stretch.every", v); settings.Save(); })));
+                            add(Row(Lang.T("Suara peregangan"), null, SoundSetting("sound.stretch", Lang.T("Bawaan"))));
+                        }
                         cap(Lang.T("Timer"));
                         add(Row(Lang.T("Tahan notifikasi saat fokus"), Lang.T("Dirangkum saat fokus selesai; pengirim prioritas tetap muncul"), Switch("focus.hold", true, null)));
                         add(Row(Lang.T("Istirahat fokus"), null, Slider(1, 30, 1, settings.GetInt("focus.break", 5), v => v + Lang.T(" menit"), v => { settings.Set("focus.break", v); settings.Save(); })));
                         break;
                     case "access":
-                        add(Row(Lang.T("Tampil di rekaman layar"), Lang.T("Ikut screenshot dan screen share, tanpa efek kaca"), Switch("capture.show", false, null)));
+                        add(Row(Lang.T("Tampil di rekaman layar"), Lang.T("Island, Dock, dan bar atas ikut screenshot dan screen share, tanpa efek kaca"), Switch("capture.show", false, null)));
                         add(Row(Lang.T("Umumkan ke pembaca layar"), null, Switch("a11y.announce", true, null)));
                         string motion = settings.Get("motion.reduce", "auto");
                         add(Row(Lang.T("Kurangi gerak"), Lang.T("Tanpa pantulan dan efek terbang"),
@@ -1424,18 +1637,28 @@ namespace Tepi
                             Seg(new[] { Lang.T("Tenang"), Lang.T("Bawaan"), Lang.T("Lincah") }, feel == "tenang" ? 0 : feel == "lincah" ? 2 : 1, i => island.SetChoice("motion.feel", i == 0 ? "tenang" : i == 2 ? "lincah" : "bawaan"))));
                         add(Row(Lang.T("Senyap"), Lang.T("Hanya izin, tenggat, sholat, dan timer yang muncul"), Switch("dnd", false, null)));
                         add(Row(Lang.T("Senyap ikut Windows"), Lang.T("Ikut menyala saat Jangan ganggu Windows aktif"), Switch("dnd.follow", false, null)));
+                        cap(Lang.T("Daya"));
+                        add(Row(Lang.T("Hemat saat pakai baterai"), Lang.T("Saat pakai baterai atau Penghemat Baterai: visualizer 12 kali per detik, piringan musik dan mata bergerak lebih jarang"), Switch("power.follow", true, on => island.SetFlag("power.follow", on))));
+                        add(Row(Lang.T("Mode efisiensi saat terkunci"), Lang.T("Selama layar terkunci atau mati, Windows menjalankan Tepi dengan daya rendah; gerak pertama setelah buka kunci bisa tersendat"), Switch("power.eco", false, on => island.SetFlag("power.eco", on))));
                         break;
                     case "keys":
-                        // How to change, said once up top
-                        cap(Lang.T("Klik pintasan, lalu tekan kombinasi baru. Backspace mengosongkan, Esc batal."));
-                        bool prompterCap = false;
+                        cap(Lang.T("Pintasan utama"));
+                        foreach (int hk in KeysMain) add(HotkeyRow(HotkeyById(hk)));
+                        cap(Lang.T("Teks"));
+                        foreach (int hk in KeysText) add(HotkeyRow(HotkeyById(hk)));
+                        cap(Lang.T("Lainnya"));
                         foreach (var d in Hotkeys)
-                        {
-                            if (d.Prompter && !prompterCap) { cap(Lang.T("Teleprompter, hanya selama berjalan")); prompterCap = true; }
-                            add(HotkeyRow(d));
-                        }
+                            if (!d.Prompter && !IsWindowHotkey(d.Id) && Array.IndexOf(KeysMain, d.Id) < 0 && Array.IndexOf(KeysText, d.Id) < 0) add(HotkeyRow(d));
+                        add(SubRow("keys-win", BoundCount(false)));
+                        add(SubRow("keys-prompter", BoundCount(true)));
                         flush();
                         add(Row(Lang.T("Pintasan bawaan"), null, Button(Lang.T("Kembalikan"), false, delegate { island.ResetHotkeys(); Relayout(); })));
+                        break;
+                    case "keys-win":
+                        foreach (var d in Hotkeys) if (IsWindowHotkey(d.Id)) add(HotkeyRow(d));
+                        break;
+                    case "keys-prompter":
+                        foreach (var d in Hotkeys) if (d.Prompter) add(HotkeyRow(d));
                         break;
                     case "about":
                         add(VersionRow(Button("GitHub", false, delegate { OpenUrl("https://github.com/odlaver/tepi"); })));
@@ -1444,19 +1667,26 @@ namespace Tepi
                         if (notes != null) add(Row(Lang.T("Apa yang baru"), Lang.F("Ringkasan Tepi {0}", AppVersion), Button(Lang.T("Lihat"), false, delegate { island.ShowWhatsNew(this, new List<WhatsNew.Note> { notes }); })));
                         add(Row(Lang.T("Tur Tepi"), Lang.T("Kenalan lagi dengan fitur utama Tepi"), Button(Lang.T("Mulai tur"), false, delegate { Close(); island.StartTour(); })));
                         add(Row(Lang.T("Tur Pengaturan"), Lang.T("Isi tiap bagian Pengaturan dan letaknya"), Button(Lang.T("Mulai tur"), false, StartPrefsTour)));
+                        add(SubRow("beban"));
+                        add(SubRow("sehat"));
                         add(Row(Lang.T("Layanan luar"), Lang.T("Lirik, Kulia, GitHub, cuaca, integrasi, dan layanan AI; semua bisa dimatikan"), null));
-                        // QRIS dialog lives on the site
-                        add(Row(Lang.T("Traktir Tepi kopi"), Lang.T("QRIS, dari bank atau e-wallet mana pun"), Button(Lang.T("Traktir"), false, delegate { OpenUrl("https://odlaver.github.io/tepi/#kopi"); })));
+                        add(Row(Lang.T("Traktir Tepi kopi"), Lang.T("QRIS, dari bank atau e-wallet mana pun"), Button(Lang.T("Traktir"), false, delegate { ShowSupport(true); })));
                         // Hidden until the form is wired
                         if (Feedback.Ready) add(Row(Lang.T("Kirim saran"), Lang.T("Ide fitur atau masalah, langsung ke pembuat Tepi"), Button(Lang.T("Tulis…"), false, delegate { using (var f = new FeedbackWindow()) f.ShowDialog(this); })));
                         // Links as listed on the Tepi site
                         cap(Lang.T("Pembuat"));
                         var maker = Row("R. Revaldo Vabiansyah", Lang.T("Membuat dan merawat Tepi"), null);
-                        maker.Glyph = '';
+                        maker.Glyph = '\uE77B';
                         add(maker);
                         add(Row("GitHub", "@odlaver · " + Lang.T("kode Tepi dan proyek lainnya"), Button(Lang.T("Buka profil"), false, delegate { OpenUrl("https://github.com/odlaver"); })));
                         add(Row("Instagram", "@odlavr", Button(Lang.T("Buka profil"), false, delegate { OpenUrl("https://www.instagram.com/odlavr"); })));
                         add(Row("LinkedIn", "revalaja", Button(Lang.T("Buka profil"), false, delegate { OpenUrl("https://www.linkedin.com/in/revalaja"); })));
+                        break;
+                    case "beban":
+                        LoadRows(add, cap);
+                        break;
+                    case "sehat":
+                        HealthRows(add, cap);
                         break;
                 }
                 flush();
@@ -1531,7 +1761,7 @@ namespace Tepi
                 var picker = new PlacePicker { Selected = island.placeMode, Size = new Size((int)(212 * Ui), (int)(104 * Ui)) };
                 var row = Row(Lang.T("Letak"), Lang.T(PlaceNames[island.placeMode]), picker);
                 row.Height = (int)(128 * Ui);
-                row.Glyph = '';
+                row.Glyph = '\uE759';
                 picker.AccessibleName = Lang.T("Letak");
                 picker.Changed += i =>
                 {

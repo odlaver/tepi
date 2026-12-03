@@ -42,16 +42,18 @@ namespace Tepi
                 case View.Class: return new SizeF(ClassWidth(), 38);
                 case View.Download: return new SizeF(DownloadWidth(), 38);
                 case View.Locks: return new SizeF(LocksWidth(), 42);
-                case View.Shot: return new SizeF((OcrShown ? 438 : 380) + ShotBlurW - 52, 76);
+                case View.Shot: return new SizeF((OcrShown ? 438 : 380) + ShotBlurW - 52 + (ShotPinOn ? ShotPinW + 6 : 0), 76);
                 case View.Mic: return new SizeF(MicWidth(), 42);
                 case View.Drive: return new SizeF(DriveWidth(), 64);
                 case View.Run: return new SizeF(RunWidth(), 38);
+                case View.Activity: return new SizeF(ActWidth(), ActHeight());
                 case View.Meet: return new SizeF(MeetWidth(), 38);
                 case View.Mirror: return new SizeF(MirrorW, MirrorH);
+                case View.Terima: return new SizeF(TerimaW, TerimaH);
                 case View.Convert: return new SizeF(ConvertW, ConvertHeight());
                 case View.Otp: return new SizeF(OtpWidth(), 64);
                 case View.Dictate: return new SizeF(DictWidth(), DictHeight());
-                case View.Record: return new SizeF(RapatWidth(), 38);
+                case View.Record: return new SizeF(CaptureShown ? CaptureWidth() : RapatWidth(), 38);
                 case View.Mini: return MiniSize();
                 default: return new SizeF(PanelW, PanelHeight());
             }
@@ -73,7 +75,9 @@ namespace Tepi
                 case View.Otp:
                 case View.Prompter: return 26;
                 case View.Mirror: return 28;
+                case View.Terima: return 28;
                 case View.Convert: return 26;
+                case View.Activity: return Math.Min(s.Height / 2, 24);
             }
             return s.Height / 2;
         }
@@ -112,12 +116,14 @@ namespace Tepi
                 case View.Mic: DrawMic(w, h); break;
                 case View.Drive: DrawDrive(w, h); break;
                 case View.Run: DrawRun(w, h); break;
+                case View.Activity: DrawActs(w, h); break;
                 case View.Meet: DrawMeet(w, h); break;
                 case View.Mirror: DrawMirror(w, h); break;
+                case View.Terima: DrawTerima(w, h, now); break;
                 case View.Convert: DrawConvert(w, h, now); break;
                 case View.Otp: DrawOtp(w, h); break;
                 case View.Dictate: DrawDictate(w, h, now); break;
-                case View.Record: DrawRapat(w, h); break;
+                case View.Record: if (CaptureShown) DrawCapture(w, h); else DrawRapat(w, h); break;
                 case View.Mini: DrawMini(w, h, now); break;
                 case View.Panel: DrawPanel(w, h, now); break;
             }
@@ -176,9 +182,23 @@ namespace Tepi
         float BarsFps()
         {
             if (!mediaInfo.Playing) return 0;
-            if (spectrum.Active) return BarsLiveFps;
-            foreach (var b in bands) if (b > 0.004f) return BarsLiveFps;
-            return 0;
+            bool rest = true;
+            foreach (var b in bands) if (b > 0.004f) { rest = false; break; }
+            // Silent and flat: poll slowly until sound
+            if (spectrum.Active) return rest && spectrum.Quiet ? QuietBarsFps : PowerLow ? BarsLiveFps / 2 : BarsLiveFps;
+            return rest ? 0 : BarsLiveFps;
+        }
+
+        const float QuietBarsFps = 12;
+        float barsFpsSet;
+
+        // Rate the bars area was recorded with
+        float BarsDeclared() { return barsFpsSet = BarsFps(); }
+
+        // Rate changed since recorded: full frame redeclares
+        void BarsRateCheck()
+        {
+            if (BarsFps() != barsFpsSet) frameDirty = true;
         }
 
         // Half a device pixel per step
@@ -333,13 +353,14 @@ namespace Tepi
         void DrawBars(float right, float cy, int count, float maxH, float barW, float gap)
         {
             float x = right - count * (barW + gap) + gap;
-            LiveRect(new RectangleF(x, cy - maxH / 2, right - x, maxH), BarsFps(), () => BarsSig(count, maxH), t => Waveform(right, cy, count, maxH, barW, gap, CoverInk(t)));
+            LiveRect(new RectangleF(x, cy - maxH / 2, right - x, maxH), BarsDeclared(), () => BarsSig(count, maxH), t => Waveform(right, cy, count, maxH, barW, gap, CoverInk(t)));
         }
 
         // Spring heights in half device pixels
         int BarsSig(int count, float maxH)
         {
             if (!mediaInfo.Playing) return 0;
+            BarsRateCheck();
             int sig = CoverInk(DateTime.UtcNow).ToArgb();
             for (int i = 0; i < count; i++)
                 sig = sig * 31 + (int)(Ease.Clamp01(wave[WaveBands[i % WaveBands.Length] % Spectrum.Bands].Value) * (maxH - 3) * scale * 2);
@@ -1013,6 +1034,7 @@ namespace Tepi
                 else p.Orbit(bx, cy, 7f, orbitPhase, p.T.Text);
             }
             else if (kind == View.Download) p.Icon(IcoDownload, 12f, p.T.Text, bx, cy);
+            else if (kind == View.Activity) PaintActBubble(bx, cy);
             else if (kind == View.Locks) Keycap(bx, cy, 7f, CapsShown ? "A" : "1", true);
             else if (kind == View.Timer) DrawTimerRing(bx, cy, 7f);
             else if (kind == View.Task)

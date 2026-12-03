@@ -225,7 +225,7 @@ namespace Tepi
         }
 
         // Add cell, plus Paste while the clipboard has some
-        int ShelfLead { get { return shelfPaste ? 2 : 1; } }
+        int ShelfLead { get { return (shelfPaste ? 2 : 1) + (TerimaFeature ? 1 : 0); } }
 
         float ShelfHeight()
         {
@@ -258,6 +258,11 @@ namespace Tepi
                     Button(new RectangleF(w / 2 - 148, by, 140, 34), "shelfPick", Lang.T("Pilih berkas"), true, PickShelfFiles);
                     Button(new RectangleF(w / 2 + 8, by, 140, 34), "shelfPasteBtn", Lang.T("Tempel"), false, PasteToShelf);
                 }
+                else if (TerimaFeature)
+                {
+                    Button(new RectangleF(w / 2 - 148, by, 140, 34), "shelfPick", Lang.T("Pilih berkas"), true, PickShelfFiles);
+                    Button(new RectangleF(w / 2 + 8, by, 140, 34), "shelfTerimaBtn", Lang.T("Terima dari HP"), false, ToggleTerima);
+                }
                 else Button(new RectangleF(w / 2 - 74, by, 148, 34), "shelfPick", Lang.T("Pilih berkas"), true, PickShelfFiles);
                 return;
             }
@@ -281,7 +286,8 @@ namespace Tepi
                 float keep = p.Alpha;
                 p.Alpha = keep * a;
                 if (i == 0) DrawShelfAdd(cell);
-                else if (i < lead) DrawShelfPaste(cell);
+                else if (i == 1 && shelfPaste) DrawShelfPaste(cell);
+                else if (i < lead) DrawShelfTerima(cell);
                 else
                 {
                     var item = shelf[i - lead];

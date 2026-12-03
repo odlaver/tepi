@@ -21,7 +21,7 @@ Naskah mulai setelah hitung mundur 3 detik. Selama naskah berjalan:
   | Ctrl+Alt+P | Buka jendela teleprompter, naskah tetap di tempatnya |
   | Ctrl+Alt+X | Hentikan |
 
-  Pintasan ini hanya terpakai selama teleprompter terbuka, bisa diganti di **Pengaturan › Pintasan**, dan semuanya juga ada di submenu **Teleprompter** di menu tray.
+  Pintasan ini hanya terpakai selama teleprompter terbuka, bisa diganti di **Pengaturan › Pintasan › Teleprompter**, dan semuanya juga ada di submenu **Teleprompter** di menu tray.
 - Saat dijeda, island bisa diklik: seret tepi kiri atau kanan untuk mengubah lebar, tepi bawah untuk tinggi, atau sudut bawah untuk keduanya. Posisi baca tidak hilang.
 - Tulis `[jeda]` di naskah untuk berhenti otomatis di titik itu. Baris itu ditandai titik di kiri.
 - Sisa waktu baca tampil di kanan atas.

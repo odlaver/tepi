@@ -372,7 +372,7 @@ namespace Tepi
                 Fn("set_volume", "Set the system volume or mute it.", new Dictionary<string, object> { { "percent", P("integer", "Volume to set, 0-100") }, { "change", P("integer", "Relative step in points, e.g. 10 or -10") }, { "mute", P("boolean", "True mutes, false unmutes") } }, new string[0]),
                 Fn("open_app", "Open an installed app by name, e.g. Spotify, Brave, Calculator. \"browser\" opens the default browser.", new Dictionary<string, object> { { "name", P("string", "App name as the user said it") } }, new[] { "name" }),
                 Fn("control_device", "Switch Wi-Fi, Bluetooth, dark mode, screen brightness, the microphone, do not disturb, keep awake, or lock the screen.", new Dictionary<string, object> { { "action", Pick("What to do", new List<string>(DeviceTools.Keys).ToArray()) }, { "percent", P("integer", "Brightness 0-100 for brightness_set, or the step for brightness_up and brightness_down") } }, new[] { "action" }),
-                Fn("tepi", "Control Tepi itself: its settings (optionally one section), the Suruh Tepi chat, the lyric window, the top bar look, the dock, Mini mode, a panel tab, the panel, hiding the island, the teleprompter. Use this, not open_app, when the user means Tepi's own features.", new Dictionary<string, object> { { "action", Pick("What to do", TepiActions) }, { "section", Pick("Settings section for open_settings", TepiSections) }, { "tab", Pick("Panel tab for open_tab", TepiTabs) } }, new[] { "action" }),
+                Fn("tepi", "Control Tepi itself: its settings (optionally one section), the Suruh Tepi chat, the lyric window, the top bar look, the dock (on or off, icon size, auto-hide, full width or floating, zoom on hover, replacing the Windows taskbar, left, right or bottom edge), Mini mode, a panel tab, the panel, hiding the island, the teleprompter. Use this, not open_app, when the user means Tepi's own features.", new Dictionary<string, object> { { "action", Pick("What to do", TepiActions) }, { "section", Pick("Settings section for open_settings", TepiSections) }, { "tab", Pick("Panel tab for open_tab", TepiTabs) } }, new[] { "action" }),
                 Fn("reply", "Talk to the user: answers, follow-ups, or what the other tools cannot do.", new Dictionary<string, object> { { "text", P("string", "Plain text in the user's language") } }, new[] { "text" }),
             };
             tools.Add(Fn("play_song", "Play a specific song by title: on Spotify when connected with Premium, else the top result on YouTube Music in the browser. Use control_music for play, pause, or skip without a title.", new Dictionary<string, object> { { "query", P("string", "Song title, with the artist if the user named one") } }, new[] { "query" }));
@@ -387,34 +387,43 @@ namespace Tepi
             return Ai.Ask(system, turns, tools.ToArray(), out error);
         }
 
-        string ReminderSaid(DateTime at, string what)
+        static string ReminderDay(DateTime at)
         {
-            string day = at.Date == DateTime.Today ? "" : at.Date == DateTime.Today.AddDays(1) ? Lang.T("besok ") : at.ToString("d MMM ", Lang.English ? CultureInfo.InvariantCulture : new CultureInfo("id-ID"));
-            return Lang.F("Diingatkan {0}{1}: {2}", day, Fmt.Hm(at), what);
+            return at.Date == DateTime.Today ? "" : at.Date == DateTime.Today.AddDays(1) ? Lang.T("besok ") : at.ToString("d MMM ", Lang.English ? CultureInfo.InvariantCulture : new CultureInfo("id-ID"));
         }
+
+        string ReminderSaid(DateTime at, string what) { return Lang.F("Diingatkan {0}{1}: {2}", ReminderDay(at), Fmt.Hm(at), what); }
 
         // Offline: timers, reminders, notes, sums
         ChatMsg TryOffline(string raw)
+        {
+            var plan = PlanOffline(raw, false);
+            return plan == null ? null : plan.Run();
+        }
+
+        // Parse only; the plan runs later
+        OfflinePlan PlanOffline(string raw, bool capsule)
         {
             string text = raw.Trim().TrimEnd('.', '!', '?');
             string low = text.ToLowerInvariant();
             Match m;
 
             if (Regex.IsMatch(low, @"^(stop|hentikan|matikan|batalkan)\s+(timer|stopwatch|fokus)$"))
-            {
-                if (!TimerOn) return Said(Lang.T("Tidak ada timer yang jalan"));
-                StopTimer();
-                return Did(Ink.IcoTimer, Lang.T("Timer dihentikan"));
-            }
-            if (Regex.IsMatch(low, @"^(mulai\s+)?stopwatch$")) { StartTimer(TimerKind.Stopwatch, 0); return Did(Ink.IcoTimer, Lang.T("Stopwatch jalan")); }
+                return Plan(Ink.IcoTimer, Lang.T("Hentikan timer"), delegate
+                {
+                    if (!TimerOn) return Said(Lang.T("Tidak ada timer yang jalan"));
+                    StopTimer();
+                    return Did(Ink.IcoTimer, Lang.T("Timer dihentikan"));
+                });
+            if (Regex.IsMatch(low, @"^(mulai\s+)?stopwatch$"))
+                return Plan(Ink.IcoTimer, Lang.T("Mulai stopwatch"), delegate { StartTimer(TimerKind.Stopwatch, 0); return Did(Ink.IcoTimer, Lang.T("Stopwatch jalan")); });
 
             m = Regex.Match(low, @"^(mulai\s+)?(fokus|focus|pomodoro)(\s+(\d{1,3})\s*(menit|mnt|min|minutes?|m)?)?$");
             if (m.Success)
             {
                 int min = m.Groups[4].Success ? int.Parse(m.Groups[4].Value) : 25;
                 if (min < 1 || min > 300) return null;
-                StartFocus(min);
-                return Did(Ink.IcoTimer, Lang.F("Fokus {0} menit", min));
+                return Plan(Ink.IcoTimer, Lang.F("Mulai fokus {0} menit", min), delegate { StartFocus(min); return Did(Ink.IcoTimer, Lang.F("Fokus {0} menit", min)); });
             }
 
             m = Regex.Match(low, @"^(?:(?:set(?:el)?|pasang|mulai)\s+)?(?:timer|hitung mundur|countdown)\s+(.+)$");
@@ -423,16 +432,14 @@ namespace Tepi
             if (m.Success && ParseSpan(m.Groups[1].Value, out span))
             {
                 if (span.TotalSeconds < 5 || span.TotalHours > 10) return null;
-                StartTimer(TimerKind.Countdown, span);
-                return Did(Ink.IcoTimer, Lang.F("Timer {0}", SpanText(span)));
+                return Plan(Ink.IcoTimer, Lang.F("Mulai timer {0}", SpanText(span)), delegate { StartTimer(TimerKind.Countdown, span); return Did(Ink.IcoTimer, Lang.F("Timer {0}", SpanText(span))); });
             }
 
             m = Regex.Match(text, @"^(catat|catatan|note|tulis)\s*:?\s+(.+)$", RegexOptions.IgnoreCase);
             if (m.Success)
             {
                 string note = m.Groups[2].Value.Trim();
-                SaveNote(note, "rak");
-                return Did(IcoNote, Lang.F("Dicatat: {0}", note));
+                return Plan(IcoNote, Lang.F("Catat ke Rak: {0}", note), delegate { SaveNote(note, "rak"); return Did(IcoNote, Lang.F("Dicatat: {0}", note)); });
             }
 
             m = Regex.Match(text, @"^(ingetin|ingatin|ingatkan|ingetkan|pengingat|reminder|remind me( to)?)\b\s*(aku|saya|gue|gw|me)?\s*(untuk|buat|to)?\s*(.*)$", RegexOptions.IgnoreCase);
@@ -444,24 +451,55 @@ namespace Tepi
                 if (!ParseWhen(rest, out at, out what)) return null;
                 if (what.Length == 0) what = Lang.T("Pengingat");
                 what = char.ToUpper(what[0]) + what.Substring(1);
-                var o = AddOneShot(at, what);
-                return Did(Ink.IcoBell, ReminderSaid(at, what), o);
+                DateTime planned = at;
+                return Plan(Ink.IcoBell, Lang.F("Ingatkan {0}{1}: {2}", ReminderDay(at), Fmt.Hm(at), what), delegate
+                {
+                    // "15 menit lagi" counts from now
+                    DateTime when;
+                    string ignore;
+                    if (!ParseWhen(rest, out when, out ignore)) when = planned;
+                    var o = AddOneShot(when, what);
+                    return Did(Ink.IcoBell, ReminderSaid(when, what), o);
+                });
             }
 
             // Tepi's own features before apps and devices
-            var own = TryTepi(tepiCalled ? "tepi " + raw : raw);
-            if (own != null) return own;
+            string intent = TepiIntent(tepiCalled ? "tepi " + raw : raw);
+            string own = intent == null ? null : IntentLabel(intent);
+            if (own != null) return Plan(Ink.IcoOpen, own, delegate { return RunTepi(intent); });
 
-            var cmd = TryCommand(text);
-            if (cmd != null) return cmd;
+            int n;
+            var cmd = Perintah.Match(text, out n);
+            string said = cmd == null ? null : CmdLabel(cmd.Key, n);
+            if (said != null)
+                return Plan(CmdGlyph(cmd.Key), said, delegate
+                {
+                    var done = RunCmd(cmd.Key, n);
+                    if (done == null) return null;
+                    return done.Ok ? Did(done.Glyph, done.Text) : Said(done.Text);
+                });
 
-            var opened = TryOpen(text);
-            if (opened != null) return opened;
+            // Start lists apps; the capsule skips this
+            if (!capsule)
+            {
+                var ask = OpenAsk.Match(Spoken(text));
+                string target, name;
+                if (ask.Success && ResolveApp(ask.Groups["app"].Value, out target, out name))
+                {
+                    string app = ask.Groups["app"].Value;
+                    return Plan(Ink.IcoOpen, Lang.F("Buka {0}", name), delegate
+                    {
+                        var msg = new ChatMsg();
+                        msg.Acts.Add(OpenApp(app));
+                        return msg;
+                    });
+                }
+            }
 
             string converted;
-            if (TryConvert(low, out converted)) return Said(converted);
+            if (TryConvert(low, out converted)) return AnswerPlan(converted);
             double result;
-            if (TryCalc(low, out result)) return Said("= " + FormatNumber(result));
+            if (TryCalc(low, out result)) return AnswerPlan("= " + FormatNumber(result));
             return null;
         }
 

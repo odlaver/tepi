@@ -44,6 +44,7 @@ namespace Tepi
             // Antigravity reads {} as deny; silence keeps its own rules
             bool quiet = agent == "antigravity" && ev == "PreToolUse";
             if (json && !quiet && answer.Trim().Length == 0) answer = "{}";
+            if (answer.Trim().Length == 0) answer = AgentKinds.Pass(agent, ev);
             if (answer.Length > 0)
             {
                 try

@@ -114,11 +114,14 @@ namespace Tepi
 
         void ClearClipsLater()
         {
-            var was = new List<ClipItem>(clips);
-            clips.Clear();
-            Undoable(Lang.T("Riwayat salin dikosongkan"), delegate { }, delegate
+            // Pinned clips stay
+            var was = clips.FindAll(c => !c.Pinned);
+            clips.RemoveAll(c => !c.Pinned);
+            ClipsChanged();
+            Undoable(Lang.T("Riwayat salin dikosongkan"), delegate { foreach (var c in was) ForgetClip(c); }, delegate
             {
-                foreach (var c in was) if (!clips.Contains(c)) clips.Add(c);
+                foreach (var c in was) if (!clips.Contains(c)) InsertUnpinned(c);
+                ClipsChanged();
             });
         }
 

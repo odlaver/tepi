@@ -154,7 +154,11 @@ namespace Tepi
             lock (logoByApp)
                 if (logoByApp.TryGetValue(appId, out logo)) return logo;
             logo = StoreLogo(info) ?? ShellLogo(appId);
-            lock (logoByApp) logoByApp[appId] = logo;
+            lock (logoByApp)
+            {
+                if (logoByApp.Count >= 64) logoByApp.Clear();
+                logoByApp[appId] = logo;
+            }
             return logo;
         }
 
@@ -191,7 +195,12 @@ namespace Tepi
             lock (drained)
             {
                 Bitmap d;
-                if (!drained.TryGetValue(logo, out d)) { d = Ink.Drain(logo); drained[logo] = d; }
+                if (!drained.TryGetValue(logo, out d))
+                {
+                    if (drained.Count >= 64) drained.Clear();
+                    d = Ink.Drain(logo);
+                    drained[logo] = d;
+                }
                 return d;
             }
         }

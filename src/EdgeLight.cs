@@ -30,6 +30,7 @@ namespace Tepi
                 case View.Download:
                     var d = ActiveDownload();
                     return d != null && d.Percent >= 0 ? d.Percent / 100f : -1;
+                case View.Activity: return ActSingle ? ActFraction() : -1;
                 case View.Agent:
                     var s = BusySession();
                     return s != null && s.Plan != null && s.Plan.Count > 0 ? (float)PlanDone(s) / s.Plan.Count : -1;

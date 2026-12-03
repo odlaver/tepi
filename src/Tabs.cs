@@ -30,6 +30,7 @@ namespace Tepi
             panelW = Clamp(settings.GetInt("panel.width", 560), 440, 640);
             shiftPct = Math.Max(-40, Math.Min(40, settings.GetInt("position", 0)));
             MigrateTabs();
+            MigrateCapture();
             AddConvertTab();
             AddVoiceTab();
             var list = new List<int>();
@@ -238,7 +239,7 @@ namespace Tepi
             else if (page == PageClass && classSeg == 0) { s = taskScroll; content = (tasks != null ? tasks.Count : 0) * 54 + TaskFoot(); step = 81; }
             else if (page == PageClass) { s = scheduleScroll; content = ScheduleContentH() + EventFoot(); step = ClassRowH * 1.5f; }
             else if (page == PageMessages) { s = notifScroll; content = ShownNotifs().Count * 50 + NotifChipsH(); step = 75; }
-            else if (page == PageShelf && shelfSeg == 1) { s = clipScroll; content = clips.Count * ClipRowH; step = ClipRowH * 1.5f; }
+            else if (page == PageShelf && shelfSeg == 1) { s = clipScroll; content = ClipsContentH(); step = ClipRowH * 1.5f; }
             else if (page == PageShelf) { s = shelfScroll; content = ShelfContentH(); step = 60; }
             else if (page == PageVoice) { s = voiceScroll; content = VoiceContentH(VoiceItems(), PanelW); view = VoiceListView(PanelHeight()); step = VoiceRowH * 1.5f; }
             else if (page == PageConvert && ConvertSetting) { s = convScroll; content = convHistory.Count * ConvRowH; view = ConvListView(PanelHeight()); step = ConvRowH * 1.5f; }
@@ -914,7 +915,7 @@ namespace Tepi
             }
             else if (page == PageMessages && notifs.Count > 0)
                 TabButton("clearAll", '', delegate { Vanish(RowRects("notif", "notifDel"), true); notifScroll.Snap(0); RemoveNotifsLater(new List<NotifItem>(ShownNotifs()), Lang.T("Semua pesan dihapus")); }, true);
-            else if (page == PageShelf && shelfSeg == 1 && clips.Count > 0)
+            else if (page == PageShelf && shelfSeg == 1 && clips.Exists(c => !c.Pinned))
                 TabButton("clearClips", '', delegate { Vanish(RowRects("clip", null), true); clipScroll.Snap(0); ClearClipsLater(); }, true);
             else if (page == PageShelf && shelfSeg == 0 && shelf.Count > 0)
                 TabButton("clearShelf", '', delegate { Vanish(new List<RectangleF>(shelfCells.Values), true); shelfScroll.Snap(0); RemoveShelfLater(new List<ShelfItem>(shelf), Lang.T("Rak dikosongkan")); }, true);

@@ -105,6 +105,9 @@ namespace Tepi
             }
             if (Has(s, @"tampilan biasa|normal view|tampilan normal")) return "bar:off";
 
+            string dock = DockIntent(s, on, off);
+            if (dock != null) return dock;
+
             if (Has(s, @"dock") && (on || off || open || close)) return on || open ? "dock:on" : "dock:off";
 
             if (Has(s, @"mode mini|mini mode|mini")) return off || close || Has(s, @"normal|biasa") ? "mini:off" : "mini:on";
@@ -127,17 +130,94 @@ namespace Tepi
             return null;
         }
 
+        // Dock look: size, hiding, width, zoom, taskbar
+        static string DockIntent(string s, bool on, bool off)
+        {
+            bool dock = Has(s, @"dock|dok");
+            bool no = off || Has(s, @"jangan|ga usah|gak usah|nggak usah|tanpa|stop|don'?t");
+            if (Has(s, @"taskbar") && (dock || Has(s, @"windows|bawaan")))
+            {
+                if (Has(s, @"kembalikan|balikin|pulihkan|munculkan|restore|bring back") || no) return "dockreplace:off";
+                if (on || Has(s, @"ganti|gantikan|gantiin|replace|sebagai|jadi")) return "dockreplace:on";
+            }
+            if (!dock) return null;
+            if (Has(s, @"kiri|left")) return "dockpos:left";
+            if (Has(s, @"kanan|right")) return "dockpos:right";
+            if (Has(s, @"(?:di |ke )?bawah|bottom")) return "dockpos:bottom";
+            if (Has(s, @"otomatis|auto ?hide|autohide")) return no ? "dockhide:never" : "dockhide:auto";
+            if (Has(s, @"selalu (?:tampil|muncul|kelihatan)|always (?:show|visible)")) return "dockhide:never";
+            if (Has(s, @"menyingkir|minggir|pintar|smart")) return no ? "dockhide:never" : "dockhide:smart";
+            if (Has(s, @"zoom|magnif\w*|membesar|gelombang|saat disorot|on hover")) return no ? "dockmag:off" : "dockmag:on";
+            if (Has(s, @"selebar layar|lebar penuh|full ?width|penuh|full")) return "dockstyle:full";
+            if (Has(s, @"mengambang|melayang|kapsul|floating|float")) return "dockstyle:float";
+            var px = Regex.Match(s, @"\b([2-6]\d)\s*(?:px|piksel|pixel)?\b");
+            if (px.Success && Has(s, @"ukuran|size|ikon|icon|px|piksel|pixel")) return "docksize:" + px.Groups[1].Value;
+            if (Has(s, @"perkecil|kecilkan|kecilin|lebih kecil|smaller|shrink")) return "docksize:-";
+            if (Has(s, @"perbesar|besarkan|gedein|gedeen|lebih besar|bigger|larger|enlarge")) return "docksize:+";
+            if (Has(s, @"kecil|small|mini")) return "docksize:34";
+            if (Has(s, @"sedang|medium|standar|default")) return "docksize:42";
+            if (Has(s, @"besar|gede|large|big")) return "docksize:56";
+            return null;
+        }
+
+        ChatMsg RunDock(string what, string arg)
+        {
+            bool live = settings.GetBool("dockbar.on", false);
+            string done;
+            switch (what)
+            {
+                case "docksize":
+                    int now = DockIconPx(), px;
+                    if (arg == "+") px = now + 6;
+                    else if (arg == "-") px = now - 6;
+                    else if (!int.TryParse(arg, out px)) return null;
+                    px = Math.Max(28, Math.Min(64, px));
+                    SetDockChoice("dockbar.icon", px.ToString());
+                    done = Lang.F("Ikon Dock {0} px", px);
+                    break;
+                case "dockhide":
+                    SetDockChoice("dockbar.hide", arg);
+                    done = arg == "auto" ? Lang.T("Dock sembunyi otomatis") : arg == "smart" ? Lang.T("Dock menyingkir saat tertutup jendela") : Lang.T("Dock selalu tampil");
+                    break;
+                case "dockmag":
+                    settings.Set("dockbar.magnify", arg == "on");
+                    if (arg == "on" && settings.GetInt("dockbar.mag", 150) <= 100) settings.Set("dockbar.mag", 150);
+                    SetDockChoice("dockbar.mag", settings.GetInt("dockbar.mag", 150).ToString());
+                    done = arg == "on" ? Lang.T("Ikon Dock membesar saat disorot") : Lang.T("Ikon Dock tidak membesar");
+                    break;
+                case "dockstyle":
+                    SetDockChoice("dockbar.style", arg);
+                    done = arg == "full" ? Lang.T("Dock selebar layar") : Lang.T("Dock mengambang");
+                    break;
+                case "dockpos":
+                    SetDockChoice("dockbar.pos", arg);
+                    done = arg == "left" ? Lang.T("Dock di kiri") : arg == "right" ? Lang.T("Dock di kanan") : Lang.T("Dock di bawah");
+                    if (arg != "bottom" && settings.GetBool("dockbar.replace", false) && !TopBarOn)
+                    {
+                        var side = Did(Ink.IcoOpen, done);
+                        side.Text = Lang.T("Selama Dock menggantikan taskbar, posisi samping butuh tampilan bar atas untuk tray dan jam.");
+                        return side;
+                    }
+                    break;
+                case "dockreplace":
+                    if (arg == "on" && !live) { settings.Set("dockbar.on", true); live = true; }
+                    SetFlag("dockbar.replace", arg == "on");
+                    done = arg == "on" ? Lang.T("Dock menggantikan taskbar") : Lang.T("Taskbar Windows kembali");
+                    break;
+                default:
+                    return null;
+            }
+            // Saved anyway; shows once the Dock is on
+            var m = Did(Ink.IcoOpen, done);
+            if (!live) m.Text = Lang.T("Dock belum menyala. Bilang \"Tepi, nyalakan dock\" untuk melihatnya.");
+            return m;
+        }
+
         // Set while a sentence that began with "Tepi" runs
         bool tepiCalled;
 
         // Sections only Tepi has: safe without "tepi"
         static readonly string[] OwnSections = { "dock", "dikte", "agents", "files", "home", "integrasi", "packs", "siap" };
-
-        ChatMsg TryTepi(string raw)
-        {
-            string intent = TepiIntent(raw);
-            return intent == null ? null : RunTepi(intent);
-        }
 
         ChatMsg RunTepi(string intent)
         {
@@ -166,6 +246,13 @@ namespace Tepi
                 case "dock":
                     SetFlag("dockbar.on", yes);
                     return Did(Ink.IcoOpen, yes ? Lang.T("Dock dinyalakan") : Lang.T("Dock dimatikan"));
+                case "docksize":
+                case "dockhide":
+                case "dockmag":
+                case "dockstyle":
+                case "dockreplace":
+                case "dockpos":
+                    return RunDock(what, arg);
                 case "mini":
                     if (yes != MiniOn()) ToggleMini();
                     return Did(Ink.IcoHide, yes ? Lang.T("Mode Mini") : Lang.T("Island ukuran biasa"));
@@ -221,7 +308,7 @@ namespace Tepi
         }
 
         // AI path: the same actions as one tool
-        static readonly string[] TepiActions = { "open_settings", "open_chat", "lyric_window_open", "lyric_window_close", "top_bar_on", "top_bar_off", "top_bar_autohide_on", "top_bar_autohide_off", "dock_on", "dock_off", "mini_on", "mini_off", "open_tab", "close_panel", "hide_island", "show_island", "open_teleprompter" };
+        static readonly string[] TepiActions = { "open_settings", "open_chat", "lyric_window_open", "lyric_window_close", "top_bar_on", "top_bar_off", "top_bar_autohide_on", "top_bar_autohide_off", "dock_on", "dock_off", "dock_icons_smaller", "dock_icons_bigger", "dock_icons_small", "dock_icons_medium", "dock_icons_large", "dock_autohide_on", "dock_autohide_off", "dock_full_width", "dock_floating", "dock_zoom_on", "dock_zoom_off", "dock_replace_taskbar_on", "dock_replace_taskbar_off", "dock_left", "dock_right", "dock_bottom", "mini_on", "mini_off", "open_tab", "close_panel", "hide_island", "show_island", "open_teleprompter" };
         static readonly string[] TepiSections = { "general", "siap", "ai", "phone", "integrasi", "look", "packs", "island", "behave", "idle", "home", "tabs", "dock", "music", "messages", "system", "files", "agents", "dikte", "remind", "access", "keys", "about" };
         static readonly string[] TepiTabs = { "home", "music", "agents", "class", "messages", "shelf", "control", "remind", "phone", "convert", "voice" };
 
@@ -240,6 +327,22 @@ namespace Tepi
                 case "top_bar_autohide_off": intent = "barhide:off"; break;
                 case "dock_on": intent = "dock:on"; break;
                 case "dock_off": intent = "dock:off"; break;
+                case "dock_icons_smaller": intent = "docksize:-"; break;
+                case "dock_icons_bigger": intent = "docksize:+"; break;
+                case "dock_icons_small": intent = "docksize:34"; break;
+                case "dock_icons_medium": intent = "docksize:42"; break;
+                case "dock_icons_large": intent = "docksize:56"; break;
+                case "dock_autohide_on": intent = "dockhide:auto"; break;
+                case "dock_autohide_off": intent = "dockhide:never"; break;
+                case "dock_full_width": intent = "dockstyle:full"; break;
+                case "dock_floating": intent = "dockstyle:float"; break;
+                case "dock_zoom_on": intent = "dockmag:on"; break;
+                case "dock_zoom_off": intent = "dockmag:off"; break;
+                case "dock_replace_taskbar_on": intent = "dockreplace:on"; break;
+                case "dock_replace_taskbar_off": intent = "dockreplace:off"; break;
+                case "dock_left": intent = "dockpos:left"; break;
+                case "dock_right": intent = "dockpos:right"; break;
+                case "dock_bottom": intent = "dockpos:bottom"; break;
                 case "mini_on": intent = "mini:on"; break;
                 case "mini_off": intent = "mini:off"; break;
                 case "open_tab": intent = Array.IndexOf(TepiTabs, tab) >= 0 ? "tab:" + Array.IndexOf(TepiTabs, tab) : null; break;

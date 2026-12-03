@@ -93,10 +93,9 @@ namespace Tepi
             readonly Timer trayPop = new Timer { Interval = 500 };
             // File drag over an app brings its window up
             string dropHover;
-            DateTime dropSinceUtc;
 
             bool dragging { get { return dragApp != null; } }
-            bool PreviewsOn { get { return S.GetBool("dockbar.previews", true); } }
+            bool PreviewsOn { get { return !Vertical && S.GetBool("dockbar.previews", true); } }
 
             string HitAt(PointF pt)
             {
@@ -120,7 +119,8 @@ namespace Tepi
             protected override void OnMouseMove(MouseEventArgs e)
             {
                 base.OnMouseMove(e);
-                var pt = new PointF(e.X / scale, e.Y / scale);
+                glowAt = new PointF(e.X / scale, e.Y / scale);
+                var pt = R2V(glowAt);
                 mouseX = pt.X;
                 mouseY = pt.Y;
                 if (!inside)
@@ -144,6 +144,8 @@ namespace Tepi
             {
                 hoverKey = id;
                 bool label = id != null && (id.StartsWith("app:", StringComparison.Ordinal) || id.StartsWith("sys:", StringComparison.Ordinal) || id.StartsWith("tray:", StringComparison.Ordinal) || id == "w_disk");
+                // Gaps in the bar keep the last label
+                if (!label && id == "pill" && labelShow.Target > 0) label = true;
                 var app = AppById(id);
                 bool previewing = card != null && card.Kind == DockCard.WindowsKind && app != null && card.App == app;
                 labelShow.Target = label && !previewing ? 1 : 0;
@@ -181,7 +183,7 @@ namespace Tepi
             protected override void OnMouseDown(MouseEventArgs e)
             {
                 base.OnMouseDown(e);
-                string id = HitAt(new PointF(e.X / scale, e.Y / scale));
+                string id = HitAt(R2V(new PointF(e.X / scale, e.Y / scale)));
                 pressId = id;
                 downAt = e.Location;
                 dwell.Stop();
@@ -193,7 +195,7 @@ namespace Tepi
             protected override void OnMouseUp(MouseEventArgs e)
             {
                 base.OnMouseUp(e);
-                var pt = new PointF(e.X / scale, e.Y / scale);
+                var pt = R2V(new PointF(e.X / scale, e.Y / scale));
                 if (dragApp != null) { EndDrag(); pressId = null; Animate(); return; }
                 string id = HitAt(pt);
                 Action a;
@@ -355,8 +357,11 @@ namespace Tepi
                 }
                 if (a.Pinned) m.Items.Add(Lang.T("Lepas dari Dock"), null, delegate { Unpin(a); });
                 else if (target.Length > 0) m.Items.Add(Lang.T("Sematkan di Dock"), null, delegate { Pin(a, -1); });
+                if (a.Pinned) m.Items.Add(GroupInto(a));
                 string file = a.Exe.Length > 0 ? a.Exe : File.Exists(a.Target) ? a.Target : "";
                 if (file.Length > 0 && !a.Packaged) m.Items.Add(Lang.T("Buka lokasi berkas"), null, delegate { ShowInFolder(file); });
+                m.Items.Add(Lang.T("Ganti ikon…"), null, delegate { PickIcon(a); });
+                if (File.Exists(CustomIconPath(a.Key))) m.Items.Add(Lang.T("Kembalikan ikon asli"), null, delegate { ResetIcon(a); });
                 if (a.Running)
                 {
                     m.Items.Add(new ToolStripSeparator());
@@ -364,6 +369,7 @@ namespace Tepi
                     {
                         foreach (var w in a.Wins) ShellApp.Close(w.H);
                     });
+                    AddEndTask(m, a);
                 }
                 ShowMenu(m);
             }
@@ -424,6 +430,8 @@ namespace Tepi
                 m.Items.Add(Lang.T("Pengaturan Dock"), null, delegate { isle.OpenPrefs("dock"); });
                 m.Items.Add(Lang.T("Task Manager"), null, delegate { Open("taskmgr.exe"); });
                 if (Replacing) m.Items.Add(Lang.T("Ikon di pojok taskbar"), null, delegate { Open("ms-settings:taskbar"); });
+                if (tray != null) m.Items.Add(Lang.T("Atur ikon tray"), null, delegate { ArrangeTrayCard(); });
+                m.Items.Add(Lang.T("Sematkan folder…"), null, delegate { PickStack(); });
                 m.Items.Add(new ToolStripSeparator());
                 m.Items.Add(Lang.T("Tampilkan desktop"), null, delegate { ShowDesktop(); });
                 ShowMenu(m);
@@ -440,7 +448,7 @@ namespace Tepi
                 CloseCard();
                 labelShow.Target = 0;
                 MenuLook.Apply(m);
-                m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };
+                m.Closed += delegate { BeginInvoke(new Action(delegate { m.Dispose(); HideAgain(); })); };
                 MenuGuard.Watch(m);
                 m.Show(menuAt ?? Cursor.Position);
                 menuAt = null;
@@ -769,10 +777,10 @@ namespace Tepi
                 CloseCard();
                 if (sheet != null) SheetDone(sheet);
                 MenuLook.Apply(m);
-                m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };
+                m.Closed += delegate { BeginInvoke(new Action(delegate { m.Dispose(); HideAgain(); })); };
                 var at = HitScreenRect("sys:start");
                 MenuGuard.Watch(m);
-                m.Show(new Point(at.X, at.Top - (int)(6 * scale)), ToolStripDropDownDirection.AboveRight);
+                m.Show(new Point(at.X, Math.Min(at.Top, BarTopShownScreen()) - (int)(6 * scale)), ToolStripDropDownDirection.AboveRight);
             }
 
             // Win+X: Windows' list and access keys, Tepi's look
@@ -823,6 +831,13 @@ namespace Tepi
                 card = null;
                 if (!c.IsDisposed) c.Dismiss();
                 if (!closing) Render();
+                HideAgain();
+            }
+
+            // A card or menu held it up
+            void HideAgain()
+            {
+                if (!closing && HideMode != "never" && !inside) { hideLater.Stop(); hideLater.Start(); }
             }
 
             void CloseCardFor(DockApp a)
@@ -838,6 +853,8 @@ namespace Tepi
             Rectangle HitScreenRect(string id)
             {
                 foreach (var kv in hits) if (kv.Value == id) return ToScreen(kv.Key);
+                // Hidden dock draws no hits
+                foreach (var s in slots) if (s.App == null && !s.Sep && "sys:" + s.Id == id) return ToScreen(s.Hit);
                 return ToScreen(rightPill);
             }
 
@@ -864,6 +881,10 @@ namespace Tepi
             void DragMove(PointF pt)
             {
                 dragOut = pt.Y < barTop - 64;
+                // Over an icon's middle or a group: stack instead of moving
+                string st = dragOut ? null : StackTarget(pt);
+                if (st != stackOn) { stackOn = st; AimStack(st); Render(); }
+                if (st != null) return;
                 int to = -1;
                 if (!dragOut)
                 {
@@ -890,7 +911,16 @@ namespace Tepi
                 var a = dragApp;
                 dragApp = null;
                 gaps.Clear();
+                ResetStack();
                 if (a == null) return;
+                if (!dragOut && DropStack(a))
+                {
+                    // Now inside the group: no icon left behind
+                    a.Show.Snap(0);
+                    Refresh(false);
+                    return;
+                }
+                stackOn = null;
                 if (dragOut)
                 {
                     if (a.Pinned) Unpin(a);
@@ -942,13 +972,16 @@ namespace Tepi
                     moving |= !gaps[i].Show.Settled;
                     if (gaps[i].Show.Target == 0 && gaps[i].Show.Value < 0.01f) gaps.RemoveAt(i);
                 }
+                moving |= StepStack(dt);
                 return moving || dragApp != null;
             }
 
             void DrawDragGhost()
             {
-                float size = iconSize * 1.12f, alpha = dragOut && dragApp.Pinned ? 0.55f : 0.95f;
-                var r = new RectangleF(mouseX - dragGrab.X - size / 2, mouseY - dragGrab.Y - size / 2, size, size);
+                float sk = stackK == null ? 0 : Ease.Clamp01(stackK.Value);
+                // Over a stack target: smaller, ready to drop in
+                float size = iconSize * 1.12f * (1 - 0.2f * sk), alpha = dragOut && dragApp.Pinned ? 0.55f : 0.95f;
+                var r = V2R(new RectangleF(mouseX - dragGrab.X - size / 2, mouseY - dragGrab.Y - size / 2, size, size));
                 Tile(r, true, false, alpha);
                 DrawIconImage(dragApp, Glyph(r), alpha);
                 if (dragOut && dragApp.Pinned)
@@ -1024,8 +1057,9 @@ namespace Tepi
             {
                 base.OnDragOver(e);
                 var c = PointToClient(new Point(e.X, e.Y));
-                mouseX = c.X / scale;
-                mouseY = c.Y / scale;
+                var vc = R2V(new PointF(c.X / scale, c.Y / scale));
+                mouseX = vc.X;
+                mouseY = vc.Y;
                 inside = true;
                 hover.Target = 1;
                 string id = HitAt(new PointF(mouseX, mouseY));
@@ -1035,13 +1069,9 @@ namespace Tepi
                 if (id == "sys:shelf" && files != null) e.Effect = DragDropEffects.Copy;
                 else if (id == "sys:trash" && files != null) e.Effect = DragDropEffects.Move;
                 else if (app != null && files != null && OpensFiles(app)) e.Effect = DragDropEffects.Copy;
-                else if (app == null && files != null && Array.TrueForAll(files, Pinnable)) e.Effect = DragDropEffects.Link;
-                if (id != dropHover) { dropHover = id; dropSinceUtc = DateTime.UtcNow; Render(); }
-                else if (app != null && app.Running && (DateTime.UtcNow - dropSinceUtc).TotalMilliseconds > 700)
-                {
-                    var w = app.Recent();
-                    if (w != null && GetForegroundWindow() != w.H) ShellApp.Activate(w.H);
-                }
+                else if (app == null && files != null && Array.TrueForAll(files, f => Pinnable(f) || IsFolder(f))) e.Effect = DragDropEffects.Link;
+                if (id != dropHover) { dropHover = id; Render(); }
+                AimHold(id, app);
                 Animate();
             }
 
@@ -1050,6 +1080,7 @@ namespace Tepi
             protected override void OnDragLeave(EventArgs e)
             {
                 base.OnDragLeave(e);
+                EndHold();
                 dropHover = null;
                 inside = false;
                 hover.Target = 0;
@@ -1062,6 +1093,7 @@ namespace Tepi
                 var files = e.Data.GetData(DataFormats.FileDrop) as string[];
                 var app = AppById(dropHover);
                 bool toShelf = dropHover == "sys:shelf", toBin = dropHover == "sys:trash";
+                EndHold();
                 dropHover = null;
                 inside = false;
                 hover.Target = 0;
@@ -1082,6 +1114,7 @@ namespace Tepi
                     var pins = isle.DockPins();
                     foreach (var f in files) if (Pinnable(f) && !pins.Exists(x => string.Equals(x, f, StringComparison.OrdinalIgnoreCase))) pins.Add(f);
                     isle.SetDockPins(pins);
+                    foreach (var f in files) if (IsFolder(f)) isle.AddDockStack(f);
                 }
             }
 

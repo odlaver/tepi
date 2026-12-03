@@ -20,6 +20,23 @@ namespace Tepi
         {
             new Note
             {
+                Version = "2.6.5",
+                Items = new[]
+                {
+                    new[] { "Liquid glass yang bening", "Kaca bening dengan garis kilau tipis di tepinya, kini juga dipakai bar atas dan menu klik kanan. Pengaturan › Tampilan punya Tingkat bening (Pekat, Seimbang, Bening), serta Kilau ikut kursor, Bentuk cair, dan Ikuti Windows yang mati sampai dinyalakan. Jendela lirik punya lima latar di Pengaturan › Musik.", "\uE790" },
+                    new[] { "Clipboard lengkap", "Riwayat clipboard kini mencatat gambar dan berkas, bisa dicari, dan klip penting bisa disematkan; angka 1 sampai 9 langsung menempel, dan kata sandi serta token tidak disimpan. Riwayat clipboard, Simpan riwayat, dan pintasan Tempel teks polos mati sampai dinyalakan di Pengaturan.", "\uE77F" },
+                    new[] { "Tangkapan layar lebih lengkap", "Rekam area layar ke MP4 atau GIF lewat ffmpeg yang terpasang, ambil screenshot dengan hitung mundur 3 atau 5 detik, dan sematkan screenshot di atas jendela lain. Nyalakan di Pengaturan › Rak dan berkas.", "\uE722" },
+                    new[] { "Terima berkas lewat QR", "HP di Wi-Fi yang sama memindai QR di island, lalu mengirim berkas lewat browser tanpa aplikasi. Port hanya terbuka selama QR tampil; nyalakan di Pengaturan › Rak dan berkas.", "\uE8EA" },
+                    new[] { "Jendela dan desktop", "Tata jendela menaruh jendela di separuh, sepertiga, atau seperempat layar dari menu Jendela di bar atas atau lewat pintasan, dan Akhiri tugas ada di klik kanan ikon Dock. Penanda desktop virtual di bar atas dan Jendela dari semua desktop di Dock mati sampai dinyalakan di Pengaturan › Dock.", "\uE7C4" },
+                    new[] { "Folder, grup, dan sudut", "Sematkan folder ke Dock sebagai daftar atau kisi, atur ikon tray, kelompokkan ikon, ganti ikon aplikasi, dan taruh Dock di kiri atau kanan. Dock juga ikut posisi taskbar Windows, dan Sudut aktif (mati sampai dinyalakan di Pengaturan › Dock › Sudut layar) menjalankan aksi saat kursor didorong ke pojok layar.", "\uE8A9" },
+                    new[] { "Kapsul cari dan profil", "Kapsul cari mencari aplikasi, berkas, dan halaman Pengaturan. Hasil tambahan di kapsul cari (Pengaturan › Dock › Perilaku, mati sampai dinyalakan) menambah hitungan, konversi, perintah offline Suruh Tepi, jendela terbuka, baris Pengaturan, jalur seperti Win+R, dan clipboard. Empat profil siap pakai (Minimal, Kuliah, Coding, Lengkap) ada di Pengaturan › Dasar › Profil.", "\uE721" },
+                    new[] { "Agent, skrip, dan MCP", "Tepi memantau Cursor dan Factory Droid, serta agent di WSL dan di server lewat SSH, dan Tepi.exe --activity, --item, dan --mcp memasang progres, tombol, dan teks di island untuk skrip dan agent. Aktivitas, butir, MCP, dan riwayat agent 7 hari mati sampai dinyalakan di Pengaturan › Agen.", "\uE756" },
+                    new[] { "Pengaturan lebih ringkas", "Tiap halaman dimulai dari sakelar utama fiturnya, pilihan turunan baru muncul setelah sakelarnya nyala, dan pilihan yang jarang dipakai pindah ke halaman di dalamnya. Dock kini terbagi menjadi Tampilan, Perilaku, Aplikasi dan folder, Widget, Pengganti taskbar, Bar atas, dan Sudut layar. Tur Pengaturan 12 langkah mengenalkan pintasan utama dan bisa diulang dari Pengaturan › Tentang.", "\uE713" },
+                    new[] { "Pilihan kecil lainnya", "Bahasa lain lewat berkas terjemahan di folder data (Pengaturan › Dasar), hemat daya saat pakai baterai, mode gelap Windows otomatis (jadwal atau matahari), baris lirik dan menu aplikasi di bar atas, terjemahan lirik, mata yang ikut irama, layar santai, sudut layar membulat, dan jatuhkan berkas .lrc ke jendela lirik. Halaman Beban dan Cek kesehatan ada di Pengaturan › Tentang; sebagian besar lainnya mati sampai dinyalakan di Pengaturan.", "\uE712" },
+                },
+            },
+            new Note
+            {
                 Version = "2.6.4",
                 Items = new[]
                 {

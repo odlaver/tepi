@@ -58,10 +58,15 @@ namespace Tepi
             }
             else if (dockWin != null) dockWin.Changed();
             ApplyTopBar();
+            ApplyDesktops();
         }
 
         // Something on screen moved: dock glass and apps look again
-        void NudgeDock() { if (dockWin != null) dockWin.Nudge(); }
+        void NudgeDock()
+        {
+            if (dockWin != null) dockWin.Nudge();
+            if (topBar != null) topBar.Nudge();
+        }
 
         // Dock click opens the island on a tab; closes if never visited
         void OpenFromDock(int pg)

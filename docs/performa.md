@@ -12,6 +12,25 @@ Ringan. Island tidak menggambar apa pun selama tidak ada yang bergerak; bagian k
 
 Persen CPU dihitung terhadap satu core; Task Manager membaginya lagi dengan jumlah thread, jadi angka di sana lebih kecil. Sejak 2.2, bagian yang hidup digambar tepat pada refresh layar, tanpa frame kosong di antaranya, jadi musik sekitar sepertiga lebih ringan. Di 2.5, visualizer turun ke 24 kali per detik dan penangkap suaranya hanya bangun sekali per frame. Diukur 2 November 2026 dengan menghitung siklus CPU, 2.5 dan 2.4 berjalan berdampingan: musik dengan visualizer 7% lebih ringan, island diam dengan musik 10% lebih ringan, panel terbuka sama, memori selisih 1 MB. Sambungan HP mati sampai dinyalakan; selama menyala, Tepi hanya menunggu pesan dari HP.
 
+## 2.6.5
+
+Diukur 2 Desember 2026 di laptop yang sama, saat laptop juga dipakai bekerja. Build sebelum paket 2.6.5 dan build 2.6.5 berjalan berdampingan di luar layar dengan pengaturan sendiri dan lagu tiruan, bergantian siapa yang menyala lebih dulu. Tiap kondisi dibiarkan tenang 15 detik lalu diukur 60 detik, 3 ronde. Angkanya siklus CPU proses, median 3 ronde:
+
+| Kondisi | Sebelum | 2.6.5 | Selisih |
+|---|---|---|---|
+| Island diam | 2.597 juta/menit | 2.021 juta/menit | −22% |
+| Musik, lirik di island | 6.964 juta/menit | 6.416 juta/menit | −8% |
+| Musik, panel Musik terbuka | 12.773 juta/menit | 12.188 juta/menit | −5% |
+| Memori privat, panel Musik terbuka | 24 MB | 34 MB | +9 MB |
+
+2.6.5 lebih rendah di setiap ronde dan setiap kondisi. Penurunan saat diam datang dari Dock yang tidak lagi menggambar ulang untuk nilai yang tidak tampil, timer yang digabung Windows, dan visualizer yang lebih jarang bekerja saat hening.
+
+Uji di luar layar tidak mengukur kaca Liquid, karena di sana tidak ada latar untuk ditangkap. Di layar sungguhan, build sebelum dan sesudah dipasang bergantian dua kali dan diukur 30 detik tiap kali selagi laptop dipakai: Tepi memakai 2,3–9,3% satu core sebelum dan 2,2–6,3% sesudah, dan DWM 14–26% sebelum dan 11–27% sesudah. Rentang keduanya saling menimpa dan mengikuti apa yang sedang bergerak di layar, jadi bebannya setara.
+
+Kaca Liquid di 2.6.5 lebih bening, jadi lebih peka terhadap gerak di belakangnya, dan bar atas kini ikut membaca layar. Dua hal menahan biayanya. Selama ada yang bergerak di layar (jendela berpindah, animasi Tepi sendiri), kaca tidak membaca layar dan baru menyegarkan diri 0,2 detik setelah semuanya diam, paling lama tertunda 1 detik. Kalau latar terus berubah, misalnya video, kaca membaca 4 kali per detik pada detik pertama, lalu 2 kali, lalu sekali per detik. Dengan latar tiruan yang terus bergerak, island, Dock, dan bar atas bersama-sama memakai 4,3% satu core.
+
+Exe 2.6.5 berukuran 2.508 KB, naik 459 KB dari 2.6.4.
+
 ## 2.6.4
 
 Diukur 1 Desember 2026 di laptop yang sama, saat laptop juga dipakai bekerja, dengan alat ukur dan kondisi yang sama seperti 2.6.3: Tepi uji terpisah dengan pengaturan sendiri, lagu tiruan, dan semua jendela di luar layar. Tiap kondisi dibiarkan tenang 4 detik lalu diukur 8 detik, 3 putaran.

@@ -15,6 +15,8 @@ namespace Tepi
         {
             public Bitmap Image, Text;
             public Rectangle Rect;
+            // Backdrop brightness, 0 to 1
+            public float Lum = -1;
 
             public void Dispose()
             {
@@ -29,7 +31,17 @@ namespace Tepi
             // Pilot: a fixed picture instead of the user's screen
             public static Func<Rectangle, Bitmap> Backdrop { get; set; }
 
-            sealed class Job { public Rectangle Rect; public Color Bg; public bool Light, Liquid; public int Div; }
+            sealed class Job
+            {
+                public Rectangle Rect;
+                public Color Bg;
+                public bool Light, Liquid;
+                public int Div, ShapeTick, Gen;
+                public GlassShape Shape;
+                public float Scale;
+
+                public bool SameLook(Job o) { return o != null && Rect == o.Rect && Bg == o.Bg && Liquid == o.Liquid && Light == o.Light && Gen == o.Gen; }
+            }
 
             readonly Action<DockPlate> deliver;
             readonly AutoResetEvent wake = new AutoResetEvent(false);
@@ -38,86 +50,124 @@ namespace Tepi
             Job job;
             int nudged;
 
+            // Liquid: icon veil, text plate, margin, cut
+            public float ImageVeil = 0.55f;
+            public bool TextPlate = true, Cut;
+            public int Pad;
+            // Battery saver: capture less often
+            public static volatile bool Slow;
+
             public DockFrost(Action<DockPlate> deliver) { this.deliver = deliver; }
 
             public void Start()
             {
                 if (thread != null) return;
                 run = true;
-                thread = new Thread(Prof.Wrap(Loop)) { IsBackground = true, Name = "dock frost", Priority = ThreadPriority.BelowNormal };
+                int mine = ++epoch;
+                thread = new Thread(Prof.Wrap(() => Loop(mine))) { IsBackground = true, Name = "dock frost", Priority = ThreadPriority.BelowNormal };
                 thread.Start();
             }
 
             public void Stop()
             {
                 run = false;
+                epoch++;
                 wake.Set();
                 thread = null;
             }
 
-            public void Request(Rectangle rect, Color bg, bool light, bool liquid)
+            public void Request(Rectangle rect, Color bg, bool light, bool liquid) { Request(rect, bg, light, liquid, null, 1); }
+
+            // Outline in plate px; null: whole plate
+            public void Request(Rectangle rect, Color bg, bool light, bool liquid, GlassShape shape, float scale)
             {
-                var j = new Job { Rect = rect, Bg = bg, Light = light, Liquid = liquid, Div = liquid ? 2 : 5 };
+                var j = new Job { Rect = rect, Bg = bg, Light = light, Liquid = liquid, Div = liquid ? LiquidLook.CaptureDiv(4, rect.Width, rect.Height, scale) : 5, Shape = liquid ? shape : null, Scale = scale, ShapeTick = Environment.TickCount, Gen = LiquidLook.Gen };
                 var last = Volatile.Read(ref job);
+                if (last != null && GlassShape.Same(last.Shape, j.Shape)) j.ShapeTick = last.ShapeTick;
                 Volatile.Write(ref job, j);
-                if (last == null || last.Rect != rect || last.Bg != bg || last.Liquid != liquid || last.Light != light) wake.Set();
+                if (!j.SameLook(last) || j.ShapeTick != last.ShapeTick) wake.Set();
             }
 
             // Windows moved: look again once they settle
             public void Nudge()
             {
+                LiquidLook.Busy();
                 Interlocked.Exchange(ref nudged, 1);
                 wake.Set();
             }
 
-            void Loop()
+            // Restart leaves the old loop behind
+            int epoch;
+
+            void Loop(int mine)
             {
                 Bitmap tiny = null;
                 byte[] sig = null, cur = null, work = null;
                 Job last = null;
-                int wait = 250, still = 0;
-                while (run)
+                int wait = 250, still = 0, moving = 0, capTick = 0;
+                while (run && mine == Volatile.Read(ref epoch))
                 {
                     wake.WaitOne(wait);
                     var j = Volatile.Read(ref job);
                     if (!run || j == null || j.Rect.Width < 8 || j.Rect.Height < 8) { wait = 1000; continue; }
-                    if (Interlocked.Exchange(ref nudged, 0) != 0) { still = 0; Thread.Sleep(80); }
-                    bool same = last != null && last.Rect == j.Rect && last.Bg == j.Bg && last.Liquid == j.Liquid && last.Light == j.Light;
+                    if (Interlocked.Exchange(ref nudged, 0) != 0) { still = 0; moving = 0; }
+                    bool same = j.SameLook(last), reshaped = same && !GlassShape.Same(last.Shape, j.Shape);
+                    // Outline moving: wait to settle
+                    int settled = Environment.TickCount - j.ShapeTick;
+                    if (reshaped && settled < 180) { wait = 180 - settled; continue; }
+                    // Motion on screen: capture once it rests
+                    int hold = last == null || (reshaped && sig != null) ? 0 : LiquidLook.Hold(Environment.TickCount - capTick);
+                    if (hold > 0) { wait = hold; continue; }
                     try
                     {
-                        int tw = Math.Max(4, j.Rect.Width / j.Div), th = Math.Max(4, j.Rect.Height / j.Div);
+                        var cap = j.Liquid ? Room(j.Rect, Pad) : j.Rect;
+                        int tw = Math.Max(4, cap.Width / j.Div), th = Math.Max(4, cap.Height / j.Div);
                         if (tiny == null || tiny.Width != tw || tiny.Height != th)
                         {
                             if (tiny != null) tiny.Dispose();
                             tiny = new Bitmap(tw, th, PixelFormat.Format32bppRgb);
                             sig = null;
                         }
-                        Capture(tiny, j.Rect);
-                        var data = tiny.LockBits(new Rectangle(0, 0, tw, th), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
-                        int stride = data.Stride, len = stride * th;
-                        if (cur == null || cur.Length != len) cur = new byte[len];
-                        Marshal.Copy(data.Scan0, cur, 0, len);
-                        tiny.UnlockBits(data);
-                        // Same backdrop: keep the glass, look less often
-                        if (same && sig != null && Similar(cur, sig))
+                        int stride = tw * 4, len = stride * th;
+                        // New outline only: reuse capture
+                        if (!reshaped || sig == null)
                         {
-                            still++;
-                            wait = Math.Min(3000, 250 << Math.Min(4, still));
-                            continue;
+                            Capture(tiny, cap);
+                            capTick = Environment.TickCount;
+                            var data = tiny.LockBits(new Rectangle(0, 0, tw, th), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
+                            stride = data.Stride;
+                            len = stride * th;
+                            if (cur == null || cur.Length != len) cur = new byte[len];
+                            Marshal.Copy(data.Scan0, cur, 0, len);
+                            tiny.UnlockBits(data);
+                            // Same backdrop: keep the glass, look less often
+                            if (same && sig != null && (j.Liquid ? LiquidLook.Similar(cur, sig, stride, tw, th, j.Div) : Similar(cur, sig)))
+                            {
+                                still++;
+                                moving = 0;
+                                wait = Math.Min(Slow ? 6000 : 3000, (Slow ? 500 : 250) << Math.Min(4, still));
+                                continue;
+                            }
+                            var swap = sig;
+                            sig = cur;
+                            cur = swap;
                         }
                         still = 0;
-                        wait = 250;
-                        var swap = sig;
-                        sig = cur;
-                        cur = swap;
+                        wait = LiquidLook.MoveWait(moving++, Slow);
                         var pl = new DockPlate { Rect = j.Rect };
                         if (work == null || work.Length != len) work = new byte[len];
                         if (j.Liquid)
                         {
-                            Liquid(sig, stride, tw, th, j.Bg, false, work);
-                            pl.Image = Upscale(tiny, work, j);
-                            Liquid(sig, stride, tw, th, j.Bg, true, work);
-                            pl.Text = Upscale(tiny, work, j);
+                            int w = j.Rect.Width, h = j.Rect.Height, ox = j.Rect.X - cap.X, oy = j.Rect.Y - cap.Y;
+                            var shape = j.Shape ?? GlassShape.Round(new RectangleF(0, 0, w, h), 0);
+                            pl.Image = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
+                            pl.Lum = LiquidLook.Render(sig, stride, tw, th, w, h, ox, oy, cap.Width, cap.Height, j.Bg, j.Light, ImageVeil, shape, j.Scale, Cut, pl.Image);
+                            if (TextPlate)
+                            {
+                                pl.Text = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
+                                LiquidLook.Render(sig, stride, tw, th, w, h, ox, oy, cap.Width, cap.Height, j.Bg, j.Light, 1.25f, shape, j.Scale, Cut, pl.Text);
+                            }
+                            else pl.Text = pl.Image;
                         }
                         else
                         {
@@ -132,34 +182,14 @@ namespace Tepi
                 if (tiny != null) tiny.Dispose();
             }
 
-            // Liquid for the dock: icons get vivid, lightly veiled glass;
-            // under text the veil follows the backdrop to keep contrast
-            static void Liquid(byte[] raw, int stride, int w, int h, Color bg, bool text, byte[] dst)
+            // Capture margin, inside the screen
+            static Rectangle Room(Rectangle r, int pad)
             {
-                float lt = Luma(bg);
-                bool light = lt > 0.2f;
-                float limit = text ? (light ? 0.62f : 0.09f) : (light ? 0.5f : 0.22f);
-                float aMin = text ? (light ? 0.3f : 0.26f) : 0.08f, aMax = text ? 0.9f : 0.7f, sat = text ? 1.25f : 1.45f;
-                Buffer.BlockCopy(raw, 0, dst, 0, raw.Length);
-                BoxBlur(dst, stride, w, h, text ? 2 : 1);
-                for (int y = 0; y < h; y++)
-                    for (int x = 0; x < w; x++)
-                    {
-                        int i = y * stride + x * 4;
-                        float b = dst[i], gr = dst[i + 1], r = dst[i + 2];
-                        float grey = 0.2126f * r + 0.7152f * gr + 0.0722f * b;
-                        r = Sat(grey, r, sat);
-                        gr = Sat(grey, gr, sat);
-                        b = Sat(grey, b, sat);
-                        float lum = 0.2126f * Linear[(int)r] + 0.7152f * Linear[(int)gr] + 0.0722f * Linear[(int)b];
-                        float a = light ? (lum < limit ? (limit - lum) / Math.Max(0.001f, lt - lum) : 0)
-                                        : (lum > limit ? (lum - limit) / Math.Max(0.001f, lum - lt) : 0);
-                        a = a < aMin ? aMin : a > aMax ? aMax : a;
-                        dst[i] = (byte)(b + (bg.B - b) * a);
-                        dst[i + 1] = (byte)(gr + (bg.G - gr) * a);
-                        dst[i + 2] = (byte)(r + (bg.R - r) * a);
-                        dst[i + 3] = 255;
-                    }
+                if (pad <= 0) return r;
+                var big = Rectangle.Inflate(r, pad, pad);
+                if (Backdrop != null) return big;
+                var all = Rectangle.Intersect(big, System.Windows.Forms.SystemInformation.VirtualScreen);
+                return all.IsEmpty ? r : Rectangle.Union(all, r);
             }
 
             static Bitmap Upscale(Bitmap tiny, byte[] px, Job j)
@@ -181,7 +211,7 @@ namespace Tepi
                 return img;
             }
 
-            static void Capture(Bitmap tiny, Rectangle r)
+            internal static void Capture(Bitmap tiny, Rectangle r)
             {
                 var hook = Backdrop;
                 using (var tg = Graphics.FromImage(tiny))
@@ -278,7 +308,7 @@ namespace Tepi
             {
                 this.hwnd = hwnd;
                 this.msg = msg;
-                new Thread(Loop) { IsBackground = true, Name = "dock frames" }.Start();
+                new Thread(Prof.Wrap(Loop)) { IsBackground = true, Name = "dock frames" }.Start();
             }
 
             // True when frames were idle until now

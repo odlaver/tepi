@@ -43,7 +43,7 @@ namespace Tepi
             void ReadBin()
             {
                 if (!TrashTile || Interlocked.Exchange(ref binBusy, 1) == 1) return;
-                ThreadPool.QueueUserWorkItem(delegate
+                ThreadPool.QueueUserWorkItem(Eco.Pool(delegate
                 {
                     long n = -1;
                     try
@@ -55,7 +55,7 @@ namespace Tepi
                     binBusy = 0;
                     if (n == binItems) return;
                     try { BeginInvoke(new Action(delegate { binItems = n; if (!closing) Render(); })); } catch (Exception) { }
-                });
+                }));
             }
 
             // Running downloads as one 0..1 value, -1 when none
@@ -96,35 +96,12 @@ namespace Tepi
                 return "Recycle Bin";
             }
 
-            // Newest ten, like a stack opened upward
+            // Newest files as a folder stack
             void DownloadsMenu()
             {
                 string dir = DownloadsFolder();
-                var m = new ContextMenuStrip();
-                var items = new List<FileSystemInfo>();
-                try
-                {
-                    if (dir != null && Directory.Exists(dir))
-                        foreach (var f in new DirectoryInfo(dir).EnumerateFileSystemInfos())
-                        {
-                            if ((f.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0 || FinalName(f.FullName) != null) continue;
-                            items.Add(f);
-                        }
-                }
-                catch (Exception ex) { Log.Write("dock downloads: " + ex.Message); }
-                items.Sort((a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
-                if (items.Count == 0) m.Items.Add(new ToolStripMenuItem(Lang.T("Belum ada unduhan")) { Enabled = false });
-                for (int i = 0; i < items.Count && i < 10; i++)
-                {
-                    var f = items[i];
-                    var it = new ToolStripMenuItem(Shorten(f.Name, 44), SmallIcon(f));
-                    it.ToolTipText = f.Name;
-                    it.Click += delegate { Launch(f.FullName); };
-                    m.Items.Add(it);
-                }
-                m.Items.Add(new ToolStripSeparator());
-                m.Items.Add(Lang.T("Buka folder Unduhan"), null, delegate { if (dir != null) Launch(dir); });
-                ShowAbove(m, "sys:downloads");
+                if (dir == null || !Directory.Exists(dir)) { Log.Write("dock downloads: no folder"); return; }
+                OpenStack("downloads", dir, true);
             }
 
             void TrashMenu()
@@ -172,28 +149,6 @@ namespace Tepi
             {
                 try { ShellApp.Open(what); }
                 catch (Exception ex) { Log.Write("dock open: " + ex.Message); }
-            }
-
-            static string Shorten(string s, int max) { return s.Length <= max ? s : s.Substring(0, max - 12) + "…" + s.Substring(s.Length - 11); }
-
-            static Image SmallIcon(FileSystemInfo f)
-            {
-                try
-                {
-                    if (f is DirectoryInfo) return null;
-                    using (var ic = Icon.ExtractAssociatedIcon(f.FullName))
-                    using (var big = ic.ToBitmap())
-                    {
-                        var b = new Bitmap(16, 16);
-                        using (var g2 = Graphics.FromImage(b))
-                        {
-                            g2.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                            g2.DrawImage(big, 0, 0, 16, 16);
-                        }
-                        return b;
-                    }
-                }
-                catch (Exception) { return null; }
             }
         }
     }

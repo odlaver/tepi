@@ -19,21 +19,24 @@ namespace Tepi
         bool timerPaused;
         readonly List<TimeSpan> laps = new List<TimeSpan>();
         readonly Roller timerRoller = new Roller();
+        // Countdown label from --mcp
+        string timerNote;
 
         bool TimerOn { get { return timerKind != TimerKind.Off; } }
         bool Counting { get { return timerKind == TimerKind.Focus || timerKind == TimerKind.Break || timerKind == TimerKind.Countdown; } }
 
         void StartTimer(TimerKind kind, int minutes) { StartTimer(kind, TimeSpan.FromMinutes(minutes)); }
 
-        void StartTimer(TimerKind kind, TimeSpan span)
+        void StartTimer(TimerKind kind, TimeSpan span, string note = null)
         {
             timerKind = kind;
+            timerNote = note;
             timerPaused = false;
             laps.Clear();
             timerStartUtc = DateTime.UtcNow;
             timerEndUtc = kind == TimerKind.Stopwatch ? DateTime.MaxValue : timerStartUtc + span;
             if (kind == TimerKind.Focus) ShowInfo('\0', Lang.T("Fokus ") + (int)span.TotalMinutes + Lang.T(" menit"), Lang.T("selesai ") + Fmt.Hm(timerEndUtc.ToLocalTime()), true);
-            else if (kind == TimerKind.Countdown) ShowInfo('\0', Lang.F("Timer {0}", SpanText(span)), Lang.T("selesai ") + Fmt.Hm(timerEndUtc.ToLocalTime()), true);
+            else if (kind == TimerKind.Countdown) ShowInfo('\0', note != null ? note + " · " + SpanText(span) : Lang.F("Timer {0}", SpanText(span)), Lang.T("selesai ") + Fmt.Hm(timerEndUtc.ToLocalTime()), true);
             Kick();
         }
 
@@ -147,7 +150,7 @@ namespace Tepi
             else
             {
                 timerKind = TimerKind.Off;
-                ShowNotice('\0', Lang.T("Timer selesai"), Fmt.Hm(now.ToLocalTime()));
+                ShowNotice('\0', timerNote ?? Lang.T("Timer selesai"), timerNote != null ? Lang.T("Timer selesai") + " · " + Fmt.Hm(now.ToLocalTime()) : Fmt.Hm(now.ToLocalTime()));
             }
             return true;
         }
@@ -185,7 +188,7 @@ namespace Tepi
                 case TimerKind.Focus: return Lang.T("Fokus");
                 case TimerKind.Break: return Lang.T("Istirahat");
                 case TimerKind.Stopwatch: return Lang.T("Stopwatch");
-                default: return Lang.T("Timer");
+                default: return timerNote ?? Lang.T("Timer");
             }
         }
 

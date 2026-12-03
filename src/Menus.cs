@@ -103,7 +103,7 @@ namespace Tepi
     }
 
     // Menus in island colours, rounded corners
-    class MenuLook : ToolStripProfessionalRenderer
+    partial class MenuLook : ToolStripProfessionalRenderer
     {
         static Color Bg { get { return Opaque(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.06f)); } }
         static Color Text { get { return Opaque(Ink.Base.Text); } }
@@ -117,10 +117,14 @@ namespace Tepi
 
         public static readonly Font MenuFont = new Font(Ink.MenuFamily, 9.5f);
 
-        protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e) { e.Graphics.Clear(Bg); }
+        protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+        {
+            if (!DrawGlass(e)) e.Graphics.Clear(Bg);
+        }
 
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         {
+            if (OnGlass(e.ToolStrip)) return;
             using (var pen = new Pen(Line)) e.Graphics.DrawRectangle(pen, 0, 0, e.AffectedBounds.Width - 1, e.AffectedBounds.Height - 1);
         }
 
@@ -132,7 +136,7 @@ namespace Tepi
             var r = new RectangleF(4, 1, e.Item.Width - 8, e.Item.Height - 2);
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             using (var path = Ink.Round(r, 6))
-            using (var b = new SolidBrush(Hover)) e.Graphics.FillPath(b, path);
+            using (var b = new SolidBrush(OnGlass(e.Item.Owner) ? GlassHover : Hover)) e.Graphics.FillPath(b, path);
         }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
@@ -145,7 +149,7 @@ namespace Tepi
         protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
         {
             int y = e.Item.Height / 2;
-            using (var pen = new Pen(Line)) e.Graphics.DrawLine(pen, 10, y, e.Item.Width - 10, y);
+            using (var pen = new Pen(OnGlass(e.Item.Owner) ? GlassLine : Line)) e.Graphics.DrawLine(pen, 10, y, e.Item.Width - 10, y);
         }
 
         protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
@@ -180,6 +184,7 @@ namespace Tepi
         public static void Apply(ToolStripDropDownMenu menu)
         {
             menu.Renderer = new MenuLook();
+            Watch(menu);
             menu.Font = MenuFont;
             menu.Padding = new Padding(2, 6, 2, 6);
             menu.HandleCreated += delegate { Native.RoundCorners(menu.Handle); };

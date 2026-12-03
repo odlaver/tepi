@@ -21,6 +21,8 @@ namespace Tepi
         public int Sheen, BackdropGen;
         // Cover plate only on the music tab
         public bool Cover;
+        // Liquid: glass outline in plate px
+        public GlassShape Shape;
 
         public bool SameCapture(FrostJob o) { return o != null && W == o.W && H == o.H && Left == o.Left && Top == o.Top; }
 
@@ -32,7 +34,7 @@ namespace Tepi
         // Same glass apart from the music wash
         public bool SameBase(FrostJob o)
         {
-            return o != null && Bg == o.Bg && Light == o.Light && Liquid == o.Liquid && Panel == o.Panel && Bake == o.Bake && Extra == o.Extra && Sheen == o.Sheen;
+            return o != null && Bg == o.Bg && Light == o.Light && Liquid == o.Liquid && Panel == o.Panel && Bake == o.Bake && Extra == o.Extra && Sheen == o.Sheen && GlassShape.Same(Shape, o.Shape);
         }
     }
 
@@ -41,6 +43,8 @@ namespace Tepi
     {
         public FrostJob Job;
         public Bitmap Base, Plain, Cover;
+        // Backdrop brightness, 0 to 1
+        public float Lum = -1;
 
         public void Dispose()
         {
@@ -96,12 +100,16 @@ namespace Tepi
         void NudgeFrost()
         {
             if (frostThread == null) return;
+            LiquidLook.Busy();
             Interlocked.Exchange(ref frostHint, 1);
             frostWake.Set();
         }
 
         // liquid, frost, or solid; glass=0 means solid
-        string MaterialName
+        string MaterialName { get { return winPlainGlass ? "solid" : MaterialChoice; } }
+
+        // The user's pick, before Windows overrides it
+        string MaterialChoice
         {
             get
             {
@@ -131,7 +139,11 @@ namespace Tepi
             return Math.Max(mon.Left, Math.Min(mon.Right - pxW, left));
         }
 
-        void StartGlass() { ApplyGlass(); }
+        void StartGlass()
+        {
+            LoadGlassLook();
+            ApplyGlass();
+        }
 
         void ApplyGlass()
         {
@@ -154,6 +166,8 @@ namespace Tepi
                 frostWake.Set();
                 frostThread = null;
                 if (plate != null) { plate.Dispose(); plate = null; }
+                if (plateAhead != null) { plateAhead.Dispose(); plateAhead = null; }
+                DropFade();
                 var spare = Interlocked.Exchange(ref plateSpare, null);
                 if (spare != null) spare.Dispose();
             }
@@ -175,6 +189,7 @@ namespace Tepi
         // Cover the shell's target; plates at rest
         void NeedFrost(float targetH)
         {
+            UseAhead();
             bool panel = current == View.Panel || DateTime.UtcNow < prefetchUntilUtc;
             // Panel surface is baked at full height, so frost must reach it
             if (panel) targetH = Math.Max(targetH, MaxH + 30);
@@ -195,6 +210,7 @@ namespace Tepi
             job.Light = Ink.Light;
             job.Liquid = LiquidOn;
             job.BackdropGen = backdropGen;
+            if (job.Liquid) job.Shape = GlassShape.Flat;
             if (panel)
             {
                 int bw = (int)Math.Ceiling(PanelW * scale), bh = Math.Min(h, (int)Math.Ceiling((MaxH + 30) * scale));
@@ -203,7 +219,7 @@ namespace Tepi
                 int bx = PlaceNow == PlaceTop && placeGlide.Settled ? w / 2 - bw / 2 : (int)Math.Round(MidX(PanelW) - PanelW * scale / 2) - job.Left;
                 int by = (int)Math.Round(ShellTop * scale) + TopY(sh.Target) - job.Top;
                 job.Bake = new Rectangle(bx, by, bw, bh);
-                job.Extra = PanelExtra;
+                job.Extra = LiquidOn ? LiquidLook.Wash(PanelExtra) : PanelExtra;
                 job.Sheen = (int)Math.Ceiling((PanelTop - 8) * scale);
                 job.Cover = current == View.Panel && page == PageMusic;
                 // Frost freed its copy: send another
@@ -232,7 +248,7 @@ namespace Tepi
             Bitmap tiny = null, backdrop = null;
             byte[] sig = null, next = null;
             FrostJob last = null;
-            int wait = 250, runs = 0, still = 0, caps = 0;
+            int wait = 250, runs = 0, still = 0, moving = 0, caps = 0, capTick = 0;
             double capMs = 0, bakeMs = 0;
             long cpuMark = Native.ThreadCpu(), capCpu = 0;
             var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -247,12 +263,15 @@ namespace Tepi
                 if (!frostRun || job == null) continue;
                 // Unseen: hidden, locked or screen off
                 if (!onScreen || dormant) { wait = 2000; continue; }
-                if (Interlocked.Exchange(ref frostHint, 0) != 0) still = 0;
+                if (Interlocked.Exchange(ref frostHint, 0) != 0) { still = 0; moving = 0; }
                 bool outgrown = last == null || !last.Covers(job);
                 // Mid-motion: the music wash waits too
                 // Shrinking off the panel: old plate still fits
                 if (inMotion && !outgrown && (job.SameBase(last) || !job.Panel)) { wait = 150; continue; }
                 if (frostDirty) { frostDirty = false; sig = null; }
+                // Motion on screen: capture once it rests
+                int hold = outgrown || sig == null ? 0 : LiquidLook.Hold(Environment.TickCount - capTick);
+                if (hold > 0) { wait = hold; continue; }
                 bool sameJob = job.SameCapture(last) && job.SameLook(last);
                 // Panel plates: at most ~2.5 per second
                 double since = watch.Elapsed.TotalMilliseconds - lastPanelMs;
@@ -272,22 +291,18 @@ namespace Tepi
                     if (!job.Cover && backdrop != null) { backdrop.Dispose(); backdrop = null; }
                     frostCopy = backdrop != null;
                     int w = job.W, h = job.H;
-                    int tw = Math.Max(4, w / FrostDiv), th = Math.Max(4, h / FrostDiv);
+                    // Liquid rim reads past the plate
+                    var cap = job.Liquid ? GlassRoom(new Rectangle(job.Left, job.Top, w, h)) : new Rectangle(job.Left, job.Top, w, h);
+                    int div = job.Liquid ? LiquidLook.CaptureDiv(FrostDiv, w, h, scale) : FrostDiv;
+                    int tw = Math.Max(4, cap.Width / div), th = Math.Max(4, cap.Height / div);
                     if (tiny == null || tiny.Width != tw || tiny.Height != th)
                     {
                         if (tiny != null) tiny.Dispose();
                         tiny = new Bitmap(tw, th, PixelFormat.Format32bppRgb);
                     }
                     long c0 = Native.ThreadCpu();
-                    using (var tg = Graphics.FromImage(tiny))
-                    {
-                        IntPtr hdc = tg.GetHdc(), screen = Native.GetDC(IntPtr.Zero);
-                        Native.SetStretchBltMode(hdc, 4);
-                        Native.SetBrushOrgEx(hdc, 0, 0, IntPtr.Zero);
-                        Native.StretchBlt(hdc, 0, 0, tw, th, screen, job.Left, job.Top, w, h, 0x00CC0020);
-                        Native.ReleaseDC(IntPtr.Zero, screen);
-                        tg.ReleaseHdc(hdc);
-                    }
+                    DockFrost.Capture(tiny, cap);
+                    capTick = Environment.TickCount;
                     var data = tiny.LockBits(new Rectangle(0, 0, tw, th), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
                     int len = data.Stride * th;
                     // Two buffers swap; no garbage per capture
@@ -299,22 +314,24 @@ namespace Tepi
                     double t1 = watch.Elapsed.TotalMilliseconds;
                     capMs += t1 - t0;
                     // Unchanged backdrop: keep glass, look less often
-                    if (sameJob && sig != null && Similar(next, sig))
+                    if (sameJob && sig != null && (job.Liquid ? LiquidLook.Similar(next, sig, tw * 4, tw, th, div) : Similar(next, sig)))
                     {
                         still++;
-                        wait = Math.Min(FrostRestMs, 250 << Math.Min(4, still));
+                        moving = 0;
+                        wait = DockFrost.Slow ? Math.Min(2 * FrostRestMs, 500 << Math.Min(4, still)) : Math.Min(FrostRestMs, 250 << Math.Min(4, still));
                         continue;
                     }
                     still = 0;
-                    wait = 250;
+                    wait = job.Liquid ? LiquidLook.MoveWait(moving++, DockFrost.Slow) : DockFrost.Slow ? 500 : 250;
                     var swap = sig;
                     sig = next;
                     next = swap != null && swap.Length == len ? swap : null;
-                    if (job.Liquid) LiquidPass(tiny, sig, job.Bg, job.Light);
                     var pl = Interlocked.Exchange(ref plateSpare, null) ?? new Plate();
                     pl.Job = job;
                     Plate.Ensure(ref pl.Base, w, h);
-                    using (var fg = Graphics.FromImage(pl.Base))
+                    // Liquid: lensed, veiled glass straight from the capture
+                    if (job.Liquid) pl.Lum = LiquidLook.Render(sig, tw * 4, tw, th, w, h, job.Left - cap.X, job.Top - cap.Y, cap.Width, cap.Height, job.Bg, job.Light, 1f, job.Shape ?? GlassShape.Round(new RectangleF(0, 0, w, h), 0), scale, false, pl.Base);
+                    else using (var fg = Graphics.FromImage(pl.Base))
                     {
                         fg.CompositingMode = CompositingMode.SourceCopy;
                         fg.InterpolationMode = InterpolationMode.HighQualityBicubic;
@@ -364,111 +381,6 @@ namespace Tepi
         // Panel tint over base; matches live path
         static readonly float PanelExtra = 1 - (1 - 0.55f) / (1 - BaseTint);
 
-        static readonly float[] Linear = BuildLinear();
-
-        static float[] BuildLinear()
-        {
-            var t = new float[256];
-            for (int i = 0; i < 256; i++)
-            {
-                double c = i / 255.0;
-                t[i] = (float)(c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4));
-            }
-            return t;
-        }
-
-        static float Luma(Color c) { return 0.2126f * Linear[c.R] + 0.7152f * Linear[c.G] + 0.0722f * Linear[c.B]; }
-
-        // Liquid: vivid edges, tint where text needs
-        static void LiquidPass(Bitmap tiny, byte[] raw, Color bg, bool light)
-        {
-            int w = tiny.Width, h = tiny.Height;
-            float lt = Luma(bg);
-            // Tint colour decides the ink
-            light = lt > 0.2f;
-            // Contrast: light text L<=0.09, dark L>=0.62
-            float limit = light ? 0.62f : 0.09f, aMin = light ? 0.3f : 0.26f, aMax = 0.9f;
-            // Copy; raw capture stays the signature
-            var src = (byte[])raw.Clone();
-            int stride = w * 4;
-            // Two box passes; edges keep the first
-            BoxBlur(src, stride, w, h, 2);
-            var soft = (byte[])src.Clone();
-            BoxBlur(src, stride, w, h, 2);
-            // Vignette: 1 at centre, 0 at edges
-            float cx = (w - 1) / 2f, cy = h * 0.4f, rx = Math.Max(1, w * 0.46f), ry = Math.Max(1, h * 0.55f);
-            var data = tiny.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppRgb);
-            try
-            {
-                var outPx = new byte[data.Stride * h];
-                for (int y = 0; y < h; y++)
-                    for (int x = 0; x < w; x++)
-                    {
-                        int i = y * data.Stride + x * 4;
-                        float dx = (x - cx) / rx, dy = (y - cy) / ry;
-                        float v = 1 - Smooth(0.3f, 1.05f, (float)Math.Sqrt(dx * dx + dy * dy));
-                        float b = soft[i] + (src[i] - soft[i]) * v, gr = soft[i + 1] + (src[i + 1] - soft[i + 1]) * v, r = soft[i + 2] + (src[i + 2] - soft[i + 2]) * v;
-                        float grey = 0.2126f * r + 0.7152f * gr + 0.0722f * b, sat = 1.25f + 0.35f * (1 - v);
-                        r = Sat(grey, r, sat); gr = Sat(grey, gr, sat); b = Sat(grey, b, sat);
-                        float lum = 0.2126f * Linear[(int)r] + 0.7152f * Linear[(int)gr] + 0.0722f * Linear[(int)b];
-                        float a = light ? (lum < limit ? (limit - lum) / Math.Max(0.001f, lt - lum) : 0)
-                                        : (lum > limit ? (lum - limit) / Math.Max(0.001f, lum - lt) : 0);
-                        // Contrast guard; floor deepens toward centre
-                        float floor = aMin - 0.06f + 0.14f * v;
-                        a = a < floor ? floor : a > aMax ? aMax : a;
-                        outPx[i] = (byte)(b + (bg.B - b) * a);
-                        outPx[i + 1] = (byte)(gr + (bg.G - gr) * a);
-                        outPx[i + 2] = (byte)(r + (bg.R - r) * a);
-                        outPx[i + 3] = 255;
-                    }
-                Marshal.Copy(outPx, 0, data.Scan0, outPx.Length);
-            }
-            finally { tiny.UnlockBits(data); }
-        }
-
-        static float Smooth(float a, float b, float x)
-        {
-            float t = (x - a) / (b - a);
-            t = t < 0 ? 0 : t > 1 ? 1 : t;
-            return t * t * (3 - 2 * t);
-        }
-
-        // Running-sum box blur, rows then columns
-        static void BoxBlur(byte[] px, int stride, int w, int h, int r)
-        {
-            var tmp = new byte[px.Length];
-            int span = 2 * r + 1;
-            for (int y = 0; y < h; y++)
-                for (int c = 0; c < 3; c++)
-                {
-                    int row = y * stride + c, sum = 0;
-                    for (int k = -r; k <= r; k++) sum += px[row + Math.Max(0, Math.Min(w - 1, k)) * 4];
-                    for (int x = 0; x < w; x++)
-                    {
-                        tmp[row + x * 4] = (byte)(sum / span);
-                        sum += px[row + Math.Min(w - 1, x + r + 1) * 4] - px[row + Math.Max(0, x - r) * 4];
-                    }
-                }
-            for (int x = 0; x < w; x++)
-                for (int c = 0; c < 3; c++)
-                {
-                    int col = x * 4 + c, sum = 0;
-                    for (int k = -r; k <= r; k++) sum += tmp[Math.Max(0, Math.Min(h - 1, k)) * stride + col];
-                    for (int y = 0; y < h; y++)
-                    {
-                        px[y * stride + col] = (byte)(sum / span);
-                        sum += tmp[Math.Min(h - 1, y + r + 1) * stride + col] - tmp[Math.Max(0, y - r) * stride + col];
-                    }
-                }
-        }
-
-        // Vibrancy: push channels away from grey
-        static float Sat(float grey, float c, float amount)
-        {
-            float v = grey + (c - grey) * amount;
-            return v < 0 ? 0 : v > 255 ? 255 : v;
-        }
-
         // Frost thread: panel surface, cover optional
         static void BakePlate(Bitmap dst, Bitmap baseFrost, FrostJob job, Bitmap backdrop)
         {
@@ -493,9 +405,12 @@ namespace Tepi
         void AcceptPlate(Plate incoming)
         {
             if (!frostRun) { incoming.Dispose(); return; }
+            if (HoldAhead(incoming)) return;
             var old = plate;
             plate = incoming;
             plateUtc = DateTime.UtcNow;
+            // New outline: old glass fades out
+            if (old != null && FadeFrom(old, incoming)) old = null;
             if (old != null)
             {
                 // Panel closed: free its big plate
@@ -555,6 +470,8 @@ namespace Tepi
             bool baseTone = tone.Bg.R < 128 == Ink.Base.Bg.R < 128;
             // Frost has base tint; add the rest
             float extra = baseTone ? 1 - (1 - tint) / (1 - BaseTint) : tint;
+            // Liquid veils itself where text needs it
+            if (baseTone && LiquidOn) extra = LiquidLook.Wash(extra);
             if (covered && baseTone && current == View.Panel && SurfaceSteady() && PlateFits(pl, fx, fy, bounds, extra)) DrawPlate(pl, fx, fy);
             else
             {
@@ -562,14 +479,15 @@ namespace Tepi
                 if (!covered) g.FillPath(p.B(Ink.A(tone.Bg, 0.62f)), path);
                 if (pl != null)
                 {
-                    BlitPart(pl.Base, fx, fy, bounds);
+                    if (!FadeGlass(bounds)) BlitPart(pl.Base, fx, fy, bounds);
                     if (extra > 0.01f) g.FillPath(p.B(Ink.A(tone.Bg, extra)), path);
                 }
                 InnerLight(bounds, light);
             }
             // Thickness: darker line inside the rim
             if (joined) g.SetClip(bridge, CombineMode.Exclude);
-            g.DrawPath(p.P(Color.FromArgb(light ? 22 : 54, 0, 0, 0), 3f), path);
+            if (!LiquidOn || LiquidLook.Clarity == 2) g.DrawPath(p.P(Color.FromArgb(light ? 22 : 54, 0, 0, 0), 3f), path);
+            DrawGlow(path);
             g.Restore(st);
             RimOutside(path, bounds, light, false, joined);
         }

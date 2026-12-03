@@ -14,6 +14,9 @@ namespace Tepi
             if (args.Length > 0 && args[0] == "--relay") return Relay.Run(args);
             if (args.Length > 0 && args[0] == "--notify") return NotifyCommand.Run(args);
             if (args.Length > 0 && args[0] == "--run") return RunCommand.Run(args);
+            if (args.Length > 0 && args[0] == "--activity") return ScriptCommand.Activity(args);
+            if (args.Length > 0 && args[0] == "--item") return ScriptCommand.Item(args);
+            if (args.Length > 0 && args[0] == "--mcp") return McpStdio.Run(args);
             if (args.Length > 0 && args[0] == "--statusline") return StatusLine.Run(args);
             if (args.Length > 0 && args[0] == "--restore") return RestoreDesk();
             return RunIsland();
@@ -29,6 +32,19 @@ namespace Tepi
             Taskbar.ShowAll();
             System.Windows.Forms.MessageBox.Show(Lang.T("Taskbar Windows sudah dikembalikan."), "Tepi");
             return 0;
+        }
+
+        // Multi-core JIT from the last run's profile
+        static void StartJitProfile()
+        {
+            try
+            {
+                string dir = System.IO.Path.Combine(Settings.Dir, "jit");
+                System.IO.Directory.CreateDirectory(dir);
+                System.Runtime.ProfileOptimization.SetProfileRoot(dir);
+                System.Runtime.ProfileOptimization.StartProfile("tepi.jit");
+            }
+            catch (Exception ex) { Log.Write("jit profile: " + ex.Message); }
         }
 
         // Old copy may still be closing after an update
@@ -54,6 +70,7 @@ namespace Tepi
             using (var mutex = new Mutex(true, Settings.MutexName, out created))
             {
                 if (!created && !(after && Take(mutex))) return 0;
+                StartJitProfile();
                 // Full collections must not block a frame
                 System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
                 try { Native.SetProcessDpiAwarenessContext(new IntPtr(-4)); }

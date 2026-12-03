@@ -16,6 +16,10 @@ namespace Tepi
     {
         const string Accounts = "https://accounts.spotify.com", Api = "https://api.spotify.com/v1";
         const string Scopes = "user-modify-playback-state user-read-playback-state user-read-private";
+        // Dashboard refuses loopback without a port
+        const int RedirectPort = 43897;
+        public const string Redirect = "http://127.0.0.1:43897/callback";
+        static TcpListener waiting;
         static string FilePath { get { return Path.Combine(Settings.Dir, "spotify.vault"); } }
 
         static readonly object gate = new object();
@@ -85,11 +89,15 @@ namespace Tepi
             string verifier = Random(48), state = Random(16);
             string challenge;
             using (var sha = SHA256.Create()) challenge = Base64Url(sha.ComputeHash(Encoding.ASCII.GetBytes(verifier)));
-            var listener = new TcpListener(IPAddress.Loopback, 0);
+            var listener = new TcpListener(IPAddress.Loopback, RedirectPort);
+            // A new attempt ends the pending one
+            var old = Interlocked.Exchange(ref waiting, listener);
+            if (old != null) try { old.Stop(); } catch (Exception) { }
             try
             {
-                listener.Start();
-                string redirect = "http://127.0.0.1:" + ((IPEndPoint)listener.LocalEndpoint).Port + "/callback";
+                try { listener.Start(); }
+                catch (SocketException) { return Lang.F("Port {0} sedang dipakai aplikasi lain", RedirectPort); }
+                string redirect = Redirect;
                 string url = Accounts + "/authorize?" + Form(new Dictionary<string, string>
                 {
                     { "client_id", clientId }, { "response_type", "code" }, { "redirect_uri", redirect }, { "scope", Scopes },
@@ -122,7 +130,11 @@ namespace Tepi
                 return null;
             }
             catch (Exception ex) { Log.Write("spotify masuk: " + ex.Message); return Lang.T("Login Spotify gagal"); }
-            finally { try { listener.Stop(); } catch (Exception) { } }
+            finally
+            {
+                Interlocked.CompareExchange(ref waiting, null, listener);
+                try { listener.Stop(); } catch (Exception) { }
+            }
         }
 
         // One redirect to path; answer gives title and text; null on timeout or Stop()

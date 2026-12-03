@@ -22,13 +22,15 @@ namespace Tepi
                 case View.Class:
                 case View.Download:
                 case View.Run:
+                case View.Activity:
                 case View.Meet:
                 case View.Record: return true;
             }
             return false;
         }
 
-        bool UprightNow(View v) { return OnSide && Upright(v); }
+        // Buttons need the wide card
+        bool UprightNow(View v) { return OnSide && Upright(v) && !(v == View.Activity && ActAsking); }
 
         SizeF SideSize(View v)
         {
@@ -68,8 +70,9 @@ namespace Tepi
                     p.Orbit(w / 2, 22, 8f, orbitPhase, p.T.Text);
                     p.Icon(Ink.IcoTerminal, 12f, p.T.Sub, w / 2, 48);
                     break;
+                case View.Activity: SideAct(w); break;
                 case View.Meet: SideMeet(w, h); break;
-                case View.Record: SideRecord(w, h); break;
+                case View.Record: if (CaptureShown) SideCapture(w, h); else SideRecord(w, h); break;
             }
         }
 
