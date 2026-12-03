@@ -1,52 +1,54 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="dark" data-bening="seimbang">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tepi: dynamic island dan Dock gratis untuk Windows</title>
-<meta name="description" content="Tepi menaruh dynamic island di tepi atas layar Windows dan Dock di tepi bawah: lagu dan lirik, pesan, agent coding, tugas, timer, dikte, dan aplikasi yang disematkan. Gratis dan kode terbuka, juga ada untuk Android.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tepi: dynamic island, bar atas, dan Dock gratis untuk Windows</title>
+<meta name="description" content="Tepi menaruh dynamic island di tepi atas layar Windows, bar atas dengan island sebagai notch, dan Dock yang bisa menggantikan taskbar. Kaca Liquid yang bening, lagu dan lirik, agent coding, clipboard, dan tata jendela. Gratis dan kode terbuka, juga ada untuk Android.">
 <meta name="author" content="R. Revaldo Vabiansyah">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://odlaver.github.io/tepi/">
 <link rel="alternate" hreflang="id" href="https://odlaver.github.io/tepi/">
 <link rel="alternate" hreflang="en" href="https://odlaver.github.io/tepi/?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://odlaver.github.io/tepi/">
-<link rel="icon" type="image/png" href="assets/img/favicon.png">
-<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" type="image/png" href="assets/img/favicon.png?v=265">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<meta name="theme-color" content="#0b0b0c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tepi">
 <meta property="og:locale" content="id_ID">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Tepi: dynamic island, bar atas, dan Dock untuk Windows">
-<meta property="og:description" content="Island di tepi atas layar untuk lagu, pesan, agent coding, dan timer, plus bar atas dan Dock pilihan. Ringan, gratis, dan kode terbuka.">
+<meta property="og:description" content="Island di tepi atas layar, bar atas dengan island sebagai notch, dan Dock yang bisa menggantikan taskbar, semuanya dari kaca Liquid. Ringan, gratis, dan kode terbuka.">
 <meta property="og:url" content="https://odlaver.github.io/tepi/">
-<meta property="og:image" content="https://odlaver.github.io/tepi/assets/img/og.jpg">
+<meta property="og:image" content="https://odlaver.github.io/tepi/assets/img/og.jpg?v=2.6.5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tepi: bar atas dengan island sebagai notch, dan Dock di tepi bawah">
+<meta property="og:image:alt" content="Tepi di desktop Windows: bar atas dengan island sebagai notch, jendela, dan Dock di tepi bawah">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tepi: dynamic island, bar atas, dan Dock gratis untuk Windows 10 dan 11">
-<meta name="twitter:description" content="Island di tepi atas layar untuk lagu, pesan, agent coding, dan timer, plus bar atas dan Dock pilihan. Ringan, gratis, dan kode terbuka.">
-<meta name="twitter:image" content="https://odlaver.github.io/tepi/assets/img/og.jpg">
+<meta name="twitter:description" content="Island di tepi atas layar, bar atas dengan island sebagai notch, dan Dock yang bisa menggantikan taskbar, semuanya dari kaca Liquid. Ringan, gratis, dan kode terbuka.">
+<meta name="twitter:image" content="https://odlaver.github.io/tepi/assets/img/og.jpg?v=2.6.5">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Tepi",
   "alternateName": "Tepi dynamic island",
-  "description": "Dynamic island dan Dock untuk Windows 10 dan 11: lagu dan lirik, pesan, agent coding, tugas, timer, dikte, dan Dock yang bisa menggantikan taskbar.",
+  "description": "Dynamic island, bar atas, dan Dock untuk Windows 10 dan 11: lagu dan lirik, pesan, agent coding, clipboard, tata jendela, dan Dock yang bisa menggantikan taskbar.",
   "url": "https://odlaver.github.io/tepi/",
   "downloadUrl": "https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe",
-  "softwareVersion": "2.6.4",
-  "fileSize": "1869 KB",
+  "softwareVersion": "2.6.5",
+  "datePublished": "2026-12-03",
+  "fileSize": "2.508 KB",
   "operatingSystem": "Windows 10, Windows 11",
   "applicationCategory": "UtilitiesApplication",
   "inLanguage": ["id", "en"],
   "isAccessibleForFree": true,
   "license": "https://github.com/odlaver/tepi/blob/main/LICENSE",
   "codeRepository": "https://github.com/odlaver/tepi",
-  "image": "https://odlaver.github.io/tepi/assets/img/og.jpg",
-  "screenshot": "https://odlaver.github.io/tepi/assets/img/p-ringkasan.webp",
+  "image": "https://odlaver.github.io/tepi/assets/img/og.jpg?v=2.6.5",
+  "screenshot": "https://odlaver.github.io/tepi/assets/img/og.jpg?v=2.6.5",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
   "author": {
     "@type": "Person",
@@ -57,518 +59,796 @@
   }
 }
 </script>
-<link rel="preload" as="image" href="assets/img/p-ringkasan.webp">
-<link rel="stylesheet" href="assets/css/style.css?v=2622">
+<script>
+// Restore look before first paint
+(function (d) {
+  d.className = /Chrom(e|ium)\//.test(navigator.userAgent) ? "js kc" : "js";
+  try {
+    var s = JSON.parse(localStorage.getItem("tepi.desk") || "{}");
+    if (s.theme) d.setAttribute("data-theme", s.theme);
+    if (s.bening) d.setAttribute("data-bening", s.bening);
+    if (s.still) d.setAttribute("data-still", "1");
+  } catch (e) { }
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="assets/css/desk.css?v=265">
 </head>
 <body>
 <a class="skip" href="#unduh" data-i18n="skip">Langsung ke unduhan</a>
 
-<header class="nav">
-  <a class="wordmark" href="#top" aria-label="Tepi">Tepi</a>
-  <div class="nav-end">
-    <button class="lang" type="button" id="lang" aria-label="Switch to English">EN</button>
-    <a class="btn btn-sm js-dl" data-goatcounter-click="unduh-nav" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe" data-i18n="nav.download">Unduh</a>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <!-- Glass tone: lift, veil, text guard -->
+  <filter id="kt" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0.033 0.051 0.069 0.087 0.105 0.123 0.141 0.159 0.177 0.195 0.213 0.231 0.249 0.267 0.285 0.303 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314"/><feFuncG type="table" tableValues="0.033 0.051 0.069 0.087 0.105 0.123 0.141 0.159 0.177 0.195 0.213 0.231 0.249 0.267 0.285 0.303 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314"/><feFuncB type="table" tableValues="0.033 0.051 0.069 0.087 0.105 0.123 0.141 0.159 0.177 0.195 0.213 0.231 0.249 0.267 0.285 0.303 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314 0.314"/></feComponentTransfer></filter><filter id="ki" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0.033 0.950"/><feFuncG type="table" tableValues="0.033 0.950"/><feFuncB type="table" tableValues="0.033 0.950"/></feComponentTransfer></filter>
+  <symbol id="i-eyes" viewBox="0 0 24 24"><rect x="6.5" y="8" width="4" height="8" rx="2"/><rect x="13.5" y="8" width="4" height="8" rx="2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v13h-11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.5 3.5v4h4M9 12h6M9 15h6M9 18h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2H19a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 16.5a7.5 7.5 0 1 1 15 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 16.5l3.6-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 14.2v2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10.2" y="4.9" width="3.6" height="1.3" rx=".65" fill="currentColor"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 18.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h8M17 7h2M5 12h2M11 12h8M5 17h10M19 17h0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 13.5 6.2 6a1.5 1.5 0 0 1 1.4-1h8.8a1.5 1.5 0 0 1 1.4 1L20 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 13.5h4.5l1.2 2h4.6l1.2-2H20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="1.9"/><circle cx="12" cy="6.5" r="1.9"/><circle cx="17.5" cy="6.5" r="1.9"/><circle cx="6.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="17.5" cy="12" r="1.9"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="12" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></symbol>
+  <symbol id="i-swatch" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 8.5l4.3-2.5 3.5 6-7.8 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.5" cy="16.2" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m4 16.5 4.5-4.5 3.5 3.5 2.5-2.5 5.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.5" cy="9.5" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 12.7a7.6 7.6 0 0 1 11 0M9.4 15.8a3.4 3.4 0 0 1 5.2 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="18.6" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.8a7.5 7.5 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-bat" viewBox="0 0 24 24"><rect x="2.8" y="7.5" width="16.4" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.8" y="9.5" width="9.8" height="5" rx="1.1" fill="currentColor"/><path d="M20.7 10.6v2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M6.5 12h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-tile" viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 5.5v13M12 12h7.5" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 20 20"><path d="M3.5 7.5h10v4.2a4.3 4.3 0 0 1-4.3 4.3H7.8a4.3 4.3 0 0 1-4.3-4.3zM13.5 9h1.3a2.2 2.2 0 0 1 0 4.4h-1.6M6.5 2.8c-.6.8.6 1.4 0 2.2M9.5 2.8c-.6.8.6 1.4 0 2.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.6" height="13" rx="1.2"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M11.5 7v10L4.5 12zM19.5 7v10l-7-5z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M12.5 7v10l7-5zM4.5 7v10l7-5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9.5 4h5l-1 5 3.5 3v1.5h-10V12l3.5-3zM12 13.5V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5zM10 20h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M18.5 14.5A7 7 0 0 1 9.5 5.5a7 7 0 1 0 9 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-still" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 8.7-4.5M17.5 10.5v6l1.5 1.5H8M10 20h4M4.5 4.5l15 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 12h16M12 4c2.4 2.3 3.4 5 3.4 8s-1 5.7-3.4 8c-2.4-2.3-3.4-5-3.4-8s1-5.7 3.4-8z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 13V9.5M10 3.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4.5 6.5A2 2 0 0 1 6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3.5v-3.5h0a2 2 0 0 1-1.5-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m7.5 10 2.5 2-2.5 2M12 14.5h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><rect x="3.5" y="9" width="3.6" height="11.5" rx="0.6" fill="currentColor"/><circle cx="5.3" cy="5.2" r="2.1" fill="currentColor"/><path fill="currentColor" d="M9.8 9h3.4v1.6c.5-.9 1.7-1.9 3.6-1.9 3.4 0 4.2 2.2 4.2 5.2v6.6h-3.6v-5.8c0-1.4-.1-3-1.9-3s-2.2 1.4-2.2 2.9v5.9H9.8z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.25" fill="currentColor"/></symbol>
+</svg>
+
+<div class="wall" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <a class="wordmark nojs-only" href="#tentang">Tepi</a>
+  <nav class="tb-left js-only" id="tb-menus" aria-label="Menu bar atas" data-i18n-label="tb.label">
+    <button type="button" class="tb-btn tb-tepi" data-menu="m-tepi" aria-haspopup="menu" aria-expanded="false" aria-label="Menu Tepi" data-i18n-label="tb.tepi"><svg class="ic"><use href="#i-eyes"/></svg></button>
+    <button type="button" class="tb-btn tb-app" data-menu="m-app" aria-haspopup="menu" aria-expanded="false"><b id="tb-app">Tepi</b></button>
+    <button type="button" class="tb-btn tb-m" data-menu="m-berkas" aria-haspopup="menu" aria-expanded="false" data-i18n="tb.file">Berkas</button>
+    <button type="button" class="tb-btn tb-m" data-menu="m-edit" aria-haspopup="menu" aria-expanded="false" data-i18n="tb.edit">Edit</button>
+    <button type="button" class="tb-btn tb-m" data-menu="m-view" aria-haspopup="menu" aria-expanded="false" data-i18n="tb.view">Tampilan</button>
+    <button type="button" class="tb-btn tb-m" data-menu="m-win" aria-haspopup="menu" aria-expanded="false" data-i18n="tb.win">Jendela</button>
+    <button type="button" class="tb-btn tb-m" data-menu="m-help" aria-haspopup="menu" aria-expanded="false" data-i18n="tb.help">Bantuan</button>
+  </nav>
+  <div class="tb-right">
+    <div class="vd js-only" id="vd" role="group" aria-label="Desktop virtual" data-i18n-label="vd.label">
+      <button type="button" class="vd-dot" data-vd="0" aria-pressed="true" aria-label="Desktop 1" data-i18n-label="vd.1"></button>
+      <button type="button" class="vd-dot" data-vd="1" aria-pressed="false" aria-label="Desktop 2" data-i18n-label="vd.2"></button>
+      <button type="button" class="vd-dot" data-vd="2" aria-pressed="false" aria-label="Desktop 3" data-i18n-label="vd.3"></button>
+    </div>
+    <button type="button" class="tb-btn tb-lang" id="lang" aria-label="EN, switch to English">EN</button>
+    <button type="button" class="tb-btn tb-status js-only" data-card="c-quick" aria-haspopup="dialog" aria-expanded="false" aria-label="Pengaturan cepat" data-i18n-label="q.title"><svg class="ic"><use href="#i-wifi"/></svg><svg class="ic"><use href="#i-vol"/></svg><svg class="ic ic-bat js-bat" viewBox="0 0 24 24" data-w="12.4"><rect class="bo" x="2.8" y="7.5" width="16.4" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect class="bl" x="4.8" y="9.5" width="9.8" height="5" rx="1.1"/><path class="bn" d="M20.7 10.6v2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="bb" d="M11.9 8.2 8.9 12.5H11l-.8 3.3 3-4.3H11.1z" fill="#fff" stroke="rgba(12,12,14,.82)" stroke-width="0.9" stroke-linejoin="round" paint-order="stroke"/></svg></button>
+    <button type="button" class="tb-btn js-only" data-capsule aria-haspopup="dialog" aria-label="Kapsul cari (Ctrl+K)" data-i18n-label="cap.open"><svg class="ic"><use href="#i-search"/></svg></button>
+    <button type="button" class="tb-btn tb-clock js-only" data-card="c-cal" aria-haspopup="dialog" aria-expanded="false"><span id="tb-date"></span><span id="tb-time"></span></button>
+    <a class="tb-dl nojs-only" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe" data-goatcounter-click="unduh-nav" data-i18n="nav.download">Unduh</a>
   </div>
 </header>
 
-<!-- The island at the viewport edge -->
-<div class="isle" id="isle" data-isle aria-hidden="true"></div>
-
-<main id="top">
-  <section class="hero" id="hero">
-    <div class="wrap hero-copy">
-      <p class="kicker"><button type="button" class="kicker-new js-news" aria-haspopup="dialog">Tepi 2.6.4<span class="kicker-cue" data-i18n="news.open">Lihat yang baru</span></button></p>
-      <h1 data-i18n="hero.title">Dynamic island dan Dock untuk Windows.</h1>
-      <p class="lead" data-i18n="hero.lead">Island di tepi atas untuk lagu, pesan, dan agent coding. Dock di tepi bawah untuk aplikasi, dan bisa menggantikan taskbar.</p>
-      <div class="cta">
-        <div class="cta-row">
-          <a class="btn btn-lg js-dl" data-goatcounter-click="unduh-hero" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe">
-            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span data-i18n="cta.download">Unduh untuk Windows</span>
-          </a>
-          <a class="btn btn-lg btn-alt js-apk" data-goatcounter-click="apk-hero" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.0/Tepi-android-2.6.0.apk">
-            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="2.5" width="9" height="15" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.6 14.6h2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            <span data-i18n="cta.android">Unduh untuk Android</span>
-          </a>
-        </div>
-        <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-version"><span class="ver-main">2.6</span><span class="ver-tail">.4</span></span> · <span class="js-size">2.049 KB</span> · <span data-i18n="meta.os">Windows 10 dan 11</span><span class="js-dl-win" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span> · <a class="link" href="https://github.com/odlaver/tepi" data-i18n="hero.source">Kode sumber</a></p>
-        <p class="platform" hidden data-i18n="note.platform">Tepi tersedia untuk Windows 10 dan 11, serta Android 8 ke atas.</p>
+<!-- Island, the notch of the top bar -->
+<div class="isle js-only" id="isle">
+  <div class="isle-sx" id="isle-sx" aria-hidden="true"><i class="sh sh-l"></i><i class="sh sh-r"></i><div class="isle-glass" id="isle-glass"><i class="halo"></i></div></div>
+  <div class="bub" id="bub" aria-hidden="true"><svg class="ring7" viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7"/><circle class="fg" cx="10" cy="10" r="7"/></svg></div>
+  <button type="button" class="isle-btn" id="isle-btn" aria-expanded="false" aria-controls="isle-panel" aria-label="Island Tepi" data-i18n-label="isle.label">
+    <span class="isle-face" id="isle-face">
+      <span class="slot" id="slot-l"></span>
+      <span class="core"><svg class="eyes" id="eyes" viewBox="-17 -8 34 16" aria-hidden="true"><g class="gaze"><rect class="e" x="-12.9" y="-5.4" width="7.2" height="10.8" rx="3.6"/><rect class="e" x="5.7" y="-5.4" width="7.2" height="10.8" rx="3.6"/></g></svg><span class="iclock" id="iclock"></span></span>
+      <span class="slot" id="slot-r"></span>
+    </span>
+  </button>
+  <div class="isle-act" id="isle-act" aria-hidden="true">
+    <div class="v v-notif" data-v="notif"><span class="nb"><b></b></span><span class="nt"><b class="n1"></b><span class="n2"></span></span><span class="nm"></span><i class="tclock"></i></div>
+    <div class="v v-track" data-v="track"><span class="cover c52"></span><span class="nt"><b class="js-song"></b><span class="js-artist"></span></span><span class="bars b4"><i></i><i></i><i></i><i></i></span></div>
+    <div class="v v-media" data-v="media"><span class="cover c24"></span><span class="mt"><b class="js-song"></b><span class="dotsep"> · </span><span class="js-artist"></span></span><span class="bars b5"><i></i><i></i><i></i><i></i><i></i></span><i class="hair"><i class="js-prog"></i></i></div>
+    <div class="v v-lyric" data-v="lyric"><span class="cover c24"></span><span class="lt"><span class="ln" id="ln-a"></span><span class="ln" id="ln-b"></span></span><span class="bars b5"><i></i><i></i><i></i><i></i><i></i></span><i class="hair"><i class="js-prog"></i></i></div>
+    <div class="v v-ask paper" data-v="ask" role="group" aria-labelledby="ask-t">
+      <p class="a-h"><b id="ask-t"></b><span class="a-p">situs-tepi</span></p>
+      <p class="a-tool"><b>Bash</b><span data-i18n="ask.note">Bangun ulang situs</span></p>
+      <pre class="a-code">npm run build</pre>
+      <div class="a-btns">
+        <button type="button" class="a-term" data-ans="term"><i class="gl">&#xE756;</i><span>Terminal</span></button>
+        <button type="button" class="a-b" data-ans="always" data-i18n="ag.always">Selalu</button>
+        <button type="button" class="a-b" data-ans="deny" data-i18n="ag.deny">Tolak</button>
+        <button type="button" class="a-b pri" data-ans="allow"><span data-i18n="ag.allow">Izinkan</span></button>
       </div>
     </div>
-    <figure class="wrap hero-fig">
-      <div class="stage-fit"><div class="stage stage-hero">
-        <img src="assets/img/p-ringkasan.webp?v=262" width="588" height="370" decoding="async" fetchpriority="high" alt="Panel Ringkasan Tepi: lagu yang diputar, agen yang bekerja, kelas berikutnya, dan pesan" data-i18n-alt="alt.hero">
-        <img class="hero-dock" src="assets/img/dock.webp?v=262" width="1035" height="73" decoding="async" alt="Dock Tepi di tepi bawah: lagu, timer fokus, Start, aplikasi yang disematkan, tray, dan jam" data-i18n-alt="alt.dock">
-      </div></div>
-      <figcaption class="cap" data-i18n="hero.update">Baru di 2.6.4: kapsul cari, tunjuk lalu tanya dengan pembaca QR, dan pintasan Windows yang lebih lengkap.</figcaption>
-    </figure>
-  </section>
-
-  <section class="sec" id="live">
-    <div class="wrap head">
-      <p class="eyebrow">Island</p>
-      <h2 data-i18n="live.title">Hidup saat dibutuhkan.</h2>
-      <p class="body" data-i18n="live.body">Sembilan belas aktivitas, dari lirik yang menyapu kata demi kata sampai kode OTP dari HP. Island membesar sebentar, lalu kembali tenang.</p>
+    <div class="v v-fs" data-v="fs" role="dialog" aria-modal="false" aria-labelledby="fs-t" aria-describedby="fs-d">
+      <p class="a-h"><b id="fs-t" data-i18n="fs.t">Buka dalam layar penuh?</b></p>
+      <p class="fs-d" id="fs-d" data-i18n="fs.d">Bar atas, island, dan Dock tampil tanpa bingkai browser. Tekan Esc untuk keluar lagi.</p>
+      <div class="a-btns">
+        <button type="button" class="a-b fs-later" data-fs="later" data-i18n="fs.later">Nanti saja</button>
+        <button type="button" class="a-b pri arm" data-fs="go"><span data-i18n="fs.go">Layar penuh</span></button>
+      </div>
     </div>
-    <div class="wrap live">
-      <div class="stage stage-live" id="stage-live"><div class="isle inline" id="isle-live" data-isle aria-hidden="true"></div></div>
-      <div class="acts-side">
-        <ol class="acts" aria-label="Aktivitas di island" data-i18n-label="acts.label">
-          <li><button type="button" data-act="0" aria-pressed="false"><span data-i18n="pill.lyric">Lirik tersinkron</span><i></i></button></li>
-          <li><button type="button" data-act="1" aria-pressed="false"><span data-i18n="pill.media">Musik</span><i></i></button></li>
-          <li><button type="button" data-act="2" aria-pressed="false"><span data-i18n="pill.notif">Pesan masuk</span><i></i></button></li>
-          <li><button type="button" data-act="3" aria-pressed="false"><span data-i18n="pill.done">Agent selesai</span><i></i></button></li>
-          <li><button type="button" data-act="4" aria-pressed="false"><span data-i18n="pill.pray">Waktu sholat</span><i></i></button></li>
-          <li><button type="button" data-act="5" aria-pressed="false"><span data-i18n="pill.volume">Volume</span><i></i></button></li>
-          <li><button type="button" data-act="6" aria-pressed="false"><span data-i18n="pill.power">Mengisi daya</span><i></i></button></li>
-          <li><button type="button" data-act="7" aria-pressed="false"><span data-i18n="pill.caps">Caps Lock</span><i></i></button></li>
-          <li><button type="button" data-act="8" aria-pressed="false"><span data-i18n="pill.lang">Bahasa input</span><i></i></button></li>
-          <li><button type="button" data-act="9" aria-pressed="false"><span data-i18n="pill.shot">Screenshot</span><i></i></button></li>
-          <li><button type="button" data-act="10" aria-pressed="false"><span data-i18n="pill.mic">Mute mikrofon</span><i></i></button></li>
-          <li><button type="button" data-act="11" aria-pressed="false"><span data-i18n="pill.drive">Flashdisk</span><i></i></button></li>
-          <li><button type="button" data-act="12" aria-pressed="false"><span data-i18n="pill.run">Perintah terminal</span><i></i></button></li>
-          <li><button type="button" data-act="13" aria-pressed="false"><span data-i18n="pill.wifi">Wi-Fi butuh login</span><i></i></button></li>
-          <li><button type="button" data-act="14" aria-pressed="false"><span data-i18n="pill.meet">Mode rapat</span><i></i></button></li>
-          <li><button type="button" data-act="15" aria-pressed="false"><span data-i18n="pill.buds">Baterai earbuds</span><i></i></button></li>
-          <li><button type="button" data-act="16" aria-pressed="false"><span data-i18n="pill.rain">Peringatan hujan</span><i></i></button></li>
-          <li><button type="button" data-act="17" aria-pressed="false"><span data-i18n="pill.otp">Kode OTP</span><i></i></button></li>
-          <li><button type="button" data-act="18" aria-pressed="false"><span data-i18n="pill.convert">Ubah format</span><i></i></button></li>
+    <div class="v v-done" data-v="done"><span class="disc"><svg viewBox="0 0 30 30"><path d="M9.5 15.5l3.8 3.8 7.5-8"/></svg></span><span class="nt"><b class="d1"></b><span class="d2"></span></span><span class="nm d3"></span></div>
+    <div class="v v-agent" data-v="agent"><span class="mk"><i class="orb"></i></span><b class="ap">situs-tepi</b><span class="ak">Codex</span><span class="as js-ag-step"></span><b class="ac js-ag-count"></b><span class="plan aplan js-plan"><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="v v-timer" data-v="timer"><svg class="ring75" viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5"/><circle class="fg" cx="10" cy="10" r="7.5"/></svg><b class="tl"></b><span class="tt"></span></div>
+    <div class="v v-info" data-v="info"><i class="gl ig"></i><b class="i1"></b><span class="i2"></span></div>
+  </div>
+  <p class="sr" id="isle-live" aria-live="polite"></p>
+  <div class="isle-panel" id="isle-panel" role="region" aria-label="Panel island" data-i18n-label="isle.panel" hidden>
+    <i class="mu-wash" aria-hidden="true"></i>
+    <div class="ip-head">
+      <button type="button" class="ip-ic ip-hide" id="ip-hide" aria-label="Sembunyikan island" data-i18n-label="ip.hide"><svg viewBox="0 0 24 24"><path d="M7 14.5l5-5 5 5"/></svg></button>
+      <div class="ip-tabs" role="tablist" aria-label="Tab panel" data-i18n-label="isle.tabs">
+        <button type="button" role="tab" id="ipt-0" aria-controls="ipp-0" aria-selected="true"><svg viewBox="-12 -12 24 24"><g transform="scale(.86)" class="st"><rect x="-7.5" y="-7.5" width="6.5" height="6.5" rx="2"/><rect x="1" y="-7.5" width="6.5" height="6.5" rx="2"/><rect x="-7.5" y="1" width="6.5" height="6.5" rx="2"/><rect x="1" y="1" width="6.5" height="6.5" rx="2"/></g></svg><span data-i18n="pt.home">Ringkasan</span></button>
+        <button type="button" role="tab" id="ipt-1" aria-controls="ipp-1" aria-selected="false" tabindex="-1"><svg viewBox="-12 -12 24 24"><g transform="scale(.86)"><path class="st" d="M-3.5 4.5V-5.5M5.5 3V-7"/><path d="M-4.3-5.6L6.3-7.4V-4.4L-4.3-2.6Z"/><ellipse cx="-5.8" cy="4.6" rx="2.8" ry="2.2"/><ellipse cx="3.2" cy="3.1" rx="2.8" ry="2.2"/></g></svg><span data-i18n="pt.music">Musik</span></button>
+        <button type="button" role="tab" id="ipt-2" aria-controls="ipp-2" aria-selected="false" tabindex="-1"><svg viewBox="-12 -12 24 24"><g transform="scale(.86)" class="st sp"><path d="M1.6 0H8M1.13 1.13L3.68 3.68M0 1.6V8M-1.13 1.13L-3.68 3.68M-1.6 0H-8M-1.13-1.13L-3.68-3.68M0-1.6V-8M1.13-1.13L3.68-3.68"/></g></svg><span data-i18n="pt.agent">Agen</span></button>
+        <button type="button" role="tab" id="ipt-3" aria-controls="ipp-3" aria-selected="false" tabindex="-1"><svg viewBox="-12 -12 24 24"><g transform="scale(.86)"><rect class="st" x="-8.5" y="-7" width="17" height="12.5" rx="4.6"/><path class="st" d="M-5.5 5.4L-6.8 9L-1.8 5.4"/><circle cx="-3.6" cy="-.8" r="1.15"/><circle cx="0" cy="-.8" r="1.15"/><circle cx="3.6" cy="-.8" r="1.15"/></g></svg><span data-i18n="pt.msg">Pesan</span></button>
+        <button type="button" role="tab" id="ipt-4" aria-controls="ipp-4" aria-selected="false" tabindex="-1"><svg viewBox="-12 -12 24 24"><g transform="scale(.86)" class="st"><rect x="-8" y="-5.5" width="16" height="12" rx="3.5"/><path d="M-8 .5H-3.2L-2 2.6H2L3.2 .5H8"/></g></svg><span data-i18n="ff.shelf">Rak</span></button>
+        <button type="button" role="tab" id="ipt-5" aria-controls="ipp-5" aria-selected="false" tabindex="-1"><svg viewBox="-12 -12 24 24"><g transform="scale(.86)" class="st"><circle cx="0" cy="0" r="7.5"/><path d="M0-4V0L2.8 2"/></g></svg><span data-i18n="pt.rem">Pengingat</span></button>
+      </div>
+      <button type="button" class="ip-ic ip-gear" id="ip-gear" aria-label="Pengaturan Tepi" data-i18n-label="ico.set"><i class="gl">&#xE713;</i><svg class="gl-alt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="3 2.9"/></svg></button>
+    </div>
+    <div class="ip-page" role="tabpanel" id="ipp-0" aria-labelledby="ipt-0">
+      <div class="ov">
+        <div class="ovc ov-m"><span class="cover c52"></span><span class="nt"><b class="js-song"></b><span class="js-artist"></span></span><span class="ov-ctl"><button type="button" class="r30 js-prev" aria-label="Lagu sebelumnya" data-i18n-label="m.prev"><svg class="ic"><use href="#i-prev"/></svg></button><button type="button" class="r36 js-play" aria-label="Putar" data-i18n-label="m.play"><svg class="ic"><use href="#i-play"/></svg></button><button type="button" class="r30 js-next" aria-label="Lagu berikutnya" data-i18n-label="m.next"><svg class="ic"><use href="#i-next"/></svg></button></span><i class="hair3"><i class="js-prog"></i></i></div>
+        <div class="ovc ov-a" data-card="agents"><p class="cap"><i class="gl">&#xE756;</i><span class="js-ag-cap"></span></p><p class="ov-ag"><span class="mk js-ag-mk2"><i class="orb"></i></span><span class="nt"><b>situs-tepi</b><span class="js-ag-step"></span></span></p><span class="plan js-plan"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <button type="button" class="ovc ov-t js-timer-btn" data-card="timer"><span class="cap"><i class="gl">&#xE916;</i><span class="js-t-cap"></span></span><span class="ov-big"><svg class="ring11" viewBox="0 0 26 26" aria-hidden="true"><circle class="bg" cx="13" cy="13" r="11"/><circle class="fg" cx="13" cy="13" r="11"/></svg><span class="js-timer">25:00</span></span></button>
+        <div class="ovc" data-card="class"><p class="cap"><i class="gl">&#xE787;</i><span class="js-cl-cap">Kelas berikutnya</span><span class="ov-ex js-cl-ex"></span></p><p class="ov-v ov-20 js-cl-v">1j 0m</p><p class="ov-s" data-i18n="ov.class.d">Jaringan Komputer · GIK L1</p></div>
+        <div class="ovc" data-card="messages"><p class="cap"><i class="gl">&#xEA8F;</i><span class="js-msg-n"></span></p><p class="ov-m2"><span class="nb wa nb26"><b>R</b></span><b data-i18n="msg.from">Rani</b><span class="more js-msg-more"></span></p><p class="ov-s" data-i18n="msg.text">Draf laporan sudah aku unggah ke folder kelompok.</p></div>
+        <div class="ovc" data-card="shelf"><p class="cap"><i class="gl">&#xE7B8;</i><span class="js-rak-cap"></span></p><p class="ov-s js-rak-last"></p></div>
+      </div>
+    </div>
+    <div class="ip-page" role="tabpanel" id="ipp-1" aria-labelledby="ipt-1" hidden>
+      <div class="mu">
+        <span class="cover c120"></span>
+        <p class="mu-t"><b class="js-song"></b><span class="js-artist"></span></p>
+        <span class="bars b6"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <ol class="lyrics" id="lyrics" aria-label="Lirik" data-i18n-label="m.lyrics"></ol>
+        <div class="mu-ctl">
+          <button type="button" class="r30 js-prev" aria-label="Lagu sebelumnya" data-i18n-label="m.prev"><svg class="ic"><use href="#i-prev"/></svg></button>
+          <button type="button" class="r36 js-play" aria-label="Putar" data-i18n-label="m.play"><svg class="ic"><use href="#i-play"/></svg></button>
+          <button type="button" class="r30 js-next" aria-label="Lagu berikutnya" data-i18n-label="m.next"><svg class="ic"><use href="#i-next"/></svg></button>
+        </div>
+        <div class="mu-prog"><span class="js-pos">0:00</span><span class="trk"><i class="js-prog"></i></span><span class="js-len">0:00</span></div>
+      </div>
+    </div>
+    <div class="ip-page" role="tabpanel" id="ipp-2" aria-labelledby="ipt-2" hidden>
+      <div class="agr">
+        <span class="mk js-ag-mk"><i class="orb"></i></span>
+        <p class="ag-t"><b>situs-tepi</b><small>Codex</small></p>
+        <span class="st-w js-ag-word"></span>
+        <p class="ag-s js-ag-msg"></p>
+        <span class="plan js-plan"><i></i><i></i><i></i><i></i><i></i></span>
+        <button type="button" class="ag-n" id="ag-tog" aria-expanded="true" aria-controls="ag-plan" aria-label="Rencana" data-i18n-label="ag.plan"><span class="js-agp-n">2/5</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 6.2L5 3.8l2.5 2.4"/></svg></button>
+        <ol class="agp" id="ag-plan">
+          <li><i></i><span data-i18n="agp.1">Baca komponen profil</span></li>
+          <li><i></i><span data-i18n="agp.2">Rapikan jarak dan ukuran foto</span></li>
+          <li><i></i><span data-i18n="agp.3">Mengganti warna tombol kontak</span></li>
+          <li><i></i><span data-i18n="agp.4">Build ulang dan cek galat</span></li>
+          <li><i></i><span data-i18n="agp.5">Tulis ringkasan perubahan</span></li>
         </ol>
-        <button type="button" class="pp" id="pp"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="i-pause" d="M3.5 2.5v7M8.5 2.5v7"/><path class="i-play" d="M3.5 2.2v7.6L9.8 6z"/></svg><span id="pp-label" data-i18n="acts.pause">Jeda</span></button>
       </div>
     </div>
-  </section>
-
-  <section class="scene" id="panel">
-    <div class="scene-pin">
-      <div class="wrap scene-copy">
-        <p class="eyebrow">Panel</p>
-        <h2 data-i18n="panels.title">Sebelas halaman, satu gerakan.</h2>
-        <p class="body" data-i18n="panels.body">Arahkan kursor ke island dan panel terbuka. Scroll memindahkan halaman, dan kartu Ringkasan bisa kamu pilih dan urutkan sendiri.</p>
-        <p class="now" id="now" aria-live="polite"><b id="now-name">Ringkasan</b><span id="now-desc">Yang paling penting, di satu tempat</span></p>
-        <div class="tabs" role="tablist" aria-label="Halaman panel" data-i18n-label="panels.label">
-          <button type="button" role="tab" data-tab="0" aria-selected="true" data-i18n="pg.home">Ringkasan</button>
-          <button type="button" role="tab" data-tab="1" aria-selected="false" tabindex="-1" data-i18n="pg.music">Musik</button>
-          <button type="button" role="tab" data-tab="2" aria-selected="false" tabindex="-1" data-i18n="pg.agents">Agen</button>
-          <button type="button" role="tab" data-tab="3" aria-selected="false" tabindex="-1" data-i18n="pg.class">Kuliah</button>
-          <button type="button" role="tab" data-tab="4" aria-selected="false" tabindex="-1" data-i18n="pg.msg">Pesan</button>
-          <button type="button" role="tab" data-tab="5" aria-selected="false" tabindex="-1" data-i18n="pg.shelf">Rak</button>
-          <button type="button" role="tab" data-tab="6" aria-selected="false" tabindex="-1" data-i18n="pg.ctl">Kontrol</button>
-          <button type="button" role="tab" data-tab="7" aria-selected="false" tabindex="-1" data-i18n="pg.rem">Pengingat</button>
-          <button type="button" role="tab" data-tab="8" aria-selected="false" tabindex="-1" data-i18n="pg.phone">HP</button>
-          <button type="button" role="tab" data-tab="9" aria-selected="false" tabindex="-1" data-i18n="pg.convert">Ubah</button>
-          <button type="button" role="tab" data-tab="10" aria-selected="false" tabindex="-1" data-i18n="pg.voice">Bicara</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="letak">
-    <div class="wrap head">
-      <p class="eyebrow" data-i18n="place.eyebrow">Letak</p>
-      <h2 data-i18n="place.title">Di mana pun kamu taruh.</h2>
-      <p class="body" data-i18n="place.body">Atas tengah, pojok atas, atau berdiri tegak di sisi kiri dan kanan layar. Menempel di tepi seperti notch, atau mengambang sedikit di bawahnya. Saat diam, jam, tanggal, baterai, atau suhu bisa ikut tampil di sampingnya.</p>
-    </div>
-    <ul class="wrap places">
-      <li><img src="assets/img/place-0.webp?v=262" width="360" height="225" loading="lazy" decoding="async" alt="Island di atas tengah layar, Dock di bawah" data-i18n-alt="alt.place0"><span data-i18n="place.top">Atas tengah</span></li>
-      <li><img src="assets/img/place-1.webp?v=262" width="360" height="225" loading="lazy" decoding="async" alt="Island di pojok kiri atas layar" data-i18n-alt="alt.place1"><span data-i18n="place.corner">Pojok atas</span></li>
-      <li><img src="assets/img/place-4.webp?v=262" width="360" height="225" loading="lazy" decoding="async" alt="Island berdiri tegak di sisi kanan layar" data-i18n-alt="alt.place4"><span data-i18n="place.side">Sisi kanan</span></li>
-    </ul>
-    <div class="wrap split mini-row" id="mini">
-      <div>
-        <h3 data-i18n="mini.title">Mengecil saat kamu fokus.</h3>
-        <p class="body" data-i18n="mini.body">Island menyusut jadi sliver kecil yang tembus klik, jadi tab browser di bawahnya tetap bisa diklik. Mode Otomatis menyusut saat browser dimaksimalkan atau setelah island diam semenit. Pemberitahuan penting tetap muncul.</p>
-        <p class="body" data-i18n="mini.eyes">Dua matanya berkedip, mengikuti kursor, dan berekspresi.</p>
-      </div>
-      <div class="mini-demo">
-        <div class="stage stage-mini" id="stage-mini" role="img" aria-label="Sliver Mini dengan dua mata" data-i18n-label="mini.svg">
-          <div class="mag"><div class="isle inline" id="isle-mini" data-isle aria-hidden="true"></div></div>
-        </div>
-        <ul class="moods" aria-label="Ekspresi" data-i18n-label="mood.label">
-          <li><button type="button" data-mood="rest" data-i18n="mood.rest">Berkedip</button></li>
-          <li><button type="button" data-mood="follow" data-i18n="mood.right">Mengikuti kursor</button></li>
-          <li><button type="button" data-mood="happy" data-i18n="mood.happy">Senang saat agen selesai</button></li>
-          <li><button type="button" data-mood="wide" data-i18n="mood.surprised">Kaget saat ada pesan</button></li>
-          <li><button type="button" data-mood="sleepy" data-i18n="mood.sleepy">Ngantuk saat larut malam</button></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="dock">
-    <div class="wrap head">
-      <p class="eyebrow">Dock</p>
-      <h2 data-i18n="dock.title">Tepi bawah juga.</h2>
-      <p class="body" data-i18n="dock.body">Aplikasi yang disematkan dan yang sedang terbuka, pratinjau jendela, lalu widget lagu, timer, cuaca, dan CPU di satu bar. Ikon membesar mengikuti kursor dan bisa diseret untuk mengurutkan.</p>
-    </div>
-    <div class="wrap">
-      <div class="stage stage-dock"><img src="assets/img/dock.webp?v=262" width="1035" height="73" loading="lazy" decoding="async" alt="Dock Tepi: lagu yang diputar, timer fokus, Start, aplikasi yang disematkan, tray, dan jam" data-i18n-alt="alt.dock"></div>
-    </div>
-    <div class="wrap dock-swap">
-      <h3 data-i18n="dock.swap">Ganti taskbar Windows</h3>
-      <p class="body" data-i18n="dock.swap.d">Satu sakelar di Pengaturan › Dock memindahkan Start, tray, dan jam ke Dock, dan tombol Windows membuka kartu milik Tepi. Matikan lagi, taskbar kembali seperti semula.</p>
-    </div>
-    <div class="wrap cards">
-      <figure>
-        <img src="assets/img/dock-start-search.webp?v=262" width="640" height="720" loading="lazy" decoding="async" alt="Tepi Start mencari &quot;wa&quot;: WhatsApp sebagai hasil terbaik, lalu berkas dan pengaturan" data-i18n-alt="alt.start">
-        <figcaption><b>Tepi Start</b><span data-i18n="dock.start.d">Aplikasi yang disematkan, yang terbaru, dan semua aplikasi. Ketik "wa" untuk WhatsApp: hasilnya dikelompokkan jadi aplikasi, berkas, dan pengaturan.</span><kbd data-i18n="dock.start.k">Tombol Windows</kbd></figcaption>
-      </figure>
-      <figure>
-        <img src="assets/img/dock-quick.webp?v=262" width="360" height="342" loading="lazy" decoding="async" alt="Pengaturan cepat bergaya Windows 11: Wi-Fi, Bluetooth, Senyap, Gelap, Terjaga, mikrofon, layar, dan suara" data-i18n-alt="alt.quick">
-        <figcaption><b data-i18n="dock.quick">Pengaturan cepat</b><span data-i18n="dock.quick.d">Tombol bergaya Windows 11 dengan panah ke daftar Wi-Fi dan Bluetooth, slider layar dan suara, serta baterai.</span><kbd>Win+A</kbd></figcaption>
-      </figure>
-      <figure>
-        <img src="assets/img/dock-cal.webp?v=262" width="360" height="620" loading="lazy" decoding="async" alt="Notifikasi dan kalender bulanan" data-i18n-alt="alt.cal">
-        <figcaption><b data-i18n="dock.cal">Notifikasi dan kalender</b><span data-i18n="dock.cal.d">Notifikasi Windows yang bisa dihapus satu per satu, kalender bulanan, dan Senyap.</span><kbd>Win+N</kbd></figcaption>
-      </figure>
-    </div>
-    <ul class="wrap droid-facts">
-      <li data-i18n="dock.f1">Pratinjau jendela langsung</li>
-      <li data-i18n="dock.f2">Seret ke atas untuk melepas sematan</li>
-      <li data-i18n="dock.f3">Jatuhkan berkas ke ikon untuk membukanya</li>
-      <li data-i18n="dock.f4">Sembunyi otomatis atau saat tertutup jendela</li>
-      <li data-i18n="dock.f5">Win+T memilih aplikasi dengan keyboard</li>
-    </ul>
-  </section>
-
-  <section class="sec" id="bicara">
-    <div class="wrap head">
-      <p class="eyebrow" data-i18n="talk.eyebrow">Bicara dan AI</p>
-      <h2 data-i18n="talk.title">Bicara, biar Tepi yang mengetik.</h2>
-      <p class="body" data-i18n="talk.body">Dikte, transkrip rapat, dan Suruh Tepi ada di satu tab. Layanan AI-nya kamu pilih sendiri, dan dikte bisa jalan offline.</p>
-    </div>
-    <div class="wrap">
-      <div class="stage stage-talk"><img src="assets/img/p-bicara.webp" width="588" height="398" loading="lazy" decoding="async" alt="Tab Bicara: Dikte, Rekam rapat, Suruh Tepi, dan riwayat terakhir" data-i18n-alt="alt.talk"></div>
-      <ul class="feat talk-list">
-        <li><b data-i18n="talk.dict">Dikte</b><span data-i18n="talk.dict.d">Tahan Ctrl kanan di aplikasi apa pun, bicara, lalu lepas. Teksnya ditempel di tempat kursor, dengan kamus istilah dan snippet.</span></li>
-        <li><b>Suruh Tepi</b><span data-i18n="talk.ask.d">Ketik atau ucapkan "ingetin minum 30 menit lagi" atau "timer 5:30". Pengingat, timer, catatan, dan hitungan jalan tanpa internet, dan obrolannya diingat.</span></li>
-        <li><b data-i18n="talk.meet">Transkrip rapat</b><span data-i18n="talk.meet.d">Ctrl+Alt+T merekam panggilan tanpa bot. Mikrofon jadi Kamu, suara laptop jadi Lawan bicara, lengkap dengan ringkasan dan to-do.</span></li>
-        <li><b data-i18n="talk.fix">Perbaiki dan terjemahkan</b><span data-i18n="talk.fix.d">Blok teks di aplikasi apa pun, tekan pintasannya, dan teksnya diganti versi yang sudah diperbaiki atau diterjemahkan.</span></li>
-        <li><b data-i18n="talk.ai">AI pilihanmu</b><span data-i18n="talk.ai.d">Groq, OpenAI, Claude, Gemini, OpenRouter, DeepSeek, Mistral, Ollama atau LM Studio di laptop sendiri, atau server sendiri. Dikte juga bisa offline dengan whisper.cpp.</span></li>
+    <div class="ip-page" role="tabpanel" id="ipp-3" aria-labelledby="ipt-3" hidden>
+      <ul class="msgs">
+        <li><span class="nb wa"><b>R</b></span><span class="nt"><b data-i18n="msg.from">Rani</b><span data-i18n="msg.text">Draf laporan sudah aku unggah ke folder kelompok.</span></span><span class="nm">WhatsApp</span></li>
+        <li><span class="nb tg"><b>B</b></span><span class="nt"><b data-i18n="msg.from2">Bimo</b><span data-i18n="msg.text2">Besok rapat jam 9 ya, di lab.</span></span><span class="nm">Telegram</span></li>
       </ul>
     </div>
-  </section>
-
-  <section class="sec" id="agen" data-ev="happy">
-    <div class="wrap head">
-      <p class="eyebrow" data-i18n="agent.eyebrow">Agent coding</p>
-      <h2 data-i18n="agent.title">Agent coding, selalu kelihatan.</h2>
-      <p class="body" data-i18n="agent.body">Claude Code, Codex, Antigravity, dan Copilot CLI. Island menampilkan agen yang sedang bekerja, rencana kerjanya langkah demi langkah, dan ringkasan saat selesai.</p>
-    </div>
-    <div class="wrap agent">
-      <figure class="ap">
-        <div class="stage stage-ap" id="stage-ap">
-          <div class="isle inline" id="isle-ap" data-isle aria-hidden="true"></div>
-          <div class="ap-hit" id="ap-hit">
-            <button type="button" data-ans="always" aria-describedby="ap-desc" aria-label="Selalu" data-i18n-label="ap.always"></button>
-            <button type="button" data-ans="deny" aria-describedby="ap-desc" aria-label="Tolak" data-i18n-label="ap.deny"></button>
-            <button type="button" data-ans="allow" aria-describedby="ap-desc" aria-label="Izinkan" data-i18n-label="ap.allow"></button>
-          </div>
-          <p class="ap-note"><span id="ap-status" aria-live="polite"></span><button type="button" class="btn-ghost" id="ap-again" hidden data-i18n="ap.again">Ulangi</button></p>
-        </div>
-        <p class="sr" id="ap-desc" data-i18n="ap.desc">Contoh permintaan: Claude minta izin mengubah Island.cs, dua baris diganti tiga baris.</p>
-        <div class="ap-row" id="ap-row">
-          <button type="button" data-ans="always" aria-describedby="ap-desc" data-i18n="ap.always">Selalu</button>
-          <button type="button" data-ans="deny" aria-describedby="ap-desc" data-i18n="ap.deny">Tolak</button>
-          <button type="button" data-ans="allow" aria-describedby="ap-desc" class="solid" data-i18n="ap.allow">Izinkan</button>
-        </div>
-        <figcaption>
-          <h3 data-i18n="agent.approve.t">Izin dijawab dari island</h3>
-          <p data-i18n="agent.approve.d">Permintaan izin tampil utuh dengan diff berwarna. Izinkan, Selalu, atau Tolak tanpa pindah ke terminal. Perintah berisiko selalu ditanya ulang.</p>
-        </figcaption>
-      </figure>
-      <figure class="plan">
-        <div class="stage stage-plan"><img src="assets/img/p-agen.webp" width="584" height="271" loading="lazy" decoding="async" alt="Tab Agen dengan rencana kerja lima langkah" data-i18n-alt="alt.plan"></div>
-        <figcaption>
-          <h3 data-i18n="agent.plan.t">Rencana kerja</h3>
-          <p data-i18n="agent.plan.d">TodoWrite, update_plan, dan write_todos tampil sebagai bar bersegmen dan daftar langkah.</p>
-        </figcaption>
-      </figure>
-    </div>
-    <div class="wrap quota">
-      <div class="stage stage-quota">
-        <img class="q-panel" src="assets/img/q-agents.webp" width="576" height="173" loading="lazy" decoding="async" alt="Baris kuota 5 jam dan 7 hari di tab Agen" data-i18n-alt="alt.quota">
-        <div class="toasts">
-          <img src="assets/img/q-toast80.webp" width="341" height="76" loading="lazy" decoding="async" alt="">
-          <img src="assets/img/q-toast95.webp" width="318" height="76" loading="lazy" decoding="async" alt="">
-        </div>
+    <div class="ip-page" role="tabpanel" id="ipp-4" aria-labelledby="ipt-4" hidden>
+      <div class="rseg" role="tablist" aria-label="Isi rak" data-i18n-label="rak.label"><i class="rseg-th"></i><button type="button" role="tab" id="rt-1" aria-controls="rp-1" aria-selected="true" data-i18n="rak.files">Berkas</button><button type="button" role="tab" id="rt-0" aria-controls="rp-0" aria-selected="false" tabindex="-1">Clipboard</button></div>
+      <div role="tabpanel" id="rp-1" aria-labelledby="rt-1">
+        <div class="drop" id="drop"><span data-i18n="rak.drop">Taruh berkas di sini</span><label class="pill"><span data-i18n="rak.add">Tambah</span><input type="file" id="rak-file" multiple class="sr"></label></div>
+        <ul class="files" id="files"></ul>
       </div>
-      <div class="quota-copy">
-        <h3 data-i18n="quota.t">Kuota agent AI</h3>
-        <p data-i18n="quota.d">Kuota Claude, Codex, Antigravity, dan Copilot dalam satu daftar: sisa batas 5 jam dan 7 hari beserta jam reset, dengan peringatan di 80% dan 95%.</p>
+      <div role="tabpanel" id="rp-0" aria-labelledby="rt-0" hidden>
+        <label class="cfind"><i class="gl">&#xE721;</i><input type="search" id="clip-q" placeholder="Cari di clipboard" data-i18n-ph="clip.ph" aria-label="Cari di clipboard" data-i18n-label="clip.ph" autocomplete="off"><span class="cn" id="clip-n"></span></label>
+        <ol class="clips" id="clips" tabindex="0" aria-label="Riwayat clipboard, tekan 1 sampai 9 untuk menyalin" data-i18n-label="clip.list"></ol>
+        <p class="empty" id="clips-empty" hidden></p>
       </div>
     </div>
-  </section>
-
-  <section class="sec" id="alat">
-    <div class="wrap head">
-      <p class="eyebrow" data-i18n="tools.eyebrow">Sehari-hari</p>
-      <h2 data-i18n="tools.title">Alat kecil yang sering terpakai.</h2>
-    </div>
-    <div class="wrap groups">
-      <div class="group">
-        <h3 data-i18n="g.files">Berkas</h3>
-        <ul class="feat">
-          <li><b data-i18n="f.shelf">Rak</b><span data-i18n="f.shelf.d">Seret berkas ke island, juga ke sliver Mini, lalu seret lagi ke aplikasi lain.</span></li>
-          <li><b data-i18n="f.convert">Ubah format</b><span data-i18n="f.convert.d">Gambar, video, audio, dokumen, PDF ke Word, OCR, kompres, dan gabung PDF. Semuanya di laptop ini.</span></li>
-          <li><b>Screenshot</b><span data-i18n="f.shot.d">Preview di island, lalu samarkan, potong, putar, atau salin teks di dalamnya.</span></li>
-          <li><b data-i18n="f.tidy">Rapikan Downloads</b><span data-i18n="f.tidy.d">Berkas lepas dipindah ke folder per jenis, dan bisa diurungkan selama satu jam.</span></li>
-          <li><b data-i18n="f.dl">Unduhan dan flashdisk</b><span data-i18n="f.dl.d">Progres unduhan dari Chrome, Edge, Firefox, Brave, dan Opera. Flashdisk dibuka atau dikeluarkan dari island.</span></li>
-        </ul>
+    <div class="ip-page" role="tabpanel" id="ipp-5" aria-labelledby="ipt-5" hidden>
+      <div class="pr-none" id="pr-none"><i class="gl" aria-hidden="true">&#xE708;</i><b data-i18n="pr.title">Waktu sholat</b><button type="button" class="pr-pick" id="pr-pick" data-i18n="pr.pick">Pilih kota</button></div>
+      <div class="pray" id="pr-full" hidden>
+        <p class="pr-h"><b data-i18n="pr.next">Ashar 15.12</b><span class="chip28">Bandar Lampung</span><button type="button" class="sw38" role="switch" aria-checked="true" aria-label="Sholat" data-i18n-label="pr.sw"></button></p>
+        <ol class="pr-t"><li><span data-i18n="pr.1">Subuh</span><b>04.29</b></li><li><span data-i18n="pr.2">Dzuhur</span><b>11.53</b></li><li class="now"><span data-i18n="pr.3">Ashar</span><b>15.12</b></li><li><span data-i18n="pr.4">Maghrib</span><b>18.07</b></li><li><span data-i18n="pr.5">Isya</span><b>19.18</b></li></ol>
       </div>
-      <div class="group">
-        <h3 data-i18n="g.time">Waktu dan tugas</h3>
-        <ul class="feat">
-          <li><b data-i18n="f.timer">Timer dan stopwatch</b><span data-i18n="f.timer.d">Fokus 25 atau 50 menit, timer bebas, dan stopwatch dengan putaran. Progresnya menyala di tepi island.</span></li>
-          <li><b data-i18n="f.tasks">Tugas dan jadwal</b><span data-i18n="f.tasks.d">Kulia, Notion, Todoist, dan kalender iCal jadi satu, dengan pengingat tenggat.</span></li>
-          <li data-ev="pray"><b data-i18n="f.remind">Pengingat</b><span data-i18n="f.remind.d">Jadwal sholat dihitung tanpa internet, ibadah sendiri, minum, istirahat mata 20-20-20, dan peregangan.</span></li>
-          <li><b data-i18n="f.weather">Cuaca</b><span data-i18n="f.weather.d">Suhu di Ringkasan dan peringatan sebelum hujan turun, dari Open-Meteo.</span></li>
-          <li><b data-i18n="f.note">Catatan kilat</b><span data-i18n="f.note.d">Ctrl+Alt+N, satu baris, Enter. Masuk ke Rak, Todoist, atau Notion.</span></li>
-        </ul>
-      </div>
-      <div class="group">
-        <h3 data-i18n="g.msg">Pesan dan panggilan</h3>
-        <ul class="feat">
-          <li><b data-i18n="f.msg">Pesan</b><span data-i18n="f.msg.d">WhatsApp, Telegram, Discord, Teams, Slack, dan email. Klik pesan untuk langsung membuka chat pengirimnya.</span></li>
-          <li><b data-i18n="f.banner">Satu pesan, satu banner</b><span data-i18n="f.banner.d">Tepi bisa jadi penerima utama banner chat dan panggilan, jadi pesan dari HP dan laptop tampil sekali.</span></li>
-          <li><b data-i18n="f.meet">Mode rapat</b><span data-i18n="f.meet.d">Saat Zoom, Meet, atau Teams memakai mikrofon, island menampilkan lama panggilan dan tombol mute.</span></li>
-          <li><b data-i18n="f.share">Berbagi layar</b><span data-i18n="f.share.d">Selama berbagi layar, island keluar dari tangkapan dan isi pesan disamarkan.</span></li>
-          <li><b data-i18n="f.focus">Ringkasan setelah fokus</b><span data-i18n="f.focus.d">Pesan biasa ditahan selama sesi fokus, lalu dirangkum saat selesai.</span></li>
-          <li><b data-i18n="f.mirror">Cermin kamera</b><span data-i18n="f.mirror.d">Ctrl+Alt+C untuk melihat dirimu sebelum kelas atau rapat. Kamera dilepas sendiri setelah 2 menit.</span></li>
-        </ul>
-      </div>
-      <div class="group">
-        <h3 data-i18n="g.sys">Sistem</h3>
-        <ul class="feat">
-          <li><b data-i18n="f.ctl">Kontrol</b><span data-i18n="f.ctl.d">Volume per aplikasi, kecerahan, Wi-Fi, Bluetooth, Gelap, dan Terjaga di satu tab.</span></li>
-          <li><b data-i18n="f.sys">Aktivitas sistem</b><span data-i18n="f.sys.d">Caps Lock, bahasa input, login Wi-Fi kampus atau hotel, baterai earbuds, dan mikrofon yang dimatikan.</span></li>
-          <li><b data-i18n="f.keys">Pintasan bebas</b><span data-i18n="f.keys.d">Setiap pintasan bisa diganti atau dikosongkan. Yang bentrok dengan aplikasi lain langsung ditolak.</span></li>
-          <li><b data-i18n="f.except">Aturan per aplikasi</b><span data-i18n="f.except.d">Pilih aplikasi yang membuat island menyingkir atau menahan notifikasi saat jendelanya di depan.</span></li>
-          <li><b data-i18n="f.script">Skrip</b><span><span data-i18n="f.script.d">Toast dan bilah progres dari skrip apa pun lewat</span> <code class="cmd">Tepi.exe --notify</code><span data-i18n="f.script.run">, dan perintah panjang lewat</span> <code class="cmd">--run</code>.</span></li>
-          <li><b data-i18n="f.kb">Keyboard dan pembaca layar</b><span data-i18n="f.kb.d">Ctrl+Alt+I untuk navigasi. Toast, tab, tombol, dan permintaan izin dibacakan Narrator atau NVDA.</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="gaya">
-    <div class="wrap head">
-      <p class="eyebrow" data-i18n="style.eyebrow">Tampilan</p>
-      <h2 data-i18n="style.title">Gayamu sendiri.</h2>
-      <p class="body" data-i18n="style.body">Liquid Glass yang membaca latar di belakangnya, Frost yang lebih berkabut, atau Hitam yang paling hemat daya. Tema gelap, terang, atau ikut Windows, aksen dari sampul album atau warna sendiri, dan paket tema dengan lambang, maskot, serta suara sendiri.</p>
-    </div>
-    <div class="wrap mat">
-      <div class="seg" id="seg" role="radiogroup" aria-label="Material dan tema" data-i18n-label="style.group">
-        <button type="button" role="radio" aria-checked="true" data-mat="liquid">Liquid Glass</button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-mat="frost">Frost</button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-mat="light" data-i18n="style.light">Terang</button>
-      </div>
-      <div class="stage stage-mat" id="stage-mat" data-mat="liquid">
-        <div class="mats">
-          <img class="on" data-m="liquid" src="assets/img/mat-liquid.webp?v=26" width="588" height="384" loading="lazy" decoding="async" alt="Panel Kontrol dengan material Liquid Glass" data-i18n-alt="alt.liquid">
-          <img data-m="frost" src="assets/img/mat-frost.webp?v=26" width="588" height="384" loading="lazy" decoding="async" alt="Panel Kontrol dengan material Frost" data-i18n-alt="alt.frost">
-          <img data-m="light" src="assets/img/mat-light.webp?v=26" width="588" height="384" loading="lazy" decoding="async" alt="Panel Kontrol dengan tema terang" data-i18n-alt="alt.light">
-        </div>
-      </div>
-      <p class="mat-cap" id="mat-cap">Kaca jernih yang menyesuaikan terang latar</p>
-      <a class="pack-link" href="pack/"><span data-i18n="style.pack">Buat paket tema sendiri</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    </div>
-  </section>
-
-  <section class="sec" id="jendela">
-    <div class="wrap head">
-      <p class="eyebrow" data-i18n="win.eyebrow">Jendela</p>
-      <h2 data-i18n="win.title">Jendela yang serasi.</h2>
-    </div>
-    <div class="wrap trio">
-      <figure>
-        <div class="win"><div class="win-bar"><span data-i18n="win.bar.prefs">Pengaturan Tepi</span><span class="win-ctl"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10"/></svg><svg viewBox="0 0 10 10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></span></div><img src="assets/img/w-prefs.webp?v=26" width="613" height="438" loading="lazy" decoding="async" alt=""></div>
-        <figcaption><b data-i18n="win.prefs">Pengaturan</b><span data-i18n="win.prefs.d">Dikelompokkan per kategori, dengan kolom cari, dan setiap perubahan langsung berlaku.</span></figcaption>
-      </figure>
-      <figure>
-        <div class="win"><div class="win-bar"><span>Teleprompter</span><span class="win-ctl"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></span></div><img src="assets/img/w-prompter.webp" width="513" height="395" loading="lazy" decoding="async" alt=""></div>
-        <figcaption><b>Teleprompter</b><span data-i18n="win.tp.d">Naskah bergulir di dekat kamera, tembus klik saat berjalan, dikendalikan dengan Ctrl+Alt, dan tepinya bisa diseret untuk mengubah ukuran.</span></figcaption>
-      </figure>
-      <figure>
-        <div class="win"><div class="win-bar"><span data-i18n="win.bar.chat">Chat dengan agent</span><span class="win-ctl"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></span></div><img src="assets/img/w-chat.webp" width="350" height="392" loading="lazy" decoding="async" alt=""></div>
-        <figcaption><b data-i18n="win.chat">Chat agent</b><span data-i18n="win.chat.d">Status sesi, rencana, kuota, riwayat prompt, dan templat.</span></figcaption>
-      </figure>
-    </div>
-    <div class="wrap">
-      <div class="stage stage-tp"><img src="assets/img/tp-drag-wide.webp" width="772" height="151" loading="lazy" decoding="async" alt="Teleprompter yang sedang diseret melebar" data-i18n-alt="alt.tp"></div>
-    </div>
-  </section>
-
-  <section class="sec perf" id="performa">
-    <div class="wrap head">
-      <p class="eyebrow" data-i18n="perf.eyebrow">Performa</p>
-      <h2 data-i18n="perf.title">Ringan seperti kapas.</h2>
-      <p class="body" data-i18n="perf.body">Island tidak menggambar apa pun selama tidak ada yang bergerak. Kaca hanya membaca layar saat latar di belakangnya berubah.</p>
-    </div>
-    <div class="wrap">
-      <div class="focal">
-        <p class="num num-xl" data-i18n="perf.idle.n">0,6%</p>
-        <p class="lbl" data-i18n="perf.idle">CPU saat diam</p>
-        <div class="track" role="img" aria-label="1.7.0: 1,9%. Sekarang: 0,6%." data-i18n-label="perf.idle.a"><span style="--w:31.6%"></span></div>
-        <p class="was"><span>1.7.0</span> <span data-i18n="perf.idle.o">1,9%</span></p>
-      </div>
-      <ul class="stats">
-        <li>
-          <p class="num" data-i18n="perf.timer.n">2,7%</p>
-          <p class="lbl" data-i18n="perf.timer">CPU saat timer berjalan di island</p>
-        </li>
-        <li>
-          <p class="num" data-i18n="perf.panel.n">1,2%</p>
-          <p class="lbl" data-i18n="perf.panel">CPU saat panel terbuka, rata-rata semua tab</p>
-          <div class="track" role="img" aria-label="1.7.0: 7,3%. Sekarang: 1,2%." data-i18n-label="perf.panel.a"><span style="--w:16.4%"></span></div>
-          <p class="was"><span>1.7.0</span> <span data-i18n="perf.panel.o">7,3%</span></p>
-        </li>
-        <li>
-          <p class="num" data-i18n="perf.mem.n">6 MB</p>
-          <p class="lbl" data-i18n="perf.mem">Memori di Task Manager saat diam</p>
-        </li>
+      <ul class="rem">
+        <li><i class="gl">&#xEB42;</i><b data-i18n="r.drink">Minum air</b><span class="glass" id="glass" aria-hidden="true"></span><span class="gn" id="glass-n">3/8</span><button type="button" class="p40" id="drink" aria-label="Tambah satu gelas" data-i18n-label="r.plus">+1</button><button type="button" class="sw38" role="switch" aria-checked="true" aria-label="Minum air" data-i18n-label="r.drink"></button></li>
+        <li><i class="gl">&#xE7B3;</i><b data-i18n="r.eye">Istirahat mata 20-20-20</b><button type="button" class="sw38" role="switch" aria-checked="true" aria-label="Istirahat mata 20-20-20" data-i18n-label="r.eye"></button></li>
+        <li><i class="gl">&#xE805;</i><b data-i18n="r.stretch">Peregangan</b><button type="button" class="sw38" role="switch" aria-checked="false" aria-label="Peregangan" data-i18n-label="r.stretch"></button></li>
       </ul>
-      <div class="perf-foot">
-        <p class="exe"><b class="js-size">2.049 KB</b> <span data-i18n="perf.exe">satu file exe, tanpa instalasi.</span></p>
-        <p class="note" data-i18n="perf.frame">Membuka panel dan pindah tab rata-rata 3–6 ms per frame. Saat pindah tab beruntun, frame terlama 14 ms, di bawah 16,7 ms untuk 60 fps; gambar pertama sebuah halaman bisa sampai 39 ms.</p>
-        <p class="note" data-i18n="perf.note">Diukur 17 November 2026 di laptop Intel Core i3-1115G4 yang sedang menjalankan pekerjaan lain: tiap kondisi dibiarkan tenang 4 detik, lalu diukur 8 detik, median dari 3 putaran. Persen CPU dihitung terhadap satu core. Saat panel terbuka memori naik ke sekitar 18 sampai 27 MB, lalu turun lagi setelah panel ditutup.</p>
+    </div>
+  </div>
+</div>
+
+<main class="desk" id="desk">
+  <ul class="icons js-only" id="icons" aria-label="Ikon desktop" data-i18n-label="desk.icons">
+    <li><a class="dico" href="#tentang" data-open="tentang"><span class="tile t-tepi"><img class="app-ic" src="assets/img/tepi-256.png" width="48" height="48" alt=""></span><span class="dlbl">Tepi</span></a></li>
+    <li><a class="dico" href="#baru" data-open="baru"><span class="tile t-paper"><svg class="ic"><use href="#i-doc"/></svg></span><span class="dlbl" data-i18n="ico.new">Yang baru 2.6.5</span></a></li>
+    <li><a class="dico" href="#fitur" data-open="fitur"><span class="tile t-folder"><svg class="ic"><use href="#i-folder"/></svg></span><span class="dlbl" data-i18n="ico.feat">Fitur</span></a></li>
+    <li><a class="dico" href="#performa" data-open="performa"><span class="tile t-slate"><svg class="ic"><use href="#i-gauge"/></svg></span><span class="dlbl" data-i18n="ico.perf">Performa</span></a></li>
+    <li><a class="dico" href="#privasi" data-open="privasi"><span class="tile t-stone"><svg class="ic"><use href="#i-lock"/></svg></span><span class="dlbl" data-i18n="ico.priv">Privasi</span></a></li>
+    <li><a class="dico" href="#android" data-open="android"><span class="tile t-steel"><svg class="ic"><use href="#i-phone"/></svg></span><span class="dlbl">Android</span></a></li>
+    <li><a class="dico" href="#gambar" data-open="gambar"><span class="tile t-folder"><svg class="ic"><use href="#i-image"/></svg></span><span class="dlbl" data-i18n="ico.shots">Tangkapan layar</span></a></li>
+    <li><a class="dico" href="pack/"><span class="tile t-slate"><svg class="ic"><use href="#i-swatch"/></svg></span><span class="dlbl" data-i18n="ico.pack">Paket tema</span></a></li>
+    <li><a class="dico" href="#pengaturan" data-open="pengaturan"><span class="tile t-steel"><svg class="ic"><use href="#i-sliders"/></svg></span><span class="dlbl" data-i18n="ico.set">Pengaturan Tepi</span></a></li>
+    <li><a class="dico" href="#unduh" data-open="unduh"><span class="tile t-white"><svg class="ic"><use href="#i-down"/></svg></span><span class="dlbl">Tepi.exe</span></a></li>
+    <li><a class="dico" href="#tampilan" data-open="tampilan"><span class="tile t-slate"><svg class="ic"><use href="#i-sun"/></svg></span><span class="dlbl" data-i18n="lk.t">Coba tampilan</span></a></li>
+    <li><a class="dico js-coffee" href="assets/img/qris-revaldo.jpeg" aria-haspopup="dialog"><span class="tile t-stone"><svg class="ic"><use href="#i-cup"/></svg></span><span class="dlbl" data-i18n="kopi.s">Traktir kopi</span></a></li>
+  </ul>
+
+  <section class="win" id="tentang" aria-labelledby="tentang-t" data-w="640" data-h="720" data-x="0.44" data-y="0.5">
+    <header class="win-bar"><h2 class="win-t" id="tentang-t">Tepi</h2></header>
+    <div class="win-body">
+      <div class="droid-first js-only" id="droid-first" hidden>
+        <p class="df-k" data-i18n="df.k">Tepi untuk Android</p>
+        <h2 class="df-h" data-i18n="df.h">Dynamic island untuk HP Android.</h2>
+        <p class="lead" data-i18n="df.lead">Island duduk di sekitar kamera depan dan membesar saat ada yang terjadi: lagu, pesan, panggilan, timer, kelas berikutnya, dan waktu sholat. Island hilang sendiri selama video layar penuh.</p>
+        <p class="df-ios" hidden data-i18n="df.ios">Di iPhone belum ada yang bisa dipasang. Tepi ada untuk Android 8 ke atas serta Windows 10 dan 11; buka halaman ini di HP Android atau laptopmu.</p>
+        <p class="meta df-meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-apk-ver">2.6.0</span> · <span data-i18n="df.meta">APK Lite di bawah 1 MB · Android 8 ke atas, prosesor apa pun</span> <a class="link js-coffee" href="assets/img/qris-revaldo.jpeg" aria-haspopup="dialog" data-i18n="kopi.s">Traktir kopi</a></p>
+        <ul class="facts df-does">
+          <li data-i18n="df.d1">Lagu yang diputar, dengan lirik tersinkron</li>
+          <li data-i18n="df.d2">Pesan masuk dengan balas cepat, panggilan, unduhan, dan navigasi</li>
+          <li data-i18n="df.d3">Timer, kelas berikutnya, dan lima waktu sholat</li>
+          <li data-i18n="droid.f1">Kode OTP dan berkas langsung ke laptop</li>
+          <li data-i18n="droid.f2">Minggir sendiri saat aplikasi bank dibuka</li>
+          <li data-i18n="droid.f3">Tanpa server, cukup Wi-Fi yang sama</li>
+        </ul>
+        <p><a class="link" href="#android" data-open="android" data-i18n="df.more">Semua tentang Tepi Android</a></p>
+        <p class="df-k df-win" data-i18n="df.win">Tepi untuk Windows</p>
+      </div>
+      <h1 class="hero-h" data-i18n="hero.title">Dynamic island, bar atas, dan Dock untuk Windows.</h1>
+      <p class="lead" data-i18n="hero.lead">Island di tepi atas untuk lagu, pesan, timer, dan agent coding. Bar atas dengan island sebagai notch. Dock di tepi bawah yang bisa menggantikan taskbar. Semuanya dari kaca Liquid yang bening.</p>
+      <div class="cta-row">
+        <a class="btn btn-main js-dl" data-goatcounter-click="unduh-hero" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe"><svg class="ic"><use href="#i-down"/></svg><span data-i18n="cta.download">Unduh untuk Windows</span></a>
+        <a class="btn btn-alt js-apk" data-goatcounter-click="apk-hero" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.0/Tepi-android-2.6.0.apk"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="cta.android">Unduh untuk Android</span></a>
+      </div>
+      <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-version">2.6.5</span> · <span class="js-size">2.508 KB</span> · <span data-i18n="meta.os">Windows 10 dan 11</span><span class="js-dl-win" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span> · <a class="link" href="https://github.com/odlaver/tepi" data-i18n="hero.source">Kode sumber</a> · <a class="link js-coffee" href="assets/img/qris-revaldo.jpeg" aria-haspopup="dialog" data-i18n="kopi.s">Traktir kopi</a></p>
+      <p class="platform" hidden data-i18n="note.platform">Tepi tersedia untuk Windows 10 dan 11, serta Android 8 ke atas.</p>
+      <ul class="trio">
+        <li><b>Island</b><span data-i18n="trio.isle">Membesar saat ada yang terjadi, lalu kembali tenang. Arahkan kursor untuk panel.</span></li>
+        <li><b data-i18n="trio.bar">Bar atas</b><span data-i18n="trio.bar.d">Menu aplikasi di depan, tray, dan jam, dengan island di tengahnya.</span></li>
+        <li><b>Dock</b><span data-i18n="trio.dock">Aplikasi, folder, dan kartu Start, menggantikan taskbar kalau kamu mau.</span></li>
+      </ul>
+      <p class="hint js-only" data-i18n="hero.hint">Halaman ini sebuah desktop: island, bar atas, dan Dock di sini bisa dipakai.</p>
+      <p class="js-only"><a class="link" href="#baru" data-open="baru" data-i18n="hero.new">Yang baru di 2.6.5</a></p>
+      <footer class="foot">
+        <span data-i18n="foot.by">Dibuat oleh R. Revaldo Vabiansyah</span>
+        <nav class="social" aria-label="Sosial media odlaver" data-i18n-label="foot.social">
+          <a href="https://github.com/odlaver" rel="me"><svg class="ic"><use href="#i-gh"/></svg>GitHub</a>
+          <a href="https://www.linkedin.com/in/revalaja" rel="me"><svg class="ic"><use href="#i-in"/></svg>LinkedIn</a>
+          <a href="https://www.instagram.com/odlavr" rel="me"><svg class="ic"><use href="#i-ig"/></svg>Instagram</a>
+        </nav>
+        <nav class="proj" aria-label="Proyek Tepi" data-i18n-label="foot.project">
+          <a href="pack/" data-i18n="foot.pack">Paket tema</a>
+          <a href="https://github.com/odlaver/tepi" data-i18n="foot.src">Kode sumber</a>
+          <a href="https://github.com/odlaver/tepi/releases" data-i18n="foot.rel">Rilis</a>
+          <a href="https://github.com/odlaver/tepi/blob/main/LICENSE" data-i18n="foot.mit">Lisensi MIT</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <section class="win js-only" id="tampilan" aria-labelledby="tampilan-t" data-w="360" data-h="520" data-x="0.86" data-y="0.42">
+    <header class="win-bar"><h2 class="win-t" id="tampilan-t" data-i18n="lk.t">Coba tampilan</h2></header>
+    <div class="win-body look">
+      <div class="look-g">
+        <h3 id="lk-dock" data-i18n="lk.dock">Bentuk island</h3>
+        <div class="seg seg-full" role="radiogroup" aria-labelledby="lk-dock" data-k="dock">
+          <button type="button" role="radio" data-v="1" data-i18n="lk.notch">Notch</button>
+          <button type="button" role="radio" data-v="0" data-i18n="lk.float">Mengambang</button>
+        </div>
+        <a class="look-at" href="#pengaturan" data-row="dock" data-i18n="lk.at.isle">Pengaturan › Dynamic Island › Letak dan bentuk</a>
+      </div>
+      <div class="look-g">
+        <h3 id="lk-theme" data-i18n="lk.theme">Tema</h3>
+        <div class="seg seg-full" role="radiogroup" aria-labelledby="lk-theme" data-k="theme">
+          <button type="button" role="radio" data-v="Gelap" data-i18n="lk.dark">Gelap</button>
+          <button type="button" role="radio" data-v="Terang" data-i18n="lk.light">Terang</button>
+        </div>
+        <a class="look-at" href="#pengaturan" data-row="theme" data-i18n="lk.at.look">Pengaturan › Tampilan › Tema dan warna</a>
+      </div>
+      <div class="look-g">
+        <h3 id="lk-mat">Material</h3>
+        <div class="seg seg-full" role="radiogroup" aria-labelledby="lk-mat" data-k="material">
+          <button type="button" role="radio" data-v="Liquid">Liquid</button>
+          <button type="button" role="radio" data-v="Frost">Frost</button>
+        </div>
+        <a class="look-at" href="#pengaturan" data-row="material" data-i18n="lk.at.look">Pengaturan › Tampilan › Tema dan warna</a>
+      </div>
+      <div class="look-g">
+        <h3 id="lk-clar" data-i18n="lk.clar">Tingkat bening</h3>
+        <div class="seg seg-full" role="radiogroup" aria-labelledby="lk-clar" data-k="glass.clarity">
+          <button type="button" role="radio" data-v="Pekat" data-i18n="lk.pekat">Pekat</button>
+          <button type="button" role="radio" data-v="Seimbang" data-i18n="lk.seimbang">Seimbang</button>
+          <button type="button" role="radio" data-v="Bening" data-i18n="lk.bening">Bening</button>
+        </div>
+        <a class="look-at" href="#pengaturan" data-row="glass.clarity" data-i18n="lk.at.look">Pengaturan › Tampilan › Tema dan warna</a>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="android">
-    <div class="wrap droid-head">
-      <p class="eyebrow">Tepi Android</p>
-      <h2 data-i18n="droid.title">Island-nya juga ada di HP.</h2>
-      <p class="body" data-i18n="droid.body">Untuk Android 8 ke atas, di sekitar kamera depan, dan hilang sendiri saat video layar penuh. Nyambung ke laptop cukup pindai QR.</p>
-      <div class="droid-cta">
-        <a class="btn btn-md js-apk" data-goatcounter-click="apk-android" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.0/Tepi-android-2.6.0.apk"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="2.5" width="9" height="15" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.6 14.6h2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span data-i18n="droid.cta">Unduh APK</span></a>
-        <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-apk-ver">2.6.0</span><span class="js-dl-apk" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span></p>
-      </div>
+  <section class="win js-only" id="dukung" aria-labelledby="dukung-t" data-w="520" data-h="214" data-x="0.5" data-y="0.5">
+    <header class="win-bar"><h2 class="win-t" id="dukung-t" data-i18n="dk.t">Traktir Tepi kopi</h2></header>
+    <div class="win-body dukung">
+      <h3 data-i18n="dk.h">Mau dukung pembuat Tepi?</h3>
+      <p data-i18n="dk.d">Tepi gratis. Dukungan lewat QRIS, dari bank atau e-wallet mana pun.</p>
+      <div class="dukung-b"><button type="button" class="btn btn-alt" data-dk="0" data-i18n="dk.later">Nanti saja</button><button type="button" class="btn btn-main" data-dk="1" aria-haspopup="dialog" data-i18n="dk.sure">Mau</button></div>
     </div>
-    <div class="wrap droid-shots" role="img" aria-label="Tepi Android di HP: Beranda, Musik dengan lirik, dan Agen" data-i18n-label="droid.alt">
-      <figure><div class="phone"><img src="assets/img/a-beranda.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""></div><figcaption data-i18n="droid.s1">Beranda</figcaption></figure>
-      <figure><div class="phone"><img src="assets/img/a-musik.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""></div><figcaption data-i18n="droid.s2">Musik dan lirik</figcaption></figure>
-      <figure><div class="phone"><img src="assets/img/a-agen.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""></div><figcaption data-i18n="droid.s3">Agen di laptop</figcaption></figure>
-    </div>
-    <ul class="wrap droid-facts">
-      <li data-i18n="droid.f1">Kode OTP dan berkas langsung ke laptop</li>
-      <li data-i18n="droid.f2">Minggir sendiri saat aplikasi bank dibuka</li>
-      <li data-i18n="droid.f3">Tanpa server, cukup Wi-Fi yang sama</li>
-    </ul>
   </section>
 
-  <section class="sec" id="privasi">
-    <div class="wrap head">
-      <p class="eyebrow" data-i18n="priv.eyebrow">Privasi dan keamanan</p>
-      <h2 data-i18n="priv.title">Tetap di laptopmu.</h2>
+  <section class="win" id="baru" aria-labelledby="baru-t" data-w="600" data-h="620" data-x="0.67" data-y="0.38">
+    <header class="win-bar"><h2 class="win-t" id="baru-t"><span data-i18n="new.title">Yang baru di</span> 2.6.5</h2></header>
+    <div class="win-body">
+      <p class="lead-s" data-i18n="new.lead">Hampir semua fitur baru mati sampai kamu nyalakan di Pengaturan.</p>
+      <p class="js-dl-win news-count" hidden><span data-i18n="news.count.a">Sudah diunduh</span> <b class="js-n"></b> <span data-i18n="news.count.b">kali, dari semua rilis Windows</span></p>
+      <ul class="news">
+        <li><b data-i18n="n1">Liquid glass yang bening</b><span data-i18n="n1.d">Kaca bening dengan garis kilau tipis di tepinya, kini juga dipakai bar atas dan menu klik kanan. Pengaturan › Tampilan punya Tingkat bening (Pekat, Seimbang, Bening), serta Kilau ikut kursor, Bentuk cair, dan Ikuti Windows yang mati sampai dinyalakan. Jendela lirik punya lima latar di Pengaturan › Musik.</span></li>
+        <li><b data-i18n="n2">Clipboard lengkap</b><span data-i18n="n2.d">Riwayat clipboard kini mencatat gambar dan berkas, bisa dicari, dan klip penting bisa disematkan; angka 1 sampai 9 langsung menempel, dan kata sandi serta token tidak disimpan. Riwayat clipboard, Simpan riwayat, dan pintasan Tempel teks polos mati sampai dinyalakan di Pengaturan.</span></li>
+        <li><b data-i18n="n3">Tangkapan layar lebih lengkap</b><span data-i18n="n3.d">Rekam area layar ke MP4 atau GIF lewat ffmpeg yang terpasang, ambil screenshot dengan hitung mundur 3 atau 5 detik, dan sematkan screenshot di atas jendela lain. Nyalakan di Pengaturan › Rak dan berkas, dan rekam area di Rak dan berkas › Rekam layar.</span></li>
+        <li><b data-i18n="n4">Terima berkas lewat QR</b><span data-i18n="n4.d">HP di Wi-Fi yang sama memindai QR di island, lalu mengirim berkas lewat browser tanpa aplikasi. Port hanya terbuka selama QR tampil; nyalakan di Pengaturan › Rak dan berkas › Terima berkas lewat QR.</span></li>
+        <li><b data-i18n="n5">Jendela dan desktop</b><span data-i18n="n5.d">Tata jendela menaruh jendela di separuh, sepertiga, atau seperempat layar dari menu Jendela di bar atas atau lewat pintasan, dan Akhiri tugas ada di klik kanan ikon Dock. Penanda desktop virtual di bar atas (Pengaturan › Dock › Bar atas) dan Jendela dari semua desktop (Pengaturan › Dock › Perilaku) mati sampai dinyalakan.</span></li>
+        <li><b data-i18n="n6">Folder, grup, dan sudut</b><span data-i18n="n6.d">Sematkan folder ke Dock sebagai daftar atau kisi, atur ikon tray, kelompokkan ikon, ganti ikon aplikasi, dan taruh Dock di kiri atau kanan. Dock juga ikut posisi taskbar Windows, dan Sudut aktif (mati sampai dinyalakan di Pengaturan › Dock › Sudut layar) menjalankan aksi saat kursor didorong ke pojok layar.</span></li>
+        <li><b data-i18n="n7">Kapsul cari dan profil</b><span data-i18n="n7.d">Kapsul cari mencari aplikasi, berkas, dan halaman Pengaturan. Hasil tambahan di kapsul cari (Pengaturan › Dock › Perilaku, mati sampai dinyalakan) menambah hitungan, konversi, perintah offline Suruh Tepi, jendela terbuka, baris Pengaturan, jalur seperti Win+R, dan clipboard. Empat profil siap pakai (Minimal, Kuliah, Coding, Lengkap) ada di Pengaturan › Dasar › Profil.</span></li>
+        <li><b data-i18n="n8">Agent, skrip, dan MCP</b><span data-i18n="n8.d">Tepi memantau Cursor dan Factory Droid, serta agent di WSL dan di server lewat SSH, dan Tepi.exe --activity, --item, dan --mcp memasang progres, tombol, dan teks di island untuk skrip dan agent. Aktivitas, butir, dan MCP (Pengaturan › Agen › Skrip dan MCP) serta riwayat agent 7 hari (Pengaturan › Agen) mati sampai dinyalakan.</span></li>
+        <li><b data-i18n="n10">Pengaturan lebih ringkas</b><span data-i18n="n10.d">Tiap halaman dimulai dari sakelar utama fiturnya, pilihan turunan baru muncul setelah sakelarnya nyala, dan pilihan yang jarang dipakai pindah ke halaman di dalamnya. Dock kini terbagi menjadi Tampilan, Perilaku, Aplikasi dan folder, Widget, Pengganti taskbar, Bar atas, dan Sudut layar. Tur Pengaturan 12 langkah mengenalkan pintasan utama dan bisa diulang dari Pengaturan › Tentang.</span></li>
+        <li><b data-i18n="n9">Pilihan kecil lainnya</b><span data-i18n="n9.d">Bahasa lain lewat berkas terjemahan di folder data (Pengaturan › Dasar), hemat daya saat pakai baterai, mode gelap Windows otomatis (jadwal atau matahari), baris lirik dan menu aplikasi di bar atas, terjemahan lirik, mata yang ikut irama, layar santai, sudut layar membulat, dan jatuhkan berkas .lrc ke jendela lirik. Halaman Beban dan Cek kesehatan ada di Pengaturan › Tentang.</span></li>
+      </ul>
+      <p class="links"><a class="link" href="https://github.com/odlaver/tepi/releases/latest" data-i18n="news.all">Catatan rilis lengkap di GitHub</a></p>
     </div>
-    <div class="wrap">
-      <ul class="more priv">
+  </section>
+
+  <section class="win win-side" id="fitur" aria-labelledby="fitur-t" data-w="820" data-h="600" data-x="0.5" data-y="0.5">
+    <header class="win-bar"><h2 class="win-t" id="fitur-t" data-i18n="ico.feat">Fitur</h2></header>
+    <div class="win-body side">
+      <div class="side-nav js-only" role="tablist" aria-orientation="vertical" aria-label="Kelompok fitur" data-i18n-label="f.label">
+        <button type="button" role="tab" id="ft-0" aria-controls="fp-0" aria-selected="true">Island</button>
+        <button type="button" role="tab" id="ft-1" aria-controls="fp-1" aria-selected="false" tabindex="-1" data-i18n="fg.dock">Dock dan bar atas</button>
+        <button type="button" role="tab" id="ft-2" aria-controls="fp-2" aria-selected="false" tabindex="-1" data-i18n="fg.agent">Agent coding</button>
+        <button type="button" role="tab" id="ft-3" aria-controls="fp-3" aria-selected="false" tabindex="-1" data-i18n="fg.talk">Bicara dan AI</button>
+        <button type="button" role="tab" id="ft-4" aria-controls="fp-4" aria-selected="false" tabindex="-1" data-i18n="fg.files">Berkas dan clipboard</button>
+        <button type="button" role="tab" id="ft-5" aria-controls="fp-5" aria-selected="false" tabindex="-1" data-i18n="fg.time">Waktu dan tugas</button>
+        <button type="button" role="tab" id="ft-6" aria-controls="fp-6" aria-selected="false" tabindex="-1" data-i18n="fg.msg">Pesan dan panggilan</button>
+        <button type="button" role="tab" id="ft-7" aria-controls="fp-7" aria-selected="false" tabindex="-1" data-i18n="fg.look">Tampilan</button>
+        <button type="button" role="tab" id="ft-8" aria-controls="fp-8" aria-selected="false" tabindex="-1" data-i18n="fg.sys">Sistem</button>
+      </div>
+      <div class="side-main">
+        <div class="fpage" role="tabpanel" id="fp-0" aria-labelledby="ft-0">
+          <h3>Island</h3>
+          <ul class="feat">
+            <li><b data-i18n="fi.live">Aktivitas langsung</b><span data-i18n="fi.live.d">Lirik yang menyapu kata demi kata, pesan masuk, agent selesai, waktu sholat, volume, cas baterai, Caps Lock, flashdisk, dan kode OTP dari HP. Island membesar sebentar, lalu kembali tenang.</span></li>
+            <li><b>Panel</b><span data-i18n="fi.panel.d">Arahkan kursor ke island dan panel terbuka. Scroll memindahkan tab: Ringkasan, Musik, Agen, Kuliah, Pesan, Rak, Kontrol, Pengingat, Ubah, Bicara, dan HP. Kartu Ringkasan kamu pilih dan urutkan sendiri.</span></li>
+            <li><b data-i18n="fi.place">Letak</b><span data-i18n="fi.place.d">Atas tengah, pojok kiri atau kanan atas, atau berdiri tegak di sisi kiri dan kanan layar. Saat diam, jam, tanggal, baterai, atau suhu bisa tampil di samping mata.</span></li>
+            <li><b data-i18n="fi.mini">Mini dan mata</b><span data-i18n="fi.mini.d">Island menyusut jadi sliver kecil yang tembus klik. Dua matanya berkedip, mengikuti kursor, berekspresi, dan bisa ikut irama lagu.</span></li>
+            <li><b data-i18n="fi.glow">Garis cahaya</b><span data-i18n="fi.glow.d">Progres timer, unduhan, rencana kerja agen, dan cas baterai menyala di sepanjang tepi island.</span></li>
+          </ul>
+        </div>
+        <div class="fpage" role="tabpanel" id="fp-1" aria-labelledby="ft-1">
+          <h3 data-i18n="fg.dock">Dock dan bar atas</h3>
+          <ul class="feat">
+            <li><b>Dock</b><span data-i18n="fd.dock.d">Aplikasi yang disematkan dan yang terbuka, pratinjau jendela langsung, ikon yang membesar mengikuti kursor dan bisa diseret untuk mengurutkan. Folder sebagai daftar atau kisi, grup ikon, ikon pilihan sendiri, dan Dock di bawah, kiri, atau kanan.</span></li>
+            <li><b data-i18n="fd.swap">Ganti taskbar Windows</b><span data-i18n="fd.swap.d">Satu sakelar memindahkan Start, tray, dan jam ke Dock, dan tombol Windows membuka Tepi Start. Matikan lagi, taskbar kembali seperti semula.</span></li>
+            <li><b data-i18n="fd.cards">Kartu kaca</b><span data-i18n="fd.cards.d">Tepi Start, Pengaturan cepat (Win+A), serta notifikasi dan kalender (Win+N). Klik kanan ikon Dock untuk berkas terakhir, tugas aplikasi, dan Akhiri tugas.</span></li>
+            <li><b data-i18n="trio.bar">Bar atas</b><span data-i18n="fd.bar.d">Island jadi notch di tengah bar. Kiri: menu aplikasi di depan (Berkas, Edit, Tampilan, Jendela, Bantuan). Kanan: tray, status, cari, dan jam. Baris lirik dan penanda desktop virtual bisa ikut tampil.</span></li>
+            <li><b data-i18n="mn.tile">Tata jendela</b><span data-i18n="fd.tile.d">Jendela di depan ditaruh di separuh, sepertiga, atau seperempat layar, tengah layar, atau penuh tanpa maksimalkan, dari menu Jendela atau lewat pintasan.</span></li>
+            <li><b data-i18n="fd.corner">Sudut aktif</b><span data-i18n="fd.corner.d">Dorong kursor ke pojok layar untuk Tepi Start, kapsul cari, tampilkan desktop, atau Mini.</span></li>
+            <li><b data-i18n="fd.cap">Kapsul cari</b><span data-i18n="fd.cap.d">Aplikasi, berkas, dan halaman Pengaturan. Dengan Hasil tambahan, juga hitungan, konversi, perintah offline, jendela terbuka, baris Pengaturan, jalur seperti Win+R, dan clipboard. Tanpa internet dan tanpa AI.</span></li>
+          </ul>
+        </div>
+        <div class="fpage" role="tabpanel" id="fp-2" aria-labelledby="ft-2">
+          <h3 data-i18n="fg.agent">Agent coding</h3>
+          <ul class="feat">
+            <li><b data-i18n="fa.status">Selalu kelihatan</b><span data-i18n="fa.status.d">Claude Code, Codex, Antigravity, Copilot CLI, Cursor, dan Factory Droid, juga yang berjalan di WSL atau lewat SSH. Status tiap sesi, rencana kerja langkah demi langkah, dan ringkasan saat selesai.</span></li>
+            <li><b data-i18n="fa.ask">Izin dari island</b><span data-i18n="fa.ask.d">Permintaan izin tampil utuh dengan diff berwarna. Izinkan, Selalu, atau Tolak tanpa pindah ke terminal. Perintah berisiko ditandai merah dan Selalu terkunci.</span></li>
+            <li><b data-i18n="fa.quota">Kuota agent AI</b><span data-i18n="fa.quota.d">Sisa batas 5 jam dan 7 hari tiap agent beserta jam reset, dengan peringatan di 80% dan 95%.</span></li>
+            <li><b data-i18n="fa.script">Skrip dan MCP</b><span data-i18n="fa.script.d">Tepi.exe --notify, --run, --activity, --item, dan --mcp memasang toast, progres, tombol, dan teks di island atau bar atas dari skrip dan agent.</span></li>
+            <li><b data-i18n="fa.hist">Riwayat 7 hari</b><span data-i18n="fa.hist.d">Sesi per hari, lama kerja, berkas yang diubah, dan kuota puncak.</span></li>
+          </ul>
+        </div>
+        <div class="fpage" role="tabpanel" id="fp-3" aria-labelledby="ft-3">
+          <h3 data-i18n="fg.talk">Bicara dan AI</h3>
+          <ul class="feat">
+            <li><b data-i18n="ft.dict">Dikte</b><span data-i18n="ft.dict.d">Tahan Ctrl kanan di aplikasi apa pun, bicara, lalu lepas. Teksnya ditempel di tempat kursor, dengan kamus istilah dan snippet. Bisa offline di laptop ini.</span></li>
+            <li><b>Suruh Tepi</b><span data-i18n="ft.ask.d">Ketik atau ucapkan "ingetin minum 30 menit lagi" atau "timer 5:30". Pengingat, timer, catatan, dan hitungan jalan tanpa internet.</span></li>
+            <li><b data-i18n="ft.meet">Transkrip rapat</b><span data-i18n="ft.meet.d">Ctrl+Alt+T merekam panggilan tanpa bot. Mikrofon jadi Kamu, suara laptop jadi Lawan bicara, lengkap dengan ringkasan dan to-do.</span></li>
+            <li><b data-i18n="ft.fix">Perbaiki dan terjemahkan</b><span data-i18n="ft.fix.d">Blok teks di aplikasi apa pun, tekan pintasannya, dan teksnya diganti versi yang sudah diperbaiki atau diterjemahkan.</span></li>
+            <li><b data-i18n="ft.ai">AI pilihanmu</b><span data-i18n="ft.ai.d">Layanan AI pilihanmu dengan key milikmu, model lokal di laptop sendiri, atau server sendiri.</span></li>
+          </ul>
+        </div>
+        <div class="fpage" role="tabpanel" id="fp-4" aria-labelledby="ft-4">
+          <h3 data-i18n="fg.files">Berkas dan clipboard</h3>
+          <ul class="feat">
+            <li><b data-i18n="ff.clip">Clipboard</b><span data-i18n="ff.clip.d">Teks, gambar, dan berkas, bisa dicari dan disematkan. Angka 1 sampai 9 langsung menempel. Kata sandi dan token tidak disimpan.</span></li>
+            <li><b data-i18n="ff.shelf">Rak</b><span data-i18n="ff.shelf.d">Seret berkas ke island, juga ke sliver Mini, lalu seret lagi ke aplikasi lain.</span></li>
+            <li><b data-i18n="ff.conv">Ubah format</b><span data-i18n="ff.conv.d">Gambar, video, audio, dokumen, PDF ke Word, OCR, kompres, dan gabung PDF. Semuanya di laptop ini.</span></li>
+            <li><b data-i18n="ff.shot">Screenshot dan rekam layar</b><span data-i18n="ff.shot.d">Preview di island lalu samarkan, potong, atau salin teksnya. Rekam area ke MP4 atau GIF, hitung mundur 3 atau 5 detik, dan sematkan screenshot di atas jendela lain.</span></li>
+            <li><b data-i18n="n4">Terima berkas lewat QR</b><span data-i18n="ff.qr.d">HP di Wi-Fi yang sama memindai QR di island dan mengirim berkas lewat browser, tanpa aplikasi.</span></li>
+            <li><b data-i18n="ff.tidy">Rapikan Downloads</b><span data-i18n="ff.tidy.d">Berkas lepas dipindah ke folder per jenis, dan bisa diurungkan selama satu jam.</span></li>
+          </ul>
+        </div>
+        <div class="fpage" role="tabpanel" id="fp-5" aria-labelledby="ft-5">
+          <h3 data-i18n="fg.time">Waktu dan tugas</h3>
+          <ul class="feat">
+            <li><b data-i18n="fw.timer">Timer dan stopwatch</b><span data-i18n="fw.timer.d">Fokus 25 atau 50 menit, timer bebas, dan stopwatch dengan putaran. Progresnya menyala di tepi island.</span></li>
+            <li><b data-i18n="fw.tasks">Tugas dan jadwal</b><span data-i18n="fw.tasks.d">Kulia, Notion, Todoist, dan kalender iCal jadi satu, dengan pengingat tenggat dan hitung mundur ujian.</span></li>
+            <li><b data-i18n="pt.rem">Pengingat</b><span data-i18n="fw.rem.d">Jadwal sholat dihitung tanpa internet, minum, istirahat mata 20-20-20, dan peregangan.</span></li>
+            <li><b data-i18n="fw.weather">Cuaca</b><span data-i18n="fw.weather.d">Suhu di Ringkasan dan peringatan sebelum hujan turun.</span></li>
+            <li><b data-i18n="fw.note">Catatan kilat</b><span data-i18n="fw.note.d">Ctrl+Alt+N, satu baris, Enter. Masuk ke Rak, Todoist, atau Notion.</span></li>
+          </ul>
+        </div>
+        <div class="fpage" role="tabpanel" id="fp-6" aria-labelledby="ft-6">
+          <h3 data-i18n="fg.msg">Pesan dan panggilan</h3>
+          <ul class="feat">
+            <li><b data-i18n="fm.msg">Pesan</b><span data-i18n="fm.msg.d">WhatsApp, Telegram, Discord, Teams, Slack, dan email. Klik pesan untuk langsung membuka chat pengirimnya.</span></li>
+            <li><b data-i18n="fm.banner">Satu pesan, satu banner</b><span data-i18n="fm.banner.d">Pesan yang datang dari HP dan dari laptop tampil sekali.</span></li>
+            <li><b data-i18n="fm.meet">Mode rapat</b><span data-i18n="fm.meet.d">Saat aplikasi rapat memakai mikrofon, island menampilkan lama panggilan dan tombol mute.</span></li>
+            <li><b data-i18n="fm.share">Berbagi layar</b><span data-i18n="fm.share.d">Selama berbagi layar, island keluar dari tangkapan dan isi pesan disamarkan.</span></li>
+            <li><b data-i18n="fm.focus">Ringkasan setelah fokus</b><span data-i18n="fm.focus.d">Pesan biasa ditahan selama sesi fokus, lalu dirangkum saat selesai.</span></li>
+          </ul>
+        </div>
+        <div class="fpage" role="tabpanel" id="fp-7" aria-labelledby="ft-7">
+          <h3 data-i18n="fg.look">Tampilan</h3>
+          <ul class="feat">
+            <li><b>Liquid glass</b><span data-i18n="fl.liquid.d">Kaca bening dengan garis kilau tipis di tepinya, dipakai island, Dock, kartu, bar atas, dan menu klik kanan. Pelat gelap hanya dipasang tepat di bawah teks.</span></li>
+            <li><b data-i18n="bn.title">Tingkat bening</b><span data-i18n="fl.clear.d">Pekat, Seimbang, atau Bening. Kilau ikut kursor, Bentuk cair, dan Ikuti Windows bisa dinyalakan.</span></li>
+            <li><b data-i18n="fl.theme">Tema dan material</b><span data-i18n="fl.theme.d">Liquid, Frost yang lebih berkabut, atau Hitam. Gelap, terang, atau mode gelap Windows otomatis menurut jadwal atau matahari.</span></li>
+            <li><b data-i18n="fl.pack">Paket tema</b><span><span data-i18n="fl.pack.d">Lambang, maskot, warna, dan suara sendiri.</span> <a class="link" href="pack/" data-i18n="style.pack">Buat paket tema sendiri</a></span></li>
+            <li><b data-i18n="fl.prof">Profil</b><span data-i18n="fl.prof.d">Minimal, Kuliah, Coding, atau Lengkap, dan Urungkan profil mengembalikan setelan sebelumnya persis.</span></li>
+          </ul>
+        </div>
+        <div class="fpage" role="tabpanel" id="fp-8" aria-labelledby="ft-8">
+          <h3 data-i18n="fg.sys">Sistem</h3>
+          <ul class="feat">
+            <li><b data-i18n="fs.ctl">Kontrol</b><span data-i18n="fs.ctl.d">Volume per aplikasi, kecerahan, Wi-Fi, Bluetooth, Gelap, dan Terjaga di satu tab.</span></li>
+            <li><b data-i18n="fs.act">Aktivitas sistem</b><span data-i18n="fs.act.d">Caps Lock, bahasa input, login Wi-Fi kampus atau hotel, baterai earbuds, dan mikrofon yang dimatikan.</span></li>
+            <li><b data-i18n="fs.keys">Pintasan bebas</b><span data-i18n="fs.keys.d">Setiap pintasan bisa diganti atau dikosongkan. Yang bentrok dengan aplikasi lain langsung ditolak.</span></li>
+            <li><b data-i18n="fs.kb">Keyboard dan pembaca layar</b><span data-i18n="fs.kb.d">Ctrl+Alt+I untuk navigasi. Toast, tab, tombol, dan permintaan izin dibacakan Narrator atau NVDA.</span></li>
+            <li><b data-i18n="fs.load">Beban dan Cek kesehatan</b><span data-i18n="fs.load.d">Pengaturan › Tentang menampilkan CPU dan memori Tepi sendiri, dan memeriksa hook, bar atas, Dock, dan izin mikrofon.</span></li>
+            <li><b data-i18n="fs.lang">Bahasa lain</b><span data-i18n="fs.lang.d">Indonesia dan English bawaan, bahasa lain lewat berkas terjemahan di folder data.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win" id="performa" aria-labelledby="performa-t" data-w="640" data-h="620" data-x="0.55" data-y="0.5">
+    <header class="win-bar"><h2 class="win-t" id="performa-t" data-i18n="ico.perf">Performa</h2></header>
+    <div class="win-body">
+      <p class="big-row"><span class="big">−22%</span><span data-i18n="pf.idle">siklus CPU saat island diam, dibanding build sebelum 2.6.5</span></p>
+      <table class="tbl">
+        <caption data-i18n="pf.cap">Siklus CPU proses, median 3 ronde</caption>
+        <thead><tr><th scope="col" data-i18n="pf.cond">Kondisi</th><th scope="col" data-i18n="pf.before">Sebelum</th><th scope="col">2.6.5</th><th scope="col" data-i18n="pf.diff">Selisih</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-i18n="pf.r1">Island diam</th><td data-i18n="pf.r1a">2.597 juta/menit</td><td data-i18n="pf.r1b">2.021 juta/menit</td><td>−22%</td></tr>
+          <tr><th scope="row" data-i18n="pf.r2">Musik, lirik di island</th><td data-i18n="pf.r2a">6.964 juta/menit</td><td data-i18n="pf.r2b">6.416 juta/menit</td><td>−8%</td></tr>
+          <tr><th scope="row" data-i18n="pf.r3">Musik, panel Musik terbuka</th><td data-i18n="pf.r3a">12.773 juta/menit</td><td data-i18n="pf.r3b">12.188 juta/menit</td><td>−5%</td></tr>
+          <tr><th scope="row" data-i18n="pf.r4">Memori privat, panel Musik terbuka</th><td>24 MB</td><td>34 MB</td><td>+9 MB</td></tr>
+        </tbody>
+      </table>
+      <p data-i18n="pf.real">Di layar sungguhan dengan kaca Liquid, Tepi memakai 2,2–6,3% satu core sesudah dan 2,3–9,3% sebelum, saat laptop dipakai. Rentangnya saling menimpa, jadi bebannya setara.</p>
+      <p data-i18n="pf.glass">Kaca tidak membaca layar selama ada yang bergerak, lalu menyegarkan diri 0,2 detik setelah semuanya diam. Dengan latar tiruan yang terus bergerak, island, Dock, dan bar atas bersama-sama memakai 4,3% satu core.</p>
+      <p class="exe"><b class="js-size">2.508 KB</b> <span data-i18n="pf.exe">satu file exe, tanpa instalasi, naik 459 KB dari 2.6.4.</span></p>
+      <p class="note" data-i18n="pf.note">Diukur 2 Desember 2026 di laptop Intel Core i3-1115G4 yang juga dipakai bekerja. Build sebelum 2.6.5 dan build 2.6.5 berjalan berdampingan di luar layar, tiap kondisi tenang 15 detik lalu diukur 60 detik, 3 ronde.</p>
+      <p class="links"><a class="link" href="https://github.com/odlaver/tepi/blob/main/docs/performa.md" data-i18n="pf.more">Rincian pengukuran di GitHub</a></p>
+    </div>
+  </section>
+
+  <section class="win" id="privasi" aria-labelledby="privasi-t" data-w="640" data-h="620" data-x="0.45" data-y="0.5">
+    <header class="win-bar"><h2 class="win-t" id="privasi-t" data-i18n="priv.title">Privasi dan keamanan</h2></header>
+    <div class="win-body">
+      <p class="lead-s" data-i18n="priv.lead">Tetap di laptopmu.</p>
+      <ul class="feat">
         <li><b data-i18n="priv.net">Layanan luar seperlunya</b><span data-i18n="priv.net.d">LRCLIB untuk lirik dan GitHub untuk cek versi, keduanya bisa dimatikan. Layanan AI, cuaca, Kulia, Notion, Todoist, dan kalender hanya dihubungi kalau kamu memilih atau menghubungkannya.</span></li>
+        <li><b data-i18n="priv.clip">Clipboard tanpa rahasia</b><span data-i18n="priv.clip.d">Isi dari pengelola kata sandi, token, dan teks berbentuk kata sandi tidak disimpan. Riwayat ada di memori; Simpan riwayat menyimpannya terenkripsi untuk akun Windows ini.</span></li>
+        <li><b data-i18n="priv.qr">QR dengan pintu sementara</b><span data-i18n="priv.qr.d">Terima berkas lewat QR membuka port hanya selama QR tampil, paling lama 5 menit, dengan kode acak 128 bit dan hanya untuk jaringan lokal. Berkas tidak pernah dibuka otomatis.</span></li>
         <li><b data-i18n="priv.voice">Suara bisa tetap di laptop</b><span data-i18n="priv.voice.d">Dengan mesin offline, rekaman dikte dan rapat tidak keluar dari laptop. Rekaman dibuang setelah teksnya jadi.</span></li>
         <li><b data-i18n="priv.vault">Key dan token terenkripsi</b><span data-i18n="priv.vault.d">Key layanan AI, token integrasi, dan tautan rahasia disimpan dengan DPAPI dan tidak pernah ditulis ke log.</span></li>
         <li><b data-i18n="priv.hook">Server hook lokal</b><span data-i18n="priv.hook.d">Hanya mendengarkan di 127.0.0.1, dengan token acak 48 karakter dan port acak untuk instalasi baru.</span></li>
         <li><b data-i18n="priv.ask">Tidak pernah mengizinkan sendiri</b><span data-i18n="priv.ask.d">Kalau Tepi tidak menjawab, agent kembali ke prompt izinnya sendiri. Perintah berisiko tidak bisa diizinkan untuk selamanya.</span></li>
-        <li><b data-i18n="priv.restore">Setelan Windows dikembalikan</b><span data-i18n="priv.restore.d">Ganti taskbar dan penerima utama banner mencatat setelan Windows semula, lalu mengembalikannya saat dimatikan atau saat Tepi keluar.</span></li>
-        <li><b data-i18n="priv.convert">Konversi di laptop</b><span data-i18n="priv.convert.d">Berkas diubah di laptop ini memakai Windows, atau Word, ffmpeg, LibreOffice, dan Pandoc yang sudah terpasang. Tidak ada yang diunggah.</span></li>
+        <li><b data-i18n="priv.restore">Setelan Windows dikembalikan</b><span data-i18n="priv.restore.d">Ganti taskbar, bar atas, dan penerima utama banner mencatat setelan Windows semula, lalu mengembalikannya saat dimatikan atau saat Tepi keluar.</span></li>
         <li><b data-i18n="priv.update">Pembaruan terverifikasi</b><span data-i18n="priv.update.d">Exe baru hanya diunduh saat kamu klik Perbarui, lalu SHA-256-nya dicocokkan dengan digest dari GitHub.</span></li>
         <li><b data-i18n="priv.open">Terbuka</b><span data-i18n="priv.open.d">Kode sumber lengkap di GitHub dengan lisensi MIT.</span></li>
       </ul>
     </div>
   </section>
 
-  <section class="sec final" id="unduh" data-ev="final">
-    <div class="wrap">
-      <h2 data-i18n="dl.title">Satu exe. Gratis.</h2>
+  <section class="win" id="android" aria-labelledby="android-t" data-w="720" data-h="640" data-x="0.55" data-y="0.5">
+    <header class="win-bar"><h2 class="win-t" id="android-t">Tepi Android</h2></header>
+    <div class="win-body">
+      <p class="lead-s" data-i18n="droid.title">Island-nya juga ada di HP.</p>
+      <p data-i18n="droid.body">Untuk Android 8 ke atas, di sekitar kamera depan, dan hilang sendiri saat video layar penuh. Nyambung ke laptop cukup pindai QR.</p>
       <div class="cta-row">
-        <a class="btn btn-lg js-dl" data-goatcounter-click="unduh-bawah" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe">
-          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span data-i18n="cta.download">Unduh untuk Windows</span>
-        </a>
-        <a class="btn btn-lg btn-alt js-apk" data-goatcounter-click="apk-bawah" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.0/Tepi-android-2.6.0.apk">
-          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="2.5" width="9" height="15" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.6 14.6h2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <span data-i18n="cta.android">Unduh untuk Android</span>
-        </a>
+        <a class="btn btn-main js-apk" data-goatcounter-click="apk-android" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.0/Tepi-android-2.6.0.apk"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="droid.cta">Unduh APK</span></a>
       </div>
-      <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-version"><span class="ver-main">2.6</span><span class="ver-tail">.4</span></span> · <span class="js-size">2.049 KB</span><span class="js-dl-win" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span></p>
-      <p class="again" data-i18n="dl.again">Sudah memasang Tepi? Klik kanan ikon Tepi, lalu Perbarui ke Tepi 2.6.4. Berikutnya cukup Pengaturan › Tentang › Cek pembaruan.</p>
+      <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-apk-ver">2.6.0</span><span class="js-dl-apk" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span></p>
+      <div class="phones" role="img" aria-label="Tepi Android di HP: Beranda, Musik dengan lirik, dan Agen" data-i18n-label="droid.alt">
+        <figure><img src="assets/img/a-beranda.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s1">Beranda</figcaption></figure>
+        <figure><img src="assets/img/a-musik.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s2">Musik dan lirik</figcaption></figure>
+        <figure><img src="assets/img/a-agen.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s3">Agen di laptop</figcaption></figure>
+      </div>
+      <ul class="facts">
+        <li data-i18n="droid.f1">Kode OTP dan berkas langsung ke laptop</li>
+        <li data-i18n="droid.f2">Minggir sendiri saat aplikasi bank dibuka</li>
+        <li data-i18n="droid.f3">Tanpa server, cukup Wi-Fi yang sama</li>
+      </ul>
+      <h3><span data-i18n="droid.new">Yang baru di Tepi Android</span> 2.6.0</h3>
+      <ul class="feat">
+        <li><b data-i18n="news.a1">Pas saat HP dimiringkan dan di tablet</b><span data-i18n="news.a1.d">Island melayang tepat di tengah atas, tidak lagi meleset dari kamera.</span></li>
+        <li><b data-i18n="news.a2">Hilang di layar penuh</b><span data-i18n="news.a2.d">Selama video dan game, island hilang sepenuhnya dan tidak menghalangi sentuhan. Pesan menunggu lalu muncul sesudahnya, panggilan masuk tetap tampil.</span></li>
+        <li><b data-i18n="news.a3">Warna sendiri dan kaca Liquid</b><span data-i18n="news.a3.d">Pilih warna island dan aksen bebas, kaca Liquid dapat kilau di tepinya, dan island merespons sentuhan.</span></li>
+        <li><b data-i18n="news.a4">Tepat waktu saat HP tidur</b><span data-i18n="news.a4.d">Timer dan pengingat sholat berbunyi tepat waktu, dan kode verifikasi muncul di island dengan tombol Salin.</span></li>
+        <li><b data-i18n="news.a5">Lite dan Full</b><span data-i18n="news.a5.d">Lite di bawah 1 MB untuk Android 8 ke atas, prosesor apa pun. Full menambahkan terjemahan di HP. Ada juga Suruh Tepi, mode hemat, dan cek pembaruan.</span></li>
+      </ul>
+      <p class="links"><a class="link" href="https://github.com/odlaver/tepi-android/releases/latest" data-i18n="news.all.android">Catatan rilis Android</a></p>
+    </div>
+  </section>
+
+  <section class="win" id="gambar" aria-labelledby="gambar-t" data-w="760" data-h="560" data-x="0.5" data-y="0.5">
+    <header class="win-bar"><h2 class="win-t" id="gambar-t" data-i18n="ico.shots">Tangkapan layar</h2></header>
+    <div class="win-body">
+      <p class="lead-s" data-i18n="shots.lead">Tepi 2.6.5 di layar sungguhan.</p>
+      <ul class="shots" id="shots">
+        <li><figure><img src="assets/img/s-panel.webp" width="1400" height="861" loading="lazy" decoding="async" alt="Panel Ringkasan: lagu, timer Fokus, kelas, pesan, dan agen" data-i18n-alt="alt.panel"><figcaption data-i18n="shot.panel">Panel Ringkasan</figcaption></figure></li>
+        <li><figure><img src="assets/img/s-lirik.webp" width="900" height="180" loading="lazy" decoding="async" alt="Island memutar lagu dengan baris lirik" data-i18n-alt="alt.lirik"><figcaption data-i18n="shot.lirik">Lirik di island</figcaption></figure></li>
+        <li><figure><img src="assets/img/s-pesan.webp" width="1180" height="250" loading="lazy" decoding="async" alt="Toast pesan masuk di island" data-i18n-alt="alt.pesan"><figcaption data-i18n="shot.pesan">Pesan masuk</figcaption></figure></li>
+        <li><figure><img src="assets/img/s-start.webp" width="1400" height="1575" loading="lazy" decoding="async" alt="Kartu Start: aplikasi tersemat, berkas terbaru, semua aplikasi" data-i18n-alt="alt.start"><figcaption data-i18n="shot.start">Kartu Start</figcaption></figure></li>
+        <li><figure><img src="assets/img/s-cepat.webp" width="900" height="1485" loading="lazy" decoding="async" alt="Kartu pengaturan cepat dengan 15 tile, kecerahan, dan volume" data-i18n-alt="alt.cepat"><figcaption data-i18n="shot.cepat">Pengaturan cepat</figcaption></figure></li>
+        <li><figure><img src="assets/img/s-kalender.webp" width="900" height="1550" loading="lazy" decoding="async" alt="Kartu notifikasi dan kalender" data-i18n-alt="alt.kalender"><figcaption data-i18n="shot.kalender">Notifikasi dan kalender</figcaption></figure></li>
+        <li><figure><img src="assets/img/s-cari.webp" width="1400" height="728" loading="lazy" decoding="async" alt="Kapsul cari menghitung 15% dari 240.000" data-i18n-alt="alt.cari"><figcaption data-i18n="shot.cari">Kapsul cari</figcaption></figure></li>
+        <li><figure><img src="assets/img/s-tata.webp" width="1337" height="600" loading="lazy" decoding="async" alt="Menu Jendela di bar atas dengan Tata jendela" data-i18n-alt="alt.tata"><figcaption data-i18n="shot.tata">Tata jendela</figcaption></figure></li>
+        <li><figure><img src="assets/img/s-setelan.webp" width="1150" height="1000" loading="lazy" decoding="async" alt="Pengaturan Tepi, halaman Tema dan warna" data-i18n-alt="alt.setelan"><figcaption data-i18n="shot.setelan">Pengaturan Tepi</figcaption></figure></li>
+        <li><figure><img src="assets/img/s-lirikjendela.webp" width="1000" height="550" loading="lazy" decoding="async" alt="Jendela lirik di atas desktop" data-i18n-alt="alt.lirikjendela"><figcaption data-i18n="shot.lirikjendela">Jendela lirik</figcaption></figure></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="win" id="pengaturan" aria-labelledby="pengaturan-t" data-w="980" data-h="700" data-x="0.55" data-y="0.5">
+    <header class="win-bar"><h2 class="win-t" id="pengaturan-t" data-i18n="ico.set">Pengaturan Tepi</h2></header>
+    <div class="win-body">
+      <p class="lead-s nojs-only" data-i18n="set.nojs">Pengaturan halaman ini butuh JavaScript.</p>
+      <div class="st js-only" id="st"></div>
+    </div>
+  </section>
+
+  <section class="win" id="unduh" aria-labelledby="unduh-t" data-w="640" data-h="640" data-x="0.58" data-y="0.5">
+    <header class="win-bar"><h2 class="win-t" id="unduh-t" data-i18n="dl.win">Unduh</h2></header>
+    <div class="win-body">
+      <p class="lead-s" data-i18n="dl.title">Satu exe. Gratis.</p>
+      <div class="cta-row">
+        <a class="btn btn-main js-dl" data-goatcounter-click="unduh-bawah" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe"><svg class="ic"><use href="#i-down"/></svg><span data-i18n="cta.download">Unduh untuk Windows</span></a>
+        <a class="btn btn-alt js-apk" data-goatcounter-click="apk-bawah" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.0/Tepi-android-2.6.0.apk"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="cta.android">Unduh untuk Android</span></a>
+      </div>
+      <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-version">2.6.5</span> · <span class="js-size">2.508 KB</span><span class="js-dl-win" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span></p>
+      <p data-i18n="dl.again">Sudah memasang Tepi? Klik kanan ikon Tepi, lalu Perbarui ke Tepi 2.6.5. Berikutnya cukup Pengaturan › Tentang › Cek pembaruan.</p>
       <p class="platform" hidden data-i18n="note.platform">Tepi tersedia untuk Windows 10 dan 11, serta Android 8 ke atas.</p>
-      <dl class="facts">
+      <dl class="facts-dl">
         <div><dt data-i18n="dl.req">Syarat</dt><dd data-i18n="dl.req.d">Windows 10 versi 2004 atau lebih baru, atau Windows 11, 64-bit. .NET Framework 4.8 sudah bawaan Windows.</dd></div>
         <div><dt>SmartScreen</dt><dd data-i18n="dl.ss.d">Exe belum ditandatangani, jadi Windows SmartScreen bisa memunculkan peringatan. Pilih More info, lalu Run anyway.</dd></div>
         <div><dt data-i18n="dl.apk">Tepi Android</dt><dd data-i18n="dl.apk.d">APK Lite untuk Android 8 ke atas, prosesor apa pun. Varian Full menambahkan terjemahan di HP dan khusus arm64. Di Android 13 ke atas, buka Info aplikasi › ⋮ › Izinkan setelan terbatas sebelum memberi akses notifikasi.</dd></div>
-        <div><dt>SHA-256 Tepi.exe</dt><dd class="sha"><code class="js-sha">9A74AD974FDC08C49EC027665C9483F647B52D148E96DC035E1AC778F87E375C</code><button type="button" class="btn-ghost" id="copy" data-i18n="dl.copy">Salin</button></dd></div>
+        <div><dt>SHA-256 Tepi.exe</dt><dd class="sha"><code class="js-sha">EDB501A47634D3ECF126CB140B64D3B10A493BC15AF724BA72C837653CAF9A66</code><button type="button" class="chip js-only" id="copy" data-i18n="dl.copy">Salin</button></dd></div>
       </dl>
-      <a class="link" href="https://github.com/odlaver/tepi/releases" data-i18n="dl.releases">Semua rilis</a>
+      <p class="links"><a class="link" href="https://github.com/odlaver/tepi/releases" data-i18n="dl.releases">Semua rilis</a></p>
       <div class="coffee">
         <p data-i18n="coffee.lead">Kalau Tepi berguna, traktir kopi lewat QRIS.</p>
-        <button type="button" class="btn-coffee js-coffee" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h10v4.2a4.3 4.3 0 0 1-4.3 4.3H7.8a4.3 4.3 0 0 1-4.3-4.3zM13.5 9h1.3a2.2 2.2 0 0 1 0 4.4h-1.6M6.5 2.8c-.6.8.6 1.4 0 2.2M9.5 2.8c-.6.8.6 1.4 0 2.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="coffee.btn">Traktir Tepi kopi</span></button>
+        <button type="button" class="btn btn-alt js-coffee js-only" aria-haspopup="dialog"><svg class="ic"><use href="#i-cup"/></svg><span data-i18n="coffee.btn">Traktir Tepi kopi</span></button>
+        <a class="btn btn-alt nojs-only" href="assets/img/qris-revaldo.jpeg"><span data-i18n="coffee.btn">Traktir Tepi kopi</span></a>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="foot">
-  <div class="wrap">
-    <div class="maker">
-      <span data-i18n="foot.by">Dibuat oleh R. Revaldo Vabiansyah</span>
-      <nav class="social" aria-label="Sosial media odlaver" data-i18n-label="foot.social">
-        <a href="https://github.com/odlaver" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.linkedin.com/in/revalaja" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="3.6" height="11.5" rx="0.6" fill="currentColor"/><circle cx="5.3" cy="5.2" r="2.1" fill="currentColor"/><path fill="currentColor" d="M9.8 9h3.4v1.6c.5-.9 1.7-1.9 3.6-1.9 3.4 0 4.2 2.2 4.2 5.2v6.6h-3.6v-5.8c0-1.4-.1-3-1.9-3s-2.2 1.4-2.2 2.9v5.9H9.8z"/></svg>LinkedIn</a>
-        <a href="https://www.instagram.com/odlavr" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.25" fill="currentColor"/></svg>Instagram</a>
-      </nav>
-    </div>
-    <nav aria-label="Proyek Tepi" data-i18n-label="foot.project">
-      <a href="pack/" data-i18n="foot.pack">Paket tema</a>
-      <a href="https://github.com/odlaver/tepi" data-i18n="foot.src">Kode sumber</a>
-      <a href="https://github.com/odlaver/tepi/releases" data-i18n="foot.rel">Rilis</a>
-      <a href="https://github.com/odlaver/tepi/blob/main/LICENSE" data-i18n="foot.mit">Lisensi MIT</a>
-    </nav>
+<nav class="dock js-only" id="dock" aria-label="Dock" data-pos="bottom" data-style="float">
+  <div class="dock-glass" aria-hidden="true"></div>
+  <ul class="dock-row" id="dock-row">
+    <li><button type="button" class="dk" data-card="c-start" aria-haspopup="dialog" aria-expanded="false" data-label="Start"><span class="dk-g"><svg class="ic" viewBox="0 0 42 42"><rect x="12.85" y="12.85" width="6.6" height="6.6" rx="1.4"/><rect x="21.15" y="12.85" width="6.6" height="6.6" rx="1.4"/><rect x="12.85" y="21.15" width="6.6" height="6.6" rx="1.4"/><rect x="21.15" y="21.15" width="6.6" height="6.6" rx="1.4"/></svg></span><span class="dk-p"></span><span class="sr">Start</span></button></li>
+    <li><button type="button" class="dk" data-capsule aria-haspopup="dialog" data-label="Cari" data-i18n-dl="dk.find"><span class="dk-g"><i class="gl">&#xE721;</i><svg class="ic gl-alt"><use href="#i-search"/></svg></span><span class="dk-p"></span><span class="sr" data-i18n="dk.find">Cari</span></button></li>
+    <li class="dk-sep" aria-hidden="true"></li>
+    <li><a class="dk" href="#tentang" data-open="tentang" data-label="Tepi"><span class="dk-g"><img class="app-ic" src="assets/img/tepi-256.png" width="48" height="48" alt=""></span><span class="dk-p"></span><span class="sr">Tepi</span><i class="run"></i></a></li>
+    <li><a class="dk" href="#baru" data-open="baru" data-label="Yang baru 2.6.5" data-i18n-dl="ico.new"><span class="dk-g"><svg class="ic"><use href="#i-doc"/></svg></span><span class="dk-p"></span><span class="sr" data-i18n="ico.new">Yang baru 2.6.5</span><i class="run"></i></a></li>
+    <li><a class="dk" href="#fitur" data-open="fitur" data-label="Fitur" data-i18n-dl="ico.feat"><span class="dk-g"><svg class="ic"><use href="#i-folder"/></svg></span><span class="dk-p"></span><span class="sr" data-i18n="ico.feat">Fitur</span><i class="run"></i></a></li>
+    <li><a class="dk" href="#performa" data-open="performa" data-label="Performa" data-i18n-dl="ico.perf"><span class="dk-g"><svg class="ic"><use href="#i-gauge"/></svg></span><span class="dk-p"></span><span class="sr" data-i18n="ico.perf">Performa</span><i class="run"></i></a></li>
+    <li><a class="dk" href="#android" data-open="android" data-label="Android"><span class="dk-g"><svg class="ic"><use href="#i-phone"/></svg></span><span class="dk-p"></span><span class="sr">Android</span><i class="run"></i></a></li>
+    <li><a class="dk" href="#pengaturan" data-open="pengaturan" data-label="Pengaturan Tepi" data-i18n-dl="ico.set"><span class="dk-g"><svg class="ic"><use href="#i-sliders"/></svg></span><span class="dk-p"></span><span class="sr" data-i18n="ico.set">Pengaturan Tepi</span><i class="run"></i></a></li>
+    <li><a class="dk" href="#unduh" data-open="unduh" data-label="Unduh" data-i18n-dl="dl.win"><span class="dk-g"><svg class="ic"><use href="#i-down"/></svg></span><span class="dk-p"></span><span class="sr" data-i18n="dl.win">Unduh</span><i class="run"></i></a></li>
+    <li class="dk-sep" aria-hidden="true"></li>
+    <li><button type="button" class="dk" data-panel="rak" aria-haspopup="dialog" data-label="Rak" data-i18n-dl="ff.shelf"><span class="dk-g"><svg class="ic"><use href="#i-tray"/></svg></span><span class="dk-p"></span><span class="sr" data-i18n="ff.shelf">Rak</span><b class="badge" id="rak-n" hidden></b></button></li>
+    <li><button type="button" class="dk" data-card="c-folder" aria-haspopup="dialog" aria-expanded="false" data-label="Tangkapan layar" data-i18n-dl="ico.shots"><span class="dk-g"><svg class="ic"><use href="#i-image"/></svg></span><span class="dk-p"></span><span class="sr" data-i18n="ico.shots">Tangkapan layar</span></button></li>
+  </ul>
+  <span class="dk-label" id="dk-label" aria-hidden="true"></span>
+</nav>
+<div class="dock-edge js-only" id="dock-edge" hidden></div>
+
+<!-- Glass cards, one open at a time -->
+<div class="card js-only" id="c-start" role="dialog" aria-label="Start" hidden>
+  <div class="sc-q"><i class="gl" aria-hidden="true">&#xE721;</i><input type="search" id="start-q" autocomplete="off" spellcheck="false" placeholder="Cari aplikasi, berkas, dan pengaturan" data-i18n-ph="st.ph" aria-label="Cari aplikasi, berkas, dan pengaturan" data-i18n-label="st.ph" aria-controls="sc-res"></div>
+  <div class="sc-body" id="sc-body">
+    <div class="sc-h"><h3 data-i18n="st.pinned">Disematkan</h3><button type="button" class="sc-all" id="sc-all"><span data-i18n="st.all">Semua aplikasi</span><i class="gl" aria-hidden="true">&#xE76C;</i></button></div>
+    <ul class="sc-grid" id="start-grid"></ul>
+    <h3 class="sc-h" data-i18n="st.recent">Terbaru</h3>
+    <ul class="sc-recent" id="sc-recent"></ul>
+    <h3 class="sc-h" id="sc-allh" data-i18n="st.all">Semua aplikasi</h3>
+    <ul class="sc-grid" id="sc-allg"></ul>
+    <ul class="sc-res" id="sc-res" role="listbox" aria-label="Hasil" data-i18n-label="cap.results" hidden></ul>
   </div>
-</footer>
+  <div class="sc-foot">
+    <span class="sc-me"><span class="sc-av"><i class="gl" aria-hidden="true">&#xE77B;</i></span><b data-i18n="st.me">Kamu</b></span>
+    <button type="button" class="sc-b" id="sc-gear" aria-label="Pengaturan Tepi" data-i18n-label="ico.set"><i class="gl" aria-hidden="true">&#xE713;</i></button>
+    <button type="button" class="sc-b" id="sc-pow" aria-label="Daya" data-i18n-label="st.power" aria-haspopup="true" aria-expanded="false"><i class="gl" aria-hidden="true">&#xE7E8;</i></button>
+    <div class="sc-pm" id="sc-pm" role="group" hidden>
+      <button type="button" data-p="sleep" data-i18n="st.sleep">Tidur</button>
+      <button type="button" data-p="reload" data-i18n="st.restart">Mulai ulang</button>
+    </div>
+  </div>
+</div>
+
+<div class="card js-only" id="c-quick" role="dialog" aria-label="Pengaturan cepat" data-i18n-label="q.title" hidden>
+  <div class="q-grid">
+    <button type="button" class="qt split" data-q="wifi" aria-pressed="true"><i class="gl">&#xE701;</i><b data-i18n="q.wifi">Wi-Fi</b><span class="qs">Rumah</span><span class="qx" aria-hidden="true"><i class="gl">&#xE76C;</i></span></button>
+    <button type="button" class="qt split" data-q="bt" aria-pressed="false"><i class="gl">&#xE702;</i><b data-i18n="q.bt">Bluetooth</b><span class="qs"></span><span class="qx" aria-hidden="true"><i class="gl">&#xE76C;</i></span></button>
+    <button type="button" class="qt" data-q="quiet" aria-pressed="false"><i class="gl">&#xE708;</i><b data-i18n="q.quiet">Senyap</b><span class="qs"></span></button>
+    <button type="button" class="qt" data-q="dark" aria-pressed="true"><i class="gl">&#xE7A1;</i><b data-i18n="q.dark">Gelap</b><span class="qs"></span></button>
+    <button type="button" class="qt split" data-q="awake" aria-pressed="false"><i class="gl">&#xEC32;</i><b data-i18n="q.awake">Terjaga</b><span class="qs"></span><span class="qx" aria-hidden="true"><i class="gl">&#xE76C;</i></span></button>
+    <button type="button" class="qt" data-q="mic" aria-pressed="true"><i class="gl">&#xE720;</i><b data-i18n="q.mic">Mikrofon</b><span class="qs"></span></button>
+    <button type="button" class="qt" data-q="plane" aria-pressed="false"><i class="gl">&#xE709;</i><b data-i18n="q.plane">Mode pesawat</b><span class="qs"></span></button>
+    <button type="button" class="qt" data-q="saver" aria-pressed="false"><i class="gl">&#xEBC0;</i><b data-i18n="q.saver">Hemat energi</b><span class="qs"></span></button>
+    <button type="button" class="qt" data-q="night" aria-pressed="false"><i class="gl">&#xF08C;</i><b data-i18n="q.night">Lampu malam</b><span class="qs"></span></button>
+    <button type="button" class="qt" data-q="a11y"><i class="gl">&#xE776;</i><b data-i18n="q.a11y">Aksesibilitas</b><span class="qs" data-i18n="q.a11y.s">Pilih</span></button>
+    <button type="button" class="qt" data-q="cast"><i class="gl">&#xEC15;</i><b data-i18n="q.cast">Cast</b><span class="qs" data-i18n="q.cast.s">Ke layar lain</span></button>
+    <button type="button" class="qt" data-q="proj"><i class="gl">&#xEBC6;</i><b data-i18n="q.proj">Proyeksi</b><span class="qs" data-i18n="q.proj.s">Mode layar</span></button>
+    <button type="button" class="qt" data-q="hot" aria-pressed="false"><i class="gl">&#xE704;</i><b data-i18n="q.hot">Hotspot</b><span class="qs"></span></button>
+    <button type="button" class="qt" data-q="near"><i class="gl">&#xE72D;</i><b data-i18n="q.near">Berbagi sekitar</b><span class="qs" data-i18n="q.near.s">Pengaturan</span></button>
+    <button type="button" class="qt" data-q="kb"><i class="gl">&#xE765;</i><b data-i18n="q.kb">Keyboard</b><span class="qs">EN · English</span></button>
+  </div>
+  <div class="q-sl"><label for="q-bright" class="q-ic"><i class="gl">&#xE706;</i><span class="sr" data-i18n="q.bright">Kecerahan wallpaper</span></label><input type="range" id="q-bright" min="40" max="100" step="5" value="100"><span class="q-n" id="q-bright-n">100%</span></div>
+  <div class="q-sl"><button type="button" class="q-ic" id="q-mute" aria-label="Bisukan" data-i18n-label="q.mute"><i class="gl">&#xE767;</i></button><input type="range" id="q-vol" min="0" max="100" step="2" value="40" aria-label="Volume"><span class="q-n" id="q-vol-n">40%</span></div>
+  <div class="q-foot"><span class="q-bat" id="q-bat" hidden><svg class="js-bat" viewBox="0 0 30 14" aria-hidden="true" data-w="20.5"><rect class="bo" x="0.75" y="0.75" width="25" height="12.5" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect class="bn" x="27.2" y="4.5" width="2" height="5" rx="1" fill="currentColor"/><rect class="bl q-lv" x="3" y="3" width="20.5" height="8" rx="2"/><path class="bb" d="M14.5 1.7 10.8 7.7h2.5l-1.1 4.6 3.7-6h-2.5z" fill="#fff" stroke="rgba(12,12,14,.82)" stroke-width="0.9" stroke-linejoin="round" paint-order="stroke"/></svg><b></b></span><span class="q-fb"><button type="button" class="q-b" id="q-tset" aria-label="Pengaturan Tepi" data-i18n-label="q.tset"><i class="gl">&#xE8A9;</i></button><button type="button" class="q-b" id="q-wset" aria-label="Pengaturan Windows" data-i18n-label="q.wset"><i class="gl">&#xE713;</i></button></span></div>
+</div>
+
+<div class="card js-only" id="c-cal" role="dialog" aria-label="Notifikasi dan kalender" data-i18n-label="cal.title" hidden>
+  <div class="cal-notes">
+    <div class="cal-h"><p class="cal-k" data-i18n="cal.notes">Notifikasi</p><button type="button" class="cal-g" id="notes-set" aria-label="Pengaturan notifikasi" data-i18n-label="cal.nset"><i class="gl">&#xE713;</i></button><button type="button" class="cal-clr" id="notes-clear" data-i18n="cal.clear">Hapus semua</button></div>
+    <ul class="notes" id="notes"></ul>
+    <p class="empty" id="notes-empty" data-i18n="cal.none">Tidak ada notifikasi baru</p>
+  </div>
+  <div class="cal">
+    <p class="cal-d" id="cal-d"></p>
+    <div class="cal-mh"><button type="button" class="cal-m" id="cal-m"></button><span><button type="button" class="cal-g" id="cal-prev" aria-label="Bulan sebelumnya" data-i18n-label="cal.prev"><i class="gl">&#xE76B;</i></button><button type="button" class="cal-g" id="cal-next" aria-label="Bulan berikutnya" data-i18n-label="cal.next"><i class="gl">&#xE76C;</i></button></span></div>
+    <table class="cal-t" id="cal-t"></table>
+  </div>
+  <div class="cal-foot"><button type="button" class="cal-pill" id="cal-quiet" aria-pressed="false"><i class="gl">&#xE708;</i><span data-i18n="q.quiet">Senyap</span></button><span class="cal-fk"><button type="button" id="fk-less" aria-label="Lebih singkat" data-i18n-label="fk.less">&#x2212;</button><span id="fk-n"></span><button type="button" id="fk-more" aria-label="Lebih lama" data-i18n-label="fk.more">+</button></span><button type="button" class="cal-pill" id="cal-focus"></button><button type="button" class="cal-g" id="cal-set" aria-label="Tanggal dan waktu" data-i18n-label="cal.set"><i class="gl">&#xE713;</i></button></div>
+</div>
+
+<div class="card js-only" id="c-folder" role="dialog" aria-label="Tangkapan layar" data-i18n-label="ico.shots" hidden>
+  <div class="card-h"><p class="card-k" data-i18n="ico.shots">Tangkapan layar</p><div class="seg" role="radiogroup" aria-label="Tampilan folder" data-i18n-label="fo.view"><button type="button" role="radio" aria-checked="true" data-fv="grid" data-i18n="fo.grid">Kisi</button><button type="button" role="radio" aria-checked="false" data-fv="list" data-i18n="fo.list">Daftar</button></div></div>
+  <ul class="fo" id="fo" data-view="grid"></ul>
+  <p class="card-foot"><a class="link" href="#gambar" data-open="gambar" data-i18n="fo.open">Buka folder</a></p>
+</div>
+
+<!-- Top bar menus -->
+<ul class="menu js-only" id="m-tepi" role="menu" hidden>
+  <li role="none"><button type="button" role="menuitem" data-act="open:pengaturan" data-i18n="mn.prefs">Pengaturan Tepi</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="open:tentang" data-i18n="mn.about">Tentang Tepi</button></li>
+  <li role="separator"></li>
+  <li role="none"><a role="menuitem" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe" data-goatcounter-click="unduh-menu" data-i18n="cta.download">Unduh untuk Windows</a></li>
+  <li role="none"><a role="menuitem" href="pack/" data-i18n="style.pack">Buat paket tema sendiri</a></li>
+</ul>
+<ul class="menu js-only" id="m-app" role="menu" hidden>
+  <li role="none"><button type="button" role="menuitem" data-act="min" data-i18n="mn.hide">Sembunyikan</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="close" data-i18n="mn.quit">Keluar</button></li>
+</ul>
+<ul class="menu js-only" id="m-berkas" role="menu" hidden>
+  <li role="none"><button type="button" role="menuitem" data-act="start" data-i18n="mn.open">Buka…</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="close" data-i18n="mn.close">Tutup jendela</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="closeall" data-i18n="mn.closeall">Tutup semua jendela</button></li>
+</ul>
+<ul class="menu js-only" id="m-edit" role="menu" hidden>
+  <li role="none"><button type="button" role="menuitem" data-act="copylink" data-i18n="mn.copylink">Salin tautan jendela ini</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="copytext" data-i18n="mn.copytext">Salin isi jendela ini</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="rak" data-i18n="mn.clip">Riwayat clipboard</button></li>
+</ul>
+<ul class="menu js-only" id="m-view" role="menu" hidden>
+  <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-act="theme:dark" data-i18n="set.dark">Gelap</button></li>
+  <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-act="theme:light" data-i18n="set.light">Terang</button></li>
+  <li role="separator"></li>
+  <li role="none" class="menu-k" data-i18n="bn.title">Tingkat bening</li>
+  <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-act="bening:bening" data-i18n="bn.bening">Bening</button></li>
+  <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-act="bening:seimbang" data-i18n="bn.seimbang">Seimbang</button></li>
+  <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-act="bening:pekat" data-i18n="bn.pekat">Pekat</button></li>
+  <li role="separator" class="fs-only"></li>
+  <li role="none" class="fs-only"><button type="button" role="menuitem" data-act="fs" data-i18n="fs.enter">Layar penuh</button></li>
+</ul>
+<ul class="menu js-only" id="m-win" role="menu" hidden>
+  <li role="none" class="menu-k" data-i18n="mn.tile">Tata jendela</li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:l2" data-i18n="sn.l2">Separuh kiri</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:r2" data-i18n="sn.r2">Separuh kanan</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:l3" data-i18n="sn.l3">Sepertiga kiri</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:c3" data-i18n="sn.c3">Sepertiga tengah</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:r3" data-i18n="sn.r3">Sepertiga kanan</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:tl" data-i18n="sn.tl">Seperempat kiri atas</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:tr" data-i18n="sn.tr">Seperempat kanan atas</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:bl" data-i18n="sn.bl">Seperempat kiri bawah</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:br" data-i18n="sn.br">Seperempat kanan bawah</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:center" data-i18n="sn.center">Tengah layar</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="snap:full" data-i18n="sn.full">Penuh, tanpa maksimalkan</button></li>
+  <li role="separator"></li>
+  <li role="none"><button type="button" role="menuitem" data-act="min" data-i18n="mn.min">Minimalkan</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="tileall" data-i18n="mn.tileall">Tata semua jendela</button></li>
+</ul>
+<ul class="menu js-only" id="m-help" role="menu" hidden>
+  <li role="none"><a role="menuitem" href="https://github.com/odlaver/tepi/blob/main/docs/fitur.md" data-i18n="mn.docs">Fitur dan cara pakai</a></li>
+  <li role="none"><a role="menuitem" href="https://github.com/odlaver/tepi/releases/latest" data-i18n="news.all">Catatan rilis lengkap di GitHub</a></li>
+  <li role="none"><a role="menuitem" href="https://github.com/odlaver/tepi/issues" data-i18n="mn.issue">Laporkan masalah</a></li>
+</ul>
+<ul class="menu js-only" id="m-ctx" role="menu" aria-label="Menu desktop" data-i18n-label="mn.ctx" hidden>
+  <li role="none"><button type="button" role="menuitem" data-act="tileall" data-i18n="mn.tileall">Tata semua jendela</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="closeall" data-i18n="mn.closeall">Tutup semua jendela</button></li>
+  <li role="separator"></li>
+  <li role="none"><button type="button" role="menuitem" data-act="capsule" data-i18n="cap.short">Cari</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="theme:toggle" data-i18n="mn.theme">Ganti tema</button></li>
+  <li role="none"><button type="button" role="menuitem" data-act="open:pengaturan" data-i18n="mn.prefs">Pengaturan Tepi</button></li>
+</ul>
+<ul class="menu snapfly js-only" id="m-snap" role="menu" aria-label="Tata jendela" data-i18n-label="mn.tile" hidden>
+  <li role="none" class="sf-row">
+    <button type="button" role="menuitem" data-act="snap:l2" aria-label="Separuh kiri" data-i18n-label="sn.l2"><i style="--x:0;--w:.5"></i></button>
+    <button type="button" role="menuitem" data-act="snap:r2" aria-label="Separuh kanan" data-i18n-label="sn.r2"><i style="--x:.5;--w:.5"></i></button>
+  </li>
+  <li role="none" class="sf-row">
+    <button type="button" role="menuitem" data-act="snap:l3" aria-label="Sepertiga kiri" data-i18n-label="sn.l3"><i style="--x:0;--w:.333"></i></button>
+    <button type="button" role="menuitem" data-act="snap:c3" aria-label="Sepertiga tengah" data-i18n-label="sn.c3"><i style="--x:.333;--w:.334"></i></button>
+    <button type="button" role="menuitem" data-act="snap:r3" aria-label="Sepertiga kanan" data-i18n-label="sn.r3"><i style="--x:.667;--w:.333"></i></button>
+  </li>
+  <li role="none" class="sf-row">
+    <button type="button" role="menuitem" data-act="snap:tl" aria-label="Seperempat kiri atas" data-i18n-label="sn.tl"><i style="--x:0;--w:.5;--h:.5"></i></button>
+    <button type="button" role="menuitem" data-act="snap:tr" aria-label="Seperempat kanan atas" data-i18n-label="sn.tr"><i style="--x:.5;--w:.5;--h:.5"></i></button>
+    <button type="button" role="menuitem" data-act="snap:bl" aria-label="Seperempat kiri bawah" data-i18n-label="sn.bl"><i style="--x:0;--w:.5;--h:.5;--y:.5"></i></button>
+    <button type="button" role="menuitem" data-act="snap:br" aria-label="Seperempat kanan bawah" data-i18n-label="sn.br"><i style="--x:.5;--w:.5;--h:.5;--y:.5"></i></button>
+  </li>
+</ul>
+
+<div class="capsule js-only" id="capsule" role="dialog" aria-label="Kapsul cari" data-i18n-label="cap.title" hidden>
+  <div class="cap-in">
+    <i class="gl" aria-hidden="true">&#xE721;</i>
+    <input type="text" id="cap-q" role="combobox" aria-expanded="true" aria-controls="cap-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Cari aplikasi, berkas, dan pengaturan" data-i18n-ph="st.ph" aria-label="Cari" data-i18n-label="cap.short">
+  </div>
+  <div class="cap-f" id="cap-f">
+    <span role="radiogroup" aria-label="Filter" data-i18n-label="cap.filter"><button type="button" role="radio" aria-checked="true" data-f="0" data-i18n="cap.f0">Semua</button><button type="button" role="radio" aria-checked="false" data-f="1" data-i18n="cap.f1">Aplikasi</button><button type="button" role="radio" aria-checked="false" data-f="2" data-i18n="cap.f2">Berkas</button><button type="button" role="radio" aria-checked="false" data-f="3" data-i18n="cap.f3">Pengaturan</button></span>
+    <small data-i18n="cap.tab">Tab untuk ganti filter</small>
+  </div>
+  <ul class="cap-list" id="cap-list" role="listbox" aria-label="Hasil" data-i18n-label="cap.results"></ul>
+  <p class="cap-foot" id="cap-foot"></p>
+</div>
+
+<div class="snap-ghost" id="snap-ghost" aria-hidden="true"></div>
+<p class="sr" id="say" aria-live="polite"></p>
 
 <dialog class="qris" id="qris" aria-labelledby="qris-title">
-  <div class="mag mag-q"><div class="isle inline" id="isle-q" data-isle aria-hidden="true"></div></div>
   <h2 class="qris-title" id="qris-title" data-i18n="coffee.btn">Traktir Tepi kopi</h2>
   <img class="qris-img" id="qris-img" width="1763" height="2480" alt="Kode QRIS atas nama Revaldo" data-i18n-alt="coffee.alt">
   <p class="qris-note" data-i18n="coffee.note">Bisa dibayar dari aplikasi bank atau e-wallet yang mendukung QRIS.</p>
   <form method="dialog" class="qris-actions">
-    <a class="btn btn-md" href="assets/img/qris-revaldo.jpeg" download="QRIS-Revaldo.jpeg" data-i18n="coffee.dl">Unduh QRIS</a>
-    <button type="submit" class="btn-ghost btn-md" data-i18n="coffee.close">Tutup</button>
+    <a class="btn btn-main" href="assets/img/qris-revaldo.jpeg" download="QRIS-Revaldo.jpeg" data-i18n="coffee.dl">Unduh QRIS</a>
+    <button type="button" class="btn btn-alt js-qcopy" hidden data-i18n="coffee.copy">Salin gambar</button>
+    <button type="submit" class="btn btn-alt" data-i18n="coffee.close">Tutup</button>
   </form>
 </dialog>
 
-<dialog class="qris news" id="news" aria-labelledby="news-title">
-  <div class="mag mag-q"><div class="isle inline" id="isle-n" data-isle aria-hidden="true"></div></div>
-  <h2 class="qris-title" id="news-title"><span data-i18n="news.title">Yang baru di Tepi</span> 2.6.4</h2>
-  <p class="news-count js-dl-win" hidden><span data-i18n="news.count.a">Sudah diunduh</span> <b class="js-n"></b> <span data-i18n="news.count.b">kali, dari semua rilis Windows</span></p>
-  <ul class="news-list">
-    <li><b data-i18n="news.1">Kapsul cari</b><span data-i18n="news.1.d">Tekan Win+Alt+Space untuk kapsul cari di tengah layar: aplikasi, berkas, halaman Pengaturan, dan web. Butuh Dock.</span></li>
-    <li><b data-i18n="news.2">Pintasan Windows lebih lengkap</b><span data-i18n="news.2.d">Win+X berisi menu lengkap Windows, Win+A punya 15 tile termasuk mode pesawat, lampu malam, dan hotspot, Win+N punya sesi fokus, dan Start punya ganti pengguna. Klik kanan ikon Dock menampilkan berkas terakhir dan tugas aplikasinya.</span></li>
-    <li><b data-i18n="news.3">Tunjuk lalu tanya</b><span data-i18n="news.3.d">Kotaki area di layar, dan Suruh Tepi langsung menjelaskan isinya. QR berisi tautan langsung terbuka di browser.</span></li>
-    <li><b data-i18n="news.4">Lirik pilihan dan huruf latin</b><span data-i18n="news.4.d">Lirik yang salah bisa diganti versi lain lewat klik kanan jendela lirik, dan lirik Korea serta Jepang bisa tampil dalam huruf latin.</span></li>
-    <li><b data-i18n="news.5">Hitung mundur ujian</b><span data-i18n="news.5.d">"UTS · 5 hari" di samping island dan di kartu Kuliah, dari tugas dan jadwal ujian 60 hari ke depan.</span></li>
-    <li><b data-i18n="news.6">Pengaturan lebih mudah</b><span data-i18n="news.6.d">Tur singkat saat Pengaturan pertama dibuka, ukuran ikon Dock bebas, dan penanda saat Dock atau island sedang dikendalikan keyboard.</span></li>
-    <li class="news-sub" data-i18n="news.android">Tepi Android 2.6.0</li>
-    <li><b data-i18n="news.a1">Pas saat HP dimiringkan dan di tablet</b><span data-i18n="news.a1.d">Island melayang tepat di tengah atas, tidak lagi meleset dari kamera.</span></li>
-    <li><b data-i18n="news.a2">Hilang di layar penuh</b><span data-i18n="news.a2.d">Selama video dan game, island hilang sepenuhnya dan tidak menghalangi sentuhan. Pesan menunggu lalu muncul sesudahnya, panggilan masuk tetap tampil.</span></li>
-    <li><b data-i18n="news.a3">Warna sendiri dan kaca Liquid</b><span data-i18n="news.a3.d">Pilih warna island dan aksen bebas, kaca Liquid dapat kilau di tepinya, dan island merespons sentuhan.</span></li>
-    <li><b data-i18n="news.a4">Tepat waktu saat HP tidur</b><span data-i18n="news.a4.d">Timer dan pengingat sholat berbunyi tepat waktu, dan kode verifikasi muncul di island dengan tombol Salin.</span></li>
-    <li><b data-i18n="news.a5">Lite dan Full</b><span data-i18n="news.a5.d">Lite di bawah 1 MB untuk Android 8 ke atas, prosesor apa pun. Full menambahkan terjemahan di HP. Ada juga Suruh Tepi, mode hemat, dan cek pembaruan.</span></li>
-  </ul>
-  <form method="dialog" class="qris-actions">
-    <a class="btn btn-md js-dl" data-goatcounter-click="unduh-news" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe" data-i18n="news.dl">Unduh Tepi 2.6.4</a>
-    <button type="submit" class="btn-ghost btn-md" data-i18n="news.close" autofocus>Tutup</button>
-  </form>
-  <a class="link news-all" href="https://github.com/odlaver/tepi/releases/latest" data-i18n="news.all">Catatan rilis lengkap di GitHub</a>
-  <a class="link news-all" href="https://github.com/odlaver/tepi-android/releases/latest" data-i18n="news.all.android">Catatan rilis Android</a>
-</dialog>
-
-<button type="button" class="fab js-coffee away" id="fab" aria-haspopup="dialog" aria-label="Traktir Tepi kopi" data-i18n-label="coffee.btn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h10v4.2a4.3 4.3 0 0 1-4.3 4.3H7.8a4.3 4.3 0 0 1-4.3-4.3zM13.5 9h1.3a2.2 2.2 0 0 1 0 4.4h-1.6M6.5 2.8c-.6.8.6 1.4 0 2.2M9.5 2.8c-.6.8.6 1.4 0 2.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="coffee.btn">Traktir Tepi kopi</span></button>
-
-<script src="assets/js/island.js?v=262" defer></script>
-<script src="assets/js/main.js?v=2622" defer></script>
+<script src="assets/js/desk.js?v=265" defer></script>
 <script data-goatcounter="https://tepi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
