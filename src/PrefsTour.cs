@@ -13,7 +13,7 @@ namespace Tepi
             {
                 new[] { "cat:0", null, "Umum", "Bahasa, jam, pembaruan, layanan AI, HP, serta tugas dan jadwal dari Kulia, Notion, Todoist, atau iCal. Baru pasang? Mulai dari Siapkan suara dan AI." },
                 new[] { "cat:1", null, "Tampilan", "Tema terang atau gelap, material kaca, warna aksen, dan paket tema berisi gambar, sapaan, dan suara." },
-                new[] { "cat:2", null, "Dynamic Island", "Letak island, kapan ia menyingkir, isi saat diam, kartu Ringkasan, dan urutan tab panel." },
+                new[] { "island", "Island", "Dynamic Island", "Letak island, kapan ia menyingkir, isi saat diam, kartu Ringkasan, dan urutan tab panel. Sakelar Island paling atas: mati berarti hanya Dock, dan notifikasi pindah ke atas Dock." },
                 new[] { "dock", "Dock", "Dock", "Nyalakan Dock di sini. Tampilan, perilaku, aplikasi, dan widget-nya masing-masing punya halaman sendiri." },
                 new[] { "cat:4", null, "Fitur", "Musik, pesan, sistem, rak, agen, dikte, dan pengingat. Pilihan tambahan sebuah fitur baru muncul setelah sakelarnya dinyalakan." },
                 new[] { "files", "Lainnya", "Halaman di dalam halaman", "Baris berpanah membuka halaman di dalamnya, misalnya Rekam layar. Alt+← atau nama halaman di judul membawa kembali." },

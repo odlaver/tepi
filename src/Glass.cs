@@ -154,13 +154,15 @@ namespace Tepi
                 if (Native.SetWindowDisplayAffinity(Handle, hide ? Native.WDA_EXCLUDEFROMCAPTURE : 0)) excluded = hide;
                 else Log.Write("display affinity failed: " + Marshal.GetLastWin32Error());
             }
-            if (on && frostThread == null)
+            // Island off: no frost of its own
+            bool frostWant = on && !islandOff;
+            if (frostWant && frostThread == null)
             {
                 frostRun = true;
                 frostThread = new Thread(Prof.Wrap(FrostLoop)) { IsBackground = true, Name = "frost", Priority = ThreadPriority.BelowNormal };
                 frostThread.Start();
             }
-            else if (!on && frostThread != null)
+            else if (!frostWant && frostThread != null)
             {
                 frostRun = false;
                 frostWake.Set();

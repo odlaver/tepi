@@ -29,6 +29,7 @@ namespace Tepi
         public void StartTour()
         {
             if (tour != null && !tour.IsDisposed) { tour.Activate(); return; }
+            if (islandOff) { ShowInfo('\0', Lang.T("Tur Tepi memakai island"), Lang.T("Nyalakan Island di Pengaturan › Letak dan bentuk"), true); return; }
             hiddenByUser = false;
             expanded = false;
             Kick();

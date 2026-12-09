@@ -251,6 +251,7 @@ namespace Tepi
             CleanUpdate();
             ShellApp.EnsureStartEntry();
             Lang.Use(settings.Get("lang", "id"));
+            ReadIslandOn();
             LoadPack();
             LoadLayout();
             BuildTray();
@@ -291,7 +292,7 @@ namespace Tepi
             CheckFullscreen();
             clockRoller.Set(Fmt.Clock(DateTime.Now));
             int hour = DateTime.Now.Hour;
-            ShowInfo('\0', Greeting(hour < 11 ? Lang.T("Pagi") : hour < 15 ? Lang.T("Siang") : hour < 18 ? Lang.T("Sore") : Lang.T("Malam")), Fmt.Hm(DateTime.Now), true);
+            if (!islandOff) ShowInfo('\0', Greeting(hour < 11 ? Lang.T("Pagi") : hour < 15 ? Lang.T("Siang") : hour < 18 ? Lang.T("Sore") : Lang.T("Malam")), Fmt.Hm(DateTime.Now), true);
             if (toast != null) toast.Emblem = emblem != null;
             if (toast != null && toast.Emblem) { PlayEmblem(animSeconds); Ripple(); }
             PlayGreetingVoice();
@@ -475,6 +476,8 @@ namespace Tepi
             if (float.TryParse(Environment.GetEnvironmentVariable("TEPI_SCALE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out forced) && forced > 0.5f) s = forced;
             if (canvas != null && Math.Abs(s - scale) <= 0.001f) return;
             scale = s;
+            // Island resting: canvas comes back when needed
+            if (islandOff && g == null) return;
             CreateCanvas();
         }
 
@@ -638,6 +641,7 @@ namespace Tepi
 
         void Kick()
         {
+            if (islandOff && RestOff()) return;
             if (g == null) return;
             frameDirty = true;
             if (fpsLog) CountKick();
@@ -855,6 +859,7 @@ namespace Tepi
             if (opacity.Target == 0 && opacity.Value < 0.01f)
             {
                 SetOnScreen(false);
+                if (islandOff) RestCanvas();
                 return Stopped;
             }
             // Locked or screen off: draw nothing
@@ -1478,7 +1483,7 @@ namespace Tepi
             return !bubbleRect.IsEmpty && bubbleRect.Contains(pt);
         }
 
-        bool CanExpand() { return !hiddenByUser && !PrompterOn && !ConvertOn && approvals.Count == 0 && (toast == null || !toast.Interactive); }
+        bool CanExpand() { return !islandOff && !hiddenByUser && !PrompterOn && !ConvertOn && approvals.Count == 0 && (toast == null || !toast.Interactive); }
 
         // A toast opens where its story continues
         int ToastPage(bool hover)
@@ -1718,6 +1723,7 @@ namespace Tepi
 
         void ToggleHidden()
         {
+            if (islandOff) return;
             hiddenByUser = !hiddenByUser;
             if (hiddenByUser) expanded = false;
             if (dockWin != null) dockWin.FollowHidden();
@@ -1753,6 +1759,7 @@ namespace Tepi
             // Senyap: only what can't wait
             // Calls hold the same quiet news
             if ((Quiet || MeetingOn || ExceptQuieted() || FocusHold) && priority < 3 && (v == View.Notif || v == View.Track || v == View.Network || v == View.Privacy || v == View.Remind || v == View.Download || v == View.Info || v == View.Done)) return null;
+            if (islandOff && !OffShows(v)) return ToDock(v, seconds, priority, interactive);
             // Retracted: quiet news stays in the sliver
             if (MiniOn() && !MiniLets(v, priority)) return null;
             // Open panel yields to urgent ones only
@@ -1962,6 +1969,7 @@ namespace Tepi
             var prompterItem = new ToolStripMenuItem(Lang.T("Teleprompter"), null, delegate { if (!PrompterOn) OpenPrompter(); });
             var lyricWinItem = new ToolStripMenuItem(Lang.T("Jendela lirik"), null, delegate { ToggleLyricWin(); });
             var barItem = new ToolStripMenuItem(Lang.T("Bar atas"), null, delegate { SetDesk(!TopBarOn); });
+            var islandItem = new ToolStripMenuItem(Lang.T("Island"), null, delegate { SetIslandOn(islandOff); });
             var focusItem = new ToolStripMenuItem(Lang.T("Timer"));
             var noteItem = new ToolStripMenuItem(Lang.T("Catatan kilat"), null, delegate { OpenNote(); }) { ShortcutKeyDisplayString = HotkeyText(NoteHotkey) };
             var rapatItem = new ToolStripMenuItem(Lang.T("Rekam rapat"), null, delegate { ToggleRapat(); });
@@ -1974,7 +1982,7 @@ namespace Tepi
             var prefsItem = new ToolStripMenuItem(Lang.T("Pengaturan…"), null, delegate { OpenPrefs(); });
             menu.Items.AddRange(new ToolStripItem[] { title, new ToolStripSeparator(), updateItem, miniItem, hideItem, keysItem, focusItem, noteItem, suruhItem, rapatItem, mirrorItem, TerimaTrayItem(), pickerItem, screenTextItem, askItem });
             menu.Items.AddRange(CaptureMenu());
-            menu.Items.AddRange(new ToolStripItem[] { prompterItem, lyricWinItem, barItem, hookItem, kuliaItem, new ToolStripSeparator(), prefsItem, dataItem, exit });
+            menu.Items.AddRange(new ToolStripItem[] { prompterItem, lyricWinItem, islandItem, barItem, hookItem, kuliaItem, new ToolStripSeparator(), prefsItem, dataItem, exit });
             menu.Opening += delegate
             {
                 // Style submenus after they're rebuilt
@@ -1995,6 +2003,9 @@ namespace Tepi
                 SyncCaptureMenu();
                 hideItem.Checked = hiddenByUser;
                 miniItem.Checked = MiniWanted();
+                // Island off: its own items rest
+                hideItem.Enabled = miniItem.Enabled = keysItem.Enabled = !islandOff;
+                islandItem.Checked = !islandOff;
                 prompterItem.Checked = PrompterOn;
                 lyricWinItem.Checked = LyricWinWanted;
                 barItem.Checked = TopBarOn;
@@ -2045,7 +2056,7 @@ namespace Tepi
             trayIcon = MakeTrayIcon();
             KitWindow.AppIcon = AppMark() ?? trayIcon;
             tray = new NotifyIcon { Icon = trayIcon, Text = "Tepi", ContextMenuStrip = menu, Visible = true };
-            tray.MouseClick += (s, e) => { if (e.Button != MouseButtons.Left) return; if (hiddenByUser) ToggleHidden(); else Expand(DefaultPage(false)); };
+            tray.MouseClick += (s, e) => { if (e.Button != MouseButtons.Left) return; if (islandOff) OpenPrefs(); else if (hiddenByUser) ToggleHidden(); else Expand(DefaultPage(false)); };
         }
 
 

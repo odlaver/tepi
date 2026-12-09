@@ -124,6 +124,7 @@ namespace Tepi
         // Hotkey, tray, Kontrol: flip what shows now
         void ToggleMini()
         {
+            if (islandOff) return;
             string m = MiniMode;
             if (m != "auto") { SetMiniMode(m == "mini" ? "normal" : "mini"); return; }
             // Otomatis: override until coverage changes
@@ -159,7 +160,7 @@ namespace Tepi
             // Held out: retract only once away
             else if (current != View.Mini && !miniPeek && MiniHeld()) { miniPeek = true; miniNearUtc = DateTime.UtcNow; }
             ApplyClickThrough();
-            bool poll = (current == View.Mini || miniPeek) && !hiddenByUser && !fullscreen && !dormant;
+            bool poll = (current == View.Mini || miniPeek) && !hiddenByUser && !fullscreen && !dormant && !islandOff;
             if (poll == miniTimer.Enabled) return;
             miniDwellUtc = DateTime.MinValue;
             miniTimer.Interval = MiniPollMs;
@@ -309,7 +310,7 @@ namespace Tepi
         // Otomatis: foreground covers the island's edge
         void CheckMiniAuto()
         {
-            if (MiniMode != "auto" || !IsHandleCreated || hiddenByUser || dormant) return;
+            if (MiniMode != "auto" || !IsHandleCreated || hiddenByUser || dormant || islandOff) return;
             bool covered = TopCovered();
             if (covered == miniCovered) return;
             miniCovered = covered;

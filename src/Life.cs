@@ -212,7 +212,7 @@ namespace Tepi
 
         bool VisualizerVisible()
         {
-            if (!settings.GetBool("visualizer", true) || !mediaInfo.Playing || fullscreen || dormant || hiddenByUser) return false;
+            if (!settings.GetBool("visualizer", true) || !mediaInfo.Playing || fullscreen || dormant || hiddenByUser || islandOff) return false;
             return current == View.Media || current == View.Lyric || current == View.Track || (current == View.Panel && page == PageMusic);
         }
 
@@ -251,6 +251,8 @@ namespace Tepi
         void SyncLyrics()
         {
             if (!mediaInfo.Present) return;
+            // Island off: only the window or bar wants lyrics
+            if (islandOff && !LyricWinWanted && !BarLyricOn) return;
             // Privacy switch: no lyric lookups
             if (!settings.GetBool("lyrics.online", true))
             {

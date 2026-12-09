@@ -1171,6 +1171,8 @@ namespace Tepi
                         add(Row(Lang.T("Pembuat paket"), Lang.T("Gambar, sapaan, dan suara, di situs Tepi"), Button(Lang.T("Buka"), false, delegate { OpenUrl("https://odlaver.github.io/tepi/pack/"); })));
                         break;
                     case "island":
+                        add(Row(Lang.T("Island"), settings.GetBool("island.on", true) ? Lang.T("Mati: hanya Dock. Notifikasi dan pengingat tampil sebagai kartu di atas Dock; Dock ikut menyala")
+                            : Lang.T("Mati. Island hanya muncul untuk izin agen, dikte, teleprompter, cermin kamera, dan ubah format"), Switch("island.on", true, on => { island.SetIslandOn(on); Relayout(); })));
                         add(PlaceRow());
                         int place = island.placeMode;
                         if (place == PlaceTop)
@@ -1268,9 +1270,15 @@ namespace Tepi
                             var beat = Switch("eyes.beat", false, on => { island.SetFlag("eyes.beat", on); island.Kick(); });
                             beat.Enabled = eyesOn;
                             add(Row(Lang.T("Ikut irama"), beat.Enabled ? Lang.T("Mata di Mini melompat kecil mengikuti ketukan lagu") : Lang.T("Nyalakan Mata dulu"), beat));
-                            var face = Seg(new[] { Lang.T("Mata"), Lang.T("Jam") }, settings.Get("idle.face", "eyes") == "clock" ? 1 : 0, i => island.SetChoice("idle.face", i == 1 ? "clock" : "eyes"));
+                            var face = Seg(new[] { Lang.T("Mata"), Lang.T("Jam") }, settings.Get("idle.face", "eyes") == "clock" ? 1 : 0, i => { island.SetChoice("idle.face", i == 1 ? "clock" : "eyes"); BeginInvoke(new Action(Relayout)); });
                             face.Enabled = eyesOn;
                             add(Row(Lang.T("Saat diam"), face.Enabled ? Lang.T("Isi island ketika tidak ada aktivitas") : Lang.T("Nyalakan Mata dulu"), face));
+                            if (settings.Get("idle.face", "eyes") == "clock" || listing)
+                            {
+                                var weight = Seg(new[] { Lang.T("Normal"), Lang.English ? "Bold" : "Tebal" }, settings.Get("idle.clock.weight", "normal") == "bold" ? 1 : 0, i => island.SetChoice("idle.clock.weight", i == 1 ? "bold" : "normal"));
+                                weight.Enabled = eyesOn;
+                                add(Row(Lang.T("Bobot jam"), null, weight));
+                            }
                         }
                         add(Row(Lang.T("Layar santai"), Lang.T("Jam besar, tanggal, dan lagu yang diputar saat laptop lama tidak disentuh. Hilang saat mouse bergerak; tidak muncul selama video, rapat, atau aplikasi layar penuh"), Switch("idle.screen", false, on => { island.SetFlag("idle.screen", on); BeginInvoke(new Action(Relayout)); })));
                         bool idleOn = settings.GetBool("idle.screen", false);

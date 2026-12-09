@@ -105,6 +105,10 @@ namespace Tepi
             }
             if (Has(s, @"tampilan biasa|normal view|tampilan normal")) return "bar:off";
 
+            // Island switch, not hiding
+            if (Has(s, @"(?:cuma|hanya|cukup)\s+(?:(?:pakai|pake)\s+)?dock|(?:pakai|pake)\s+dock\s+(?:saja|doang)|dock\s+(?:saja|doang|only)|only\s+(?:the\s+)?dock|tanpa island|without (?:the )?island")) return "islandswitch:off";
+            if (Regex.IsMatch(s, @"^(?:" + TOn + "|" + TOff + @")\s+(?:the\s+)?(?:dynamic\s+)?island$")) return off ? "islandswitch:off" : "islandswitch:on";
+
             string dock = DockIntent(s, on, off);
             if (dock != null) return dock;
 
@@ -270,7 +274,11 @@ namespace Tepi
                     if (hiddenByUser) ToggleHidden();
                     OpenFromDock(PageHome);
                     return Did(Ink.IcoOpen, Lang.T("Panel dibuka"));
+                case "islandswitch":
+                    SetIslandOn(yes);
+                    return Did(yes ? Ink.IcoOpen : Ink.IcoHide, yes ? Lang.T("Island dinyalakan") : Lang.T("Island dimatikan, Dock saja"));
                 case "island":
+                    if (islandOff) return Said(Lang.T("Island sedang mati. Bilang \"Tepi, nyalakan island\" untuk menyalakannya."));
                     if (yes == hiddenByUser) ToggleHidden();
                     return Did(yes ? Ink.IcoOpen : Ink.IcoHide, yes ? Lang.T("Island tampil lagi") : Lang.T("Island disembunyikan"));
             }
@@ -308,7 +316,7 @@ namespace Tepi
         }
 
         // AI path: the same actions as one tool
-        static readonly string[] TepiActions = { "open_settings", "open_chat", "lyric_window_open", "lyric_window_close", "top_bar_on", "top_bar_off", "top_bar_autohide_on", "top_bar_autohide_off", "dock_on", "dock_off", "dock_icons_smaller", "dock_icons_bigger", "dock_icons_small", "dock_icons_medium", "dock_icons_large", "dock_autohide_on", "dock_autohide_off", "dock_full_width", "dock_floating", "dock_zoom_on", "dock_zoom_off", "dock_replace_taskbar_on", "dock_replace_taskbar_off", "dock_left", "dock_right", "dock_bottom", "mini_on", "mini_off", "open_tab", "close_panel", "hide_island", "show_island", "open_teleprompter" };
+        static readonly string[] TepiActions = { "open_settings", "open_chat", "lyric_window_open", "lyric_window_close", "top_bar_on", "top_bar_off", "top_bar_autohide_on", "top_bar_autohide_off", "dock_on", "dock_off", "dock_icons_smaller", "dock_icons_bigger", "dock_icons_small", "dock_icons_medium", "dock_icons_large", "dock_autohide_on", "dock_autohide_off", "dock_full_width", "dock_floating", "dock_zoom_on", "dock_zoom_off", "dock_replace_taskbar_on", "dock_replace_taskbar_off", "dock_left", "dock_right", "dock_bottom", "mini_on", "mini_off", "open_tab", "close_panel", "hide_island", "show_island", "island_off", "island_on", "open_teleprompter" };
         static readonly string[] TepiSections = { "general", "siap", "ai", "phone", "integrasi", "look", "packs", "island", "behave", "idle", "home", "tabs", "dock", "music", "messages", "system", "files", "agents", "dikte", "remind", "access", "keys", "about" };
         static readonly string[] TepiTabs = { "home", "music", "agents", "class", "messages", "shelf", "control", "remind", "phone", "convert", "voice" };
 
@@ -349,6 +357,8 @@ namespace Tepi
                 case "close_panel": intent = "panel:off"; break;
                 case "hide_island": intent = "island:off"; break;
                 case "show_island": intent = "island:on"; break;
+                case "island_off": intent = "islandswitch:off"; break;
+                case "island_on": intent = "islandswitch:on"; break;
                 case "open_teleprompter": intent = "prompter"; break;
                 default: intent = null; break;
             }

@@ -653,6 +653,7 @@ namespace Tepi
                     sb.Append(isle.quotaVersion).Append(isle.BusyCount());
                     if (isle.TimerOn) sb.Append(isle.TimerClock()).Append(isle.timerPaused).Append(isle.TimerLabel()).Append((int)(isle.TimerFraction() * 300));
                     if (isle.weather != null) sb.Append(isle.weather.Temp).Append(isle.weather.Code);
+                    if (isle.DockWidget("calendar")) sb.Append(isle.AgendaSig());
                     sb.Append(isle.battery).Append(isle.onAc).Append(cpuPct).Append(ramPct).Append(diskSig).Append((long)netDown).Append((long)netUp);
                 }
                 else
@@ -757,6 +758,10 @@ namespace Tepi
                 if (id == "w_disk" && disks.Length > 0)
                     foreach (var kv in hits)
                         if (kv.Value == id) { anchor = kv.Key; return DiskLabel(); }
+                // System: uptime only on hover
+                if (id == "w_system")
+                    foreach (var kv in hits)
+                        if (kv.Value == id) { anchor = kv.Key; return Uptime.Label(); }
                 foreach (var kv in hits)
                     if (kv.Value == id && id.StartsWith("tray:", StringComparison.Ordinal))
                     {
@@ -1021,15 +1026,16 @@ namespace Tepi
                 Action open = null;
                 switch (id)
                 {
-                    case "clock": open = delegate { isle.OpenFromDock(PageHome); }; break;
-                    case "media": open = delegate { isle.OpenFromDock(PageMusic); }; break;
-                    case "ai": open = delegate { isle.OpenFromDock(PageAgents); }; break;
-                    case "timer": open = delegate { isle.OpenFromDock(PageControl); }; break;
+                    case "clock": open = isle.islandOff ? (Action)delegate { ToggleSheet("cal", hid); } : delegate { isle.OpenFromDock(PageHome); }; break;
+                    case "media": open = isle.islandOff ? null : (Action)delegate { isle.OpenFromDock(PageMusic); }; break;
+                    case "ai": open = isle.islandOff ? null : (Action)delegate { isle.OpenFromDock(PageAgents); }; break;
+                    case "timer": open = isle.islandOff ? (Action)delegate { ToggleSheet("quick", hid); } : delegate { isle.OpenFromDock(PageControl); }; break;
                     case "weather": open = delegate { ToggleSheet("weather"); }; break;
-                    case "battery": open = delegate { isle.OpenFromDock(PageControl); }; break;
+                    case "battery": open = isle.islandOff ? (Action)delegate { ToggleSheet("quick", hid); } : delegate { isle.OpenFromDock(PageControl); }; break;
                     case "system": open = delegate { Open("taskmgr.exe"); }; break;
                     case "disk": open = delegate { Open("shell:MyComputerFolder"); }; break;
                     case "net": open = delegate { Open("ms-settings:network-status"); }; break;
+                    case "calendar": open = delegate { ToggleSheet("cal"); }; break;
                 }
                 Hit(r, hid, open, null);
                 if (open != null && pressId == hid && hoverKey == hid) p.FillRound(r, 12, p.T.FillPressed);
@@ -1064,8 +1070,31 @@ namespace Tepi
                         break;
                     case "disk": DrawDisks(r, cy); break;
                     case "net": DrawNet(r, cy); break;
+                    case "calendar": DrawCalendar(r, cy); break;
                     default: DrawItemWidget(id, r, cy); break;
                 }
+            }
+
+            // Date tile, then the next event today
+            void DrawCalendar(RectangleF r, float cy)
+            {
+                var now = DateTime.Now;
+                float th = Math.Min(34f, r.Height);
+                var tile = new RectangleF(r.X + 6, cy - th / 2, th, th);
+                p.FillRound(tile, 9, p.T.Fill);
+                float tx = tile.X + th / 2;
+                p.TextCenter(now.ToString("ddd", Fmt.Id), Ink.SmallSemi(11f), p.T.Sub, tx, tile.Y + th * 0.3f);
+                p.TextCenter(now.Day.ToString(Fmt.Id), Ink.Semi(13.5f), p.T.Text, tx, tile.Y + th * 0.69f);
+                float x = tile.Right + 8, w = r.Right - 6 - x;
+                var ev = isle.AgendaNow();
+                if (ev == null)
+                {
+                    p.Text(now.ToString("MMMM", Fmt.Id), Ink.Semi(12.5f), p.T.Text, x, cy - 6, w, StringAlignment.Near);
+                    p.Text(now.Year.ToString(Fmt.Id), Ink.Small(11f), p.T.Sub, x, cy + 10, w, StringAlignment.Near);
+                    return;
+                }
+                p.Text(ev.Title, Ink.Semi(12.5f), p.T.Text, x, cy - 6, w, StringAlignment.Near);
+                p.Text(now >= ev.Start ? Lang.F("sampai {0}", Fmt.Hm(ev.End)) : Fmt.Hm(ev.Start), Ink.Small(11f), p.T.Sub, x, cy + 10, w, StringAlignment.Near);
             }
 
             // Font has sun and cloud only

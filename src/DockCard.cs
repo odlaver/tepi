@@ -14,7 +14,7 @@ namespace Tepi
         // Not layered, so DWM can draw live thumbnails on it.
         sealed partial class DockCard : Form
         {
-            public const int WindowsKind = 1, TrayKind = 2;
+            public const int WindowsKind = 1, TrayKind = 2, NoteKind = 3;
             public readonly int Kind;
             public DockApp App;
             readonly DockWindow dock;
@@ -92,7 +92,7 @@ namespace Tepi
                 Text = "Tepi Dock";
                 SetBounds(-32000, -32000, 10, 10);
                 Tune(open, 420, 0.86f);
-                closeSoon.Tick += delegate { closeSoon.Stop(); if (MenuGuard.Showing) closeSoon.Start(); else if (!over) dock.CardDone(this); };
+                closeSoon.Tick += delegate { closeSoon.Stop(); if (MenuGuard.Showing) closeSoon.Start(); else if (!over) { if (Note != null) Note.Handled = true; dock.CardDone(this); } };
                 frames.Tick += delegate { Step(); };
             }
 
@@ -132,6 +132,7 @@ namespace Tepi
             {
                 closeSoon.Stop();
                 frames.Stop();
+                NoteClosed();
                 if (frost != null) frost.Stop();
                 DropThumbs();
                 Free();
@@ -173,7 +174,7 @@ namespace Tepi
             public void CloseSoon()
             {
                 closeSoon.Stop();
-                closeSoon.Interval = Kind == TrayKind ? 1200 : 320;
+                closeSoon.Interval = Kind == TrayKind ? 1200 : Kind == NoteKind ? NoteLeaveMs() : 320;
                 closeSoon.Start();
             }
 
@@ -267,6 +268,11 @@ namespace Tepi
                     }
                     w = x - 6 + Pad;
                     h = Pad * 2 + TitleH + ThumbH + 10;
+                }
+                else if (Kind == NoteKind)
+                {
+                    w = Note != null && Note.Asks ? NoteWAsk : NoteW;
+                    h = NoteH;
                 }
                 else
                 {
@@ -405,6 +411,7 @@ namespace Tepi
                     g.DrawPath(p.P(Color.FromArgb(Ink.Light ? 70 : 40, 255, 255, 255), 1f), path);
                 }
                 if (Kind == WindowsKind) DrawWindows(fade);
+                else if (Kind == NoteKind) DrawNote();
                 else DrawTray();
                 p.Alpha = 1;
                 g.Flush(FlushIntention.Sync);
@@ -566,6 +573,7 @@ namespace Tepi
                 string was = press;
                 press = null;
                 if (id == null || id != was) { Render(); return; }
+                if (Kind == NoteKind) { NoteUp(id); return; }
                 if (id == "arrange") { StartArranging(); return; }
                 var ic = TrayAt(id);
                 if (ic != null) { dock.TrayUp(ic, e.Button); if (e.Button == MouseButtons.Left) dock.CardDone(this); return; }

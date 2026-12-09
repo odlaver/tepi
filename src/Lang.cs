@@ -2194,6 +2194,12 @@ namespace Tepi
             Merge(enRingan);
             Merge(enBahasa);
             Merge(enBaru);
+            Merge(enTray);
+            Merge(enKontras);
+            Merge(enPenanda);
+            Merge(enTetap);
+            Merge(enKecil);
+            Merge(enIsland);
         }
 
         static void Merge(string[] p)

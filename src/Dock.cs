@@ -15,11 +15,11 @@ namespace Tepi
         // Keys apart from "dock", which glues the island to its edge
         bool DockBarOn { get { return settings.GetBool("dockbar.on", false); } }
 
-        static readonly string[] DockWidgetIds = { "clock", "media", "ai", "timer", "weather", "battery", "system", "disk", "net" };
-        static readonly string[] DockWidgetNames = { "Jam", "Musik", "Kuota AI dan agen", "Timer", "Cuaca", "Baterai", "Sistem", "Disk", "Kecepatan internet" };
+        static readonly string[] DockWidgetIds = { "clock", "media", "ai", "timer", "weather", "battery", "system", "disk", "net", "calendar" };
+        static readonly string[] DockWidgetNames = { "Jam", "Musik", "Kuota AI dan agen", "Timer", "Cuaca", "Baterai", "Sistem", "Disk", "Kecepatan internet", "Kalender" };
 
         // Readers that poll stay off until asked for
-        static bool DockWidgetDefault(string id) { return id != "system" && id != "disk" && id != "net"; }
+        static bool DockWidgetDefault(string id) { return id != "system" && id != "disk" && id != "net" && id != "calendar"; }
 
         bool DockWidget(string id) { return settings.GetBool("dockbar.w." + id, DockWidgetDefault(id)); }
 
@@ -59,6 +59,7 @@ namespace Tepi
             else if (dockWin != null) dockWin.Changed();
             ApplyTopBar();
             ApplyDesktops();
+            ApplyIslandOn();
         }
 
         // Something on screen moved: dock glass and apps look again

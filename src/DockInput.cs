@@ -546,7 +546,7 @@ namespace Tepi
             }
 
             // One card; its button toggles it
-            void ToggleSheet(string kind)
+            void ToggleSheet(string kind, string at = null)
             {
                 if (sheet != null)
                 {
@@ -559,7 +559,10 @@ namespace Tepi
                 // Auto-hidden: the dock comes up under its card
                 Reveal(true);
                 sheet = MakeSheet(kind);
-                sheet.OpenAt(HitScreenRect(SheetAnchor(kind)), Full ? Rectangle.Empty : ToScreen(centerPill), mon, BarTopShownScreen(), scale);
+                string anchorId = at ?? SheetAnchor(kind);
+                // No clock here: open under the calendar widget
+                if (kind == "cal" && !hits.Exists(h => h.Value == anchorId) && hits.Exists(h => h.Value == "w_calendar")) anchorId = "w_calendar";
+                sheet.OpenAt(HitScreenRect(anchorId), Full ? Rectangle.Empty : ToScreen(centerPill), mon, BarTopShownScreen(), scale);
             }
 
             GlassSheet MakeSheet(string kind)
@@ -829,6 +832,7 @@ namespace Tepi
                 if (card == null) return;
                 var c = card;
                 card = null;
+                KeepNote(c);
                 if (!c.IsDisposed) c.Dismiss();
                 if (!closing) Render();
                 HideAgain();

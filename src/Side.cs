@@ -86,8 +86,8 @@ namespace Tepi
                 string clock = Fmt.Clock(DateTime.Now);
                 int cut = clock.IndexOfAny(new[] { '.', ':' });
                 string hh = cut > 0 ? clock.Substring(0, cut) : clock, mm = cut > 0 ? clock.Substring(cut + 1) : "";
-                p.TextCenter(hh, Ink.Display(15.5f), p.T.Text, cx, face / 2 - 9);
-                p.TextCenter(mm, Ink.Display(15.5f), p.T.Sub, cx, face / 2 + 10);
+                p.TextCenter(hh, IdleClockFont(), p.T.Text, cx, face / 2 - 9);
+                p.TextCenter(mm, IdleClockFont(), p.T.Sub, cx, face / 2 + 10);
             }
             // Unread first; else the camera or mic in use
             if (unread > 0) DrawCount(cx, face + 6, unread);

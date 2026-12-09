@@ -221,6 +221,9 @@ namespace Tepi
         // Idle face: eyes unless set to clock
         bool IdleEyes { get { return EyesOn && settings.Get("idle.face", "eyes") != "clock"; } }
 
+        // Idle clock weight: normal or bold
+        Font IdleClockFont() { return settings.Get("idle.clock.weight", "normal") == "bold" ? Ink.DisplayBold(15.5f) : Ink.Display(15.5f); }
+
         float IdleWidth() { return IdleCoreWidth() + SlotWidth("idle.left") + SlotWidth("idle.right"); }
 
         float IdleCoreWidth() { return (IdleEyes ? 96 : 112) + (PrivacyOn || unread > 0 ? 44 : 0) + (emblem != null ? 30 : 0) + IdleMarks * 26 + (IdleMarks > 0 ? 2 : 0); }
@@ -249,7 +252,7 @@ namespace Tepi
             if (NumShown) { Keycap(kx, cy, 7f, "1", true); kx -= 26; }
             if (AwakeOn) p.Icon(IcoAwake, 12f, p.T.Sub, kx, cy);
             if (IdleEyes) DrawEyes(clockX, cy, IdleEyeK);
-            else clockRoller.Draw(p, Ink.Display(15.5f), p.T.Text, clockX, cy, StringAlignment.Center, now);
+            else clockRoller.Draw(p, IdleClockFont(), p.T.Text, clockX, cy, StringAlignment.Center, now);
             if (PrivacyOn)
             {
                 bool off = MicSilenced && camHolders.Length == 0;

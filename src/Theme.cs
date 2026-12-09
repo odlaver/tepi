@@ -437,7 +437,7 @@ namespace Tepi
         // Idle flourish every anim.idle seconds
         void ThemeTick(DateTime now)
         {
-            if (animIdle <= 0 || emblem == null || current != View.Idle || fullscreen || hiddenByUser || dormant) return;
+            if (animIdle <= 0 || emblem == null || current != View.Idle || fullscreen || hiddenByUser || dormant || islandOff) return;
             if ((now - emblemPlayUtc).TotalSeconds < animIdle) return;
             PlayEmblem(1.5f);
             StartBubbles(4);

@@ -21,7 +21,15 @@ namespace Tepi
         {
             locksTimer = new SlackTimer { Interval = 120, Slack = 40 };
             locksTimer.Tick += delegate { ReadLocks(); };
-            locksTimer.Start();
+            SyncLocks();
+        }
+
+        // Key HUD shows on the island only
+        void SyncLocks()
+        {
+            if (locksTimer == null) return;
+            if (islandOff) { locksTimer.Stop(); locksRead = false; }
+            else if (!locksTimer.Enabled) locksTimer.Start();
         }
 
         static bool Toggled(int vk) { return (GetKeyState(vk) & 1) != 0; }

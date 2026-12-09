@@ -613,6 +613,7 @@ namespace Tepi
                 }
                 if (!shown) return;
                 KeepOnTop();
+                NoteTick();
                 if (HideMode == "auto" && StayOnDesktop && !wantShown && DesktopFront()) Reveal(true);
                 if (Replacing && !Dry && Taskbar.Showing()) Taskbar.Rehide();
                 if (tickN % 3 == 0) ReadSystem();
@@ -644,6 +645,7 @@ namespace Tepi
                 if (shown.Contains("system")) sb.Append(cpuPct).Append(ramPct);
                 if (shown.Contains("disk")) sb.Append(diskSig);
                 if (shown.Contains("net")) sb.Append(NetShown(netDown)).Append(NetShown(netUp));
+                if (shown.Contains("calendar")) sb.Append(isle.AgendaSig());
                 sb.Append(isle.BusyCount()).Append(isle.quotaVersion);
                 if (right) sb.Append(isle.vol).Append(isle.muted).Append(isle.unread).Append(isle.net.Current.Sig);
                 sb.Append(Ink.Epoch).Append(Lang.English);

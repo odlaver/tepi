@@ -8,7 +8,7 @@ namespace Tepi
         bool EyesBeatOn { get { return settings.GetBool("eyes.beat", false); } }
 
         // Only the Mini sliver: elsewhere the cover and bars show the music
-        bool EyesBeatLive() { return EyesBeatOn && EyesOn && !Anim.Reduced && mediaInfo.Playing && current == View.Mini && !fullscreen; }
+        bool EyesBeatLive() { return EyesBeatOn && EyesOn && !Anim.Reduced && mediaInfo.Playing && current == View.Mini && !fullscreen && !islandOff; }
 
         readonly float[] beatBands = new float[Spectrum.Bands];
         readonly System.Windows.Forms.Timer beatTimer = new System.Windows.Forms.Timer { Interval = 33 };

@@ -281,7 +281,8 @@ namespace Tepi
                 KitRow cpu = row(Lang.T("CPU"), '\uE950'), mem = row(Lang.T("Memori"), '\uE964'), threads = row(Lang.T("Thread"), '\uE9F5'), wakes = row(Lang.T("Bangun CPU"), '\uE916');
                 KitRow isl = row(Lang.T("Island"), KitRow.MarkGlyph), dock = row(Lang.T("Dock"), '\uE90E'), bar = row(Lang.T("Bar atas"), '\uE737'),
                     glass = row(Lang.T("Kaca"), '\uE81E'), lyric = row(Lang.T("Jendela lirik"), '\uE8D6'), other = row(Lang.T("Bagian lain"), '\uE712');
-                loadRows = new List<KitRow> { cpu, mem, threads, wakes, isl, dock, bar, glass, lyric, other };
+                KitRow up = row(Lang.T("PC menyala"), '\uE823');
+                loadRows = new List<KitRow> { cpu, mem, threads, wakes, isl, dock, bar, glass, lyric, other, up };
                 loadView = null;
                 cap(Lang.T("Rata-rata 10 detik terakhir, hanya diukur selama halaman ini terbuka"));
                 add(cpu);
@@ -295,6 +296,9 @@ namespace Tepi
                 add(glass);
                 add(lyric);
                 add(other);
+                cap(Lang.T("Sistem"));
+                add(up);
+                Say(up, Uptime.Detail());
                 cap(Lang.T("Bandingkan dengan Task Manager"));
                 var tm = Row(Lang.T("CPU di Task Manager"), Lang.F("Tab Detail membagi dengan {0} prosesor logis", Environment.ProcessorCount), null);
                 tm.Glyph = '\uE9D2';
@@ -312,6 +316,7 @@ namespace Tepi
 
                 Action show = delegate
                 {
+                    Say(up, Uptime.Detail());
                     var v = meter.Now();
                     if (v == null) return;
                     loadView = v;

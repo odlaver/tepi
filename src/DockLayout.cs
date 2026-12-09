@@ -169,7 +169,7 @@ namespace Tepi
                 int groups = isle.DockGroups().Count;
                 for (int gi = 0; gi < groups; gi++) slots.Add(new Slot { Id = "grp:" + gi });
                 // Rak closes the row, like a stack beside the apps
-                bool shelf = S.GetBool("dockbar.shelf", true);
+                bool shelf = S.GetBool("dockbar.shelf", true) && !isle.islandOff;
                 int stacks = isle.DockStacks().Count;
                 if (shelf || stacks > 0 || DownloadsTile || TrashTile)
                 {
@@ -450,6 +450,7 @@ namespace Tepi
                 if (isle.DockWidget("system") && cpuPct >= 0) list.Add("system");
                 if (isle.DockWidget("disk") && disks.Length > 0) list.Add("disk");
                 if (isle.DockWidget("net") && netDown >= 0) list.Add("net");
+                if (isle.DockWidget("calendar")) list.Add("calendar");
                 isle.AddDockItems(list);
                 if (list.Count > widgetCap) list.RemoveRange(widgetCap, list.Count - widgetCap);
                 return list;
@@ -468,6 +469,7 @@ namespace Tepi
                     case "system": return 106;
                     case "disk": return 92;
                     case "net": return 128;
+                    case "calendar": return 164;
                     case "battery": return 112;
                 }
                 return 80;

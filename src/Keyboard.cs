@@ -17,6 +17,8 @@ namespace Tepi
         void EnterKeyboard()
         {
             if (keyboardMode) { ExitKeyboard(); return; }
+            // Island off: only a waiting card takes keys
+            if (islandOff && approvals.Count == 0 && !PrompterOn) return;
             if (hiddenByUser) ToggleHidden();
             keyboardReturn = GetForegroundWindow();
             keyboardMode = true;

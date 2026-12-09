@@ -204,8 +204,8 @@ namespace Tepi
         // Module grid: shell inset, gap, inner padding
         public const float ModuleInset = 12, ModuleGap = 10, ModulePad = 16;
 
-        const int FDisplay = 0, FText = 1, FSemi = 2, FSmall = 3, FMono = 4, FIcons = 5, FSmallSemi = 6;
-        static readonly string[] families = new string[7];
+        const int FDisplay = 0, FText = 1, FSemi = 2, FSmall = 3, FMono = 4, FIcons = 5, FSmallSemi = 6, FBold = 7;
+        static readonly string[] families = new string[8];
 
         public static string MenuFamily { get { return families[FText]; } }
         public static string IconFamily { get { return families[FIcons]; } }
@@ -224,6 +224,7 @@ namespace Tepi
             families[FMono] = Pick(have, "Cascadia Mono", "Consolas", "Courier New");
             families[FIcons] = Pick(have, "Segoe Fluent Icons", "Segoe MDL2 Assets", "Segoe UI Symbol");
             families[FSmallSemi] = Pick(have, "Segoe UI Variable Small Semibol", "Segoe UI Semibold", "Segoe UI");
+            families[FBold] = Pick(have, "Segoe UI Variable Display", "Segoe UI");
         }
 
         // First installed, else the system UI font
@@ -236,6 +237,7 @@ namespace Tepi
         public static Font Display(float px) { return Get(FDisplay, px); }
         public static Font Text(float px) { return Get(FText, px); }
         public static Font Semi(float px) { return Get(FSemi, px); }
+        public static Font DisplayBold(float px) { return Get(FBold, px); }
         public static Font Small(float px) { return Get(FSmall, px); }
         public static Font SmallSemi(float px) { return Get(FSmallSemi, px); }
         public static Font Mono(float px) { return Get(FMono, px); }
@@ -255,7 +257,7 @@ namespace Tepi
             int key = family * 100000 + (int)Math.Round(px * 10);
             Font made;
             if (fonts.TryGetValue(key, out made)) return made;
-            made = new Font(families[family] ?? "Segoe UI", px, FontStyle.Regular, GraphicsUnit.Pixel);
+            made = new Font(families[family] ?? "Segoe UI", px, family == FBold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
             fonts.Add(key, made);
             return made;
         }
