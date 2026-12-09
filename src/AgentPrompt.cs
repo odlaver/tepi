@@ -722,7 +722,7 @@ namespace Tepi
                     case AgentState.Ready:
                         using (var pen = new Pen(KitInk.Sub, 1.5f * s)) g.DrawEllipse(pen, cx - 3.5f * s, cy - 3.5f * s, 7 * s, 7 * s);
                         return;
-                    default: c = KitInk.Faint; break;
+                    default: c = KitInk.Sub; break;
                 }
                 // Live states get a soft halo
                 if (S.State == AgentState.Working || S.State == AgentState.Waiting)
@@ -773,13 +773,13 @@ namespace Tepi
                     float lx = x + 2 * r + 12 * s;
                     float ex = Put(g, w.Label, lf, hot ? KitInk.Text : KitInk.Sub, lx, top, 120 * s);
                     if (!w.Stale) ex = Put(g, w.PctText, pf, KitInk.Text, ex + 6 * s, top, 60 * s);
-                    float ex2 = Put(g, w.ResetText, rf, KitInk.Faint, lx, low, 160 * s);
+                    float ex2 = Put(g, w.ResetText, rf, KitInk.Sub, lx, low, 160 * s);
                     x = Math.Max(ex, ex2) + 28 * s;
                 }
                 float edge = card.Right - 18 * s, room = edge - x;
                 float mw = Wide(g, q.Model, Ink.Text(12f * s)), tw = Wide(g, q.Tail, rf);
                 if (q.Model.Length > 0 && mw <= room) Put(g, q.Model, Ink.Text(12f * s), KitInk.Sub, edge - mw, top, mw);
-                if (tw <= room) Put(g, q.Tail, rf, KitInk.Faint, edge - tw, low, tw);
+                if (tw <= room) Put(g, q.Tail, rf, KitInk.Sub, edge - tw, low, tw);
             }
         }
 
@@ -816,11 +816,11 @@ namespace Tepi
                 var flags = TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
                 if (m.Msg == 0x0318)
                 {
-                    using (var g = Graphics.FromHdc(m.WParam)) TextRenderer.DrawText(g, Text, box.Font, rect, KitInk.Faint, flags);
+                    using (var g = Graphics.FromHdc(m.WParam)) TextRenderer.DrawText(g, Text, box.Font, rect, KitInk.Sub, flags);
                     return;
                 }
                 HideCaret(Handle);
-                using (var g = box.CreateGraphics()) TextRenderer.DrawText(g, Text, box.Font, rect, KitInk.Faint, flags);
+                using (var g = box.CreateGraphics()) TextRenderer.DrawText(g, Text, box.Font, rect, KitInk.Sub, flags);
                 ShowCaret(Handle);
             }
         }
@@ -857,7 +857,7 @@ namespace Tepi
                     using (var path = Ink.Round(r, 6 * s))
                     using (var b = new SolidBrush(cap)) g.FillPath(b, path);
                     KitInk.Draw(g, p[0], cf, KitInk.Sub, r, ContentAlignment.MiddleCenter);
-                    KitInk.Draw(g, p[1], lf, KitInk.Faint, new RectangleF(r.Right + 2 * s, 0, lw, Height), ContentAlignment.MiddleLeft);
+                    KitInk.Draw(g, p[1], lf, KitInk.Sub, new RectangleF(r.Right + 2 * s, 0, lw, Height), ContentAlignment.MiddleLeft);
                     x = r.Right + 2 * s + lw + 10 * s;
                 }
             }
@@ -993,7 +993,7 @@ namespace Tepi
                 var f = Ink.Text(13.5f * s);
                 if (Items.Count == 0)
                 {
-                    KitInk.Draw(g, Empty, Ink.Text(13f * s), KitInk.Faint, box, ContentAlignment.MiddleCenter);
+                    KitInk.Draw(g, Empty, Ink.Text(13f * s), KitInk.Sub, box, ContentAlignment.MiddleCenter);
                     Ring(g, box, 12 * s);
                     return;
                 }
@@ -1025,7 +1025,7 @@ namespace Tepi
                         else if (i < Trail.Count && Trail[i].Length > 0)
                         {
                             float tw = TextRenderer.MeasureText(Trail[i], tf).Width;
-                            KitInk.Draw(g, Trail[i], tf, KitInk.Faint, new RectangleF(end - tw, r.Y, tw, r.Height), ContentAlignment.MiddleRight);
+                            KitInk.Draw(g, Trail[i], tf, KitInk.Sub, new RectangleF(end - tw, r.Y, tw, r.Height), ContentAlignment.MiddleRight);
                             end -= tw + 10 * s;
                         }
                         KitInk.Draw(g, Items[i], f, KitInk.Text, new RectangleF(12 * s, r.Y, end - 12 * s, r.Height), ContentAlignment.MiddleLeft);

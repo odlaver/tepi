@@ -9,7 +9,8 @@ namespace Tepi
         internal ClassSlot AgendaNow()
         {
             var list = classes;
-            if (list == null) return null;
+            // Sharing: date only, no titles
+            if (list == null || Sharing) return null;
             var now = DateTime.Now;
             var today = now.Date;
             foreach (var c in list)
@@ -21,7 +22,7 @@ namespace Tepi
             return null;
         }
 
-        // Changes with the date, the event, or its state
+        // Redraws on date or event change
         internal string AgendaSig()
         {
             var c = AgendaNow();

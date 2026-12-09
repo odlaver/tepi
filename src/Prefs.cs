@@ -417,7 +417,7 @@ namespace Tepi
                 using (var path = Ink.Round(r, 10 * Ui))
                 {
                     using (var b = new SolidBrush(KitInk.Line)) e.Graphics.FillPath(b, path);
-                    if (search.Focused) using (var pen = new Pen(KitInk.Faint, 1.2f)) e.Graphics.DrawPath(pen, path);
+                    if (search.Focused) using (var pen = new Pen(KitInk.Sub, 1.2f)) e.Graphics.DrawPath(pen, path);
                     // Tour points at the search field
                     if (TourOnSearch) using (var pen = new Pen(KitInk.Accent, 2f * Ui)) e.Graphics.DrawPath(pen, path);
                 }
@@ -1677,6 +1677,13 @@ namespace Tepi
                         add(Row(Lang.T("Tur Pengaturan"), Lang.T("Isi tiap bagian Pengaturan dan letaknya"), Button(Lang.T("Mulai tur"), false, StartPrefsTour)));
                         add(SubRow("beban"));
                         add(SubRow("sehat"));
+                        var diag = Row(Lang.T("Info diagnostik"), Lang.T("Dock dan ikon tray, dalam bahasa Inggris. Tanpa path atau nama pengguna."), Button(Lang.T("Salin info diagnostik"), false, delegate
+                        {
+                            try { Clipboard.SetText(island.TrayDiagText()); }
+                            catch (Exception ex) { Log.Write("salin diagnostik: " + ex.Message); }
+                        }));
+                        diag.Glyph = '\uE8C8';
+                        add(diag);
                         add(Row(Lang.T("Layanan luar"), Lang.T("Lirik, Kulia, GitHub, cuaca, integrasi, dan layanan AI; semua bisa dimatikan"), null));
                         add(Row(Lang.T("Traktir Tepi kopi"), Lang.T("QRIS, dari bank atau e-wallet mana pun"), Button(Lang.T("Traktir"), false, delegate { ShowSupport(true); })));
                         // Hidden until the form is wired

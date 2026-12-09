@@ -179,7 +179,7 @@ namespace Tepi
                 plateMax = down ? mon.Bottom - baseY : ph;
                 if (dock.Glass)
                 {
-                    frost = new DockFrost(pl => { try { BeginInvoke(new Action(() => TakePlate(pl))); } catch (Exception) { pl.Dispose(); } }) { Pad = LiquidLook.Reach(scale) };
+                    frost = new DockFrost(pl => { try { BeginInvoke(new Action(() => TakePlate(pl))); } catch (Exception) { pl.Dispose(); } }) { Pad = LiquidLook.Reach(scale), TextPlate = false, ImageVeil = 1.25f };
                     frost.Start();
                     frost.Request(PlateRect(left, pw, ph), Ink.Base.Bg, Ink.Light, isle.LiquidOn, GlassShape.Flat, scale);
                 }
@@ -327,11 +327,13 @@ namespace Tepi
                 g = null;
             }
 
+            readonly GlassInk.Hold inkHold = new GlassInk.Hold();
+
             protected void Render()
             {
                 if (g == null || IsDisposed) return;
                 hits.Clear();
-                p.T = dock.Glass ? Ink.Base.OnGlass() : Ink.Base;
+                p.T = dock.Glass ? GlassInk.For(Ink.Base, plate != null ? plate.Worst : -1, inkHold) : Ink.Base;
                 p.HalfPx = 0.5f / scale;
                 float fade = Ease.Clamp01(open.Value);
                 p.Alpha = fade;

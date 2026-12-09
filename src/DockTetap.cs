@@ -7,7 +7,7 @@ namespace Tepi
         void MigrateMagMode()
         {
             if (settings.Has("dockbar.magmode")) return;
-            bool own = settings.Has("dockbar.mag") && settings.GetBool("dockbar.magnify", true) && settings.GetInt("dockbar.mag", 150) > 100;
+            bool own = settings.Has("dockbar.mag") && settings.GetInt("dockbar.mag", 150) > 100;
             settings.Set("dockbar.magmode", own ? "geser" : "tetap");
             settings.Save();
         }

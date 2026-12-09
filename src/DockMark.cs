@@ -9,7 +9,7 @@ namespace Tepi
     {
         sealed partial class DockWindow
         {
-            // Closed pin keeps this much of its icon
+            // Closed pin icon alpha
             const float DimA = 0.7f;
             bool markClear;
             readonly Dictionary<string, Bitmap> restDim = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase), bigDim = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
@@ -22,13 +22,16 @@ namespace Tepi
 
             void ReadMark() { markClear = S.Get("dockbar.mark", "jelas") != "klasik"; }
 
-            // 1 for a pin that is not open
-            float DimOf(DockApp a)
+            // Closed pin dim; hover lifts it
+            float DimOf(DockApp a, float hot)
             {
-                return markClear && a.Pinned ? 1 - Ease.Clamp01(a.Dot.Value) : 0;
+                return markClear && a.Pinned ? (1 - Opened(a)) * (1 - Ease.Clamp01(hot)) : 0;
             }
 
-            // Divider between pins and the open apps after them
+            // Spring dips below 1: stays open
+            static float Opened(DockApp a) { return Ease.Clamp01(a.Dot.Value / 0.9f); }
+
+            // Divider after the pinned apps
             void AddPinSep()
             {
                 if (!markClear) return;
@@ -41,15 +44,16 @@ namespace Tepi
                 slots.Insert(last + 1, new Slot { Id = "sepPin", Sep = true, Show = show });
             }
 
-            // Open tiles filled, front one brighter, closed pins outlined
+            // Filled open, outlined closed tiles
             void AppPlate(RectangleF plate, float hot, float down, float alpha, DockApp a)
             {
                 if (!markClear) { Plate(plate, hot, down, alpha); return; }
-                float v = a.Dot.Value, open = a.Pinned ? Ease.Clamp01(v) : 1, focus = Ease.Clamp01(v - 1);
+                float v = a.Dot.Value, open = a.Pinned ? Opened(a) : 1, focus = Ease.Clamp01(v - 1);
                 float fillK = Math.Max(open, hot);
                 float al = Ease.Clamp01(alpha);
                 Color baseFill = Ink.Mix(p.T.Fill, Ink.A(p.T.Fill, 2f), focus);
-                Color c = Ink.Mix(Ink.Mix(baseFill, p.T.FillHover, hot), p.T.FillPressed, down);
+                // Hover stays above the front fill
+                Color c = Ink.Mix(Ink.Mix(baseFill, Ink.A(p.T.FillHover, 1 + 0.6f * focus), hot), p.T.FillPressed, down);
                 float radius = Math.Min(plate.Width, plate.Height) * 0.3f;
                 p.Alpha = al * fillK;
                 p.FillRound(plate, radius, c);
@@ -61,18 +65,19 @@ namespace Tepi
                 p.Alpha = 1;
             }
 
-            // Dots for windows, a bar for the front app; accent when it calls
+            // Dots per window, bars when front
             void IndicatorClear(DockApp a, RectangleF r, float v)
             {
                 float open = Ease.Clamp01(v), focus = Ease.Clamp01(v - 1);
                 float cx = r.X + r.Width / 2, cy = barBottom - 4.6f;
                 int n = iconSize < 36 ? 1 : Math.Min(3, Math.Max(1, a.Wins.Count));
-                const float dot = 5.4f, gap = 3.2f;
-                float bar = (16 + (n - 1)) / n;
+                const float dot = 5.4f;
+                // Front segments stay clearly longer
+                float bar = Math.Max(8f, (16f + (n - 1)) / n), gap = 3.2f - 0.8f * focus;
                 float w = dot + (bar - dot) * focus, h = dot - 1.4f * focus;
                 float x = cx - (n * w + (n - 1) * gap) / 2;
-                Color c = Ink.A(a.Attention ? p.T.Accent : p.T.Text, open);
-                // Over bright glass a dark rim keeps the mark apart
+                Color c = Ink.A(a.Attention ? p.T.AccentText : p.T.Text, open);
+                // Dark rim on bright glass
                 bool rim = Glass && plate != null;
                 Color rimC = Ink.A(Ink.Base.Bg, 0.45f * open);
                 for (int i = 0; i < n; i++)
@@ -84,7 +89,7 @@ namespace Tepi
                 }
             }
 
-            // Name with its state: open, windows, or closed
+            // Name with open state
             string StateLabel(DockApp a)
             {
                 if (!markClear || (!a.Pinned && !a.Running)) return a.Name;
@@ -98,7 +103,7 @@ namespace Tepi
                 return stateText;
             }
 
-            // Copy of src drawn at DimA, for closed pins
+            // Closed pin copy at DimA
             static Bitmap BakeDim(Bitmap src, int px)
             {
                 var bmp = new Bitmap(px, px, PixelFormat.Format32bppPArgb);
@@ -113,7 +118,7 @@ namespace Tepi
                 return bmp;
             }
 
-            // One attribute set reused for every faded icon
+            // One reused fade attribute set
             ImageAttributes Fade(float a)
             {
                 if (fadeAttr == null) { fadeAttr = new ImageAttributes(); fadeMatrix = new ColorMatrix(); }

@@ -23,19 +23,19 @@ Saat Pengaturan pertama kali dibuka, tur 12 langkah membuka tiap kategori dan ha
 
 ### Dynamic Island
 
-- **Letak dan bentuk**: letak lewat sketsa layar (atas tengah, pojok kiri atas, pojok kanan atas, sisi kiri, sisi kanan; di sisi kiri dan kanan island berdiri tegak dan panelnya mekar ke samping), lalu geser, jarak dari pojok, atau tinggi sesuai letaknya; menempel di tepi layar, garis cahaya, lebar panel, layar, dan sisakan ruang di tepi atas. Panel terbuka sebentar selama diatur supaya hasilnya terlihat.
+- **Letak dan bentuk**: sakelar **Island** (mati: hanya Dock; notifikasi dan pengingat tampil sebagai kartu di atas Dock, dan Dock ikut menyala), letak lewat sketsa layar (atas tengah, pojok kiri atas, pojok kanan atas, sisi kiri, sisi kanan; di sisi kiri dan kanan island berdiri tegak dan panelnya mekar ke samping), lalu geser, jarak dari pojok, atau tinggi sesuai letaknya; menempel di tepi layar, garis cahaya, lebar panel, layar, dan sisakan ruang di tepi atas. Panel terbuka sebentar selama diatur supaya hasilnya terlihat.
 - **Perilaku**: mode (Normal, Mini, Otomatis), notifikasi saat Mini, buka panel dengan arahkan kursor atau klik beserta jedanya, dan aplikasi yang membuat island menyingkir atau menahan notifikasi saat jendelanya di depan.
-- **Saat diam**: mata, mata mengikuti kursor, ikut irama (mata di Mini melompat mengikuti ketukan lagu), wajah saat diam (mata atau jam), layar santai (jam besar, tanggal, dan lagu setelah laptop lama tidak disentuh), serta isi kiri dan kanan (kosong, jam, tanggal, baterai, cuaca, hitung mundur ujian, kecepatan internet).
+- **Saat diam**: mata, mata mengikuti kursor, ikut irama (mata di Mini melompat mengikuti ketukan lagu), wajah saat diam (mata atau jam), bobot jam (Normal atau Tebal, saat jam dipilih), layar santai (jam besar, tanggal, dan lagu setelah laptop lama tidak disentuh), serta isi kiri dan kanan (kosong, jam, tanggal, baterai, cuaca, hitung mundur ujian, kecepatan internet).
 - **Ringkasan**: urutan kartu (Otomatis: yang sedang berjalan naik; atau Sesuai daftar) dan kartu yang tampil beserta urutannya: kuota AI, musik, agen, timer, kuliah, pesan, rak, cuaca, baterai, clipboard, dan sholat. Klik kanan kartu di Ringkasan untuk menyembunyikannya.
 - **Tab panel**: gaya tab (otomatis, ikon, titik), pindah tab dengan klik atau cukup diarahkan kursor (gulir roda mouse selalu bisa), tab yang terbuka pertama, serta tab yang tampil beserta urutannya (seret pegangan di kiri ikon, atau fokuskan lalu tekan panah atas dan bawah).
 
 ### Dock
 
 - **Dock**: tampilan desktop (Biasa atau Bar atas), Dock (bar aplikasi dan widget di tepi bawah, mati sampai dinyalakan), dan Ganti taskbar Windows (Start, tray, Quick Settings, dan jam pindah ke dock; taskbar kembali saat dimatikan). Halaman di dalamnya:
-  - **Tampilan**: bentuk (mengambang atau selebar layar), posisi (bawah, kiri, atau kanan), ukuran ikon, perbesar saat disorot, ikon Start.
+  - **Tampilan**: bentuk (mengambang atau selebar layar), posisi (bawah, kiri, atau kanan), ukuran ikon, perbesar saat disorot, lebar Dock saat ikon membesar (tetap atau bergeser), penanda aplikasi (jelas atau klasik), ikon Start.
   - **Perilaku**: sembunyikan dock (selalu tampil, otomatis, atau saat tertutup jendela), tetap tampil di desktop kosong, sisakan ruang, pratinjau jendela, jendela dari semua desktop, klik lagi untuk meminimalkan, animasi minimize, angka notifikasi, hasil tambahan di kapsul cari.
   - **Aplikasi dan folder**: aplikasi tersemat, ambil dari taskbar Windows, folder di Dock, Rak, Unduhan, dan Recycle Bin di Dock.
-  - **Widget**: jam, musik, kuota AI dan agen, timer, cuaca, baterai, CPU dan RAM, disk, kecepatan internet.
+  - **Widget**: jam, musik, kuota AI dan agen, timer, cuaca, baterai, CPU dan RAM, disk, kecepatan internet, kalender (tanggal hari ini dan acara berikutnya dari jadwal; klik membuka kalender; mati sampai dinyalakan).
   - **Pengganti taskbar** (selama Dock menggantikan taskbar): tombol cari dan semua jendela, tombol Windows membuka Tepi Start, Win+T, urutan ikon tray.
   - **Bar atas** (selama tampilan bar atas dipakai): sembunyi otomatis, menu asli aplikasi, disk, kecepatan internet, lirik, dan desktop virtual di bar.
   - **Sudut layar**: sudut layar membulat, sudut aktif (aksi tiap pojok layar dan jeda diamnya).
@@ -54,7 +54,7 @@ Saat Pengaturan pertama kali dibuka, tur 12 langkah membuka tiap kategori dan ha
 
 - **Aksesibilitas**: tampil di rekaman layar (island, Dock, dan bar atas sekaligus), umumkan ke pembaca layar, kurangi gerak, gerak (Tenang tanpa pantulan, Bawaan, atau Lincah), Senyap, Senyap ikut Jangan ganggu Windows, dan **Daya** (hemat saat pakai baterai, mode efisiensi saat terkunci).
 - **Pintasan**: ganti atau kosongkan setiap pintasan, termasuk pintasan teleprompter. Klik pintasannya lalu tekan kombinasi baru (Backspace mengosongkan, Esc batal). Pintasan dibagi jadi **Pintasan utama** (kapsul cari, navigasi keyboard, Suruh Tepi, catatan kilat, mikrofon, sembunyikan island), **Teks**, dan **Lainnya**; pintasan tata jendela dan jendela berikutnya ada di halaman **Tata jendela**, pintasan teleprompter di halaman **Teleprompter**. Rekam layar dan Tempel teks polos kosong sampai dipasang. Kombinasi yang sudah dipakai aplikasi lain ditolak saat itu juga, dan saat Tepi dibuka island memberi tahu kalau ada pintasan yang direbut aplikasi lain. **Kembalikan** memasang lagi semua pintasan bawaan. Di keyboard yang punya AltGr (misalnya Jerman atau Polandia), AltGr tetap mengetik karakternya walau kombinasinya sama dengan pintasan Ctrl+Alt Tepi.
-- **Tentang**: versi, cek pembaruan, **Apa yang baru**, ulangi **Tur Tepi**, **Kirim saran** (ide fitur atau laporan masalah, langsung dari Tepi tanpa login), info pembuat, serta dua halaman di bawahnya: **Beban** (CPU, memori, thread, dan pembagian per bagian Tepi, diukur hanya selama halaman terbuka) dan **Cek kesehatan** (status hook, bar atas, taskbar, penjaga Start, server agent, mikrofon, HP, pembaruan, dan crash terakhir, dengan **Salin laporan**).
+- **Tentang**: versi, cek pembaruan, **Apa yang baru**, ulangi **Tur Tepi**, **Kirim saran** (ide fitur atau laporan masalah, langsung dari Tepi tanpa login), info pembuat, serta dua halaman di bawahnya: **Beban** (CPU, memori, thread, pembagian per bagian Tepi, diukur hanya selama halaman terbuka, dan **PC menyala**: waktu sejak restart terakhir, yang tidak diatur ulang saat mematikan PC bila Mulai Cepat Windows nyala) dan **Cek kesehatan** (status hook, bar atas, taskbar, penjaga Start, server agent, mikrofon, HP, pembaruan, dan crash terakhir, dengan **Salin laporan**), lalu **Info diagnostik › Salin info diagnostik**: teks berbahasa Inggris untuk issue GitHub berisi versi, Windows, status Dock, ikon tray yang diterima, yang tampil, dan yang tidak tampil beserta alasannya. Tanpa path, nama pengguna, atau tooltip.
 
 Island yang ikut terekam tidak bisa memakai efek kaca, karena kaca membaca layar di belakangnya dan akan ikut membaca dirinya sendiri. Selama opsi itu menyala, latarnya polos.
 
@@ -118,6 +118,8 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `dockbar.reserve` | `1` | Jendela yang dimaksimalkan berhenti di atas dock |
 | `dockbar.magnify` | `1` | Ikon dock membesar saat disentuh kursor |
 | `dockbar.mag` | `150` | Besar ikon saat disorot, persen; `100` sama dengan mati |
+| `dockbar.magmode` | `tetap` | Saat ikon membesar: `tetap` (lebar Dock dan ikon lain diam) atau `geser` (ikon lain menyingkir dan Dock melebar). Ditulis sekali saat pertama jalan; pengguna yang sudah menyetel `dockbar.mag` di atas `100` mendapat `geser` |
+| `dockbar.mark` | `jelas` | Penanda aplikasi di Dock: `jelas` (titik tegas, ikon yang belum dibuka redup, pemisah, label keadaan) atau `klasik` (titik kecil lama) |
 | `dockbar.style` | `float` | `float`: satu kapsul mengambang di tengah; `full`: satu bar selebar layar |
 | `dockbar.pos` | `bottom` | `bottom`, `left`, atau `right`. Di samping Dock hanya berisi aplikasi, tanpa widget dan pratinjau jendela; samping hanya berlaku bila Dock tidak menggantikan taskbar atau `desk=bar` |
 | `dockbar.groups` | kosong | Grup ikon: `nama>jalur;jalur` dipisah garis tegak. Ikon pilihan sendiri disimpan sebagai PNG di `icons\` |
@@ -139,7 +141,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `dockbar.trayicons` | kosong | Urutan ikon tray dan pilihan bar: `id>p` selalu di bar, `id>h` disembunyikan dari bar, `id>-` urutan saja, dipisah `\|`, paling banyak 64. `id` adalah GUID ikon dalam kurung kurawal, atau jalur exe huruf kecil + `:` + uID. Kosong mengikuti Windows |
 | `dockbar.search`, `dockbar.taskview` | `1`, `0` | Tombol cari dan semua jendela saat menggantikan taskbar |
 | `dockbar.tray` | `1` | Ikon tray pindah ke dock saat menggantikan taskbar |
-| `dockbar.w.clock`, `dockbar.w.media`, `dockbar.w.ai`, `dockbar.w.timer`, `dockbar.w.weather`, `dockbar.w.battery`, `dockbar.w.system`, `dockbar.w.disk`, `dockbar.w.net` | `1` (`system`, `disk`, `net`: `0`) | Widget dock; `disk` satu bar per drive tetap, paling banyak empat, ruang kosong saat disorot (dibaca tiap menit); `net` kecepatan unduh dan unggah dengan grafik semenit terakhir (tiap 2 detik) |
+| `dockbar.w.clock`, `dockbar.w.media`, `dockbar.w.ai`, `dockbar.w.timer`, `dockbar.w.weather`, `dockbar.w.battery`, `dockbar.w.system`, `dockbar.w.disk`, `dockbar.w.net`, `dockbar.w.calendar` | `1` (`system`, `disk`, `net`, `calendar`: `0`) | Widget dock; `system` menampilkan lama PC menyala saat disorot; `calendar` tanggal hari ini dan acara berikutnya dari jadwal, klik membuka kalender; `disk` satu bar per drive tetap, paling banyak empat, ruang kosong saat disorot (dibaca tiap menit); `net` kecepatan unduh dan unggah dengan grafik semenit terakhir (tiap 2 detik) |
 | `dockbar.pins` | dari taskbar | Aplikasi tersemat dipisah `\|`: shortcut, exe, atau `shell:AppsFolder\<id>`; diisi dari taskbar Windows saat dock pertama kali nyala |
 | `notif.muted` | kosong | Aplikasi yang banner Windows-nya dimatikan oleh Tepi penerima utama |
 | `panel.width` | `560` | Lebar panel, `440` sampai `640`; dari sekitar `570` Ringkasan memakai tiga kolom |
@@ -153,6 +155,8 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `mini.notif` | `1` | Notifikasi pesan tetap muncul saat Mini |
 | `island.eyes`, `island.follow` | `1`, `1` | Mata di sliver Mini, dan mata mengikuti kursor |
 | `eyes.beat` | `0` | Mata di Mini melompat kecil mengikuti ketukan lagu |
+| `island.on` | `1` | `0`: hanya Dock. Pil, panel, dan mata island berhenti, dan notifikasi serta pengingat tampil sebagai kartu di atas Dock. Hanya berlaku bila `dockbar.on=1`; mematikannya ikut menyalakan Dock, dan mematikan Dock mengembalikan `island.on` ke `1` |
+| `idle.clock.weight` | `normal` | Bobot jam island saat diam bila `idle.face=clock`: `normal` atau `bold` |
 | `idle.screen`, `idle.screen.min` | `0`, `5` | Layar santai setelah sekian menit tanpa input: jam besar, tanggal, lagu dan barisnya. Tidak muncul selama video, rapat, mikrofon atau kamera dipakai, atau aplikasi layar penuh |
 | `agent.quota` | `1` | Pasang status line Tepi untuk kuota Claude saat Claude Code dihubungkan; diatur bersama `agent.quota.agents` oleh sakelar **Kuota agent** |
 | `agent.quota.agents` | `1` | Kuota Codex, Antigravity, dan Copilot di tab Agen, termasuk status line Tepi di Antigravity CLI; diatur bersama `agent.quota` |

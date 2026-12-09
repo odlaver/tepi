@@ -34,7 +34,7 @@ namespace Tepi
             "corners.on", "corners.tl", "corners.tr", "corners.bl", "corners.br", "corners.delay",
             "agent.history", "bar.desktops", "dockbar.alldesktops", "dockbar.downloads.view", "search.more",
             "eyes.beat", "idle.screen", "idle.screen.min", "lyrics.translate", "screen.corners", "screen.corners.r",
-            "bar.lyric", "bar.appmenu", "dockbar.pos", "dockbar.mark",
+            "bar.lyric", "bar.appmenu", "dockbar.pos", "dockbar.mark", "dockbar.w.disk", "dockbar.w.net", "dockbar.shelf",
         };
 
         // Kept on reset: identity, links, internal state
@@ -64,16 +64,21 @@ namespace Tepi
             var info = new FileInfo(path);
             if (info.Length > 64 * 1024) throw new InvalidDataException("too large");
             int n = 0;
+            bool mag = false, mode = false;
             foreach (var raw in File.ReadAllLines(path, Encoding.UTF8))
             {
                 string key, value;
                 if (!Settings.ParseLine(raw, out key, out value)) continue;
                 if (!IsPortable(key) || value.Length > 2000) continue;
+                if (key.Equals("dockbar.mag", StringComparison.OrdinalIgnoreCase)) mag = true;
+                if (key.Equals("dockbar.magmode", StringComparison.OrdinalIgnoreCase)) mode = true;
                 var clean = new StringBuilder();
                 foreach (char c in value) if (!char.IsControl(c)) clean.Append(c);
                 settings.Set(key, clean.ToString());
                 n++;
             }
+            // Older export: zoom mode decided again
+            if (mag && !mode) settings.Remove("dockbar.magmode");
             if (n > 0) settings.Save();
             return n;
         }

@@ -227,7 +227,7 @@ namespace Tepi
                 p.Icon(glyph, 16f, ink, r.X + 20, r.Y + 22);
                 if (wait) p.Orbit(main.Right - 16, r.Y + 22, 6, Phase, ink);
                 p.Text(label, Ink.Semi(12.5f), available ? ink : p.T.Faint, r.X + 12, r.Bottom - 31, room, StringAlignment.Near);
-                p.Text(state, Ink.Caption, wait ? ink : available ? Ink.Mix(p.T.Sub, Ink.A(p.T.OnAccent, 0.8f), ok) : p.T.Faint, r.X + 12, r.Bottom - 15, room, StringAlignment.Near);
+                p.Text(state, Ink.Caption, wait ? ink : available ? Ink.Mix(p.T.Sub, Ink.A(p.T.OnAccent, 0.8f), ok) : p.T.Hint, r.X + 12, r.Bottom - 15, room, StringAlignment.Near);
                 Unsquish(r, s);
             }
 
@@ -345,7 +345,7 @@ namespace Tepi
                     // Missing arcs stay faintly there
                     bool fresh = mine && joinState == Linked && JoinAge < 2.6f;
                     if (turning) p.Orbit(row.X + 24, cy, 8, Phase, p.T.Text);
-                    else if (fresh) p.Check(row.X + 24, cy, 16, p.T.Accent, JoinAge / 0.4f);
+                    else if (fresh) p.Check(row.X + 24, cy, 16, p.T.AccentText, JoinAge / 0.4f);
                     else
                     {
                         if (n.Signal < 75) p.Icon((char)0xE701, 16f, Ink.A(p.T.Text, 0.22f), row.X + 24, cy);
@@ -359,7 +359,7 @@ namespace Tepi
                     if (turning) p.Text(joinState == Busy ? Lang.T("Menyambungkan…") : Lang.T("Memutus…"), Ink.Semi(11.5f), p.T.Text, row.X + 46, cy + 9, row.Width - 60, StringAlignment.Near);
                     else if (mine && joinState == Failed && !n.Connected)
                         p.Text(n.Personal && !n.Known ? Lang.T("Gagal menyambung, cek kata sandi") : Lang.T("Gagal menyambung"), Ink.Semi(11.5f), p.T.Negative, row.X + 46, cy + 9, row.Width - 60, StringAlignment.Near);
-                    else p.Text(sub, Ink.Small(11f), n.Connected ? p.T.Accent : p.T.Sub, row.X + 46, cy + 9, row.Width - 140, StringAlignment.Near);
+                    else p.Text(sub, Ink.Small(11f), n.Connected ? p.T.AccentText : p.T.Sub, row.X + 46, cy + 9, row.Width - 140, StringAlignment.Near);
                     Unsquish(head, s);
                     p.Alpha = rowKeep;
                     if (n.Connected && !JoinBusy && (hotId == id || hotId == offId || focusId == id || focusId == offId))
@@ -381,7 +381,7 @@ namespace Tepi
                     bool bad = joinState == Failed;
                     if (JoinBusy) p.Orbit(Pad + 10, fy, 6, Phase, p.T.Text);
                     else if (bad) p.Icon((char)0xE7BA, 14f, p.T.Negative, Pad + 10, fy);
-                    else if (joinState == Linked) p.Check(Pad + 10, fy, 14, p.T.Accent, JoinAge / 0.4f);
+                    else if (joinState == Linked) p.Check(Pad + 10, fy, 14, p.T.AccentText, JoinAge / 0.4f);
                     p.Text(status, Ink.Semi(12f), bad ? p.T.Negative : p.T.Text, Pad + 26, fy, W - Pad * 2 - 146, StringAlignment.Near);
                 }
                 var link = new RectangleF(W - Pad - 120, H - Foot / 2 - 15, 124, 30);

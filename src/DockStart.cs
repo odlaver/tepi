@@ -910,7 +910,7 @@ namespace Tepi
                     float near = Ease.Clamp01(1 - Math.Abs(pill.Value - i));
                     p.TextCenter(Lang.T(Filters[i]), f, Ink.Mix(Ink.Mix(p.T.Sub, p.T.Text, HotK("f" + i)), p.T.Text, near), chipX0[i] + chipW[i] / 2, y + h / 2);
                 }
-                p.Text(Lang.T("Tab untuk ganti filter"), Ink.Small(11f), p.T.Faint, W - Pad, y + h / 2, W - x - Pad - 16, StringAlignment.Far);
+                p.Text(Lang.T("Tab untuk ganti filter"), Ink.Small(11f), p.T.Hint, W - Pad, y + h / 2, W - x - Pad - 16, StringAlignment.Far);
                 p.Alpha = keep;
             }
 

@@ -141,7 +141,9 @@ namespace Tepi
             PointF glowAt;
             Color songTint = Color.Empty;
             Bitmap songTintFor;
-            Tone tone, toneFrom;
+            Tone tone;
+            // Worst grey under the lines, per look
+            int liquidWorst = -1, kacaWorst = -1, albumWorst = -1;
             // Wrapped lines, drawn once, then only moved
             readonly Dictionary<int, DibCanvas> lineArt = new Dictionary<int, DibCanvas>();
             readonly HashSet<int> lineUsed = new HashSet<int>();
@@ -300,7 +302,22 @@ namespace Tepi
             // Fixed veil: nothing behind is read
             void LiveTone()
             {
-                if (live != null) live.SetLook(5 * scale, 1.4f, Ink.A(Ink.Base.Bg, Ink.Light ? 0.5f : 0.45f));
+                if (live != null) live.SetLook(5 * scale, 1.4f, Ink.A(Ink.Base.Bg, LiveVeil()));
+            }
+
+            // Unread backdrop: assume white or black
+            static float LiveVeil() { return Math.Max(Ink.Light ? 0.5f : 0.45f, GlassInk.Veil(GlassInk.BrightInk ? 255 : 0)); }
+
+            readonly GlassInk.Hold inkHold = new GlassInk.Hold();
+
+            // Ink for the look's worst backdrop
+            Tone LyricTone()
+            {
+                if (Liquid) return GlassInk.For(Ink.Base, liquidWorst, inkHold);
+                if (Live) return GlassInk.For(Ink.Base, GlassInk.After(GlassInk.BrightInk ? 255 : 0, LiveVeil()), inkHold);
+                if (Glass) return GlassInk.For(Ink.Base, kacaWorst, inkHold);
+                if (Clear) return GlassInk.For(Ink.Base, -1, inkHold);
+                return blur != null ? GlassInk.For(Ink.Base, albumWorst, inkHold) : Ink.Base;
             }
 
             [StructLayout(LayoutKind.Sequential)] struct WinPos { public IntPtr Hwnd, After; public int X, Y, Cx, Cy, Flags; }
@@ -354,6 +371,7 @@ namespace Tepi
                     pl.Image.UnlockBits(data);
                     liquidW = w;
                     liquidH = h;
+                    liquidWorst = pl.Worst;
                     liquidStamp++;
                     Render();
                 }
@@ -607,21 +625,32 @@ namespace Tepi
                 using (var br = new SolidBrush(c))
                 {
                     bg.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-                    // No background behind: a shadow keeps the words readable anywhere
-                    if (Clear)
-                        using (var sh = new SolidBrush(Color.FromArgb(Ink.Light ? 120 : 170, Ink.Light ? 255 : 0, Ink.Light ? 255 : 0, Ink.Light ? 255 : 0)))
-                            bg.DrawString(l.Lines[i].Text, font, sh, new RectangleF(0, 1.2f * scale, w, h), wrapFmt);
+                    // No background: halo keeps words readable
+                    if (Clear) Halo(bg, l.Lines[i].Text, font, new RectangleF(0, 0, w, h));
                     bg.DrawString(l.Lines[i].Text, font, br, new RectangleF(0, 0, w, h), wrapFmt);
                     string r = Sub(l.Lines[i]);
                     if (r != null)
                     {
                         float top = bg.MeasureString(l.Lines[i].Text, font, new SizeF(w, 4000), wrapFmt).Height;
+                        if (Clear) Halo(bg, r, RomanFont, new RectangleF(0, top, w, h - top));
                         using (var rb = new SolidBrush(look == Past ? p.T.Hint : p.T.Sub))
                             bg.DrawString(r, RomanFont, rb, new RectangleF(0, top, w, h - top), wrapFmt);
                     }
                 }
                 lineArt[k] = d;
                 return d;
+            }
+
+            // Ring of dark copies under the words
+            void Halo(Graphics bg, string s, Font font, RectangleF r)
+            {
+                float k = 1.3f * scale;
+                using (var sh = new SolidBrush(Color.FromArgb(200, Ink.Base.Bg)))
+                    for (int a = 0; a < 8; a++)
+                    {
+                        double t = a * Math.PI / 4;
+                        bg.DrawString(s, font, sh, new RectangleF(r.X + (float)Math.Cos(t) * k, r.Y + (float)Math.Sin(t) * k, r.Width, r.Height), wrapFmt);
+                    }
             }
 
             // GDI AlphaBlend: far cheaper than a faded GDI+ DrawImage
@@ -642,12 +671,16 @@ namespace Tepi
                 if (g == null || IsDisposed) return;
                 int pp = Prof.Enter(Prof.PartLyric);
                 hits.Clear();
-                if (!ReferenceEquals(toneFrom, Ink.Base)) { toneFrom = Ink.Base; tone = Ink.Base.OnGlass(); }
+                var want = LyricTone();
+                if (!ReferenceEquals(want, tone)) { tone = want; DropArt(); }
                 p.T = tone;
                 p.HalfPx = 0.5f / scale;
                 p.Alpha = 1;
                 Relayout();
                 DrawFrame();
+                // Frame found a new backdrop: redo once
+                want = LyricTone();
+                if (!ReferenceEquals(want, tone)) { tone = p.T = want; DropArt(); frameFor = null; DrawFrame(); }
                 g.Flush(FlushIntention.Sync);
                 BitBlt(surface.Dc, 0, 0, cw, ch, frameDib.Dc, 0, 0, 0x00CC0020);
                 g.ResetTransform();
@@ -806,7 +839,7 @@ namespace Tepi
             // Sheen, rims and header, cached per size and song
             void Overlay(MediaInfo m)
             {
-                string key = cw + "|" + ch + "|" + Header + "|" + hover + "|" + m.Title + "|" + m.Artist + "|" + (m.Cover == null ? 0 : m.Cover.GetHashCode()) + "|" + Ink.Light;
+                string key = cw + "|" + ch + "|" + p.T.Sub.ToArgb() + "|" + Header + "|" + hover + "|" + m.Title + "|" + m.Artist + "|" + (m.Cover == null ? 0 : m.Cover.GetHashCode()) + "|" + Ink.Light;
                 if (overlay == null || overlay.Width != cw || overlay.Height != ch || key != overlayFor)
                 {
                     if (overlay == null || overlay.Width != cw || overlay.Height != ch)
@@ -870,6 +903,9 @@ namespace Tepi
                         }
                     else fg.FillPath(p.B(Ink.Base.Bg), path);
                     float v = Ink.Light ? Math.Min(0.72f, 0.24f + 0.45f * (1 - lo)) : Math.Min(0.72f, 0.12f + 0.5f * hi);
+                    int edge = behind != null ? (int)Math.Round(255 * (GlassInk.BrightInk ? hi : lo)) : 0;
+                    if (behind != null) v = Math.Max(v, GlassInk.Veil(edge));
+                    kacaWorst = behind != null ? GlassInk.After(edge, v) : -1;
                     fg.FillPath(p.B(Ink.A(Ink.Base.Bg, v)), path);
                     var st = fg.Save();
                     fg.SetClip(path, CombineMode.Intersect);
@@ -925,6 +961,9 @@ namespace Tepi
                             if (l > hi) hi = l;
                         }
                     veil = Ink.Light ? Math.Min(0.8f, 0.32f + 0.42f * (1 - lo)) : Math.Min(0.78f, 0.2f + 0.5f * hi);
+                    int edge = (int)Math.Round(255 * (GlassInk.BrightInk ? hi : lo));
+                    veil = Math.Max(veil, GlassInk.Veil(edge));
+                    albumWorst = GlassInk.After(edge, veil);
                 }
                 catch (Exception ex) { Log.Write("lyric cover: " + ex.Message); blur = null; }
             }

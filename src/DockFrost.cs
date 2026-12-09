@@ -17,6 +17,28 @@ namespace Tepi
             public Rectangle Rect;
             // Backdrop brightness, 0 to 1
             public float Lum = -1;
+            // Worst grey per plate; -1 unknown
+            public int Worst = -1, ImageWorst = -1;
+            // Worst grey per cell along the plate
+            public int[] Along, ImageAlong;
+            public int AlongFrom, AlongPx, AlongPad;
+
+            // Worst grey under a screen span
+            public int WorstIn(int from, int to, bool text)
+            {
+                var a = text ? Along : ImageAlong;
+                int whole = text ? Worst : ImageWorst;
+                if (a == null || AlongPx <= 0 || whole < 0) return whole;
+                int n = a.Length;
+                int i0 = (int)((long)(from - AlongPad - AlongFrom) * n / AlongPx) - 1, i1 = (int)((long)(to + AlongPad - AlongFrom) * n / AlongPx) + 1;
+                i0 = Math.Max(0, i0);
+                i1 = Math.Min(n - 1, i1);
+                if (i0 > i1) return whole;
+                bool bright = GlassInk.BrightInk;
+                int w = a[i0];
+                for (int i = i0 + 1; i <= i1; i++) if (bright ? a[i] > w : a[i] < w) w = a[i];
+                return w;
+            }
 
             public void Dispose()
             {
@@ -162,18 +184,34 @@ namespace Tepi
                             var shape = j.Shape ?? GlassShape.Round(new RectangleF(0, 0, w, h), 0);
                             pl.Image = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
                             pl.Lum = LiquidLook.Render(sig, stride, tw, th, w, h, ox, oy, cap.Width, cap.Height, j.Bg, j.Light, ImageVeil, shape, j.Scale, Cut, pl.Image);
+                            pl.ImageWorst = pl.Worst = LiquidLook.LastWorst;
+                            pl.ImageAlong = pl.Along = LiquidLook.LastAlong;
                             if (TextPlate)
                             {
                                 pl.Text = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
                                 LiquidLook.Render(sig, stride, tw, th, w, h, ox, oy, cap.Width, cap.Height, j.Bg, j.Light, 1.25f, shape, j.Scale, Cut, pl.Text);
+                                pl.Worst = LiquidLook.LastWorst;
+                                pl.Along = LiquidLook.LastAlong;
                             }
                             else pl.Text = pl.Image;
                         }
                         else
                         {
                             Buffer.BlockCopy(sig, 0, work, 0, len);
-                            pl.Image = pl.Text = Upscale(tiny, work, j);
+                            var along = GlassInk.ExtremeAlong(sig, stride, tw, th);
+                            int ex = along[0];
+                            bool bright = GlassInk.BrightInk;
+                            foreach (int e in along) if (bright ? e > ex : e < ex) ex = e;
+                            float tint = Math.Max(BaseTint, GlassInk.Veil(ex));
+                            pl.Worst = pl.ImageWorst = GlassInk.After(ex, tint);
+                            for (int k = 0; k < along.Length; k++) along[k] = GlassInk.After(along[k], tint);
+                            pl.Along = pl.ImageAlong = along;
+                            pl.Image = pl.Text = Upscale(tiny, work, j, tint);
                         }
+                        bool tall = th > tw;
+                        pl.AlongFrom = tall ? cap.Y : cap.X;
+                        pl.AlongPx = tall ? cap.Height : cap.Width;
+                        pl.AlongPad = j.Liquid ? Pad : 0;
                         last = j;
                         deliver(pl);
                     }
@@ -192,7 +230,7 @@ namespace Tepi
                 return all.IsEmpty ? r : Rectangle.Union(all, r);
             }
 
-            static Bitmap Upscale(Bitmap tiny, byte[] px, Job j)
+            static Bitmap Upscale(Bitmap tiny, byte[] px, Job j, float tint)
             {
                 var data = tiny.LockBits(new Rectangle(0, 0, tiny.Width, tiny.Height), ImageLockMode.WriteOnly, PixelFormat.Format32bppRgb);
                 Marshal.Copy(px, 0, data.Scan0, Math.Min(px.Length, data.Stride * tiny.Height));
@@ -206,7 +244,7 @@ namespace Tepi
                     float f = j.Div / 2f;
                     pg.DrawImage(tiny, new RectangleF(-f, -f, j.Rect.Width + f * 2, j.Rect.Height + f * 2));
                     pg.CompositingMode = CompositingMode.SourceOver;
-                    if (!j.Liquid) using (var tint = new SolidBrush(Ink.A(j.Bg, BaseTint))) pg.FillRectangle(tint, 0, 0, j.Rect.Width, j.Rect.Height);
+                    if (!j.Liquid) using (var tb = new SolidBrush(Ink.A(j.Bg, tint))) pg.FillRectangle(tb, 0, 0, j.Rect.Width, j.Rect.Height);
                 }
                 return img;
             }

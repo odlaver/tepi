@@ -183,6 +183,11 @@ namespace Tepi
         // Surface tint: dense only
         public static float Wash(float usual) { return Clarity == 2 ? usual : 0; }
 
+        // Last render's worst grey, per thread
+        [ThreadStatic] public static int LastWorst;
+        // Same, per cell along the long side
+        [ThreadStatic] public static int[] LastAlong;
+
         // Plate at (cx, cy) inside the capture
         public static float Render(byte[] raw, int stride, int tw, int th, int w, int h, int cx, int cy, int cw, int ch, Color bg, bool light, float strength, GlassShape shape, float scale, bool cut, Bitmap into)
         {
@@ -277,29 +282,36 @@ namespace Tepi
                 seenMean = mean;
             }
 
-            // Least veil keeping text 5:1
+            // Least veil keeping the weakest ink readable
             var tc = Ink.Base.Text;
             int eBg = EncOf(bg), eText = EncOf(tc);
             bool brightText = eText > eBg;
-            float lt = 0.2126f * Lin[tc.R] + 0.7152f * Lin[tc.G] + 0.0722f * Lin[tc.B];
-            float lim = brightText ? (lt + 0.05f) / 5f - 0.05f : 5f * (lt + 0.05f) - 0.05f;
+            // Text plates 4.5:1, icon plates 3:1
+            float lim = GlassInk.Limit(strength < 1);
             int eLim = Enc[(int)(4096 * Math.Max(0, Math.Min(1, lim)))];
             int reach = Math.Max(1, (int)Math.Round(7 * scale / div)) + 2;
             float floor = cl == 0 ? 0 : cl == 1 ? 0.05f : Math.Min(0.92f, OldVeil(shade, tw, th, eBg, light) * strength);
-            bool guard = strength >= 1;
-            if (guard) Extreme(shade, shadeTmp, tw, th, reach, brightText);
+            Extreme(shade, shadeTmp, tw, th, reach, brightText);
+            int worst = brightText ? 0 : 255;
+            bool rows = th > tw;
+            var along = new int[rows ? th : tw];
+            for (int k = 0; k < along.Length; k++) along[k] = worst;
             for (int i = 0; i < cells; i++)
             {
                 int e = shade[i];
                 float v = 0;
-                if (guard)
-                {
-                    if (brightText && e > eLim) v = (e - eLim) / (float)Math.Max(1, e - eBg);
-                    else if (!brightText && e < eLim) v = (eLim - e) / (float)Math.Max(1, eBg - e);
-                }
+                if (brightText && e > eLim) v = (e - eLim) / (float)Math.Max(1, e - eBg);
+                else if (!brightText && e < eLim) v = (eLim - e) / (float)Math.Max(1, eBg - e);
                 if (v < floor) v = floor;
-                shade[i] = (byte)(255 * Math.Min(0.92f, v));
+                int vb = (int)(255 * Math.Min(0.92f, v));
+                shade[i] = (byte)vb;
+                // Plate grey after the veil
+                int o = e + (eBg - e) * vb / 255, k = rows ? i / tw : i % tw;
+                if (brightText ? o > along[k] : o < along[k]) along[k] = o;
             }
+            for (int k = 0; k < along.Length; k++) if (brightText ? along[k] > worst : along[k] < worst) worst = along[k];
+            LastWorst = worst;
+            LastAlong = along;
             BlurOne(shade, shadeTmp, tw, th, 2);
             for (int y = 0; y < th; y++)
                 for (int x = 0, o = y * stride + 3, i = y * tw; x < tw; x++, o += 4, i++) soft[o] = shade[i];

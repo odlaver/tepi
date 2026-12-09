@@ -364,7 +364,7 @@ namespace Tepi
             float hk = HoverK(id), s = Squish(id, r, 0.9f);
             if (on) p.FillRound(r, 14, Ink.A(p.T.Accent, 0.22f + 0.08f * hk));
             else if (hk > 0 || Pressed(id)) p.FillRound(r, 14, SoftFill(id));
-            p.Icon(glyph, 14f, on ? p.T.Accent : SoftInk(id), cx, cy);
+            p.Icon(glyph, 14f, on ? p.T.AccentText : SoftInk(id), cx, cy);
             Unsquish(r, s);
         }
 

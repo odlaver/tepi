@@ -128,7 +128,7 @@ namespace Tepi
                 var today = DateTime.Today;
                 var shown = new DateTime(today.Year, today.Month, 1).AddMonths(month);
                 p.Text(today.ToString("dddd, d MMMM", ci), Ink.Semi(15f), p.T.Text, Pad + 4, top + 24, W - Pad * 2, StringAlignment.Near);
-                p.Text(shown.ToString("MMMM yyyy", ci), Ink.Small(12.5f), month == 0 ? p.T.Sub : p.T.Accent, Pad + 4, top + 54, 200, StringAlignment.Near);
+                p.Text(shown.ToString("MMMM yyyy", ci), Ink.Small(12.5f), month == 0 ? p.T.Sub : p.T.AccentText, Pad + 4, top + 54, 200, StringAlignment.Near);
                 if (month != 0) Hit(new RectangleF(Pad, top + 42, 160, 24), "today");
                 Button(new RectangleF(W - Pad - 34, top + 38, 32, 32), "next", (char)0xE76C, Lang.T("Bulan berikutnya"));
                 Button(new RectangleF(W - Pad - 70, top + 38, 32, 32), "prev", (char)0xE76B, Lang.T("Bulan sebelumnya"));

@@ -15,7 +15,7 @@ namespace Tepi
         // Read when asked, nothing polls
         public static TimeSpan Now() { return TimeSpan.FromMilliseconds(GetTickCount64()); }
 
-        // Fast startup keeps the count across a shutdown
+        // Fast startup keeps count across shutdown
         public static bool FastStartup()
         {
             if (fast >= 0) return fast == 1;

@@ -106,10 +106,13 @@ namespace Tepi
             if (Has(s, @"tampilan biasa|normal view|tampilan normal")) return "bar:off";
 
             // Island switch, not hiding
-            if (Has(s, @"(?:cuma|hanya|cukup)\s+(?:(?:pakai|pake)\s+)?dock|(?:pakai|pake)\s+dock\s+(?:saja|doang)|dock\s+(?:saja|doang|only)|only\s+(?:the\s+)?dock|tanpa island|without (?:the )?island")) return "islandswitch:off";
-            if (Regex.IsMatch(s, @"^(?:" + TOn + "|" + TOff + @")\s+(?:the\s+)?(?:dynamic\s+)?island$")) return off ? "islandswitch:off" : "islandswitch:on";
-
+            // Only-X with off or hide: X itself
             string dock = DockIntent(s, on, off);
+            bool only = !off && !close && dock == null;
+            if (only && Has(s, @"(?:cuma|hanya|cukup)\s+(?:(?:pakai|pake)\s+)?dock|(?:pakai|pake)\s+dock\s+(?:saja|doang)|dock\s+(?:saja|doang|only)|only\s+(?:the\s+)?dock|tanpa island|without (?:the )?island")) return "islandswitch:off";
+            if (only && Has(s, @"(?:cuma|hanya|cukup)\s+(?:(?:pakai|pake)\s+)?island|island\s+(?:saja|doang|only)|only\s+(?:the\s+)?island")) return "dock:off";
+            if (Regex.IsMatch(s, @"^(?:" + TOn + "|" + TOff + @")\s+(?:the\s+)?(?:dynamic\s+)?island(?:\s+(?:saja|doang|only))?$")) return off ? "islandswitch:off" : "islandswitch:on";
+
             if (dock != null) return dock;
 
             if (Has(s, @"dock") && (on || off || open || close)) return on || open ? "dock:on" : "dock:off";
@@ -267,6 +270,7 @@ namespace Tepi
                 case "dockpos":
                     return RunDock(what, arg);
                 case "mini":
+                    if (islandOff) return IslandIsOff();
                     if (yes != MiniOn()) ToggleMini();
                     return Did(Ink.IcoHide, yes ? Lang.T("Mode Mini") : Lang.T("Island ukuran biasa"));
                 case "prompter":
@@ -275,10 +279,12 @@ namespace Tepi
                 case "tab":
                     int pg;
                     if (!int.TryParse(arg, out pg) || pg < 0 || pg >= PageNames.Length) return null;
+                    if (islandOff) return IslandIsOff();
                     if (hiddenByUser) ToggleHidden();
                     OpenFromDock(pg);
                     return Did(Ink.IcoOpen, Lang.F("Tab {0} dibuka", Lang.T(PageNames[pg])));
                 case "panel":
+                    if (islandOff) return IslandIsOff();
                     if (!yes) { expanded = false; Kick(); return Did(Ink.IcoHide, Lang.T("Panel ditutup")); }
                     if (hiddenByUser) ToggleHidden();
                     OpenFromDock(PageHome);
@@ -287,12 +293,14 @@ namespace Tepi
                     SetIslandOn(yes);
                     return Did(yes ? Ink.IcoOpen : Ink.IcoHide, yes ? Lang.T("Island dinyalakan") : Lang.T("Island dimatikan, Dock saja"));
                 case "island":
-                    if (islandOff) return Said(Lang.T("Island sedang mati. Bilang \"Tepi, nyalakan island\" untuk menyalakannya."));
+                    if (islandOff) return IslandIsOff();
                     if (yes == hiddenByUser) ToggleHidden();
                     return Did(yes ? Ink.IcoOpen : Ink.IcoHide, yes ? Lang.T("Island tampil lagi") : Lang.T("Island disembunyikan"));
             }
             return null;
         }
+
+        ChatMsg IslandIsOff() { return Said(Lang.T("Island sedang mati. Bilang \"Tepi, nyalakan island\" untuk menyalakannya.")); }
 
         static string SectionName(string id)
         {

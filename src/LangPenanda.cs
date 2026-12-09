@@ -6,7 +6,7 @@ namespace Tepi
         static readonly string[] enPenanda =
         {
             "Penanda aplikasi", "App indicators",
-            "Jelas: titik tegas per jendela, ikon yang belum dibuka redup. Klasik mengembalikan titik kecil lama", "Clear: a bold dot per window, icons not yet open are dimmed. Classic brings back the old small dot",
+            "Jelas: titik tegas per jendela, ikon yang belum dibuka redup. Klasik mengembalikan titik kecil lama, sedikit lebih tegas di kaca", "Clear: a bold dot per window, icons not yet open are dimmed. Classic brings back the old small dot, slightly bolder on glass",
             "Jelas", "Clear",
             "Klasik", "Classic",
             "Belum dibuka", "Not open",

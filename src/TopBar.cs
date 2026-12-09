@@ -106,7 +106,6 @@ namespace Tepi
             readonly System.Windows.Forms.Timer lyricTick = new System.Windows.Forms.Timer { Interval = 200 };
             int drawnLyric = -1;
             readonly ToolTip tip = new ToolTip { ShowAlways = true, InitialDelay = 400 };
-            Tone tone, toneFrom;
             string appName = "", menuId;
             IntPtr frontH;
             readonly Dictionary<string, string> nameOf = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -409,7 +408,7 @@ namespace Tepi
             Bitmap wall;
             string wallKey;
             float veil = 0.3f;
-            int wallTick;
+            int wallTick, wallWorst = -1;
 
             // True when the picture behind changed
             bool RefreshWall(bool force)
@@ -429,6 +428,10 @@ namespace Tepi
                 float lo, hi;
                 wall = Wallpaper.Cut(mon, new Rectangle(mon.X, Top0, mon.Width, ch), cw, ch, out lo, out hi);
                 veil = Ink.Light ? Math.Min(0.72f, 0.22f + 0.45f * (1 - lo)) : Math.Min(0.72f, 0.08f + 0.5f * hi);
+                // Veil at least the ink needs
+                int edge = (int)Math.Round(255 * (GlassInk.BrightInk ? hi : lo));
+                veil = Math.Max(veil, GlassInk.Veil(edge));
+                wallWorst = GlassInk.After(edge, veil);
                 return true;
             }
 
@@ -533,6 +536,8 @@ namespace Tepi
                 Render();
             }
 
+            readonly GlassInk.Hold inkHold = new GlassInk.Hold();
+
             void Render()
             {
                 if (g == null || IsDisposed || closing) return;
@@ -540,8 +545,7 @@ namespace Tepi
                 drawnSig = Signature();
                 hits.Clear();
                 acts.Clear();
-                if (!ReferenceEquals(toneFrom, Ink.Base)) { toneFrom = Ink.Base; tone = GlassLook ? Ink.Base.OnGlass() : Ink.Base; }
-                p.T = tone;
+                p.T = !GlassLook ? Ink.Base : LiquidBar && barExcluded ? GlassInk.For(Ink.Base, liquidPlate != null ? barWorst : -1, inkHold) : wall != null ? GlassInk.For(Ink.Base, wallWorst, inkHold) : Ink.Base;
                 p.HalfPx = 0.5f / scale;
                 p.Alpha = 1;
                 g.ResetTransform();

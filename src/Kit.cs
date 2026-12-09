@@ -23,8 +23,11 @@ namespace Tepi
         // Selected segment, lifted above its track
         public static Color Raised { get { return Ink.Light ? Color.White : O(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.3f)); } }
         public static Color Text { get { return O(Ink.Base.Text); } }
-        public static Color Sub { get { return O(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.62f)); } }
-        public static Color Faint { get { return O(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.38f)); } }
+        // Pack colours win; Faint never for reading
+        public static Color Sub { get { return Ink.Packed("sub") ? Flat(Ink.Base.Sub) : O(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.62f)); } }
+        public static Color Faint { get { return Ink.Packed("faint") ? Flat(Ink.Base.Faint) : O(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.38f)); } }
+
+        static Color Flat(Color c) { return O(Ink.Over(c, O(Ink.Base.Bg))); }
         // Monochrome accent: switches use text colour
         public static Color Accent { get { return O(Ink.Base.Accent); } }
         public static Color OnAccent { get { return O(Ink.Base.OnAccent); } }
@@ -272,14 +275,14 @@ namespace Tepi
             g.Clear(KitInk.Under(this));
             float s = Height / 24f, k = Math.Max(-0.05f, Math.Min(1.05f, knob.Value)), kc = Ease.Clamp01(k);
             var track = new RectangleF(1, (Height - 22 * s) / 2, 40 * s, 22 * s);
-            Color off = Ink.Mix(KitInk.Line, KitInk.Faint, 0.3f * hover.Value), on = Ink.Mix(KitInk.Accent, KitInk.Window, 0.12f * hover.Value);
+            Color off = Ink.Mix(KitInk.Line, KitInk.Sub, 0.3f * hover.Value), on = Ink.Mix(KitInk.Accent, KitInk.Window, 0.12f * hover.Value);
             using (var path = Ink.Round(track, 11 * s))
             using (var b = new SolidBrush(Ink.Mix(KitInk.Line, Ink.Mix(off, on, kc), ena.Value))) g.FillPath(b, path);
             float r = 9 * s, stretch = 5 * s * press.Value;
             float cx = track.X + 11 * s + k * 18 * s, cy = track.Y + 11 * s;
             var pill = RectangleF.FromLTRB(cx - r - stretch * kc, cy - r, cx + r + stretch * (1 - kc), cy + r);
             using (var path = Ink.Round(pill, r))
-            using (var b = new SolidBrush(Ink.Mix(KitInk.Faint, Ink.Mix(KitInk.Text, KitInk.OnAccent, kc), ena.Value))) g.FillPath(b, path);
+            using (var b = new SolidBrush(Ink.Mix(KitInk.Sub, Ink.Mix(KitInk.Text, KitInk.OnAccent, kc), ena.Value))) g.FillPath(b, path);
             if (Focused && ShowFocusCues && !KitInk.ByMouse)
             {
                 var ring = KitControl.Inside(RectangleF.Inflate(track, 2, 2), Width, Height);

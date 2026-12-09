@@ -460,7 +460,7 @@ namespace Tepi
             if (p.Measure(text, f) > room) text = c.Short + " · " + DaysLeft(c.Days, false);
             float w = p.Measure(text, f);
             if (w > room) return;
-            p.Text(text, f, c.Days <= 1 ? p.T.Accent : p.T.Sub, r.Right - 16, r.Y + 22, w + 2, StringAlignment.Far);
+            p.Text(text, f, c.Days <= 1 ? p.T.AccentText : p.T.Sub, r.Right - 16, r.Y + 22, w + 2, StringAlignment.Far);
         }
 
         // Small caption at the card's top
@@ -508,14 +508,14 @@ namespace Tepi
                 string big = running ? Lang.F("sampai {0}", Fmt.Hm(next.End)) : Fmt.Left(next.Start - now);
                 // Starting within the hour: the accent
                 bool soon = !running && (next.Start - now).TotalMinutes <= 60;
-                p.Text(big, Ink.Display(20f), soon ? p.T.Accent : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
+                p.Text(big, Ink.Display(20f), soon ? p.T.AccentText : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
                 p.Text(next.Title + (next.Room.Length > 0 ? " · " + next.Room : ""), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
                 return;
             }
             CardBase(r, "homeTask", HomeCard.Class, delegate { ShowTasks(); });
             ExamCaption(r, '', task.Kind == "ujian" ? Lang.T("Ujian terdekat") : Lang.T("Tenggat terdekat"), task.Kind != "ujian");
             bool urgent = (task.DeadlineUtc - DateTime.UtcNow).TotalHours < 24;
-            p.Text(Relative(task, DateTime.UtcNow), Ink.Display(20f), urgent ? p.T.Accent : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
+            p.Text(Relative(task, DateTime.UtcNow), Ink.Display(20f), urgent ? p.T.AccentText : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
             p.Text(task.Title, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
         }
 
@@ -609,7 +609,7 @@ namespace Tepi
             p.Text(WeatherWord(w.Code), Ink.Semi(12.5f), p.T.Sub, r.X + 22 + tw, r.Y + 55, r.Width - tw - 36, StringAlignment.Near);
             string rain = w.Raining ? Lang.T("Sedang hujan") : w.RainIn < 0 ? Lang.T("Belum ada tanda hujan")
                         : w.RainIn < 15 ? Lang.T("Sebentar lagi hujan") : Lang.F("Hujan sekitar {0} menit lagi", (w.RainIn + 7) / 15 * 15);
-            p.Text(rain, Ink.Small(11.5f), w.Raining || w.RainIn >= 0 ? p.T.Accent : p.T.Sub, r.X + 16, r.Y + 76, r.Width - 30, StringAlignment.Near);
+            p.Text(rain, Ink.Small(11.5f), w.Raining || w.RainIn >= 0 ? p.T.AccentText : p.T.Sub, r.X + 16, r.Y + 76, r.Width - 30, StringAlignment.Near);
         }
 
         // Laptop first, Bluetooth devices after

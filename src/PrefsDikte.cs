@@ -310,7 +310,7 @@ namespace Tepi
             using (var path = Ink.Round(well, 12 * Ui))
             {
                 using (var b = new SolidBrush(KitInk.Group)) g.FillPath(b, path);
-                using (var pen = new Pen(focused ? KitInk.Faint : KitInk.Line, 1.2f)) g.DrawPath(pen, path);
+                using (var pen = new Pen(focused ? KitInk.Sub : KitInk.Line, 1.2f)) g.DrawPath(pen, path);
             }
         }
 

@@ -334,7 +334,7 @@ namespace Tepi
                 int all = 0;
                 for (int i = 0; i < AgentHistory.Days; i++) all += data.Total(i);
                 if (all == 0)
-                    KitInk.Draw(g, Lang.T("Tidak ada sesi agent di log 7 hari terakhir"), small, KitInk.Faint, new RectangleF(x0, top + barsH / 2 - 10 * s, x1 - x0, 20 * s), ContentAlignment.MiddleCenter);
+                    KitInk.Draw(g, Lang.T("Tidak ada sesi agent di log 7 hari terakhir"), small, KitInk.Sub, new RectangleF(x0, top + barsH / 2 - 10 * s, x1 - x0, 20 * s), ContentAlignment.MiddleCenter);
                 Bars(g, small, x0, x1, top, barsH, s);
                 float qTop = top + barsH + 62 * s;
                 Quota(g, small, x0, x1, qTop, 56 * s, s);
@@ -373,7 +373,7 @@ namespace Tepi
                 KitInk.Draw(g, data.Day[i].ToString("ddd", Fmt.Id), f, today ? KitInk.Text : KitInk.Sub, new RectangleF(cx - col / 2, baseY + 4 * s, col, 16 * s), ContentAlignment.MiddleCenter);
                 int mins = (int)Math.Round(data.Minutes[i]);
                 string time = mins >= 1 ? (mins / 60) + ":" + (mins % 60).ToString("00") : "";
-                if (time.Length > 0) KitInk.Draw(g, time, f, KitInk.Faint, new RectangleF(cx - col / 2, baseY + 19 * s, col, 15 * s), ContentAlignment.MiddleCenter);
+                if (time.Length > 0) KitInk.Draw(g, time, f, KitInk.Sub, new RectangleF(cx - col / 2, baseY + 19 * s, col, 15 * s), ContentAlignment.MiddleCenter);
             }
             // Legend: agents with any session
             float lx = x1;
@@ -395,7 +395,7 @@ namespace Tepi
         {
             if (data.Quota.Count == 0)
             {
-                KitInk.Draw(g, Lang.T("Kuota: belum ada di log Codex atau Copilot"), f, KitInk.Faint, new RectangleF(x0, top, x1 - x0, 18 * s), ContentAlignment.MiddleLeft);
+                KitInk.Draw(g, Lang.T("Kuota: belum ada di log Codex atau Copilot"), f, KitInk.Sub, new RectangleF(x0, top, x1 - x0, 18 * s), ContentAlignment.MiddleLeft);
                 return;
             }
             float labelW = 112 * s, cx0 = x0 + labelW, col = (x1 - cx0) / AgentHistory.Days;
@@ -418,7 +418,7 @@ namespace Tepi
                     using (var b = new SolidBrush(v >= 80 ? KitInk.Text : Ink.Mix(KitInk.Group, KitInk.Text, 0.55f))) g.FillPath(b, path);
                 }
             }
-            KitInk.Draw(g, Lang.T("Puncak per hari"), f, KitInk.Faint, new RectangleF(x0, top - 20 * s, x1 - x0, 18 * s), ContentAlignment.MiddleLeft);
+            KitInk.Draw(g, Lang.T("Puncak per hari"), f, KitInk.Sub, new RectangleF(x0, top - 20 * s, x1 - x0, 18 * s), ContentAlignment.MiddleLeft);
         }
     }
 }

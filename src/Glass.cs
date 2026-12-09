@@ -45,6 +45,8 @@ namespace Tepi
         public Bitmap Base, Plain, Cover;
         // Backdrop brightness, 0 to 1
         public float Lum = -1;
+        // Worst grey under text; -1 unknown
+        public int Worst = -1;
 
         public void Dispose()
         {
@@ -154,6 +156,7 @@ namespace Tepi
                 if (Native.SetWindowDisplayAffinity(Handle, hide ? Native.WDA_EXCLUDEFROMCAPTURE : 0)) excluded = hide;
                 else Log.Write("display affinity failed: " + Marshal.GetLastWin32Error());
             }
+            if (dockWin != null) dockWin.NoteShare();
             // Island off: no frost of its own
             bool frostWant = on && !islandOff;
             if (frostWant && frostThread == null)
@@ -332,7 +335,20 @@ namespace Tepi
                     pl.Job = job;
                     Plate.Ensure(ref pl.Base, w, h);
                     // Liquid: lensed, veiled glass straight from the capture
-                    if (job.Liquid) pl.Lum = LiquidLook.Render(sig, tw * 4, tw, th, w, h, job.Left - cap.X, job.Top - cap.Y, cap.Width, cap.Height, job.Bg, job.Light, 1f, job.Shape ?? GlassShape.Round(new RectangleF(0, 0, w, h), 0), scale, false, pl.Base);
+                    pl.Worst = -1;
+                    // Frost: tint deepens over bright backdrops
+                    float tint = BaseTint;
+                    if (!job.Liquid)
+                    {
+                        int ex = GlassInk.Extreme(sig, tw * 4, tw, th);
+                        tint = Math.Max(BaseTint, GlassInk.Veil(ex));
+                        pl.Worst = GlassInk.After(ex, tint);
+                    }
+                    if (job.Liquid)
+                    {
+                        pl.Lum = LiquidLook.Render(sig, tw * 4, tw, th, w, h, job.Left - cap.X, job.Top - cap.Y, cap.Width, cap.Height, job.Bg, job.Light, 1f, job.Shape ?? GlassShape.Round(new RectangleF(0, 0, w, h), 0), scale, false, pl.Base);
+                        pl.Worst = LiquidLook.LastWorst;
+                    }
                     else using (var fg = Graphics.FromImage(pl.Base))
                     {
                         fg.CompositingMode = CompositingMode.SourceCopy;
@@ -343,7 +359,7 @@ namespace Tepi
                         fg.CompositingMode = CompositingMode.SourceOver;
                         // Liquid tints per pixel already
                         if (!job.Liquid)
-                            using (var tintBrush = new SolidBrush(Ink.A(job.Bg, BaseTint))) fg.FillRectangle(tintBrush, 0, 0, w, h);
+                            using (var tintBrush = new SolidBrush(Ink.A(job.Bg, tint))) fg.FillRectangle(tintBrush, 0, 0, w, h);
                     }
                     if (job.Panel)
                     {

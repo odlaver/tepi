@@ -198,7 +198,7 @@ namespace Tepi
             var rect = new RectangleF(cx - r, cy - r, r * 2, r * 2);
             g.DrawEllipse(p.P(p.T.Line, 2.2f), rect);
             float sweep = 360f * TimerFraction();
-            Color c = timerPaused ? p.T.Hint : timerKind == TimerKind.Focus || timerKind == TimerKind.Countdown ? p.T.Accent : p.T.Sub;
+            Color c = timerPaused ? p.T.Hint : timerKind == TimerKind.Focus || timerKind == TimerKind.Countdown ? p.T.AccentText : p.T.Sub;
             if (sweep > 0.5f) g.DrawArc(p.P(c, 2.2f), rect, -90, sweep);
         }
 

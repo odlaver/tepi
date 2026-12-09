@@ -141,7 +141,7 @@ namespace Tepi
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = e.Item.Enabled ? Text : Sub;
+            e.TextColor = e.Item.Enabled ? Text : OnGlass(e.Item.Owner) ? GlassSub(e.Item.Owner) : Sub;
             e.TextFont = MenuFont;
             base.OnRenderItemText(e);
         }
@@ -163,7 +163,7 @@ namespace Tepi
 
         protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
         {
-            e.ArrowColor = Sub;
+            e.ArrowColor = OnGlass(e.Item.Owner) ? Text : Sub;
             base.OnRenderArrow(e);
         }
 

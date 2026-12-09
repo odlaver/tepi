@@ -560,7 +560,7 @@ namespace Tepi
                 Reveal(true);
                 sheet = MakeSheet(kind);
                 string anchorId = at ?? SheetAnchor(kind);
-                // No clock here: open under the calendar widget
+                // No clock: open under calendar widget
                 if (kind == "cal" && !hits.Exists(h => h.Value == anchorId) && hits.Exists(h => h.Value == "w_calendar")) anchorId = "w_calendar";
                 sheet.OpenAt(HitScreenRect(anchorId), Full ? Rectangle.Empty : ToScreen(centerPill), mon, BarTopShownScreen(), scale);
             }

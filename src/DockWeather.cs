@@ -76,7 +76,7 @@ namespace Tepi
                 string rain = w.Raining ? Lang.T("Sedang hujan") : w.RainIn < 0 ? Lang.T("Belum ada tanda hujan 2 jam ke depan")
                             : w.RainIn < 15 ? Lang.T("Sebentar lagi hujan") : Lang.F("Hujan sekitar {0} menit lagi", (w.RainIn + 7) / 15 * 15);
                 bool wet = w.Raining || w.RainIn >= 0;
-                p.Text(rain, Ink.Small(12f), wet ? p.T.Accent : p.T.Sub, Pad + 4, 130, W - Pad * 2, StringAlignment.Near);
+                p.Text(rain, Ink.Small(12f), wet ? p.T.AccentText : p.T.Sub, Pad + 4, 130, W - Pad * 2, StringAlignment.Near);
                 // Rain, per quarter hour
                 int n = w.Rain15.Length;
                 if (n == 0) return;
@@ -123,7 +123,7 @@ namespace Tepi
                     string name = d.Date == today ? Lang.T("Hari ini") : d.Date == today.AddDays(1) ? Lang.T("Besok") : d.Date.ToString("dddd", Fmt.Id);
                     p.Text(name, Ink.Small(12.5f), p.T.Text, Pad + 4, cy, 84, StringAlignment.Near);
                     DockWindow.WeatherIcon(p, d.Code, Pad + 102, cy, 15f, p.T.Text);
-                    if (d.Pop >= 30) p.Text(d.Pop + "%", Ink.Small(11f), p.T.Accent, Pad + 116, cy, 40, StringAlignment.Near);
+                    if (d.Pop >= 30) p.Text(d.Pop + "%", Ink.Small(11f), p.T.AccentText, Pad + 116, cy, 40, StringAlignment.Near);
                     p.TextRight(d.Min + "°", Ink.Small(12f), p.T.Sub, barL - 8, cy);
                     p.FillRound(new RectangleF(barL, cy - 2, barR - barL, 4), 2, p.T.Fill);
                     float a = barL + (barR - barL) * (d.Min - lo) / span, b = barL + (barR - barL) * (d.Max - lo) / span;

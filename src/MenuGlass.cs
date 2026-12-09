@@ -20,6 +20,16 @@ namespace Tepi
         static Color GlassHover { get { return Ink.A(Ink.Base.Text, 0.13f); } }
         static Color GlassLine { get { return Ink.A(Ink.Base.Text, 0.16f); } }
 
+        // Disabled ink, opaque over the worst glass
+        static Color GlassSub(ToolStrip ts)
+        {
+            var gl = GlassOf(ts);
+            int worst = gl != null && gl.Tag is int ? (int)gl.Tag : -1;
+            var t = GlassInk.For(Ink.Base, worst);
+            int e = worst < 0 ? GlassInk.Edge : worst;
+            return Opaque(Ink.Over(t.Sub, Color.FromArgb(255, e, e, e)));
+        }
+
         // Per dropdown: submenus share the renderer
         sealed class Glassed { public Bitmap Image; }
         static readonly ConditionalWeakTable<ToolStrip, Glassed> glassOf = new ConditionalWeakTable<ToolStrip, Glassed>();
@@ -167,6 +177,7 @@ namespace Tepi
             {
                 var shape = GlassShape.Round(new RectangleF(0.5f, 0.5f, r.Width - 1, r.Height - 1), MenuRadius * sc);
                 LiquidLook.Render(raw, stride, tw, th, r.Width, r.Height, r.X - cap.X, r.Y - cap.Y, cap.Width, cap.Height, Ink.Base.Bg, Ink.Light, 1.25f, shape, sc, false, img);
+                img.Tag = GlassInk.After(LiquidLook.LastWorst, MenuVeil);
                 using (var vg = Graphics.FromImage(img))
                 using (var b = new SolidBrush(Ink.A(Ink.Base.Bg, MenuVeil))) vg.FillRectangle(b, 0, 0, r.Width, r.Height);
             }

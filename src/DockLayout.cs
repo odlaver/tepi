@@ -491,10 +491,7 @@ namespace Tepi
                 return 80;
             }
 
-            // Windows' own speaker, network and power icons: the status cluster shows those
-            static readonly Guid[] SystemIcons = { new Guid("7820ae73-23e3-4229-82c1-e41cb67d5b9c"), new Guid("7820ae74-23e3-4229-82c1-e41cb67d5b9c"), new Guid("7820ae75-23e3-4229-82c1-e41cb67d5b9c") };
-
-            static bool Listed(TrayIcon ic) { return !ic.Hidden && ic.Hicon != IntPtr.Zero && Array.IndexOf(SystemIcons, ic.Guid) < 0; }
+            static bool Listed(TrayIcon ic) { return ic.Unshown() == null; }
 
             // Tray icons Windows shows on the taskbar; the rest wait behind the arrow
             List<TrayIcon> InlineTray()

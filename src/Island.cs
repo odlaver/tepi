@@ -998,7 +998,7 @@ namespace Tepi
                     var st = g.Save();
                     g.SetClip(path, CombineMode.Intersect);
                     liveInShell = true;
-                    DrawContent(now, Ink.Base, flip < 0.5f);
+                    DrawContent(now, IsleTone(), flip < 0.5f);
                     DrawEdgeLight(now, path, shell);
                     liveInShell = false;
                     DrawWater(now);
@@ -1393,7 +1393,7 @@ namespace Tepi
             TrackPress();
             float t = (float)(now - viewSinceUtc).TotalSeconds;
             // New view follows 50 ms later
-            if (tone == Ink.Base) DrawSnapshot(now);
+            if (!ReferenceEquals(tone, Ink.Flip)) DrawSnapshot(now);
             float inA = Ease.OutCubic((t - 0.05f) / 0.22f);
             float grow = Anim.Reduced || Kin(previous, current) ? 0 : 1 - Springs.Progress(t - 0.05f, 0.34f, 0.86f);
             DrawViewAt(current, inA, 1 + 0.04f * grow, registerHits && inA > 0.8f && grow < 0.15f, now);

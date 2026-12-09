@@ -385,7 +385,7 @@ namespace Tepi
             float cy = r.Y + r.Height / 2;
             ctlRingX = r.X + pad + 26;
             ctlRingY = cy;
-            ctlRingC = timerPaused ? p.T.Faint : timerKind == TimerKind.Stopwatch || timerKind == TimerKind.Break ? p.T.Sub : p.T.Accent;
+            ctlRingC = timerPaused ? p.T.Sub : timerKind == TimerKind.Stopwatch || timerKind == TimerKind.Break ? p.T.Sub : p.T.Accent;
             if (live) LiveRect(new RectangleF(ctlRingX - 27, cy - 27, 54, 54), timerPaused ? 0 : TickFps, ctlRingPaint);
             else ctlRingPaint(now);
             int key = (int)timerKind * 2 + (timerPaused ? 1 : 0);

@@ -1054,7 +1054,7 @@ namespace Tepi
             {
                 using (var b = new SolidBrush(KitInk.Group)) g.FillPath(b, path);
                 // Quiet at rest, clear ring on focus
-                using (var pen = new Pen(Box.Focused ? KitInk.Faint : Ink.Mix(KitInk.Group, KitInk.Text, 0.07f), Box.Focused ? 1.4f : 1f)) g.DrawPath(pen, path);
+                using (var pen = new Pen(Box.Focused ? KitInk.Sub : Ink.Mix(KitInk.Group, KitInk.Text, 0.07f), Box.Focused ? 1.4f : 1f)) g.DrawPath(pen, path);
             }
         }
 

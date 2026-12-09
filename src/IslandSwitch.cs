@@ -1,17 +1,19 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 
 namespace Tepi
 {
-    // Island switch: Dock only, toasts on the Dock
+    // Island switch: Dock-only mode
     partial class Island
     {
-        // Off only while the Dock can stand in
+        // Off only if Dock can stand in
         bool islandOff;
         Graphics measureG;
         Bitmap measureBmp;
 
-        void ReadIslandOn() { islandOff = !settings.GetBool("island.on", true) && DockBarOn; }
+        // Dry Dock replaces island only in tests
+        void ReadIslandOn() { islandOff = !settings.GetBool("island.on", true) && DockBarOn && (!DockWindow.Dry || Settings.TestMode); }
 
         void SetIslandOn(bool on)
         {
@@ -26,15 +28,20 @@ namespace Tepi
         void ApplyIslandOn()
         {
             bool was = islandOff;
-            // Dock gone: the island comes back for good
+            // Dock gone: island returns permanently
             if (!DockBarOn && !settings.GetBool("island.on", true)) { settings.Set("island.on", true); settings.Save(); }
             ReadIslandOn();
             if (was == islandOff) return;
             if (islandOff)
             {
                 expanded = false;
+                // Shown and held toasts move over
+                var moving = new List<Toast>();
+                if (toast != null && !OffShows(toast.View)) moving.Add(toast);
+                moving.AddRange(heldToasts);
                 toast = null;
                 heldToasts.Clear();
+                foreach (var t in moving) if (!Fleeting(t.View) || t.View == View.Privacy) SendToDock(t, false);
                 toastTimer.Stop();
                 hoverTimer.Stop();
                 leaveTimer.Stop();
@@ -64,6 +71,8 @@ namespace Tepi
                 case View.Mirror:
                 case View.Terima:
                 case View.Convert:
+                // Recording stays visible and stoppable
+                case View.Record:
                     return true;
                 case View.Activity:
                     return ActAsking;
@@ -71,7 +80,7 @@ namespace Tepi
             return false;
         }
 
-        // Island off: hidden unless a tool needs it
+        // Island off: hidden unless tool needs it
         bool RestOff()
         {
             View want = DesiredView();
@@ -124,17 +133,17 @@ namespace Tepi
             TrimSoon();
         }
 
-        // Island off: the toast becomes a Dock card
+        // Island off: toast becomes a Dock card
         Toast ToDock(View v, double seconds, int priority, bool interactive)
         {
             if (Fleeting(v) && v != View.Privacy) return null;
             var t = new Toast { View = v, Priority = priority, Interactive = interactive, Seconds = seconds, ShownUtc = DateTime.UtcNow };
             // Callers fill the toast after this
-            Post(delegate { SendToDock(t); });
+            Post(delegate { SendToDock(t, true); });
             return t;
         }
 
-        void SendToDock(Toast t)
+        void SendToDock(Toast t, bool speak)
         {
             var d = dockWin;
             if (d == null || !islandOff) return;
@@ -142,7 +151,7 @@ namespace Tepi
             try { n = NoteFor(t); }
             catch (Exception ex) { Log.Write("dock note: " + ex.Message); return; }
             if (n == null || n.Title.Length == 0) return;
-            Announce(n.Detail.Length > 0 ? n.Title + ". " + n.Detail : n.Title);
+            if (speak) Announce(n.Detail.Length > 0 ? n.Title + ". " + n.Detail : n.Title);
             d.Notice(n);
         }
 
@@ -155,7 +164,8 @@ namespace Tepi
             toast = t;
             try
             {
-                var n = new DockNote { Priority = t.Priority, Due = DateTime.UtcNow.AddSeconds(Math.Max(2, t.Seconds)) };
+                double span = Math.Max(2, t.Seconds);
+                var n = new DockNote { Priority = t.Priority, Span = span, Hold = t.Hold, Due = DateTime.UtcNow.AddSeconds(span) };
                 switch (t.View)
                 {
                     case View.Info:
@@ -266,16 +276,19 @@ namespace Tepi
     sealed class DockNote
     {
         public char Glyph;
-        // 0 plain, 1 done, 2 heads-up, 3 failed
+        // Kind 0-3: plain, done, alert, failed
         public int Kind, Priority;
         public string Title = "", Detail = "";
         public DateTime Due;
+        public double Span;
         public Action Click, Gone;
         public string[] Labels;
         public Action[] Acts;
-        public bool Handled;
+        // Hold: others wait, like island toasts
+        public bool Handled, Hold, Held;
 
         public bool Expired { get { return DateTime.UtcNow >= Due.AddMilliseconds(-300); } }
         public bool Asks { get { return Labels != null && Labels.Length > 0; } }
+        public bool Keeps { get { return Asks || Hold; } }
     }
 }

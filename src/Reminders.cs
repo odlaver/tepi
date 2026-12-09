@@ -591,7 +591,7 @@ namespace Tepi
                 bool isNext = today && i == next, past = times[i] <= nowLocal;
                 if (isNext) p.FillRound(new RectangleF(cx - cellW / 2 + 2, top, cellW - 4, 40), Ink.RadiusControl, Ink.A(p.T.Accent, 0.16f));
                 Color ink = isNext ? p.T.Text : past ? p.T.Hint : p.T.Sub;
-                p.TextCenter(Lang.T(PrayTimes.Names[i]), Ink.Caption, isNext ? p.T.Accent : ink, cx, top + 12);
+                p.TextCenter(Lang.T(PrayTimes.Names[i]), Ink.Caption, isNext ? p.T.AccentText : ink, cx, top + 12);
                 p.TextCenter(prayHm[i], Ink.Semi(13.5f), isNext ? p.T.Text : past ? p.T.Hint : p.T.Text, cx, top + 28);
             }
         }

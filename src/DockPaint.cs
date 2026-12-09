@@ -23,6 +23,8 @@ namespace Tepi
             static RectangleF Inset(RectangleF r, float d) { return new RectangleF(r.X + d, r.Y + d, r.Width - d * 2, r.Height - d * 2); }
             static RectangleF Inset(RectangleF r, float dx, float dy) { return new RectangleF(r.X + dx, r.Y + dy, r.Width - dx * 2, r.Height - dy * 2); }
 
+            readonly GlassInk.Hold inkHold = new GlassInk.Hold();
+
             void Render()
             {
                 if (!shown || closing) return;
@@ -34,7 +36,7 @@ namespace Tepi
                 hits.Clear();
                 acts.Clear();
                 menus.Clear();
-                p.T = Glass ? Ink.Base.OnGlass() : Ink.Base;
+                p.T = Ink.Base;
                 p.Alpha = 1;
                 p.HalfPx = 0.5f / scale;
                 g.ResetTransform();
@@ -49,6 +51,8 @@ namespace Tepi
                     Hit(centerPill, "pill", null, null);
                     // Text on the bar needs the guarded glass; icons alone get the vivid one
                     bool text = !leftPill.IsEmpty || !rightPill.IsEmpty;
+                    var pl = plate;
+                    if (Glass) p.T = GlassInk.For(Ink.Base, pl == null ? -1 : Full ? pl.Worst : PillWorst(pl, text), inkHold);
                     if (Full) DrawBar(V2R(new RectangleF(-1, barTop, AlongDip + 2, BarH + Edge + 2)), 0, true);
                     else
                     {
@@ -63,6 +67,16 @@ namespace Tepi
                 }
                 Present();
                 Prof.Leave(pp);
+            }
+
+            // Worst grey under the pill only
+            int PillWorst(DockPlate pl, bool text)
+            {
+                if (centerPill.IsEmpty) return text ? pl.Worst : pl.ImageWorst;
+                var r = V2R(centerPill);
+                var at = WindowOrigin();
+                if (Vertical) return pl.WorstIn(at.Y + (int)Math.Floor(r.Top * scale), at.Y + (int)Math.Ceiling(r.Bottom * scale), text);
+                return pl.WorstIn(at.X + (int)Math.Floor(r.Left * scale), at.X + (int)Math.Ceiling(r.Right * scale), text);
             }
 
             void Present()
@@ -395,7 +409,7 @@ namespace Tepi
                     StackCue(V2R(icon), 1, sk);
                     r = Toward(r, GroupCell(V2R(icon), 0), sk);
                 }
-                DrawIconImage(a, r, s.Show, DimOf(a));
+                DrawIconImage(a, r, s.Show, DimOf(a, hk));
                 Indicator(a, icon);
                 if (a.Badge != a.BadgeShown)
                 {
@@ -462,7 +476,7 @@ namespace Tepi
                 bool baked = dim > 0.995f && alpha > 0.995f;
                 if (shown > 0.995f || baked)
                 {
-                    // At rest: an exact pixel copy, crisp at any scale
+                    // At rest: exact pixel copy
                     if (Math.Abs(r.Width - iconSize * GlyphK) < 0.02f)
                     {
                         var rest = RestIcon(a.Key, ic, baked);
@@ -662,7 +676,7 @@ namespace Tepi
             string SpanSig(bool left)
             {
                 var sb = new System.Text.StringBuilder();
-                sb.Append(Ink.Epoch).Append(scale).Append(Lang.English).Append('|');
+                sb.Append(Ink.Epoch).Append(scale).Append(Lang.English).Append(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(p.T)).Append('|');
                 // Hover weights, so fading plates redraw
                 if (hotInId != null && Owns(hotInId, left)) sb.Append('h').Append(hotInId).Append((int)(HotK(hotInId) * 24));
                 if (hotOutId != null && Owns(hotOutId, left)) sb.Append('o').Append(hotOutId).Append((int)(HotK(hotOutId) * 24));
@@ -731,7 +745,8 @@ namespace Tepi
                 if (markClear) { IndicatorClear(a, r, v); return; }
                 float focus = Ease.Clamp01(v - 1), cx = r.X + r.Width / 2, cy = barBottom - 4.6f;
                 float w = 4 + 12 * focus, h = 3.6f;
-                Color c = a.Attention ? p.T.Accent : Ink.Mix(Ink.A(p.T.Text, 0.62f), p.T.Text, focus);
+                // Faint dot off glass, guarded on glass
+                Color c = a.Attention ? (Glass || AppTint.Ratio(p.T.Accent, p.T.Bg) < 3 ? p.T.AccentText : p.T.Accent) : Ink.Mix(Ink.A(p.T.Text, Glass ? 0.8f : 0.62f), p.T.Text, focus);
                 p.FillRound(V2R(new RectangleF(cx - w / 2, cy - h / 2, w, h)), h / 2, Ink.A(c, Ease.Clamp01(v)));
             }
 
@@ -1203,7 +1218,7 @@ namespace Tepi
                 var rect = new RectangleF(cx - rad, cy - rad, rad * 2, rad * 2);
                 g.DrawEllipse(p.P(p.T.Line, 2.4f), rect);
                 float sweep = 360f * Ease.Clamp01(f);
-                if (sweep > 0.5f) g.DrawArc(p.P(quiet ? p.T.Faint : p.T.Progress, 2.4f), rect, -90, sweep);
+                if (sweep > 0.5f) g.DrawArc(p.P(quiet ? p.T.Sub : p.T.Progress, 2.4f), rect, -90, sweep);
             }
 
             // One bar per drive, stacked; free space waits for the hover label

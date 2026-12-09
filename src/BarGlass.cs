@@ -13,8 +13,8 @@ namespace Tepi
             DockPlate liquidPlate;
             bool barExcluded, liquidWas;
             string liquidKey;
-            // Text on the bar keeps this contrast
-            const double BarContrast = 4.6;
+            // Worst grey under the bar's text
+            int barWorst = -1;
 
             bool LiquidBar { get { return isle.LiquidOn; } }
 
@@ -74,16 +74,16 @@ namespace Tepi
                 Render();
             }
 
-            // Least extra veil for readable text
+            // Least extra veil for weakest ink
             float TextGuard(Bitmap img)
             {
                 int w = img.Width, h = img.Height, y0 = h / 5, y1 = h * 3 / 4;
+                barWorst = -1;
                 if (w < 4 || y1 <= y0) return 0;
                 var d = img.LockBits(new Rectangle(0, y0, w, y1 - y0), System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
                 var row = new int[w];
-                var t = Ink.Base.Text;
-                double lt = Lum(t.R, t.G, t.B);
-                bool lightText = lt > 0.4;
+                bool lightText = GlassInk.BrightInk;
+                double lim = GlassInk.Limit(false);
                 double worstL = lightText ? -1 : 2;
                 int worst = 0;
                 for (int y = 0; y < y1 - y0; y += 2)
@@ -97,21 +97,21 @@ namespace Tepi
                     }
                 }
                 img.UnlockBits(d);
-                if (Ratio(lt, worstL) >= BarContrast) return 0;
+                barWorst = GlassInk.Enc(worstL);
+                if (lightText ? worstL <= lim : worstL >= lim) return 0;
                 var bg = Ink.Base.Bg;
                 float lo = 0, hi = 0.85f;
                 for (int i = 0; i < 10; i++)
                 {
                     float e = (lo + hi) / 2;
                     double l = Lum(Mix((worst >> 16) & 255, bg.R, e), Mix((worst >> 8) & 255, bg.G, e), Mix(worst & 255, bg.B, e));
-                    if (Ratio(lt, l) >= BarContrast) hi = e; else lo = e;
+                    if (lightText ? l <= lim : l >= lim) hi = e; else lo = e;
                 }
+                barWorst = GlassInk.Enc(Lum(Mix((worst >> 16) & 255, bg.R, hi), Mix((worst >> 8) & 255, bg.G, hi), Mix(worst & 255, bg.B, hi)));
                 return hi;
             }
 
             static double Mix(int a, int b, float e) { return a + (b - a) * e; }
-
-            static double Ratio(double a, double b) { return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05); }
 
             static double Lum(double r, double g, double b) { return 0.2126 * Lin(r) + 0.7152 * Lin(g) + 0.0722 * Lin(b); }
 

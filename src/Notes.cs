@@ -137,7 +137,7 @@ namespace Tepi
                 using (var path = Ink.Round(well, 12 * s))
                 {
                     using (var b = new SolidBrush(KitInk.Group)) g.FillPath(b, path);
-                    using (var pen = new Pen(KitInk.Faint, 1.2f)) g.DrawPath(pen, path);
+                    using (var pen = new Pen(KitInk.Sub, 1.2f)) g.DrawPath(pen, path);
                 }
                 // One destination: say where it goes
                 if (!seg.Visible)

@@ -16,6 +16,8 @@ namespace Tepi
         {
             public string Title, Body;
             public Func<bool> Done;
+            // Choice step: island or Dock only
+            public bool Pick;
         }
 
         void TourOnFirstRun()
@@ -71,7 +73,10 @@ namespace Tepi
                 new TourStep { Title = Lang.T("Suruh Tepi"), Body = ask },
                 new TourStep { Title = Lang.T("Menu dan Pengaturan"), Body = menu },
             };
-            tour = new TourCard(this, steps);
+            // Offered once, before any island choice
+            var all = new List<TourStep>(steps);
+            if (OfferIslandChoice()) all.Insert(1, ChoiceStep());
+            tour = new TourCard(this, all.ToArray());
             tour.FormClosed += delegate
             {
                 settings.Set("tour.done", true);
@@ -82,6 +87,19 @@ namespace Tepi
             tour.Show();
             PlaceTour();
             Native.SetForegroundWindow(tour.Handle);
+        }
+
+        // Skipped once tour done or chosen
+        bool OfferIslandChoice() { return !settings.GetBool("tour.done", false) && !settings.Has("island.on"); }
+
+        TourStep ChoiceStep()
+        {
+            return new TourStep
+            {
+                Title = Lang.T("Pilih tampilan"),
+                Body = Lang.T("Island menampilkan lagu, pesan, dan izin agent. Dock berisi aplikasi dan widget. Hanya Dock mematikan island dan menyalakan Dock; notifikasi pindah ke kartu di atas Dock. Tetap bawaan tidak mengubah pengaturan."),
+                Pick = true,
+            };
         }
 
         // Just under the island, following its size
@@ -100,7 +118,7 @@ namespace Tepi
             readonly Island isle;
             readonly TourStep[] steps;
             readonly Label count = new Label(), title = new Label(), body = new Label();
-            readonly KitButton next = new KitButton(), back = new KitButton(), skip = new KitButton();
+            readonly KitButton next = new KitButton(), back = new KitButton(), skip = new KitButton(), pickBoth = new KitButton(), pickDock = new KitButton();
             readonly System.Windows.Forms.Timer watch = new System.Windows.Forms.Timer { Interval = 200 };
             readonly System.Windows.Forms.Timer glide = new System.Windows.Forms.Timer { Interval = 15 };
             int at;
@@ -108,6 +126,8 @@ namespace Tepi
             Point target, from;
             DateTime glideAt;
             bool placed;
+            // Chose Dock only: tour ends here
+            bool dockOnly;
 
             // Dragged by hand: stays put
             public bool Pinned;
@@ -136,6 +156,16 @@ namespace Tepi
                 next.Click += delegate { Go(at + 1); };
                 back.Click += delegate { Go(at - 1); };
                 skip.Click += delegate { Close(); };
+                pickBoth.Click += delegate { Go(at + 1); };
+                pickDock.Click += delegate
+                {
+                    isle.SetIslandOn(false);
+                    dockOnly = true;
+                    Relayout();
+                    if (IsHandleCreated) next.Focus();
+                };
+                Controls.Add(pickBoth);
+                Controls.Add(pickDock);
                 Controls.Add(skip);
                 Controls.Add(back);
                 Controls.Add(next);
@@ -213,14 +243,14 @@ namespace Tepi
 
             protected override bool ProcessCmdKey(ref Message msg, Keys keys)
             {
-                if (keys == Keys.Left && at > 0) { Go(at - 1); return true; }
+                if (keys == Keys.Left && at > 0 && !dockOnly) { Go(at - 1); return true; }
                 if (keys == Keys.Right) { Go(at + 1); return true; }
                 return base.ProcessCmdKey(ref msg, keys);
             }
 
             void Go(int i)
             {
-                if (i >= steps.Length) { Close(); return; }
+                if (i >= steps.Length || dockOnly) { Close(); return; }
                 at = Math.Max(0, i);
                 doneSince = DateTime.MinValue;
                 Relayout();
@@ -245,10 +275,11 @@ namespace Tepi
                 count.Text = Lang.F("{0} dari {1}", at + 1, steps.Length);
                 count.Font = UiFont(12f);
                 count.ForeColor = KitInk.Sub;
-                title.Text = step.Title;
+                bool pick = step.Pick && !dockOnly;
+                title.Text = dockOnly ? Lang.T("Hanya Dock") : step.Title;
                 title.Font = UiFont(20f);
                 title.ForeColor = KitInk.Text;
-                body.Text = step.Body;
+                body.Text = dockOnly ? Lang.T("Island mati dan Dock menyala. Nyalakan Island di Pengaturan › Letak dan bentuk.") : step.Body;
                 body.Font = UiFont(13f);
                 body.ForeColor = KitInk.Sub;
                 body.MaximumSize = new Size(inner, 0);
@@ -258,13 +289,30 @@ namespace Tepi
                 body.Location = new Point(pad, title.Bottom + u(6));
                 // Doable steps say so instead of Lanjut
                 bool doable = step.Done != null;
-                next.Text = at == steps.Length - 1 ? Lang.T("Selesai") : doable ? Lang.T("Lewati langkah") : Lang.T("Lanjut");
-                next.Primary = !doable;
+                next.Text = dockOnly || at == steps.Length - 1 ? Lang.T("Selesai") : doable || pick ? Lang.T("Lewati langkah") : Lang.T("Lanjut");
+                next.Primary = !doable && !pick;
                 back.Text = Lang.T("Kembali");
-                back.Visible = at > 0;
+                back.Visible = at > 0 && !dockOnly;
                 skip.Text = Lang.T("Tutup tur");
-                skip.Visible = at < steps.Length - 1;
+                skip.Visible = at < steps.Length - 1 && !dockOnly;
                 int btnH = u(30), by = body.Bottom + u(20);
+                // Two equal choice buttons
+                pickBoth.Visible = pickDock.Visible = pick;
+                if (pick)
+                {
+                    pickBoth.Text = Lang.T("Tetap bawaan");
+                    pickDock.Text = Lang.T("Hanya Dock");
+                    int pw = 0;
+                    foreach (var b in new[] { pickBoth, pickDock })
+                    {
+                        b.Font = UiFont(12.5f);
+                        pw = Math.Max(pw, TextRenderer.MeasureText(b.Text, b.Font).Width + u(32));
+                    }
+                    int py = body.Bottom + u(16);
+                    pickBoth.SetBounds(pad, py, pw, btnH);
+                    pickDock.SetBounds(pad + pw + u(8), py, pw, btnH);
+                    by = py + btnH + u(16);
+                }
                 foreach (var b in new[] { next, back, skip })
                 {
                     b.Font = UiFont(12.5f);
@@ -275,6 +323,7 @@ namespace Tepi
                 back.Left = next.Left - u(8) - back.Width;
                 skip.Left = u(16);
                 ClientSize = new Size(w, by + btnH + u(16));
+                body.AccessibleName = title.Text + ". " + body.Text;
                 isle.PlaceTour();
                 Invalidate(true);
             }

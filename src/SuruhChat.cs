@@ -1027,7 +1027,7 @@ namespace Tepi
                 var t = Thumb();
                 if (t.IsEmpty) return;
                 using (var path = Ink.Round(t, t.Width / 2))
-                using (var b = new SolidBrush(hot == "thumb" || grab >= 0 ? KitInk.Sub : KitInk.Faint)) g.FillPath(b, path);
+                using (var b = new SolidBrush(hot == "thumb" || grab >= 0 ? KitInk.Text : KitInk.Sub)) g.FillPath(b, path);
             }
 
             void DrawBanner(Graphics g)

@@ -84,7 +84,7 @@ namespace Tepi
         }
 
         // Daily release check; never downloads anything
-        public const string AppVersion = "2.6.5";
+        public const string AppVersion = "2.6.6";
         string newVersion, newUrl;
         bool newRebuild, checking, checkFailed;
         DateTime checkedUtc;
@@ -251,7 +251,7 @@ namespace Tepi
         void SyncLyrics()
         {
             if (!mediaInfo.Present) return;
-            // Island off: only the window or bar wants lyrics
+            // Island off: only window or bar lyrics
             if (islandOff && !LyricWinWanted && !BarLyricOn) return;
             // Privacy switch: no lyric lookups
             if (!settings.GetBool("lyrics.online", true))

@@ -23,8 +23,27 @@ namespace Tepi
         public Bitmap Bmp;
         public long BmpStamp = -1;
         public Rectangle Spot;
+        // Diagnostics: logged reason, reason seen last sweep
+        public string Noted, Seen;
+        public bool BadPic;
 
         public string Key { get { return Guid != Guid.Empty ? Guid.ToString() : Hwnd.ToInt64() + ":" + Uid; } }
+
+        // Speaker, network, power: the status cluster
+        static readonly Guid[] SystemIcons = { new Guid("7820ae73-23e3-4229-82c1-e41cb67d5b9c"), new Guid("7820ae74-23e3-4229-82c1-e41cb67d5b9c"), new Guid("7820ae75-23e3-4229-82c1-e41cb67d5b9c") };
+
+        public bool IsSystem { get { return Array.IndexOf(SystemIcons, Guid) >= 0; } }
+
+        public string ExeName { get { return Exe.Length > 0 ? Path.GetFileName(Exe) : "unknown"; } }
+
+        // Reason the dock hides it, or null
+        public string Unshown()
+        {
+            if (IsSystem) return "system";
+            if (Hidden) return "hidden by app";
+            if (Hicon == IntPtr.Zero) return "no icon";
+            return null;
+        }
     }
 
     // Takes Explorer's place for tray icons while the dock replaces the taskbar.
@@ -92,6 +111,10 @@ namespace Tepi
         Rectangle anchor;
         DateTime sentUtc = DateTime.MinValue, lostUtc = DateTime.MinValue, sweepUtc = DateTime.MinValue;
         readonly ManualResetEvent ready = new ManualResetEvent(false);
+        // Explorer covered ours: re-ask apps later
+        bool owed;
+        // Diagnostics counters, read by the settings page
+        public int Refused, Covered, Rebound, Broadcasts;
 
         public bool Running { get { return thread != null; } }
 
@@ -143,8 +166,13 @@ namespace Tepi
                 if (ic.Bmp != null) { ic.Bmp.Dispose(); ic.Bmp = null; }
                 ic.BmpStamp = ic.Stamp;
                 if (ic.Hicon == IntPtr.Zero) return null;
-                try { using (var i = Icon.FromHandle(ic.Hicon)) ic.Bmp = i.ToBitmap(); }
-                catch (Exception) { ic.Bmp = null; }
+                try { using (var i = Icon.FromHandle(ic.Hicon)) ic.Bmp = i.ToBitmap(); ic.BadPic = false; }
+                catch (Exception ex)
+                {
+                    ic.Bmp = null;
+                    if (!ic.BadPic) Log.Write("tray: icon unreadable, blank slot: " + ic.ExeName + " (" + ex.GetType().Name + ")");
+                    ic.BadPic = true;
+                }
                 return ic.Bmp;
             }
         }
@@ -268,7 +296,14 @@ namespace Tepi
             else if (lostUtc != DateTime.MinValue && (now - lostUtc).TotalSeconds > 1)
             {
                 lostUtc = DateTime.MinValue;
-                if ((now - sentUtc).TotalSeconds > 60) Broadcast();
+                Covered++;
+                owed = true;
+            }
+            // Icons added meanwhile went to Explorer only
+            if (owed && lostUtc == DateTime.MinValue && (now - sentUtc).TotalSeconds > 60)
+            {
+                owed = false;
+                Broadcast();
             }
             if ((now - sweepUtc).TotalSeconds > 5)
             {
@@ -278,7 +313,27 @@ namespace Tepi
                     for (int i = icons.Count - 1; i >= 0; i--)
                         if (!IsWindow(icons[i].Hwnd)) { Free(icons[i]); icons.RemoveAt(i); dropped = true; }
                 if (dropped) Raise();
+                NoteUnshown();
             }
+        }
+
+        // Log settled left-out icons once
+        void NoteUnshown()
+        {
+            List<string> lines = null;
+            lock (gate)
+                foreach (var ic in icons)
+                {
+                    string why = ic.IsSystem ? null : ic.Unshown();
+                    if (why != null && why == ic.Seen && why != ic.Noted)
+                    {
+                        ic.Noted = why;
+                        if (lines == null) lines = new List<string>();
+                        lines.Add("tray: icon not shown (" + why + "): " + ic.ExeName + (ic.Guid != Guid.Empty ? " guid" : " uid " + ic.Uid));
+                    }
+                    ic.Seen = why;
+                }
+            if (lines != null) foreach (var s in lines) Log.Write(s);
         }
 
         // After an Explorer restart its tray sits on top again
@@ -293,6 +348,7 @@ namespace Tepi
         void Broadcast()
         {
             sentUtc = DateTime.UtcNow;
+            Broadcasts++;
             SendNotifyMessage((IntPtr)0xFFFF, TaskbarCreated, IntPtr.Zero, IntPtr.Zero);
         }
 
@@ -313,6 +369,15 @@ namespace Tepi
             var b = new byte[TrayDataSize];
             Marshal.Copy(cds.lpData, b, 0, n);
             if (BitConverter.ToInt32(b, 0) != Signature) return Forward(msg, w, l);
+            bool changed;
+            bool ok = Take(b, n, out changed);
+            Forward(msg, w, l);
+            if (changed) Raise();
+            return ok ? (IntPtr)1 : IntPtr.Zero;
+        }
+
+        bool Take(byte[] b, int n, out bool changed)
+        {
             uint message = BitConverter.ToUInt32(b, 4), flags = BitConverter.ToUInt32(b, 20);
             IntPtr owner = Handle32(b, 12), hicon = Handle32(b, 28);
             uint uid = BitConverter.ToUInt32(b, 16), callback = BitConverter.ToUInt32(b, 24);
@@ -321,16 +386,23 @@ namespace Tepi
             var guidBytes = new byte[16];
             Array.Copy(b, 944, guidBytes, 0, 16);
             var guid = n >= 960 ? new Guid(guidBytes) : Guid.Empty;
-            bool changed;
-            bool ok = Apply(message, owner, uid, flags, callback, hicon, tip, state, mask, version, guid, out changed);
-            Forward(msg, w, l);
-            if (changed) Raise();
-            return ok ? (IntPtr)1 : IntPtr.Zero;
+            string note;
+            bool ok = Apply(message, owner, uid, flags, callback, hicon, tip, state, mask, version, guid, out changed, out note);
+            // Refusals: one log line a minute
+            if (note != null && (DateTime.UtcNow - noteUtc).TotalSeconds >= 60)
+            {
+                noteUtc = DateTime.UtcNow;
+                Log.Write(note + ", total " + Refused);
+            }
+            return ok;
         }
 
-        bool Apply(uint message, IntPtr owner, uint uid, uint flags, uint callback, IntPtr hicon, string tip, uint state, uint mask, uint version, Guid guid, out bool changed)
+        DateTime noteUtc = DateTime.MinValue;
+
+        bool Apply(uint message, IntPtr owner, uint uid, uint flags, uint callback, IntPtr hicon, string tip, uint state, uint mask, uint version, Guid guid, out bool changed, out string note)
         {
             changed = false;
+            note = null;
             lock (gate)
             {
                 bool byGuid = (flags & NIF_GUID) != 0 && guid != Guid.Empty;
@@ -343,13 +415,28 @@ namespace Tepi
                         TrayIcon ic;
                         if (fresh)
                         {
-                            if (owner == IntPtr.Zero || !IsWindow(owner)) return false;
+                            if (owner == IntPtr.Zero || !IsWindow(owner))
+                            {
+                                Refused++;
+                                note = "tray: icon refused, no owner window" + (byGuid ? " guid" : " uid " + uid);
+                                return false;
+                            }
                             ic = new TrayIcon { Hwnd = owner, Uid = uid };
                             GetWindowThreadProcessId(owner, out ic.Pid);
                             ic.Exe = ShellApp.ProcessPath(ic.Pid);
                             icons.Add(ic);
                         }
-                        else ic = icons[i];
+                        else
+                        {
+                            ic = icons[i];
+                            // Same GUID, new window: follow it
+                            if (byGuid && owner != ic.Hwnd && owner != IntPtr.Zero && IsWindow(owner) && !Rebind(ic, owner, uid))
+                            {
+                                Refused++;
+                                note = "tray: icon refused, guid of another app";
+                                return false;
+                            }
+                        }
                         if ((flags & NIF_MESSAGE) != 0) ic.Callback = callback;
                         if ((flags & NIF_ICON) != 0)
                         {
@@ -383,6 +470,28 @@ namespace Tepi
                 }
             }
             return false;
+        }
+
+        // Move a GUID icon to new window
+        bool Rebind(TrayIcon ic, IntPtr owner, uint uid)
+        {
+            int pid;
+            GetWindowThreadProcessId(owner, out pid);
+            if (pid != ic.Pid)
+            {
+                // Old owner alive: not handed over
+                int was = 0;
+                if (IsWindow(ic.Hwnd)) GetWindowThreadProcessId(ic.Hwnd, out was);
+                if (was != 0 && was == ic.Pid) return false;
+                // GUID stays with its exe
+                string exe = ShellApp.ProcessPath(pid) ?? "";
+                if (!string.Equals(exe, ic.Exe ?? "", StringComparison.OrdinalIgnoreCase)) return false;
+                ic.Pid = pid;
+            }
+            ic.Hwnd = owner;
+            ic.Uid = uid;
+            Rebound++;
+            return true;
         }
 
         // Shell_NotifyIconGetRect: corners of the icon as we drew it
@@ -441,28 +550,50 @@ namespace Tepi
     // Which icons Windows shows on the taskbar, per Settings › Taskbar
     static class TrayPromo
     {
-        sealed class Entry { public string Exe = ""; public long Uid = -1; public int Promoted = -1; }
+        sealed class Entry { public string Exe = ""; public long Uid = -1; public int Promoted = -1; public Guid Icon; }
         static List<Entry> entries = new List<Entry>();
         static DateTime readUtc = DateTime.MinValue;
+        // Diagnostics: last read cost
+        public static double ReadMs;
 
         public static void Invalidate() { readUtc = DateTime.MinValue; }
 
         public static bool Promoted(TrayIcon ic)
         {
             if ((DateTime.UtcNow - readUtc).TotalSeconds > 10) Read();
+            bool byGuid = ic.Guid != Guid.Empty;
             Entry any = null;
             foreach (var e in entries)
             {
+                // GUID icons carry IconGuid, not UID
+                if (byGuid && e.Icon == ic.Guid && SameExe(e.Exe, ic.Exe)) return e.Promoted == 1;
                 if (!string.Equals(e.Exe, ic.Exe, StringComparison.OrdinalIgnoreCase)) continue;
-                if (e.Uid >= 0 && e.Uid == ic.Uid) return e.Promoted == 1;
+                if (!byGuid && e.Uid >= 0 && e.Uid == ic.Uid) return e.Promoted == 1;
                 if (any == null) any = e;
             }
             return any != null && any.Promoted == 1;
         }
 
+        // Unknown or unexpanded paths still match
+        static bool SameExe(string saved, string exe)
+        {
+            if (saved.Length == 0 || saved[0] == '{' || string.IsNullOrEmpty(exe)) return true;
+            return string.Equals(saved, exe, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Known exe paths, for diagnostics
+        public static List<string> Exes()
+        {
+            Read();
+            var list = new List<string>();
+            foreach (var e in entries) if (e.Exe.Length > 0) list.Add(e.Exe);
+            return list;
+        }
+
         static void Read()
         {
             readUtc = DateTime.UtcNow;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             var list = new List<Entry>();
             try
             {
@@ -476,11 +607,14 @@ namespace Tepi
                                 object uid = k.GetValue("UID"), pro = k.GetValue("IsPromoted");
                                 if (uid is int) e.Uid = (uint)(int)uid;
                                 if (pro is int) e.Promoted = (int)pro;
+                                var g = k.GetValue("IconGuid") as string;
+                                if (g != null) Guid.TryParse(g, out e.Icon);
                                 list.Add(e);
                             }
             }
             catch (Exception ex) { Log.Write("tray promo: " + ex.Message); }
             entries = list;
+            ReadMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         }
     }
 }

@@ -119,7 +119,18 @@ namespace Tepi
                 int none = unchecked((int)0xFFFFFFFE), square = 1;
                 DwmSetWindowAttribute(Handle, 34, ref none, 4);
                 DwmSetWindowAttribute(Handle, 33, ref square, 4);
-                if (dock.Glass) Native.SetWindowDisplayAffinity(Handle, Native.WDA_EXCLUDEFROMCAPTURE);
+                if (Kind == NoteKind) ShareGuard();
+                else if (dock.Glass) Native.SetWindowDisplayAffinity(Handle, Native.WDA_EXCLUDEFROMCAPTURE);
+            }
+
+            // Notes stay out of shared screens
+            bool shareHidden;
+            public void ShareGuard()
+            {
+                if (Kind != NoteKind || !IsHandleCreated || IsDisposed) return;
+                bool hide = dock.Glass || isle.Sharing;
+                if (hide == shareHidden) return;
+                if (Native.SetWindowDisplayAffinity(Handle, hide ? Native.WDA_EXCLUDEFROMCAPTURE : 0)) shareHidden = hide;
             }
 
             protected override void WndProc(ref Message m)
@@ -306,7 +317,7 @@ namespace Tepi
                 {
                     if (frost == null)
                     {
-                        frost = new DockFrost(pl => { try { BeginInvoke(new Action(() => TakePlate(pl))); } catch (Exception) { pl.Dispose(); } }) { Pad = LiquidLook.Reach(scale) };
+                        frost = new DockFrost(pl => { try { BeginInvoke(new Action(() => TakePlate(pl))); } catch (Exception) { pl.Dispose(); } }) { Pad = LiquidLook.Reach(scale), TextPlate = false, ImageVeil = 1.25f };
                         frost.Start();
                     }
                     frost.Request(glass, Ink.Base.Bg, Ink.Light, isle.LiquidOn, GlassShape.Flat, scale);
@@ -362,11 +373,13 @@ namespace Tepi
                 g = null;
             }
 
+            readonly GlassInk.Hold inkHold = new GlassInk.Hold();
+
             void Render()
             {
                 if (g == null || IsDisposed) return;
                 hits.Clear();
-                p.T = dock.Glass ? Ink.Base.OnGlass() : Ink.Base;
+                p.T = dock.Glass ? GlassInk.For(Ink.Base, plate != null ? plate.Worst : -1, inkHold) : Ink.Base;
                 p.HalfPx = 0.5f / scale;
                 float fade = Ease.Clamp01(open.Value);
                 p.Alpha = fade;
@@ -573,7 +586,7 @@ namespace Tepi
                 string was = press;
                 press = null;
                 if (id == null || id != was) { Render(); return; }
-                if (Kind == NoteKind) { NoteUp(id); return; }
+                if (Kind == NoteKind) { NoteUp(id, e.Button); return; }
                 if (id == "arrange") { StartArranging(); return; }
                 var ic = TrayAt(id);
                 if (ic != null) { dock.TrayUp(ic, e.Button); if (e.Button == MouseButtons.Left) dock.CardDone(this); return; }

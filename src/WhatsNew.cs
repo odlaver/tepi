@@ -20,6 +20,20 @@ namespace Tepi
         {
             new Note
             {
+                Version = "2.6.6",
+                Items = new[]
+                {
+                    new[] { "Dock yang tidak bergeser", "Saat ikon membesar, lebar Dock dan letak ikon lain tetap; ikon yang disorot naik di atas bar. Ini bawaan baru, kecuali kamu sudah mengatur besar perbesaran sendiri. Pengaturan › Dock › Tampilan › Lebar Dock saat ikon membesar › Bergeser mengembalikan perilaku lama.", "\uE8A9" },
+                    new[] { "Penanda aplikasi lebih jelas", "Aplikasi yang terbuka ditandai titik tegas, satu per jendela sampai tiga, dan ikon yang belum dibuka tampil sedikit redup. Ini bawaan baru; Pengaturan › Dock › Tampilan › Penanda aplikasi › Klasik mengembalikan titik kecil yang lama.", "\uE7C4" },
+                    new[] { "Island bisa dimatikan", "Saat sakelar Island di Pengaturan › Letak dan bentuk dimatikan, pengingat dan notifikasi tampil sebagai kartu di atas Dock, dan island hanya muncul untuk izin agen, dikte, rekam layar, dan beberapa lainnya. Dock ikut menyala saat island dimatikan, dan island kembali bila Dock dimatikan.", "\uE7F4" },
+                    new[] { "Widget Kalender di Dock", "Ubin tanggal hari ini dengan acara berikutnya dari jadwal; klik membuka kalender. Mati sampai dinyalakan di Pengaturan › Dock › Widget.", "\uE787" },
+                    new[] { "Jam tebal dan lama PC menyala", "Jam island bisa dibuat tebal di Pengaturan › Dynamic Island › Saat diam, selama Jam dipilih. Lama PC menyala sejak restart terakhir tampil saat kursor di widget Sistem di Dock, dan di Pengaturan › Tentang › Beban.", "\uE823" },
+                    new[] { "Teks dan ikon lebih terbaca di atas kaca", "Teks abu-abu, ikon sistem, dan titik aplikasi di Dock kini dijaga tetap terbaca di atas kaca, di wallpaper terang maupun gelap. Akibatnya kaca bening sedikit lebih gelap di latar terang.", "\uE790" },
+                    new[] { "Ikon tray dan info diagnostik", "Ikon tray yang ber-GUID tidak lagi hilang dari Dock saat app-nya membuat jendela baru. Pengaturan › Tentang › Info diagnostik › Salin info diagnostik menyalin ikon yang tidak tampil beserta alasannya, dan app yang tidak mengirim ikonnya ke Tepi, dalam bahasa Inggris untuk issue GitHub.", "\uE8C8" },
+                },
+            },
+            new Note
+            {
                 Version = "2.6.5",
                 Items = new[]
                 {

@@ -100,7 +100,7 @@ namespace Tepi
                     {
                         var r = Spot(i);
                         bool on = i == selected;
-                        Color c = on ? KitInk.Text : i == hover ? KitInk.Sub : KitInk.Faint;
+                        Color c = on ? KitInk.Text : i == hover ? Ink.Mix(KitInk.Sub, KitInk.Text, 0.5f) : KitInk.Sub;
                         using (var path = Ink.Round(r, r.Height / 2))
                         using (var b = new SolidBrush(c)) g.FillPath(b, path);
                         if (!on) continue;

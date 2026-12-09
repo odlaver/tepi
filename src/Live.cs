@@ -329,9 +329,11 @@ namespace Tepi
                 {
                     g = wg;
                     p.G = wg;
-                    p.T = Ink.Base;
+                    // Same ink the glass will ask for
+                    var wt = IsleTone();
+                    p.T = wt;
                     foreach (int pg in tabs)
-                        foreach (var c in new[] { Ink.Base.Sub, Ink.Base.Text, Ink.Base.OnAccent })
+                        foreach (var c in new[] { wt.Sub, wt.Text, wt.OnAccent })
                             DrawTabIconFast(pg, 20, 20, c, false);
                 }
             }

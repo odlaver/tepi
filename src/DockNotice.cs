@@ -7,32 +7,51 @@ namespace Tepi
 {
     partial class Island
     {
-        // Toasts above the Dock while the island is off
+        // Toast cards above the Dock
         sealed partial class DockWindow
         {
-            DockNote noteWaiting;
+            // Waiting line, at most NotesMax
+            readonly List<DockNote> notesWaiting = new List<DockNote>();
+            const int NotesMax = 4;
 
             public void Notice(DockNote n)
             {
                 if (closing || n == null) return;
                 var showing = card != null && card.Kind == DockCard.NoteKind ? card.Note : null;
-                if (showing != null && !showing.Handled && n.Priority < showing.Priority)
+                if (showing != null && !showing.Handled && showing.Keeps && !(n.Keeps && n.Priority > showing.Priority))
                 {
-                    // A reminder waiting for an answer keeps its place
-                    if (showing.Asks) Wait(n);
+                    // Unanswered reminder: others queue behind
+                    n.Held = true;
+                    Wait(n);
                     return;
                 }
+                if (showing != null && !showing.Handled && n.Priority < showing.Priority) return;
                 if (!shown || sheet != null || MenuGuard.Showing || (card != null && card.Kind != DockCard.NoteKind)) { Wait(n); return; }
                 ShowNote(n);
             }
 
+            // Full: drop the least important, oldest first
             void Wait(DockNote n)
             {
-                if (noteWaiting == null || n.Priority >= noteWaiting.Priority) noteWaiting = n;
+                notesWaiting.RemoveAll(w => w == n || (w.Title == n.Title && w.Detail == n.Detail && w.Glyph == n.Glyph));
+                notesWaiting.Add(n);
+                while (notesWaiting.Count > NotesMax)
+                {
+                    int drop = 0;
+                    for (int i = 1; i < notesWaiting.Count; i++)
+                        if (Rank(notesWaiting[i]) < Rank(notesWaiting[drop])) drop = i;
+                    notesWaiting.RemoveAt(drop);
+                }
             }
+
+            static int Rank(DockNote n) { return (n.Keeps ? 100 : 0) + n.Priority; }
+            static int Order(DockNote n) { return n.Priority * 2 + (n.Keeps ? 1 : 0); }
 
             void ShowNote(DockNote n)
             {
+                // A pushed-out reminder waits its turn
+                var was = card != null && card.Kind == DockCard.NoteKind ? card.Note : null;
+                if (was != null && was != n && was.Keeps && !was.Handled) Wait(was);
                 if (card == null) card = new DockCard(isle, this, DockCard.NoteKind);
                 int top, cx;
                 if (Vertical)
@@ -47,23 +66,43 @@ namespace Tepi
                     cx = centerPill.IsEmpty ? area.Left + area.Width / 2 : c.X + c.Width / 2;
                 }
                 card.ShowNote(n, new Rectangle(cx, top, 0, 0), mon, top, scale);
+                card.ShareGuard();
             }
 
-            // Each second: a waiting note gets its turn
+            // Sharing or glass changed
+            public void NoteShare()
+            {
+                if (card != null && card.Kind == DockCard.NoteKind) card.ShareGuard();
+            }
+
+            // Each second: waiting note's turn
             void NoteTick()
             {
-                var n = noteWaiting;
-                if (n == null || Busy) return;
-                noteWaiting = null;
-                if (!n.Expired) ShowNote(n);
+                if (notesWaiting.Count == 0 || Busy) return;
+                while (notesWaiting.Count > 0)
+                {
+                    // Priority, then reminders, then arrival
+                    int pick = 0;
+                    for (int i = 1; i < notesWaiting.Count; i++)
+                        if (Order(notesWaiting[i]) > Order(notesWaiting[pick])) pick = i;
+                    var n = notesWaiting[pick];
+                    notesWaiting.RemoveAt(pick);
+                    // Held or answer-wanting: full time again
+                    if (n.Keeps || n.Held) n.Due = DateTime.UtcNow.AddSeconds(n.Span);
+                    else if (n.Expired) continue;
+                    n.Held = false;
+                    ShowNote(n);
+                    return;
+                }
             }
 
             // Closed before its time: back in line
             void KeepNote(DockCard c)
             {
                 var n = c.Note;
-                if (c.Kind != DockCard.NoteKind || n == null || n.Handled || n.Expired || closing) return;
-                if (noteWaiting == null) noteWaiting = n;
+                if (c.Kind != DockCard.NoteKind || n == null || n.Handled || closing) return;
+                if (n.Expired && !n.Keeps) return;
+                Wait(n);
             }
         }
 
@@ -96,7 +135,7 @@ namespace Tepi
                 if (!over) closeSoon.Start();
             }
 
-            // Pointer left: the rest of its time, at least 1.5 s
+            // Pointer left: remaining time, min 1.5 s
             int NoteLeaveMs() { return Math.Max(1500, NoteLeftMs()); }
 
             void DrawNote()
@@ -139,10 +178,12 @@ namespace Tepi
                 }
             }
 
-            void NoteUp(string id)
+            void NoteUp(string id, MouseButtons b)
             {
                 var n = Note;
-                if (n == null) return;
+                if (n == null || b != MouseButtons.Left) { Render(); return; }
+                // Only buttons answer a question
+                if (id == "note" && n.Asks) { Render(); return; }
                 Action run = null;
                 int i;
                 if (id == "note") run = n.Click;

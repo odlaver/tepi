@@ -21,33 +21,38 @@ namespace Tepi
         public Color Highlight, Lip;
         // Accent: pill, bars, progress; ink on top of it
         public Color Accent, OnAccent, Progress;
+        // Accent as text or icon: 4.5:1
+        public Color AccentText;
         // Semantic: done, failed, heads-up
         public Color Positive, Negative, Warning;
 
         public bool IsDark { get { return Bg.R + Bg.G + Bg.B < 384; } }
 
-        // Least ink that still reads at 4.5:1 on bg
-        static Color Readable(Color text, Color bg)
+        // Least ink reading 4.5:1 here
+        static Color Readable(Color text, Color bg, Color fill)
         {
             bg = Color.FromArgb(255, bg.R, bg.G, bg.B);
+            var module = Ink.Over(fill, bg);
             int a = 100;
-            for (; a < 230; a += 6)
+            for (; a < 255; a += 6)
             {
-                float k = a / 255f;
-                var m = Color.FromArgb(255, (int)(bg.R + (text.R - bg.R) * k), (int)(bg.G + (text.G - bg.G) * k), (int)(bg.B + (text.B - bg.B) * k));
-                if (AppTint.Ratio(m, bg) >= 4.6) break;
+                var ink = Color.FromArgb(a, text.R, text.G, text.B);
+                if (AppTint.Ratio(Ink.Over(ink, bg), bg) >= 4.6 && AppTint.Ratio(Ink.Over(ink, module), module) >= 4.6) break;
             }
-            return Color.FromArgb(a, text.R, text.G, text.B);
+            return Color.FromArgb(Math.Min(255, a), text.R, text.G, text.B);
         }
 
-        // Glass can sit on a bright wallpaper: secondary text at 74% keeps 4.5:1
-        public Tone OnGlass()
+        // Accent pulled toward text until legible
+        public static Color Legible(Color accent, Color text, Color bg, Color fill)
         {
-            var t = (Tone)MemberwiseClone();
-            t.Sub = Color.FromArgb(Math.Max((int)Sub.A, 189), Sub);
-            t.Hint = Color.FromArgb(Math.Max((int)Hint.A, 185), Hint);
-            return t;
+            bg = Color.FromArgb(255, bg.R, bg.G, bg.B);
+            var module = Ink.Over(fill, bg);
+            var c = Color.FromArgb(255, accent.R, accent.G, accent.B);
+            for (int i = 1; i <= 10 && (AppTint.Ratio(c, bg) < 4.5 || AppTint.Ratio(c, module) < 4.5); i++) c = Ink.Mix(Color.FromArgb(255, accent.R, accent.G, accent.B), Color.FromArgb(255, text.R, text.G, text.B), i / 10f);
+            return c;
         }
+
+        public Tone Copy() { return (Tone)MemberwiseClone(); }
 
         public static Tone Dark()
         {
@@ -81,7 +86,8 @@ namespace Tepi
         {
             bool dark = t.IsDark;
             t.Quaternary = Ink.A(t.Text, 0.18f);
-            t.Hint = Readable(t.Text, t.Bg);
+            t.Hint = Readable(t.Text, t.Bg, t.FillHover);
+            t.AccentText = Legible(t.Accent, t.Text, t.Bg, t.FillHover);
             t.FillPressed = Ink.A(t.Fill, dark ? 0.57f : 2.2f);
             t.Highlight = dark ? Color.FromArgb(23, 255, 255, 255) : Color.FromArgb(110, 255, 255, 255);
             t.Lip = dark ? Color.FromArgb(16, 255, 255, 255) : Color.FromArgb(150, 255, 255, 255);
@@ -115,6 +121,9 @@ namespace Tepi
         static Dictionary<string, string> pack = new Dictionary<string, string>();
 
         public static void SetPack(Dictionary<string, string> colors) { pack = colors ?? new Dictionary<string, string>(); }
+
+        // Pack sets this colour itself
+        public static bool Packed(string key) { return pack.ContainsKey(key); }
 
         static void Override(Tone t, string prefix)
         {
@@ -158,18 +167,21 @@ namespace Tepi
         {
             Epoch++;
             Light = light;
-            Base = light ? Tone.Paper() : Tone.Dark();
-            Flip = light ? Tone.Dark() : Tone.Paper();
-            foreach (var t in new[] { Base, Flip }) { t.Accent = t.Text; t.OnAccent = t.Bg; t.Progress = t.Sub; }
+            // Built whole, then published: other threads read
+            var b = light ? Tone.Paper() : Tone.Dark();
+            var f = light ? Tone.Dark() : Tone.Paper();
+            foreach (var t in new[] { b, f }) { t.Accent = t.Text; t.OnAccent = t.Bg; t.Progress = t.Sub; }
             if (accent.HasValue)
             {
                 var c = accent.Value;
-                Base.Accent = Base.Progress = c;
+                b.Accent = b.Progress = c;
                 // Dark ink on light accents
-                Base.OnAccent = c.R * 0.299 + c.G * 0.587 + c.B * 0.114 > 150 ? Color.FromArgb(255, 10, 10, 10) : Color.FromArgb(255, 250, 250, 250);
+                b.OnAccent = c.R * 0.299 + c.G * 0.587 + c.B * 0.114 > 150 ? Color.FromArgb(255, 10, 10, 10) : Color.FromArgb(255, 250, 250, 250);
             }
-            Override(Base, "");
-            Override(Flip, "card.");
+            Override(b, "");
+            Override(f, "card.");
+            Base = b;
+            Flip = f;
         }
 
         // "#RRGGBB", or empty for monochrome
