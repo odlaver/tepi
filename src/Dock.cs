@@ -43,6 +43,7 @@ namespace Tepi
 
         void ApplyDock()
         {
+            MigrateMagMode();
             if (DockBarOn && dockWin == null)
             {
                 ImportTaskbarPins(false);

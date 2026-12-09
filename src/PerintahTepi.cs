@@ -148,6 +148,10 @@ namespace Tepi
             if (Has(s, @"kiri|left")) return "dockpos:left";
             if (Has(s, @"kanan|right")) return "dockpos:right";
             if (Has(s, @"(?:di |ke )?bawah|bottom")) return "dockpos:bottom";
+            // Zoom: fixed bar or shifting icons
+            bool shove = Has(s, @"geser|bergeser|menggeser|digeser|shift\w*|push\w*");
+            if (Has(s, @"fixed") || (Has(s, @"lebar\w*|panjang\w*|width") && Has(s, @"tetap|jangan berubah|ga berubah|gak berubah|nggak berubah|tidak berubah|stay\w*")) || (shove && no)) return "dockmagmode:tetap";
+            if (shove && Has(s, @"zoom|magnif\w*|membesar|disorot|hover|ikon|icon|lain")) return "dockmagmode:geser";
             if (Has(s, @"otomatis|auto ?hide|autohide")) return no ? "dockhide:never" : "dockhide:auto";
             if (Has(s, @"selalu (?:tampil|muncul|kelihatan)|always (?:show|visible)")) return "dockhide:never";
             if (Has(s, @"menyingkir|minggir|pintar|smart")) return no ? "dockhide:never" : "dockhide:smart";
@@ -188,6 +192,10 @@ namespace Tepi
                     if (arg == "on" && settings.GetInt("dockbar.mag", 150) <= 100) settings.Set("dockbar.mag", 150);
                     SetDockChoice("dockbar.mag", settings.GetInt("dockbar.mag", 150).ToString());
                     done = arg == "on" ? Lang.T("Ikon Dock membesar saat disorot") : Lang.T("Ikon Dock tidak membesar");
+                    break;
+                case "dockmagmode":
+                    SetDockChoice("dockbar.magmode", arg == "geser" ? "geser" : "tetap");
+                    done = arg == "geser" ? Lang.T("Ikon lain bergeser saat ikon Dock membesar") : Lang.T("Lebar Dock tetap saat ikon membesar");
                     break;
                 case "dockstyle":
                     SetDockChoice("dockbar.style", arg);
@@ -253,6 +261,7 @@ namespace Tepi
                 case "docksize":
                 case "dockhide":
                 case "dockmag":
+                case "dockmagmode":
                 case "dockstyle":
                 case "dockreplace":
                 case "dockpos":

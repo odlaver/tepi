@@ -17,7 +17,7 @@ namespace Tepi
                 public string Id = "";
                 public DockApp App;
                 public bool Sep;
-                public RectangleF Icon, Hit;
+                public RectangleF Icon, Hit, Rest;
                 public float Grow = 1, Show = 1;
             }
 
@@ -35,6 +35,9 @@ namespace Tepi
                     return Math.Max(1f, Math.Min(2f, S.GetInt("dockbar.mag", 150) / 100f));
                 }
             }
+
+            // Fixed: icons float, bar keeps width
+            bool MagFixed { get { return S.Get("dockbar.magmode", "tetap") != "geser"; } }
 
             const float PadTop = 7, PadBottom = 9, GapX = 8, PadX = 12, Side = 8, SegGap = 21, Hop = 18, HopSecs = 0.42f;
             float BarH { get { return IconRest + PadTop + PadBottom; } }
@@ -156,6 +159,7 @@ namespace Tepi
             // Centre content: Start and search when replacing, then the apps
             void CenterSlots()
             {
+                ReadMark();
                 slots.Clear();
                 if (Replacing)
                 {
@@ -165,6 +169,7 @@ namespace Tepi
                     if (apps.Count > 0) slots.Add(new Slot { Id = "sep", Sep = true });
                 }
                 foreach (var a in apps) slots.Add(new Slot { Id = "app:" + a.Key, App = a, Show = Ease.Clamp01(a.Show.Value) });
+                AddPinSep();
                 // Groups sit right after the apps
                 int groups = isle.DockGroups().Count;
                 for (int gi = 0; gi < groups; gi++) slots.Add(new Slot { Id = "grp:" + gi });
@@ -183,7 +188,7 @@ namespace Tepi
                 if (dragApp != null) InsertDragGap();
             }
 
-            float SlotW(Slot s) { return s.Sep ? 13 * fit : iconSize; }
+            float SlotW(Slot s) { return s.Sep ? (s.Id == "sepPin" ? 5 : 13) * fit : iconSize; }
 
             // Where every piece of the dock sits this frame: one capsule, centred,
             // widgets | Start and apps | tray and clock
@@ -226,7 +231,10 @@ namespace Tepi
                 else if (!rightGlide.Settled) Animate();
                 float originRest = dipW / 2 - (leftBlock + restW + rightGlide.Value) / 2 + leftBlock;
                 // Magnification targets from rest positions: no feedback loop
-                float sigma = iconSize * 1.35f, mag = Mag;
+                float mag = Mag;
+                bool still = MagFixed;
+                // Fixed: a narrower wave, neighbours barely grow
+                float sigma = iconSize * (still ? 0.95f : 1.35f);
                 bool wave = inside && mouseY >= barTop - iconSize * (mag - 1) - 8 && dragApp == null;
                 float x = originRest;
                 foreach (var s in slots)
@@ -242,38 +250,22 @@ namespace Tepi
                     x += w + gap * s.Show;
                 }
                 // Grown spans; the slot under the pointer stays under it
-                float grownW = 0;
-                foreach (var s in slots) grownW += (SlotW(s) * s.Grow + gap) * s.Show;
-                grownW -= slots.Count > 0 ? gap * slots[slots.Count - 1].Show : 0;
-                float originGrown = originRest;
-                float mouseRest = mouseX - originRest;
-                if (mouseRest >= restW) originGrown = originRest + restW - grownW;
-                else if (mouseRest > 0)
-                {
-                    float rx = 0, gx = 0;
-                    foreach (var s in slots)
-                    {
-                        float rs = (SlotW(s) + gap) * s.Show, gs = (SlotW(s) * s.Grow + gap) * s.Show;
-                        if (mouseRest < rx + rs || s == slots[slots.Count - 1])
-                        {
-                            float f = rs > 0 ? (mouseRest - rx) / rs : 0;
-                            originGrown = mouseX - (gx + f * gs);
-                            break;
-                        }
-                        rx += rs;
-                        gx += gs;
-                    }
-                }
+                float grownW = restW, originGrown = originRest;
+                if (!still) originGrown = GrownOrigin(originRest, restW, gap, out grownW);
                 x = originGrown;
                 float floor = barBottom - PadBottom;
                 foreach (var s in slots)
                 {
-                    float w = SlotW(s) * s.Grow * s.Show;
+                    float rw = SlotW(s) * s.Show, w = rw * s.Grow;
                     float lift = s.App != null ? HopLift(s.App) : 0;
-                    s.Icon = new RectangleF(x, floor - w - lift, w, w);
-                    if (s.Sep) s.Icon = new RectangleF(x, barTop + 12, w, BarH - 24);
-                    s.Hit = new RectangleF(x - gap / 2, Math.Min(s.Icon.Y, barTop), w + gap, barBottom - Math.Min(s.Icon.Y, barTop));
-                    x += (SlotW(s) * s.Grow + gap) * s.Show;
+                    // Fixed: grows up from its rest centre
+                    float ix = still ? x + (rw - w) / 2 : x;
+                    s.Icon = new RectangleF(ix, floor - w - lift, w, w);
+                    if (s.Sep) s.Icon = new RectangleF(x, barTop + 12, rw, BarH - 24);
+                    s.Rest = still ? new RectangleF(x, floor - rw - lift, rw, rw) : s.Icon;
+                    float span = still ? rw : w;
+                    s.Hit = new RectangleF(x - gap / 2, Math.Min(s.Icon.Y, barTop), span + gap, barBottom - Math.Min(s.Icon.Y, barTop));
+                    x += span + gap * s.Show;
                 }
                 // Widgets and the tray ride on either side of the apps
                 float left = originGrown - leftBlock, right = originGrown + grownW + rightBlock;
@@ -282,6 +274,30 @@ namespace Tepi
                 sepA = hasL && gapL > 0 ? left + wl + gapL / 2 : float.NaN;
                 sepB = hasR && gapR > 0 ? right - wr - gapR / 2 : float.NaN;
                 centerPill = right > left ? new RectangleF(left - PadX, barTop, right - left + PadX * 2, BarH) : RectangleF.Empty;
+            }
+
+            // Grown row start; hovered slot stays put
+            float GrownOrigin(float originRest, float restW, float gap, out float grownW)
+            {
+                grownW = 0;
+                foreach (var s in slots) grownW += (SlotW(s) * s.Grow + gap) * s.Show;
+                grownW -= slots.Count > 0 ? gap * slots[slots.Count - 1].Show : 0;
+                float mouseRest = mouseX - originRest;
+                if (mouseRest >= restW) return originRest + restW - grownW;
+                if (mouseRest <= 0) return originRest;
+                float rx = 0, gx = 0;
+                foreach (var s in slots)
+                {
+                    float rs = (SlotW(s) + gap) * s.Show, gs = (SlotW(s) * s.Grow + gap) * s.Show;
+                    if (mouseRest < rx + rs || s == slots[slots.Count - 1])
+                    {
+                        float f = rs > 0 ? (mouseRest - rx) / rs : 0;
+                        return mouseX - (gx + f * gs);
+                    }
+                    rx += rs;
+                    gx += gs;
+                }
+                return originRest;
             }
 
             float RestWidth()

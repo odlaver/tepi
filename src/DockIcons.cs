@@ -130,6 +130,7 @@ namespace Tepi
                 restIcons.Remove(key);
                 if (bigIcons.TryGetValue(key, out b) && b != null) b.Dispose();
                 bigIcons.Remove(key);
+                ForgetDim(key);
                 var a = apps.Find(x => x.Key == key);
                 if (a != null) LoadIcon(a);
                 drawnSig = "";

@@ -256,18 +256,24 @@ namespace Tepi
 
             void DrawCenter()
             {
-                foreach (var s in slots)
+                // Fixed: biggest icon drawn last
+                Slot top = null;
+                if (MagFixed) foreach (var s in slots) if (s.Grow > 1.001f && (top == null || s.Grow > top.Grow)) top = s;
+                foreach (var s in slots) if (s != top) DrawSlot(s);
+                if (top != null) DrawSlot(top);
+            }
+
+            void DrawSlot(Slot s)
+            {
+                if (s.Show < 0.01f || s.Id == "gap") return;
+                if (s.Sep)
                 {
-                    if (s.Show < 0.01f || s.Id == "gap") continue;
-                    if (s.Sep)
-                    {
-                        float cx = s.Icon.X + s.Icon.Width / 2;
-                        g.DrawLine(p.P(Ink.A(p.T.Line, s.Show * 1.6f), 1f), P2R(new PointF(cx, s.Icon.Top)), P2R(new PointF(cx, s.Icon.Bottom)));
-                        continue;
-                    }
-                    if (s.App == null) DrawSys(s);
-                    else DrawApp(s);
+                    float cx = s.Icon.X + s.Icon.Width / 2;
+                    g.DrawLine(p.P(Ink.A(p.T.Line, s.Show * 1.6f), 1f), P2R(new PointF(cx, s.Icon.Top)), P2R(new PointF(cx, s.Icon.Bottom)));
+                    return;
                 }
+                if (s.App == null) DrawSys(s);
+                else DrawApp(s);
             }
 
             void DrawSys(Slot s)
@@ -293,7 +299,7 @@ namespace Tepi
                 // Files held over Rak or the bin light it up
                 if ((s.Id == "shelf" || s.Id == "trash") && dropHover == id) hk = 1;
                 Hit(s.Hit, id, act, menu);
-                Plate(V2R(OnBar(s.Icon, 0, dk)), hk, dk, 1);
+                Plate(V2R(OnBar(s.Rest, 0, dk)), hk, dk, 1);
                 if (keyMode && keySel == id) FocusRing(V2R(s.Icon));
                 float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2, u = r.Width / 42f;
                 Color ink = Ink.Mix(Ink.Mix(p.T.Sub, p.T.Text, 0.55f), p.T.Text, hk);
@@ -374,10 +380,12 @@ namespace Tepi
                 }
                 var icon = s.Icon;
                 icon.Offset(a.X.Value, 0);
+                var bed = s.Rest;
+                bed.Offset(a.X.Value, 0);
                 Hit(s.Hit, s.Id, delegate { OpenApp(app, false); }, delegate { AppMenu(app); });
                 bool focus = keyMode && keySel == s.Id;
                 float hk = focus || stackOn == s.Id ? 1 : HotK(s.Id), dk = HeldK(s.Id);
-                Plate(V2R(OnBar(icon, HopLift(a), dk)), hk, dk, s.Show);
+                AppPlate(V2R(OnBar(bed, HopLift(a), dk)), hk, dk, s.Show, a);
                 if (focus) FocusRing(V2R(icon));
                 var r = Glyph(V2R(Inset(icon, icon.Width * 0.05f * dk)));
                 float sk = StackK(s.Id);
@@ -387,7 +395,7 @@ namespace Tepi
                     StackCue(V2R(icon), 1, sk);
                     r = Toward(r, GroupCell(V2R(icon), 0), sk);
                 }
-                DrawIconImage(a, r, s.Show);
+                DrawIconImage(a, r, s.Show, DimOf(a));
                 Indicator(a, icon);
                 if (a.Badge != a.BadgeShown)
                 {
@@ -435,90 +443,109 @@ namespace Tepi
                 return new RectangleF(slot.X + (slot.Width - s) / 2, slot.Y + (slot.Height - s) / 2, s, s);
             }
 
-            void DrawIconImage(DockApp a, RectangleF r, float alpha)
+            void DrawIconImage(DockApp a, RectangleF r, float alpha) { DrawIconImage(a, r, alpha, 0); }
+
+            void DrawIconImage(DockApp a, RectangleF r, float alpha, float dim)
             {
                 Bitmap ic;
                 icons.TryGetValue(a.Key, out ic);
+                float shown = alpha * (1 - (1 - DimA) * dim);
                 if (ic == null)
                 {
                     // No icon: the name's first letter on a tile
-                    p.Alpha = alpha;
+                    p.Alpha = shown;
                     p.TextCenter(a.Name.Length > 0 ? a.Name.Substring(0, 1).ToUpperInvariant() : "?", Ink.Semi(r.Width * 0.62f), p.T.Text, r.X + r.Width / 2, r.Y + r.Height / 2);
                     p.Alpha = 1;
                     return;
                 }
-                // At rest: an exact pixel copy, crisp at any scale
-                if (alpha > 0.995f && Math.Abs(r.Width - iconSize * GlyphK) < 0.02f)
+                // Settled closed pin: faded copies made once
+                bool baked = dim > 0.995f && alpha > 0.995f;
+                if (shown > 0.995f || baked)
                 {
-                    var rest = RestIcon(a.Key, ic);
-                    if (rest != null) { DrawExact(rest, r); return; }
-                }
-                if (alpha > 0.995f)
-                {
+                    // At rest: an exact pixel copy, crisp at any scale
+                    if (Math.Abs(r.Width - iconSize * GlyphK) < 0.02f)
+                    {
+                        var rest = RestIcon(a.Key, ic, baked);
+                        if (rest != null) { DrawExact(rest, r); return; }
+                    }
                     // Magnified: from a copy near the drawn size, cheap to scale
-                    var big = BigIcon(a.Key, ic);
-                    var keep = g.InterpolationMode;
-                    g.InterpolationMode = InterpolationMode.Bilinear;
-                    g.DrawImage(big ?? ic, r);
-                    g.InterpolationMode = keep;
-                    return;
+                    var big = BigIcon(a.Key, ic, baked);
+                    if (big != null || !baked)
+                    {
+                        var keep = g.InterpolationMode;
+                        g.InterpolationMode = InterpolationMode.Bilinear;
+                        g.DrawImage(big ?? ic, r);
+                        g.InterpolationMode = keep;
+                        return;
+                    }
                 }
-                using (var ia = new ImageAttributes())
-                {
-                    ia.SetColorMatrix(new ColorMatrix { Matrix33 = Ease.Clamp01(alpha) });
-                    var dst = new Rectangle((int)Math.Round(r.X * scale) - offX, (int)Math.Round(r.Y * scale) - offY, Math.Max(1, (int)Math.Round(r.Width * scale)), Math.Max(1, (int)Math.Round(r.Height * scale)));
-                    var st = g.Save();
-                    g.ResetTransform();
-                    g.DrawImage(ic, dst, 0, 0, ic.Width, ic.Height, GraphicsUnit.Pixel, ia);
-                    g.Restore(st);
-                }
+                var ia = Fade(shown);
+                var dst = new Rectangle((int)Math.Round(r.X * scale) - offX, (int)Math.Round(r.Y * scale) - offY, Math.Max(1, (int)Math.Round(r.Width * scale)), Math.Max(1, (int)Math.Round(r.Height * scale)));
+                var st = g.Save();
+                g.ResetTransform();
+                g.DrawImage(ic, dst, 0, 0, ic.Width, ic.Height, GraphicsUnit.Pixel, ia);
+                g.Restore(st);
             }
 
-            Bitmap RestIcon(string key, Bitmap src)
+            Bitmap RestIcon(string key, Bitmap src, bool dim)
             {
                 int px = Math.Max(8, (int)Math.Round(iconSize * GlyphK * scale));
                 if (px != restPx)
                 {
                     foreach (var b in restIcons.Values) if (b != null) b.Dispose();
+                    foreach (var b in restDim.Values) if (b != null) b.Dispose();
                     restIcons.Clear();
+                    restDim.Clear();
                     restPx = px;
                 }
+                var map = dim ? restDim : restIcons;
                 Bitmap bmp;
-                if (restIcons.TryGetValue(key, out bmp)) return bmp;
-                bmp = new Bitmap(px, px, PixelFormat.Format32bppPArgb);
-                using (var bg = Graphics.FromImage(bmp))
+                if (map.TryGetValue(key, out bmp)) return bmp;
+                if (dim) bmp = BakeDim(src, px);
+                else
                 {
-                    bg.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                    bg.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                    bg.DrawImage(src, new Rectangle(0, 0, px, px));
+                    bmp = new Bitmap(px, px, PixelFormat.Format32bppPArgb);
+                    using (var bg = Graphics.FromImage(bmp))
+                    {
+                        bg.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        bg.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        bg.DrawImage(src, new Rectangle(0, 0, px, px));
+                    }
                 }
-                restIcons[key] = bmp;
+                map[key] = bmp;
                 return bmp;
             }
 
             readonly Dictionary<string, Bitmap> bigIcons = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
             int bigPx;
 
-            Bitmap BigIcon(string key, Bitmap src)
+            Bitmap BigIcon(string key, Bitmap src, bool dim)
             {
                 int px = Math.Max(8, (int)Math.Ceiling(iconSize * GlyphK * Math.Max(1, Mag) * scale));
                 if (px >= src.Width) return null;
                 if (px != bigPx)
                 {
                     foreach (var b in bigIcons.Values) if (b != null) b.Dispose();
+                    foreach (var b in bigDim.Values) if (b != null) b.Dispose();
                     bigIcons.Clear();
+                    bigDim.Clear();
                     bigPx = px;
                 }
+                var map = dim ? bigDim : bigIcons;
                 Bitmap bmp;
-                if (bigIcons.TryGetValue(key, out bmp)) return bmp;
-                bmp = new Bitmap(px, px, PixelFormat.Format32bppPArgb);
-                using (var bg = Graphics.FromImage(bmp))
+                if (map.TryGetValue(key, out bmp)) return bmp;
+                if (dim) bmp = BakeDim(src, px);
+                else
                 {
-                    bg.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                    bg.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                    bg.DrawImage(src, new Rectangle(0, 0, px, px));
+                    bmp = new Bitmap(px, px, PixelFormat.Format32bppPArgb);
+                    using (var bg = Graphics.FromImage(bmp))
+                    {
+                        bg.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        bg.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        bg.DrawImage(src, new Rectangle(0, 0, px, px));
+                    }
                 }
-                bigIcons[key] = bmp;
+                map[key] = bmp;
                 return bmp;
             }
 
@@ -679,6 +706,7 @@ namespace Tepi
                 foreach (var b in bigIcons.Values) if (b != null) b.Dispose();
                 restIcons.Clear();
                 bigIcons.Clear();
+                FreeDim();
                 DropGhosts();
                 FreeStackIcons();
                 leftSide.Drop();
@@ -700,6 +728,7 @@ namespace Tepi
             {
                 float v = a.Dot.Value;
                 if (v < 0.02f) return;
+                if (markClear) { IndicatorClear(a, r, v); return; }
                 float focus = Ease.Clamp01(v - 1), cx = r.X + r.Width / 2, cy = barBottom - 4.6f;
                 float w = 4 + 12 * focus, h = 3.6f;
                 Color c = a.Attention ? p.T.Accent : Ink.Mix(Ink.A(p.T.Text, 0.62f), p.T.Text, focus);
@@ -743,7 +772,7 @@ namespace Tepi
                     if (s.Id == id && s.App != null)
                     {
                         anchor = s.Icon;
-                        if (!VolShown(s.App)) return s.App.Name;
+                        if (!VolShown(s.App)) return StateLabel(s.App);
                         return volLevel < 0 ? Lang.F("{0} · tidak bersuara", s.App.Name) : s.App.Name + " · " + (int)Math.Round(volLevel * 100) + "%";
                     }
                     else if (s.Id == id.Replace("sys:", "") && id.StartsWith("sys:", StringComparison.Ordinal))
@@ -785,7 +814,9 @@ namespace Tepi
             void AimLabel(string id, string text, RectangleF anchor, float t)
             {
                 float w = Math.Min(420, p.Measure(text, Ink.Semi(12f)) + 22);
-                float cx = Math.Max(w / 2 + 4, Math.Min(cw / scale - w / 2 - 4, anchor.X + anchor.Width / 2));
+                // Clamp along the bar, not across
+                float half = Vertical ? 13 : w / 2;
+                float cx = Math.Max(half + 4, Math.Min(AlongDip - half - 4, anchor.X + anchor.Width / 2));
                 bool hidden = t < 0.05f || labelAnchor.IsEmpty || Anim.Reduced;
                 // Same icon, already arrived: follow magnification exactly
                 bool follow = id == labelId && labelX.Settled && labelW.Settled;

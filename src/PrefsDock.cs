@@ -72,6 +72,13 @@ namespace Tepi
                 var magRow = Row(Lang.T("Perbesar saat disorot"), Lang.T("Ikon membesar seperti gelombang mengikuti kursor"), magSlider);
                 magRow.Glyph = (char)0xE8A3;
                 add(magRow);
+                bool still = settings.Get("dockbar.magmode", "tetap") != "geser";
+                var modeSeg = Seg(new[] { Lang.T("Tetap"), Lang.T("Bergeser") }, still ? 0 : 1, i => island.SetDockChoice("dockbar.magmode", i == 1 ? "geser" : "tetap"));
+                modeSeg.Enabled = on;
+                add(Row(Lang.T("Lebar Dock saat ikon membesar"), Lang.T("Tetap: ikon lain diam dan Dock tidak memanjang. Bergeser: ikon lain menyingkir dan Dock ikut melebar"), modeSeg));
+                var markSeg = Seg(new[] { Lang.T("Jelas"), Lang.T("Klasik") }, settings.Get("dockbar.mark", "jelas") == "klasik" ? 1 : 0, i => island.SetDockChoice("dockbar.mark", i == 1 ? "klasik" : "jelas"));
+                markSeg.Enabled = on;
+                add(Row(Lang.T("Penanda aplikasi"), Lang.T("Jelas: titik tegas per jendela, ikon yang belum dibuka redup. Klasik mengembalikan titik kecil lama"), markSeg));
                 bool ownStart = System.IO.File.Exists(StartIconPath);
                 var startBtn = Button(ownStart ? Lang.T("Kembalikan") : Lang.T("Pilih gambar…"), false, delegate
                 {

@@ -17,7 +17,7 @@ namespace Tepi
             "agent.wait", "agent.quota", "update.check", "accent", "monitor", "focus.break", "dock", "position", "panel.width", "panel.tabs",
             "place", "place.inset", "place.y", "home.cards", "home.sort", "tabs.trigger",
             "dockbar.on", "dockbar.replace", "dockbar.reserve", "dockbar.magnify", "dockbar.pins",
-            "dockbar.w.clock", "dockbar.w.media", "dockbar.w.ai", "dockbar.w.timer", "dockbar.w.weather", "dockbar.w.battery", "dockbar.w.system", "dockbar.w.calendar", "dockbar.style", "dockbar.size", "dockbar.icon", "dockbar.keynav", "dockbar.mag", "dockbar.hide", "dockbar.previews", "dockbar.clickmin", "dockbar.fly", "dockbar.badges", "dockbar.search", "dockbar.taskview",
+            "dockbar.w.clock", "dockbar.w.media", "dockbar.w.ai", "dockbar.w.timer", "dockbar.w.weather", "dockbar.w.battery", "dockbar.w.system", "dockbar.w.calendar", "dockbar.style", "dockbar.size", "dockbar.icon", "dockbar.keynav", "dockbar.mag", "dockbar.magmode", "dockbar.hide", "dockbar.previews", "dockbar.clickmin", "dockbar.fly", "dockbar.badges", "dockbar.search", "dockbar.taskview",
             "panel.first", "panel.open", "panel.delay", "tabs.style", "mini", "mini.notif", "island.eyes", "island.follow", "idle.face", "idle.clock.weight", "island.except", "island.on",
             "prompter.wpm", "prompter.size", "prompter.mirror", "prompter.width", "prompter.height", "prompter.bg", "lang", "capture.show",
             "a11y.announce", "clipboard", "clip.save", "downloads", "class.island", "shelf", "shelf.keep", "shelf.expire", "convert", "shots", "drives",
@@ -34,7 +34,7 @@ namespace Tepi
             "corners.on", "corners.tl", "corners.tr", "corners.bl", "corners.br", "corners.delay",
             "agent.history", "bar.desktops", "dockbar.alldesktops", "dockbar.downloads.view", "search.more",
             "eyes.beat", "idle.screen", "idle.screen.min", "lyrics.translate", "screen.corners", "screen.corners.r",
-            "bar.lyric", "bar.appmenu", "dockbar.pos",
+            "bar.lyric", "bar.appmenu", "dockbar.pos", "dockbar.mark",
         };
 
         // Kept on reset: identity, links, internal state
