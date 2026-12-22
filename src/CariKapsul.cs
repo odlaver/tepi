@@ -41,7 +41,7 @@ namespace Tepi
             internal sealed class RowInfo { public string Title, Detail, Section, Page; public char Glyph; }
 
             // Guide page: status checks, not settings
-            static readonly string[] Unindexed = { "siap" };
+            static readonly string[] Unindexed = { "siap", "mulai" };
 
             // Pages and sub pages, built once
             static List<string> harvestPages;

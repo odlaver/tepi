@@ -2200,6 +2200,7 @@ namespace Tepi
             Merge(enKota);
             Merge(enKecil);
             Merge(enIsland);
+            Merge(enSetelan);
         }
 
         static void Merge(string[] p)

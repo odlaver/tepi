@@ -137,6 +137,7 @@ namespace Tepi
                 if (n == null) return;
                 float w = cw / scale, h = ch / scale, cy = h / 2;
                 hits.Add(new KeyValuePair<RectangleF, string>(new RectangleF(0, 0, w, h), "note"));
+                if (isle.stage != null && n == isle.stage.Note) p.StrokeRound(new RectangleF(3, 3, w - 6, h - 6), 14, p.T.Accent, 2f);
                 if (hot == "note" && n.Click != null) p.FillRound(new RectangleF(4, 4, w - 8, h - 8), 12, press == "note" ? p.T.FillPressed : p.T.FillHover);
                 // Meaning in colour, like island toasts
                 Color tint = n.Kind == 1 ? p.T.Positive : n.Kind == 2 ? p.T.Warning : n.Kind == 3 ? p.T.Negative : Color.Empty;

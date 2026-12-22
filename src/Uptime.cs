@@ -43,7 +43,7 @@ namespace Tepi
         public static string Detail()
         {
             string s = Lang.F("{0} sejak restart terakhir", Text(Now()));
-            return FastStartup() ? s + ". " + Lang.T("Mulai Cepat nyala: mematikan PC tidak mengatur ulang hitungan ini") : s;
+            return FastStartup() ? s + ". " + Lang.T("Mulai Cepat Windows nyala, jadi shutdown tidak mengulangnya") : s;
         }
     }
 }

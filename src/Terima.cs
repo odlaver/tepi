@@ -288,7 +288,7 @@ namespace Tepi
         partial class PrefsWindow
         {
             // Terima berkas lewat QR sub page
-            void TerimaRows(Action<KitRow> add)
+            void TerimaRows(Action<string> cap, Action<KitRow> add)
             {
                 var main = Row(Lang.T("Terima berkas lewat QR"), Lang.T("HP satu Wi-Fi memindai QR di island, lalu mengunggah lewat browser"),
                     Switch("terima", false, on =>
@@ -330,12 +330,13 @@ namespace Tepi
                 sizes.Enabled = on2;
                 var sizeRow = Row(Lang.T("Batas per berkas"), Lang.T("Satu sesi menerima paling banyak 50 berkas dan 2 GB"), sizes);
                 sizeRow.Glyph = (char)0xE7B8;
-                add(sizeRow);
                 var keep = Switch("terima.keep", false, v => { settings.Set("terima.keep", v); settings.Save(); });
                 keep.Enabled = on2;
                 var keepRow = Row(Lang.T("Tetap buka sesudah kiriman selesai"), Lang.T("Kalau mati, QR tertutup begitu HP selesai mengirim"), keep);
                 keepRow.Glyph = (char)0xE8A7;
                 add(keepRow);
+                cap(Lang.T("Lanjutan"));
+                add(sizeRow);
             }
         }
     }

@@ -8,11 +8,16 @@ namespace Tepi
     {
         partial class PrefsWindow
         {
-            // City, prayer switch, and how times are set
-            void PrayRows(Action<KitRow> add)
+            // City and weather, then prayer times
+            void PrayRows(Action<string> cap, Action<KitRow> add)
             {
+                cap(Lang.T("Lokasi"));
                 var city = island.PrayCity();
                 add(CityRow(city));
+                var weather = Switch("weather", false, null);
+                weather.Enabled = city != null;
+                add(Row(Lang.T("Cuaca dan hujan"), weather.Enabled ? Lang.T("Suhu di Ringkasan dan peringatan hujan, dari Open-Meteo") : Lang.T("Pilih kota dulu"), weather));
+                cap(Lang.T("Sholat"));
                 add(Row(Lang.T("Sholat"), Lang.F("Dihitung di laptop ini, metode {0}", Lang.T(island.Method.Name)), Switch("pray", false, on =>
                 {
                     if (on && island.PrayCity() == null) island.UseCity(Cities.Find("Jakarta"));
@@ -42,7 +47,7 @@ namespace Tepi
                 });
                 b.Width = Math.Min(b.Width, (int)(260 * Ui));
                 string where = city == null || city.Area.Length == 0 ? "" : city.Area + ". ";
-                return Row(Lang.T("Kota"), where + Lang.T("Untuk sholat dan cuaca"), b);
+                return Row(Lang.T("Lokasi"), where + Lang.T("Untuk sholat dan cuaca"), b);
             }
 
             KitRow MethodRow(City city)

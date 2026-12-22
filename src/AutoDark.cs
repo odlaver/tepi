@@ -145,7 +145,7 @@ namespace Tepi
             {
                 var c = SunCity();
                 var sun = SunFor(DateTime.Today);
-                if (c == null || sun == null) return Lang.T("Butuh kota di Pengaturan › Pengingat");
+                if (c == null || sun == null) return Lang.T("Butuh kota di Pengaturan › Lokasi dan pengingat");
                 return Lang.F("Hari ini di {0}: gelap {1}, terang {2}", c.Name, Fmt.Hm(sun[1]), Fmt.Hm(sun[0]));
             }
             return Lang.T("Mode gelap dan terang Windows berganti sendiri");

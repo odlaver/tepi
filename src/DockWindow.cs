@@ -666,6 +666,7 @@ namespace Tepi
             // Auto-hide: the edge brings it back
             void Reveal(bool on)
             {
+                on |= isle.stageDock;
                 if (on) hideLater.Stop();
                 wantShown = on;
                 reveal.Target = on ? 1 : 0;

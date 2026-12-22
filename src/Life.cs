@@ -219,6 +219,7 @@ namespace Tepi
 
         void MediaChanged(MediaInfo m)
         {
+            if (StageKeeps(m)) return;
             var prev = mediaInfo;
             if (prev.Playing && !m.Playing) pauseStartUtc = DateTime.UtcNow;
             // Ads and previews: no song toast

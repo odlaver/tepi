@@ -395,7 +395,7 @@ namespace Tepi
         {
             switch (error)
             {
-                case "off": return Lang.T("Server MCP Tepi mati. Nyalakan di Tepi: Pengaturan › Agen › Skrip dan MCP › Server MCP.");
+                case "off": return Lang.T("Server MCP Tepi mati. Nyalakan di Tepi: Pengaturan › Agen coding › Skrip dan MCP › Server MCP.");
                 case "limit": return "The island already shows 5 activities. End or remove one first.";
                 case "busy": return "A timer is already running in Tepi; it was not replaced.";
                 case "reminders": return "Too many pending reminders from MCP clients (10). Wait until some have fired.";

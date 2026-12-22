@@ -26,7 +26,7 @@ namespace Tepi
             if (screenRec != null) { StopScreenRec(); return; }
             if (areaPick != null && !areaPick.IsDisposed) return;
             if (shotCountdown > 0) return;
-            if (!ScreenRecOn) { ShowWarn(Ink.IcoCam, Lang.T("Rekam layar mati"), Lang.T("Nyalakan di Pengaturan › Rak dan berkas"), true); return; }
+            if (!ScreenRecOn) { ShowWarn(Ink.IcoCam, Lang.T("Rekam layar mati"), Lang.T("Nyalakan di Pengaturan › Berkas dan layar"), true); return; }
             string exe = Converter.Tool("ffmpeg");
             if (exe == null) { FfmpegMissing(); return; }
             var pick = new AreaPick();
@@ -574,22 +574,24 @@ namespace Tepi
             // Rak dan berkas: screenshot group
             void CaptureRows(Action<string> cap, Action<KitRow> add)
             {
-                cap(Lang.T("Screenshot"));
+                cap(Lang.T("Screenshot dan rekaman"));
                 add(Row(Lang.T("Preview screenshot"), Lang.T("Gambar yang disalin tampil di island"), Switch("shots", true, null)));
-                var delayRow = Row(Lang.T("Screenshot tertunda"), Lang.T("Di menu tray: hitung mundur 3 atau 5 detik di island, lalu alat potong Windows terbuka"), Switch("shots.delay", false, null));
+                add(Row(Lang.T("Tampil di rekaman layar"), Lang.T("Mati: island, Dock, dan bar atas tidak ikut terekam"), CaptureSwitch()));
+                var delayRow = Row(Lang.T("Screenshot tertunda"), Lang.T("Hitung mundur 3 atau 5 detik, dari menu tray"), Switch("shots.delay", false, null));
                 delayRow.Glyph = (char)0xE722;
                 add(delayRow);
-                var pinRow = Row(Lang.T("Sematkan screenshot"), Lang.T("Tombol di preview screenshot. Gambar menempel di atas jendela lain: seret untuk memindah, roda mouse mengubah ukuran, Esc atau klik tengah menutup. Paling banyak 5"), Switch("shots.pin", false, null));
+                var pinRow = Row(Lang.T("Sematkan screenshot"), Lang.T("Tombol di pratinjau. Gambar menempel di atas jendela lain"), Switch("shots.pin", false, null));
                 pinRow.Glyph = (char)0xE718;
                 add(pinRow);
+                add(SubRow("files-rec"));
             }
 
-            // Rak dan berkas › Rekam layar
+            // Berkas dan layar › Rekam layar
             void ScreenRecRows(Action<KitRow> add)
             {
                 bool recOn = settings.GetBool("screenrec", false);
                 bool ffmpeg = Converter.Tool("ffmpeg") != null;
-                var recRow = Row(Lang.T("Rekam layar"), (ffmpeg ? Lang.T("Area pilihan direkam ke MP4 atau GIF lewat ffmpeg yang terpasang") : Lang.T("Perlu ffmpeg terpasang")) + ". " + Lang.T("Memakai CPU hanya selama merekam"),
+                var recRow = Row(Lang.T("Rekam layar"), (ffmpeg ? Lang.T("Area pilihan ke MP4 atau GIF lewat ffmpeg") : Lang.T("Perlu ffmpeg terpasang")) + ". " + Lang.T("Memakai CPU hanya selama merekam"),
                     Switch("screenrec", false, on => { island.SetFlag("screenrec", on); Relayout(); }));
                 recRow.Glyph = (char)0xE714;
                 add(recRow);

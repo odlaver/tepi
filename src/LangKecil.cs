@@ -13,7 +13,7 @@ namespace Tepi
             "{0} jam {1} menit", "{0} h {1} min",
             "Menyala {0} sejak restart terakhir", "Up {0} since last restart",
             "{0} sejak restart terakhir", "{0} since last restart",
-            "Mulai Cepat nyala: mematikan PC tidak mengatur ulang hitungan ini", "Fast Startup is on: shutting down does not reset this count",
+            "Mulai Cepat Windows nyala, jadi shutdown tidak mengulangnya", "Windows Fast Startup is on: shutdown does not reset it",
         };
     }
 }

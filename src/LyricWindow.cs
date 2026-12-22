@@ -51,7 +51,7 @@ namespace Tepi
         // Open while a song is loaded and nothing is fullscreen
         void SyncLyricWin()
         {
-            bool want = LyricWinWanted && mediaInfo.Present && mediaInfo.Title.Length > 0 && !fullscreen;
+            bool want = (LyricWinWanted || turLyricWin) && mediaInfo.Present && mediaInfo.Title.Length > 0 && !fullscreen;
             if (want)
             {
                 if (lyricWin == null || lyricWin.IsDisposed)

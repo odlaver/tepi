@@ -147,15 +147,25 @@ namespace Tepi
                 return p;
             }
 
-            // Kulia, Notion, Todoist, iCal calendars
-            void Integrations(Action<KitRow> add, Action<string> cap, bool show)
+            // One connected service per page
+            void SourceRows(string id, Action<KitRow> add, Action<string> cap, bool show)
             {
                 if (show)
                 {
                     statusRows.Clear();
                     HookSources();
                 }
-                cap("Kulia");
+                if (id == "akun-kulia") { KuliaRows(add); return; }
+                if (id == "akun-spotify") { SpotifyRows(add); return; }
+                var hub = island.sources;
+                if (hub == null) { add(Row(Lang.T("Belum siap"), null, null)); return; }
+                if (id == "akun-notion") NotionRows(hub, add);
+                else if (id == "akun-todoist") TodoistRows(hub, add);
+                else CalendarRows(hub, add);
+            }
+
+            void KuliaRows(Action<KitRow> add)
+            {
                 if (island.KuliaOn)
                 {
                     add(Row("Kulia", island.kulia.Email, Button(Lang.T("Keluar dari Kulia"), false, delegate { island.SignOutKulia(); Rebuild(); })));
@@ -168,16 +178,6 @@ namespace Tepi
                     add(Step('\uE77B', open ? Lang.T("2. Masuk lewat browser") : "Kulia", open ? Lang.T("Tepi membuka kulia.live, lalu tekan Hubungkan Tepi") : Lang.T("Belum masuk"),
                         Button(Lang.T("Masuk"), true, delegate { island.OpenLogin(); Rebuild(); })));
                 }
-                var hub = island.sources;
-                if (hub == null) return;
-                cap("Notion");
-                NotionRows(hub, add);
-                cap("Todoist");
-                TodoistRows(hub, add);
-                cap("Spotify");
-                SpotifyRows(add);
-                cap(Lang.T("Kalender"));
-                CalendarRows(hub, add);
             }
 
             void HookSources()

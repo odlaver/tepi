@@ -37,7 +37,7 @@ namespace Tepi
                 expanded = false;
                 // Shown and held toasts move over
                 var moving = new List<Toast>();
-                if (toast != null && !OffShows(toast.View)) moving.Add(toast);
+                if (toast != null && !OffShows(toast.View) && (stage == null || toast != stage.Toast)) moving.Add(toast);
                 moving.AddRange(heldToasts);
                 toast = null;
                 heldToasts.Clear();

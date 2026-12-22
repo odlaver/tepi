@@ -48,7 +48,7 @@ namespace Tepi
             string url = FavUrl(settings.Get(FavKey, ""));
             if (url == null)
             {
-                SuruhDone(me, Said(Lang.T("Belum ada lagu favorit. Tempel tautan YouTube di Pengaturan › Musik")));
+                SuruhDone(me, Said(Lang.T("Belum ada lagu favorit. Tempel tautan YouTube di Pengaturan › Suara dan AI › Perintah suara")));
                 return true;
             }
             suruhBusy = true;

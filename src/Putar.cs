@@ -227,7 +227,7 @@ namespace Tepi
         static string Failure(WebResult r)
         {
             if (r.Status == 0) return Lang.F("{0} tidak terjangkau", "Spotify");
-            if (r.Status == 401) return Lang.T("Login Spotify kedaluwarsa, masuk lagi di Pengaturan › Integrasi");
+            if (r.Status == 401) return Lang.T("Login Spotify kedaluwarsa, masuk lagi di Pengaturan › HP dan akun › Spotify");
             if (r.Status == 403 && r.Body.Contains("PREMIUM_REQUIRED")) return Lang.T("Memutar lagu pilihan butuh Spotify Premium");
             if (r.Status == 429) return Lang.T("Spotify sedang membatasi, coba lagi sebentar");
             Log.Write("spotify " + r.Status + " " + Fmt.OneLine(r.Body, 200));

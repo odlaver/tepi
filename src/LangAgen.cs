@@ -28,7 +28,7 @@ namespace Tepi
             " · sebagian log dilewati", " · some logs skipped",
             "Kuota: belum ada di log Codex atau Copilot", "Quota: none in Codex or Copilot logs yet",
             "Puncak per hari", "Peak per day",
-            "Sesi, lama kerja, berkas, dan kuota 7 hari dari log sesi; dibaca saat halaman ini dibuka, tidak disimpan", "Sessions, working time, files, and quota for 7 days from session logs; read when this page opens, not stored",
+            "Sesi, lama kerja, berkas, dan kuota 7 hari. Dibaca dari log, tidak disimpan", "Sessions, time, files, and quota for 7 days. Read from logs, not stored",
             "WSL dan SSH", "WSL and SSH",
             "WSL · {0}", "WSL · {0}",
             "WSL · hook tidak ditemukan", "WSL · hooks not found",

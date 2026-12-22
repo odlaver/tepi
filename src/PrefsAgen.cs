@@ -17,7 +17,7 @@ namespace Tepi
 
             void AgentHistoryRows(Action<KitRow> add)
             {
-                var history = Row(Lang.T("Riwayat agent"), Lang.T("Sesi, lama kerja, berkas, dan kuota 7 hari dari log sesi; dibaca saat halaman ini dibuka, tidak disimpan"),
+                var history = Row(Lang.T("Riwayat agent"), Lang.T("Sesi, lama kerja, berkas, dan kuota 7 hari. Dibaca dari log, tidak disimpan"),
                     Switch("agent.history", false, on => { settings.Set("agent.history", on); settings.Save(); BeginInvoke(new Action(Relayout)); }));
                 history.Glyph = '\uE81C';
                 add(history);

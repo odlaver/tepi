@@ -172,12 +172,9 @@ namespace Tepi
             Kick();
         }
 
-        // Once, after the first-run tour
-        void OfferProfiles()
+        // From the tour's last step
+        void ShowProfileCard()
         {
-            if (settings.GetBool("profile.offered", false)) return;
-            settings.Set("profile.offered", true);
-            settings.Save();
             var card = new ProfileCard(this);
             IntPtr made = card.Handle;
             int cx = monitorPx.Left + monitorPx.Width / 2;
@@ -249,7 +246,7 @@ namespace Tepi
                 done.Click += delegate { Close(); };
                 done.Primary = true;
                 undo.Click += delegate { isle.UndoProfile(); chosen = null; Relayout(); };
-                bar.Click += delegate { isle.SetDesk(true); barTaken = true; body.Text = Lang.T("Bar atas dipakai. Taskbar Windows kembali saat bar atas dimatikan di Pengaturan › Dock."); Relayout(); };
+                bar.Click += delegate { isle.SetDesk(true); barTaken = true; body.Text = Lang.T("Bar atas dipakai. Taskbar Windows kembali saat bar atas dimatikan di Pengaturan › Bar atas dan sudut."); Relayout(); };
                 foreach (var b in new[] { skip, undo, bar, done }) Controls.Add(b);
             }
 
@@ -275,7 +272,7 @@ namespace Tepi
             {
                 isle.ApplyProfile(p.Id);
                 chosen = p;
-                body.Text = Lang.F("Profil {0} dipakai. Bisa diganti atau diurungkan di Pengaturan › Dasar › Profil.", Lang.T(p.Name));
+                body.Text = Lang.F("Profil {0} dipakai. Bisa diganti atau diurungkan di Pengaturan › Mulai cepat › Profil.", Lang.T(p.Name));
                 if (p.Id == "lengkap" && !isle.TopBarOn) body.Text += " " + Lang.T("Bar atas menggantikan taskbar Windows, jadi hanya dipasang kalau dipilih.");
                 Relayout();
             }

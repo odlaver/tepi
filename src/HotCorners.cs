@@ -256,7 +256,7 @@ namespace Tepi
         partial class PrefsWindow
         {
             // Dock page, beside the rounded corners
-            void HotCornerRows(Action<KitRow> add)
+            void HotCornerRows(Action<KitRow> add, Action<KitRow> late)
             {
                 bool on = settings.GetBool("corners.on", false);
                 var row = Row(Lang.T("Sudut aktif"), Lang.T("Kursor yang didorong ke pojok layar menjalankan aksi pilihan"),
@@ -274,9 +274,9 @@ namespace Tepi
                     add(r);
                 }
                 var delay = Slider(100, 1000, 50, settings.GetInt("corners.delay", 300), v => v + " ms", v => { settings.Set("corners.delay", v); settings.Save(); island.ApplyHotCorners(); });
-                var dr = Row(Lang.T("Jeda sudut"), Lang.T("Kursor diam di pojok selama ini sebelum aksi jalan"), delay);
+                var dr = Row(Lang.T("Jeda sudut"), Lang.T("Lama kursor diam di pojok sebelum aksi jalan"), delay);
                 dr.Glyph = (char)0xE916;
-                add(dr);
+                late(dr);
             }
         }
     }

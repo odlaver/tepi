@@ -45,6 +45,7 @@ namespace Tepi
                 string keyName = settings.Get("dictate.key", "rctrl") == "ralt" ? Lang.T("Alt kanan") : Lang.T("Ctrl kanan");
                 bool dictOn = settings.GetBool("dictate", false);
                 string missing = dictOn ? island.DictMissing() : null;
+                cap(Lang.T("Dikte"));
                 add(Row(Lang.T("Dikte"), missing ?? Lang.F("Tahan {0}, bicara, lepas. Teks ditempel di aplikasi yang sedang aktif.", keyName), Switch("dictate", false, on =>
                 {
                     settings.Set("dictate", on);
@@ -68,30 +69,7 @@ namespace Tepi
                     add(Row(Lang.T("Mesin dikte"), Lang.F("{0} · diatur di halaman AI", engine),
                         engineReady ? Button(Lang.T("Buka AI"), false, delegate { Go("ai"); }) : Button(Lang.T("Siapkan"), true, delegate { Go("siap"); })));
                 add(SubRow("dikte-hasil"));
-
-                cap(Lang.T("Perintah suara"));
-                bool canHear = Hear.Available;
-                var listen = Switch("listen", false, on => { settings.Set("listen", on); settings.Save(); island.ApplyHear(); Rebuild(); });
-                // Stays switchable so it can turn off
-                listen.Enabled = canHear || listen.Checked;
-                add(Row(Lang.T("Dengarkan terus"), canHear ? Lang.T("Ucapkan \"Tepi, pause\", \"Tepi, open Spotify\", atau \"Tepi, turn on wifi\". Dikenali offline di laptop ini, bahasa Inggris.") : Lang.T("Butuh pengenal ucapan Inggris dari Windows"), listen));
-                if (!canHear)
-                {
-                    var get = Row(Lang.T("Pasang pengenal ucapan"), Lang.T("Sekali pasang, lalu Dengarkan terus bisa dinyalakan"), Button(Lang.T("Siapkan"), true, delegate { Go("siap"); }));
-                    get.Glyph = '\uE896';
-                    add(get);
-                }
-                if (listen.Checked || listing)
-                {
-                    // Off by default: audio may leave
-                    string freeMissing = island.DictMissing();
-                    string freeNote = freeMissing != null ? freeMissing + ". " + Lang.T("Siapkan dulu di halaman Siapkan suara dan AI.")
-                        : Ai.SttId == Ai.Offline ? Lang.T("Kalimat biasa setelah \"Tepi\", bahasa Indonesia juga: \"Tepi, buka Brave\", \"Tepi, ingetin minum jam 4\". Ditranskrip offline di laptop ini.")
-                        : Lang.F("Kalimat biasa setelah \"Tepi\", bahasa Indonesia juga: \"Tepi, buka Brave\", \"Tepi, ingetin minum jam 4\". Potongan suara sesudah \"Tepi\" dikirim ke {0}.", engine);
-                    add(Row(Lang.T("Perintah bebas setelah Tepi"), freeNote, Switch("listen.free", false, on => { settings.Set("listen.free", on); settings.Save(); island.ApplyHear(); })));
-                    add(Row(Lang.T("Wajib sebut Tepi"), Lang.T("Hanya untuk musik dan volume. Perintah lain selalu butuh kata Tepi."), Switch("listen.wake", true, on => { settings.Set("listen.wake", on); settings.Save(); island.ApplyHear(); })));
-                    add(Row(Lang.T("Peredam gema"), Lang.T("Musik dari speaker tidak menutupi suaramu. Matikan kalau perintah malah tidak terdengar."), Switch("listen.aec", true, on => { settings.Set("listen.aec", on); settings.Save(); island.ApplyHear(); })));
-                }
+                add(SubRow("dikte-perintah"));
 
                 cap(Lang.T("Rapat"));
                 var rec = Button(island.RapatOn ? Lang.T("Hentikan") : Lang.T("Mulai rekam"), !island.RapatOn, delegate { island.ToggleRapat(); Rebuild(); });
@@ -105,6 +83,42 @@ namespace Tepi
                     catch (Exception ex) { Log.Write("folder rapat: " + ex.Message); }
                 })));
 
+                cap(Lang.T("Penyiapan"));
+                add(SubRow("siap"));
+                add(SubRow("ai"));
+            }
+
+            // Suara dan AI › Perintah suara
+            void VoiceRows(Action<string> cap, Action<KitRow> add)
+            {
+                cap(Lang.T("Perintah"));
+                var fav = FavRow();
+                add(fav);
+                var sp = Ai.Stt;
+                string engine = Ai.SttId == Ai.Offline ? Lang.T("Offline") : sp != null ? Ai.Label(sp) : "?";
+                bool canHear = Hear.Available;
+                var listen = Switch("listen", false, on => { settings.Set("listen", on); settings.Save(); island.ApplyHear(); Rebuild(); });
+                // Stays switchable so it can turn off
+                listen.Enabled = canHear || listen.Checked;
+                add(Row(Lang.T("Dengarkan terus"), canHear ? Lang.T("Perintah suara dalam bahasa Inggris, dikenali di laptop ini") : Lang.T("Butuh pengenal ucapan Inggris dari Windows"), listen));
+                if (!canHear)
+                {
+                    var get = Row(Lang.T("Pasang pengenal ucapan"), Lang.T("Sekali pasang, lalu Dengarkan terus bisa dinyalakan"), Button(Lang.T("Siapkan"), true, delegate { Go("siap"); }));
+                    get.Glyph = '\uE896';
+                    add(get);
+                }
+                bool more = listen.Checked || listing;
+                if (more)
+                {
+                    // Off by default: audio may leave
+                    string freeMissing = island.DictMissing();
+                    string freeNote = freeMissing != null ? freeMissing + ". " + Lang.T("Siapkan dulu di halaman Siapkan suara dan AI.")
+                        : Ai.SttId == Ai.Offline ? Lang.T("Kalimat biasa setelah \"Tepi\", juga bahasa Indonesia. Ditranskrip di laptop ini.")
+                        : Lang.F("Kalimat biasa setelah \"Tepi\", juga bahasa Indonesia. Suara sesudahnya dikirim ke {0}.", engine);
+                    add(Row(Lang.T("Perintah bebas setelah Tepi"), freeNote, Switch("listen.free", false, on => { settings.Set("listen.free", on); settings.Save(); island.ApplyHear(); })));
+                    add(Row(Lang.T("Wajib sebut Tepi"), Lang.T("Hanya untuk musik dan volume. Perintah lain selalu butuh kata Tepi."), Switch("listen.wake", true, on => { settings.Set("listen.wake", on); settings.Save(); island.ApplyHear(); })));
+                }
+
                 int total = settings.GetInt("dictate.words", 0);
                 if (total > 0)
                 {
@@ -114,6 +128,9 @@ namespace Tepi
                     count.Glyph = '\uE9D9';
                     add(count);
                 }
+                if (!more) return;
+                cap(Lang.T("Lanjutan"));
+                add(Row(Lang.T("Peredam gema"), Lang.T("Musik dari speaker tidak menutupi suaramu. Matikan kalau perintah tidak terdengar."), Switch("listen.aec", true, on => { settings.Set("listen.aec", on); settings.Save(); island.ApplyHear(); })));
             }
 
             // Dikte › Hasil dikte

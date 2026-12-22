@@ -64,6 +64,7 @@ namespace Tepi
                     DrawSpan(rightPill, false);
                     DrawCenter();
                     DrawTop();
+                    if (isle.stage != null) DrawStageRing();
                 }
                 Present();
                 Prof.Leave(pp);

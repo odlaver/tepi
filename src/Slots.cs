@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Globalization;
 
 namespace Tepi
@@ -37,13 +38,19 @@ namespace Tepi
             return m.Up > m.Down * 1.5 && m.Up >= 64 * 1024 ? "↑ " + NetMeter.Text(m.Up) : "↓ " + NetMeter.Text(m.Down);
         }
 
+        // Clock follows the clock font
+        Font SlotFont(string key)
+        {
+            return settings.Get(key, "") == "clock" && settings.Get("idle.clock.weight", "normal") == "bold" ? Ink.DisplayBold(12f) : Ink.Semi(12f);
+        }
+
         float SlotWidth(string key)
         {
             string t = SlotText(key);
             if (t.Length == 0) return 0;
             // Speed keeps one width so the island does not twitch
             if (settings.Get(key, "") == "net") t = "↓ 00.0 MB/s";
-            float m = p.G == null ? t.Length * 7.5f : p.Measure(t, Ink.Semi(12f));
+            float m = p.G == null ? t.Length * 7.5f : p.Measure(t, SlotFont(key));
             return m + 22;
         }
 

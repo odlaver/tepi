@@ -174,7 +174,7 @@ namespace Tepi
         bool Live(DateTime now)
         {
             if (current == View.Approve || PrompterRunning()) return true;
-            if (current == View.ShelfDrop && dropActive) return true;
+            if (current == View.ShelfDrop && dropActive && !StageOn) return true;
             if (current == View.Panel && page == PageClass && classSeg == 0 && tasksLoading) return true;
             return false;
         }
@@ -235,8 +235,8 @@ namespace Tepi
             float lw = SlotWidth("idle.left"), rw = SlotWidth("idle.right");
             if (lw + rw <= 0) { DrawIdleCore(w, h, now); return; }
             string l = SlotText("idle.left"), r = SlotText("idle.right");
-            if (lw > 0) p.TextCenter(l, Ink.Semi(12f), p.T.Sub, 10 + (lw - 10) / 2, h / 2);
-            if (rw > 0) p.TextCenter(r, Ink.Semi(12f), p.T.Sub, w - 10 - (rw - 10) / 2, h / 2);
+            if (lw > 0) p.TextCenter(l, SlotFont("idle.left"), p.T.Sub, 10 + (lw - 10) / 2, h / 2);
+            if (rw > 0) p.TextCenter(r, SlotFont("idle.right"), p.T.Sub, w - 10 - (rw - 10) / 2, h / 2);
             var st = g.Save();
             g.TranslateTransform(lw, 0);
             DrawIdleCore(w - lw - rw, h, now);

@@ -11,17 +11,18 @@ namespace Tepi
             // Steps: page, group to light, title, text
             static readonly string[][] TourSteps =
             {
-                new[] { "cat:0", null, "Umum", "Bahasa, jam, pembaruan, layanan AI, HP, serta tugas dan jadwal dari Kulia, Notion, Todoist, atau iCal. Baru pasang? Mulai dari Siapkan suara dan AI." },
-                new[] { "cat:1", null, "Tampilan", "Tema terang atau gelap, material kaca, warna aksen, dan paket tema berisi gambar, sapaan, dan suara." },
-                new[] { "island", "Island", "Dynamic Island", "Letak island, kapan ia menyingkir, isi saat diam, kartu Ringkasan, dan urutan tab panel. Sakelar Island paling atas: mati berarti hanya Dock, dan notifikasi pindah ke atas Dock." },
+                new[] { "mulai", null, "Mulai cepat", "Pilihan yang paling sering diubah ada di halaman ini: yang ditampilkan, tema, kebiasaan, dan susunan siap pakai." },
+                new[] { "look", null, "Tema dan warna", "Tema terang atau gelap, gaya kaca, warna aksen, dan paket tema berisi gambar, sapaan, dan suara." },
+                new[] { "island", "Island", "Dynamic Island", "Letak island, cara membuka panel, isi saat diam, kartu Ringkasan, dan urutan tab panel. Sakelar Island paling atas: mati berarti hanya Dock, dan notifikasi pindah ke atas Dock." },
                 new[] { "dock", "Dock", "Dock", "Nyalakan Dock di sini. Tampilan, perilaku, aplikasi, dan widget-nya masing-masing punya halaman sendiri." },
-                new[] { "cat:4", null, "Fitur", "Musik, pesan, sistem, rak, agen, dikte, dan pengingat. Pilihan tambahan sebuah fitur baru muncul setelah sakelarnya dinyalakan." },
-                new[] { "files", "Lainnya", "Halaman di dalam halaman", "Baris berpanah membuka halaman di dalamnya, misalnya Rekam layar. Alt+← atau nama halaman di judul membawa kembali." },
-                new[] { "keys", "Pintasan utama", "Pintasan utama", "@main" },
+                new[] { "music", null, "Fitur", "Musik, notifikasi, pengingat, berkas, suara dan AI, akun, dan agen punya halaman masing-masing di daftar kiri. Pilihan tambahan baru muncul setelah sakelarnya dinyalakan." },
+                new[] { "files", "Rekam layar", "Halaman di dalam halaman", "Baris berpanah membuka halaman di dalamnya, misalnya Rekam layar. Alt+← atau nama halaman di judul membawa kembali." },
+                new[] { "keys", "Utama", "Pintasan utama", "@main" },
                 new[] { "keys", "Teks", "Pasang pintasan", "@unset" },
                 new[] { "dikte", "Dikte", "Dikte", "@dictate" },
-                new[] { "access", null, "Aksesibilitas", "Bacakan toast ke pembaca layar, kurangi gerak, mode Senyap, dan hemat daya saat pakai baterai." },
-                new[] { "about", "Tur Pengaturan", "Tentang", "Versi, pembaruan, Beban, dan Cek kesehatan. Tur ini bisa diulang dari sini kapan saja." },
+                new[] { "general", null, "Umum", "Bahasa, jam, pembaruan, baterai, serta cadangan dan setel ulang." },
+                new[] { "access", null, "Aksesibilitas", "Kurangi gerak, gaya gerak, dan pembacaan toast ke pembaca layar." },
+                new[] { "bantuan", "Tur Pengaturan", "Bantuan", "Pemakaian CPU dan memori, cek kesehatan, dan tentang Tepi. Tur ini bisa diulang dari sini kapan saja." },
                 new[] { "search", null, "Cari pengaturan", "Lupa letaknya? Ketik di kotak cari kiri atas; tiap hasil menyebut halaman tempat barisnya berada." },
             };
 

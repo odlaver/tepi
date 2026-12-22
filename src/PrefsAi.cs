@@ -24,7 +24,9 @@ namespace Tepi
                 cap(Lang.T("Teks"));
                 add(Row(Lang.T("Layanan teks"), Lang.T("Ringkasan rapat, Suruh Tepi, dan perbaiki teks terpilih"),
                     Popup(names, all.IndexOf(text), i => { settings.Set("ai.text", all[i].Id); settings.Save(); Rebuild(); })));
-                ServiceRows(add, text, true);
+                // Addresses and model names go last
+                var late = new List<KitRow>();
+                ServiceRows(add, late.Add, text, true);
 
                 cap(Lang.T("Suara ke teks"));
                 var stt = new List<string>();
@@ -44,19 +46,22 @@ namespace Tepi
                     settings.Save();
                     Rebuild();
                 })));
-                if (sp != null && sttId != Ai.Offline && sp != text) ServiceRows(add, sp, false);
+                if (sp != null && sttId != Ai.Offline && sp != text) ServiceRows(add, late.Add, sp, false);
                 if (sp != null && sttId != Ai.Offline && sp.Id == "custom")
-                    add(ModelRow(sp, "ai.custom.stt", Lang.T("Model suara"), sp.SttModel));
+                    late.Add(ModelRow(sp, "ai.custom.stt", Lang.T("Model suara"), sp.SttModel));
                 OfflineRows(add, sttId != Ai.Offline);
 
                 cap(Lang.T("Privasi"));
                 add(Row(Lang.T("Yang dikirim"), Lang.T("Hanya teks dan rekaman yang kamu minta diproses, langsung ke layanan pilihanmu"), null));
+                if (late.Count == 0) return;
+                cap(Lang.T("Lanjutan"));
+                foreach (var r in late) add(r);
             }
 
             // Address, key, model for one service
-            void ServiceRows(Action<KitRow> add, AiProvider p, bool withModel)
+            void ServiceRows(Action<KitRow> add, Action<KitRow> late, AiProvider p, bool withModel)
             {
-                if (p.Id == "custom") add(UrlRow());
+                if (p.Id == "custom") late(UrlRow());
                 if (p.NoKey)
                 {
                     KitRow local = null;
@@ -73,7 +78,7 @@ namespace Tepi
                     add(saved);
                 }
                 else KeyRows(add, p);
-                if (withModel) add(ModelRow(p, "ai." + p.Id + ".model", Lang.T("Model"), Ai.DefaultModel(p)));
+                if (withModel) late(ModelRow(p, "ai." + p.Id + ".model", Lang.T("Model"), Ai.DefaultModel(p)));
             }
 
             KitButton TestButton(AiProvider p, Func<KitRow> row)

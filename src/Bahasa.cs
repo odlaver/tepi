@@ -325,6 +325,11 @@ namespace Tepi
                     if (at < 0) at = Lang.English ? 1 : 0;
                     add(Row(Lang.T("Bahasa"), null, Popup(names.ToArray(), at, i => { island.SetLanguage(codes[i]); Relayout(); })));
                 }
+            }
+
+            // Cadangan dan setel ulang › Lanjutan
+            void LanguageFileRows(Action<KitRow> add)
+            {
                 string detail = Lang.Loaded
                     ? Lang.F("{0} teks, {1} baris rusak, {2} placeholder salah", Lang.Stats[0], Lang.Stats[1], Lang.Stats[2])
                     : Lang.T("Berkas teks di folder lang");

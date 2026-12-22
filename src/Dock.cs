@@ -83,6 +83,7 @@ namespace Tepi
         void DockLeaveTick()
         {
             dockLeave.Stop();
+            if (StageOn) return;
             if (expanded && !pointerOver) { expanded = false; Kick(); }
         }
 

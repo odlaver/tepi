@@ -164,6 +164,7 @@ namespace Tepi
 
         void LeaveClose()
         {
+            if (StageOn) return;
             if (pointerOver || !expanded) return;
             expanded = false;
             MiniLeft();
@@ -311,6 +312,7 @@ namespace Tepi
         {
             // Quitting is not undoing
             CommitPending();
+            TourQuit();
             Application.Idle -= OnIdle;
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettings;
             SystemEvents.SessionSwitch -= OnSessionSwitch;
@@ -606,6 +608,7 @@ namespace Tepi
 
         View DesiredView()
         {
+            if (StageOn) return StageView();
             if (approvals.Count > 0) return View.Approve;
             // Speaking: nothing else matters
             if (dictState != DictState.Off) return View.Dictate;
@@ -659,6 +662,7 @@ namespace Tepi
 
         void Kick()
         {
+            if (stage != null) HoldStage();
             if (islandOff && RestOff()) return;
             if (g == null) return;
             frameDirty = true;
@@ -700,6 +704,7 @@ namespace Tepi
             topGap.Target = current == View.Mini && !Docked ? 0 : Gap;
             bubble.Target = BubbleKind() != View.Idle ? 1 : 0;
             opacity.Target = (fullscreen || hiddenByUser) && current != View.Approve && current != View.Dictate ? 0 : 1;
+            if (StageOn && !hiddenByUser) opacity.Target = 1;
             spectrum.SetActive((VisualizerVisible() || EyesBeatLive()) && !spectrum.Failed);
             SyncBeat();
             if (!animating)
@@ -1072,6 +1077,7 @@ namespace Tepi
             lastRadius = R;
             lastLeft = frameLeft;
             lastTop = frameTop;
+            if (stage != null) StageDrawn();
         }
 
         // Snapshot morph: last shell, half size
@@ -1441,6 +1447,7 @@ namespace Tepi
             float grow = Anim.Reduced || Kin(previous, current) ? 0 : 1 - Springs.Progress(t - 0.05f, 0.34f, 0.86f);
             DrawViewAt(current, inA, 1 + 0.04f * grow, registerHits && inA > 0.8f && grow < 0.15f, now);
             if (registerHits) DrawFocusRing();
+            if (registerHits) DrawStageRing();
         }
 
         // Same frame, only the words differ
@@ -1483,7 +1490,8 @@ namespace Tepi
         {
             if (inSlot && fpsLog) Log.Write("live: hit " + id + " inside a live area is lost");
             // No pointer, no hits to allocate
-            if (!hitsOn || !(pointerOver || keyboardMode || dragId != null)) return;
+            if (!hitsOn || !(pointerOver || keyboardMode || dragId != null || StageOn)) return;
+            if (StageOn && StageBlocks(local, id)) return;
             local.Offset(originX, originY + hitDy);
             Hit h;
             if (hitPool.Count > 0) { h = hitPool[hitPool.Count - 1]; hitPool.RemoveAt(hitPool.Count - 1); }
@@ -1526,7 +1534,7 @@ namespace Tepi
             return !bubbleRect.IsEmpty && bubbleRect.Contains(pt);
         }
 
-        bool CanExpand() { return !islandOff && !hiddenByUser && !PrompterOn && !ConvertOn && approvals.Count == 0 && (toast == null || !toast.Interactive); }
+        bool CanExpand() { return !islandOff && !hiddenByUser && !PrompterOn && !ConvertOn && approvals.Count == 0 && (toast == null || !toast.Interactive) && (!StageOn || stage.CanOpen); }
 
         // A toast opens where its story continues
         int ToastPage(bool hover)
@@ -1791,6 +1799,8 @@ namespace Tepi
 
         Toast ShowToast(View v, double seconds, int priority, bool interactive, bool force = false)
         {
+            Toast kept;
+            if (stage != null && StageToast(v, seconds, priority, interactive, out kept)) return kept;
             if (toast != null && toast.Hold && !IsReminder(v))
             {
                 if (Fleeting(v)) return null;
@@ -1800,9 +1810,7 @@ namespace Tepi
                 return w;
             }
             if (toast != null && priority < toast.Priority) return null;
-            // Senyap: only what can't wait
-            // Calls hold the same quiet news
-            if ((Quiet || MeetingOn || ExceptQuieted() || FocusHold) && priority < 3 && (v == View.Notif || v == View.Track || v == View.Network || v == View.Privacy || v == View.Remind || v == View.Download || v == View.Info || v == View.Done)) return null;
+            if (Hushed(v, priority)) return null;
             if (islandOff && !OffShows(v)) return ToDock(v, seconds, priority, interactive);
             // Retracted: quiet news stays in the sliver
             if (MiniOn() && !MiniLets(v, priority)) return null;
@@ -1842,6 +1850,10 @@ namespace Tepi
             Post(Kick);
             return t;
         }
+
+        // Senyap: only what can't wait
+        // Calls hold the same quiet news
+        bool Hushed(View v, int priority) { return priority < 3 && (v == View.Notif || v == View.Track || v == View.Network || v == View.Privacy || v == View.Remind || v == View.Download || v == View.Info || v == View.Done) && (Quiet || MeetingOn || ExceptQuieted() || FocusHold); }
 
         // Notices that pass Senyap, like timers
         void ShowNotice(char glyph, string title, string detail)

@@ -28,7 +28,7 @@ namespace Tepi
             "Sematkan folder…", "Pin folder…",
             "Pilih folder…", "Choose folder…",
             "Folder di Dock", "Folders in the Dock",
-            "Folder yang diseret ke Dock tersemat; isinya dibaca saat diklik", "A folder dragged onto the Dock stays pinned; its contents are read when clicked",
+            "Folder yang diseret ke Dock tersemat; isinya dibaca saat diklik", "A folder dragged to the Dock stays pinned; read only when clicked",
             "{0} folder; klik untuk berkas terbaru sebagai daftar atau kisi", "{0} folders; click for the newest files as a list or a grid",
         };
     }

@@ -19,7 +19,7 @@ namespace Tepi
         void RewriteSelection(bool translate)
         {
             if (rewriting || suruhBusy || dictState != DictState.Off) return;
-            if (!Ai.Ready(Ai.Text)) { DictSay(Lang.T("Layanan teks belum diatur"), Lang.T("Pengaturan › AI"), true); return; }
+            if (!Ai.Ready(Ai.Text)) { DictSay(Lang.T("Layanan teks belum diatur"), Lang.T("Pengaturan › Suara dan AI › AI"), true); return; }
             IntPtr target = GetAncestor(GetForegroundWindow(), 3);
             if (target == IntPtr.Zero || target == Handle) return;
             // Empty clipboard comes back empty

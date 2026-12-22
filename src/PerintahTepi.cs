@@ -18,7 +18,8 @@ namespace Tepi
         // Prefs sections by the words people use
         static readonly string[][] PrefsWords =
         {
-            new[] { "dock", "dock", "taskbar", "bar atas", "top bar" },
+            new[] { "bar", "bar atas", "top bar", "sudut layar" },
+            new[] { "dock", "dock", "taskbar" },
             new[] { "music", "musik", "lirik", "lagu", "visualizer", "music", "lyrics" },
             new[] { "look", "tema", "warna", "kaca", "material", "theme", "color" },
             new[] { "packs", "paket tema", "theme pack" },
@@ -29,6 +30,9 @@ namespace Tepi
             new[] { "messages", "pesan", "notifikasi", "notif", "messages", "notifications" },
             new[] { "phone", "hp", "ponsel", "android", "phone" },
             new[] { "integrasi", "integrasi", "kulia", "notion", "todoist", "kalender", "ical", "integrations" },
+            new[] { "akun", "akun", "accounts" },
+            new[] { "bantuan", "bantuan", "help" },
+            new[] { "mulai", "mulai cepat", "quick setup" },
             new[] { "remind", "pengingat", "sholat", "salat", "cuaca", "minum", "reminders" },
             new[] { "agents", "agen", "agent", "claude", "codex" },
             new[] { "about", "tentang", "versi", "about", "version" },
@@ -232,7 +236,7 @@ namespace Tepi
         bool tepiCalled;
 
         // Sections only Tepi has: safe without "tepi"
-        static readonly string[] OwnSections = { "dock", "dikte", "agents", "files", "home", "integrasi", "packs", "siap" };
+        static readonly string[] OwnSections = { "dock", "dikte", "agents", "files", "home", "integrasi", "packs", "siap", "akun", "bar" };
 
         ChatMsg RunTepi(string intent)
         {
@@ -302,39 +306,11 @@ namespace Tepi
 
         ChatMsg IslandIsOff() { return Said(Lang.T("Island sedang mati. Bilang \"Tepi, nyalakan island\" untuk menyalakannya.")); }
 
-        static string SectionName(string id)
-        {
-            switch (id)
-            {
-                case "dock": return Lang.T("Dock dan taskbar");
-                case "music": return Lang.T("Musik");
-                case "look": return Lang.T("Tema dan warna");
-                case "packs": return Lang.T("Paket tema");
-                case "ai": return "AI";
-                case "siap": return Lang.T("Siapkan suara dan AI");
-                case "dikte": return Lang.T("Dikte");
-                case "keys": return Lang.T("Pintasan");
-                case "messages": return Lang.T("Pesan");
-                case "phone": return Lang.T("HP");
-                case "integrasi": return Lang.T("Integrasi");
-                case "remind": return Lang.T("Pengingat");
-                case "agents": return Lang.T("Agen");
-                case "about": return Lang.T("Tentang");
-                case "access": return Lang.T("Aksesibilitas");
-                case "files": return Lang.T("Rak dan berkas");
-                case "island": return Lang.T("Letak dan bentuk");
-                case "behave": return Lang.T("Perilaku");
-                case "idle": return Lang.T("Saat diam");
-                case "home": return Lang.T("Ringkasan");
-                case "tabs": return Lang.T("Tab panel");
-                case "system": return Lang.T("Sistem");
-            }
-            return Lang.T("Dasar");
-        }
+        static string SectionName(string id) { return PrefsWindow.PlaceName(PrefsWindow.Resolve(id)); }
 
         // AI path: the same actions as one tool
         static readonly string[] TepiActions = { "open_settings", "open_chat", "lyric_window_open", "lyric_window_close", "top_bar_on", "top_bar_off", "top_bar_autohide_on", "top_bar_autohide_off", "dock_on", "dock_off", "dock_icons_smaller", "dock_icons_bigger", "dock_icons_small", "dock_icons_medium", "dock_icons_large", "dock_autohide_on", "dock_autohide_off", "dock_full_width", "dock_floating", "dock_zoom_on", "dock_zoom_off", "dock_replace_taskbar_on", "dock_replace_taskbar_off", "dock_left", "dock_right", "dock_bottom", "mini_on", "mini_off", "open_tab", "close_panel", "hide_island", "show_island", "island_off", "island_on", "open_teleprompter" };
-        static readonly string[] TepiSections = { "general", "siap", "ai", "phone", "integrasi", "look", "packs", "island", "behave", "idle", "home", "tabs", "dock", "music", "messages", "system", "files", "agents", "dikte", "remind", "access", "keys", "about" };
+        static readonly string[] TepiSections = { "general", "siap", "ai", "phone", "integrasi", "look", "packs", "island", "behave", "idle", "home", "tabs", "dock", "music", "messages", "system", "files", "agents", "dikte", "remind", "access", "keys", "about", "mulai", "bar", "akun", "bantuan" };
         static readonly string[] TepiTabs = { "home", "music", "agents", "class", "messages", "shelf", "control", "remind", "phone", "convert", "voice" };
 
         ChatAct DoTepiTool(string action, string section, string tab)
