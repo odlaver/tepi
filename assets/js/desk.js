@@ -2066,7 +2066,7 @@
       if (!p.up) { var ps = ql ? mscore(L(p.t), ql) - 20 : 1; if (ps > 0) pages.push({ sec: "cap.set", title: L(p.t), sub: "Tepi", glyph: p.g, s: ps, run: function () { openSettings(id); } }); }
       p.gr.forEach(function (g) {
         g.r.forEach(function (r) {
-          if (!r.t || r.c === false) return;
+          if (!r.t || r.c === false || r.y === "tn" || /\{\d\}/.test(r.t[0])) return;
           var rs = ql ? mscore(L(r.t), ql) : 1;
           if (rs >= 550) rows.push({ sec: "cap.rows", title: L(r.t), sub: t("ico.set") + " › " + where, glyph: r.g || p.g, s: rs, run: function () { openSettings(id); } });
         });
