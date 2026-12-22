@@ -7,7 +7,7 @@ namespace Tepi
         {
             "diperkecil", "scaled down",
             "Pengganti ikon tray yang tidak diterima", "Stand-ins for tray icons not received",
-            "Aplikasi yang berjalan tanpa jendela dan ikonnya tidak sampai ke Dock tampil di kisi tray; klik membuka aplikasinya", "Apps running without a window whose icon never reached the Dock appear in the tray grid; clicking opens the app",
+            "Aplikasi tanpa jendela yang ikonnya tidak sampai ke Dock tampil di kisi tray", "Apps without a window whose icon never reached the Dock appear in the tray grid",
             "Bukan ikon asli: {0}", "Not the real icon: {0}",
             "Ikon tray aslinya tidak diterima Tepi", "Tepi did not receive its real tray icon",
             "Jangan tampilkan di kisi", "Do not show in the grid",

@@ -33,11 +33,7 @@ namespace Tepi
             Fmt.H24 = h24;
             clockRoller.Set(Fmt.Clock(DateTime.Now));
             // Cached prayer strings follow at once
-            if (prayToday != null)
-            {
-                for (int i = 0; i < 6; i++) prayHm[i] = Fmt.Hm(prayToday[i]);
-                prayTomorrowHm = Fmt.Hm(prayTomorrow);
-            }
+            PrayText();
             Kick();
         }
 

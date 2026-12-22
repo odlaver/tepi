@@ -15,6 +15,8 @@ namespace Tepi
             public int RainIn = -1;
             public bool Raining;
             public DateTime Utc;
+            // The city's offset, in seconds
+            public double Offset;
             // Next two hours in 15-minute steps, mm
             public double[] Rain15 = new double[0];
             public readonly List<WeatherHour> Hours = new List<WeatherHour>();
@@ -65,7 +67,7 @@ namespace Tepi
             double feels = Json.Num(cur, "apparent_temperature", double.NaN);
             if (!double.IsNaN(feels)) w.Feels = (int)Math.Round(feels);
             // Times come in the city's own clock
-            double offset = Json.Num(root, "utc_offset_seconds", 0);
+            double offset = w.Offset = Json.Num(root, "utc_offset_seconds", 0);
             var m = Json.Obj(root, "minutely_15");
             var times = Json.Arr(m, "time");
             var rain = Json.Arr(m, "precipitation");

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Windows.Forms;
 
 namespace Tepi
 {
@@ -8,11 +9,12 @@ namespace Tepi
     {
         partial class PrefsWindow
         {
-            // City and weather, then prayer times
+            // Country, city, weather, then prayer times
             void PrayRows(Action<string> cap, Action<KitRow> add)
             {
                 cap(Lang.T("Lokasi"));
                 var city = island.PrayCity();
+                add(CountryRow(city));
                 add(CityRow(city));
                 var weather = Switch("weather", false, null);
                 weather.Enabled = city != null;
@@ -20,7 +22,7 @@ namespace Tepi
                 cap(Lang.T("Sholat"));
                 add(Row(Lang.T("Sholat"), Lang.F("Dihitung di laptop ini, metode {0}", Lang.T(island.Method.Name)), Switch("pray", false, on =>
                 {
-                    if (on && island.PrayCity() == null) island.UseCity(Cities.Find("Jakarta"));
+                    if (on && island.PrayCity() == null) island.UseCity(World.Suggest() ?? Cities.Find("Jakarta"));
                     settings.Set("pray", on);
                     settings.Save();
                     island.PrayChanged();
@@ -38,16 +40,68 @@ namespace Tepi
                 add(Row(Lang.T("Suara sebelum waktu"), null, SoundSetting("sound.pray.before", Lang.T("Bawaan"))));
             }
 
+            KitRow CountryRow(City city)
+            {
+                string iso = city == null ? "" : city.Country;
+                string name = iso.Length != 2 ? Lang.T("Pilih negara") : World.CountryName(iso, Lang.Code) ?? World.CountryName(iso, "en") ?? iso;
+                var row = Row(Lang.T("Negara"), null, PlaceButton(name, true));
+                row.Glyph = (char)0xE774;
+                return row;
+            }
+
             KitRow CityRow(City city)
             {
-                KitButton b = null;
-                b = Button((city == null ? Lang.T("Pilih kota") : city.Name) + "  ▾", false, delegate
+                string detail = Lang.T("Untuk sholat dan cuaca");
+                if (city != null)
                 {
-                    new CityPick(Ui, island.PrayCity(), p => { island.UseCity(p); Rebuild(); }).ShowAt(b.RectangleToScreen(b.ClientRectangle), this);
+                    var day = city.ClockAt(HomeClock.UtcNow).Date;
+                    detail = city.Abroad(day) ? Lang.F("{0}, laptop ini {1}. Untuk sholat dan cuaca", city.Tag(day), Zones.Utc(HomeClock.OffsetOn(day)))
+                        : Lang.F("{0}. Untuk sholat dan cuaca", city.Tag(day));
+                }
+                return Row(Lang.T("Kota"), detail, PlaceButton(city == null ? Lang.T("Pilih kota") : city.Name, false));
+            }
+
+            // Opens the picker at its own step
+            KitButton PlaceButton(string name, bool countries)
+            {
+                KitButton b = null;
+                b = Button(name + "  ▾", false, delegate
+                {
+                    // Rebuild waits: it would close the picker
+                    bool changed = false;
+                    var pick = new CityPick(Ui, island.PrayCity(), p => { island.UseCity(p); changed = true; }, countries);
+                    pick.FormClosed += delegate { PlaceDone(b, countries, changed); };
+                    pick.ShowAt(b.RectangleToScreen(b.ClientRectangle), this);
                 });
-                b.Width = Math.Min(b.Width, (int)(260 * Ui));
-                string where = city == null || city.Area.Length == 0 ? "" : city.Area + ". ";
-                return Row(Lang.T("Lokasi"), where + Lang.T("Untuk sholat dan cuaca"), b);
+                int most = (int)(240 * Ui);
+                while (b.Width > most && name.Length > 4)
+                {
+                    name = name.Substring(0, name.Length - 2).TrimEnd();
+                    b.Text = name + "…  ▾";
+                    b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + (int)(32 * Ui);
+                }
+                return b;
+            }
+
+            // Fresh rows, focus back on the button
+            void PlaceDone(Control was, bool countries, bool changed)
+            {
+                if (IsDisposed || Disposing) return;
+                bool away = ActiveControl != null && ActiveControl != was;
+                if (away && !changed) return;
+                string title = countries ? Lang.T("Negara") : Lang.T("Kota");
+                Later(delegate
+                {
+                    // At once: a late refill drops focus
+                    if (changed) Fill(Soft);
+                    if (away) return;
+                    foreach (Control g in content.Controls)
+                        foreach (Control r in g.Controls)
+                        {
+                            var row = r as KitRow;
+                            if (row != null && row.Title == title && row.Field != null) { row.Field.Focus(); return; }
+                        }
+                });
             }
 
             KitRow MethodRow(City city)

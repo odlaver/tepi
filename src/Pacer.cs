@@ -80,6 +80,14 @@ namespace Tepi
             // Least time between frames, in ms
             public static double Gap(double periodMs, int divisor) { return divisor == 1 ? Math.Min(12, periodMs * 0.75) : periodMs * (divisor - 0.5); }
 
+            // Whole refreshes, so late wakes look even
+            public float Advance(double now, ref double last)
+            {
+                double p = Period / 1000, step = Math.Max(1, Math.Round((now - last) / p)) * p;
+                last = Math.Abs(now - last - step) < p ? last + step : now;
+                return (float)Math.Min(0.05, step);
+            }
+
             // Decaying peak of recent frame times
             public void Spent(double ms) { cost = Math.Max(ms, cost * 0.9); }
 
@@ -126,6 +134,11 @@ namespace Tepi
                 this.msg = msg;
                 new Thread(Prof.Wrap(Loop)) { IsBackground = true, Name = "dock frames" }.Start();
             }
+
+            // A frame is coming anyway
+            public bool Running { get { return want; } }
+
+            public float Advance(double now, ref double last) { return cadence.Advance(now, ref last); }
 
             // True when frames were idle until now
             public bool Want()

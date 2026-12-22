@@ -37,7 +37,8 @@ namespace Tepi
                 if (!isle.WeatherOn) { DrawSetup(); return; }
                 var city = isle.PrayCity();
                 p.Icon((char)0xE707, 13f, p.T.Sub, Pad + 10, 26);
-                p.Text(city != null ? city.Name : Lang.T("Cuaca"), Ink.Semi(14f), p.T.Text, Pad + 26, 26, W - Pad * 2 - 26, StringAlignment.Near);
+                string title = city == null ? Lang.T("Cuaca") : city.Abroad(DateTime.Today) ? city.Name + ", " + city.Tag(DateTime.Today) : city.Name;
+                p.Text(title, Ink.Semi(14f), p.T.Text, Pad + 26, 26, W - Pad * 2 - 26, StringAlignment.Near);
                 var w = Now;
                 if (w == null)
                 {
@@ -101,7 +102,7 @@ namespace Tepi
                 {
                     var hr = w.Hours[i];
                     float cx = box.X + col * i + col / 2;
-                    p.TextCenter(i == 0 ? Lang.T("Kini") : Fmt.Hm(hr.Utc.ToLocalTime()), Ink.Small(11f), p.T.Sub, cx, top + 17);
+                    p.TextCenter(i == 0 ? Lang.T("Kini") : Fmt.Hm(hr.Utc.AddSeconds(w.Offset)), Ink.Small(11f), p.T.Sub, cx, top + 17);
                     DockWindow.WeatherIcon(p, hr.Code, cx, top + 40, 17f, p.T.Text);
                     p.TextCenter(hr.Temp + "°", Ink.Semi(12.5f), p.T.Text, cx, top + 62);
                 }
@@ -115,7 +116,7 @@ namespace Tepi
                 for (int i = 0; i < n; i++) { lo = Math.Min(lo, w.Days[i].Min); hi = Math.Max(hi, w.Days[i].Max); }
                 // Day, icon, rain, low, bar, high
                 float span = Math.Max(1, hi - lo), barL = W - Pad - 102, barR = W - Pad - 40;
-                var today = DateTime.Today;
+                var today = DateTime.UtcNow.AddSeconds(w.Offset).Date;
                 for (int i = 0; i < n; i++)
                 {
                     var d = w.Days[i];

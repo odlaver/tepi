@@ -52,38 +52,54 @@ namespace Tepi
                 return true;
             }
             if (mode != "matahari" || sun == null) return false;
-            var today = sun(t.Date);
-            if (today == null) return false;
-            if (t < today[0]) { dark = true; next = today[0]; return true; }
-            if (t < today[1]) { next = today[1]; return true; }
-            var tomorrow = sun(t.Date.AddDays(1));
-            if (tomorrow == null) return false;
+            // Far city days straddle ours
+            for (int day = -2; day <= 2; day++)
+            {
+                var up = sun(t.Date.AddDays(day));
+                if (up == null) return false;
+                if (t >= up[0] && t < up[1]) { dark = false; next = up[1]; return true; }
+                if (up[0] > t && up[0] < next) next = up[0];
+            }
             dark = true;
-            next = tomorrow[0];
             return true;
         }
 
-        // Prayer city, else the zone's main city
+        City sunGuess;
+        string sunGuessKey;
+
+        // Prayer city, else the suggested one
         City SunCity()
         {
             var c = PrayCity();
             if (c != null) return c;
-            double tz = TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).TotalHours;
-            string name = tz == 7 ? "Jakarta" : tz == 8 ? "Makassar" : tz == 9 ? "Jayapura" : null;
-            return Cities.Find(name);
+            string key = World.Home() + "|" + HomeClock.Zone.Id;
+            if (key != sunGuessKey)
+            {
+                sunGuessKey = key;
+                var s = World.Suggest();
+                sunGuess = s != null && Atlas.Fits(s) ? s : null;
+            }
+            return sunGuess;
         }
 
-        // Terbit and Maghrib from the prayer calculation
-        DateTime[] SunFor(DateTime day)
+        // Terbit and Maghrib, city clock
+        static DateTime[] SunAt(City c, DateTime day)
         {
-            var c = SunCity();
-            if (c == null) return null;
             var times = PrayTimes.For(day, c.Lat, c.Lon, c.OffsetOn(day));
             return new[] { times[1], times[4] };
         }
 
+        // The same on the laptop's clock
+        DateTime[] SunFor(DateTime day)
+        {
+            var c = SunCity();
+            if (c == null) return null;
+            var sun = SunAt(c, day);
+            return new[] { HomeClock.FromUtc(c.Here(sun[0], day)), HomeClock.FromUtc(c.Here(sun[1], day)) };
+        }
+
         // Shared clock tick: one real check per switch
-        void AutoDarkTick() { AutoDarkAt(DateTime.Now); }
+        void AutoDarkTick() { AutoDarkAt(HomeClock.Now); }
 
         void AutoDarkAt(DateTime now)
         {
@@ -144,9 +160,11 @@ namespace Tepi
             if (mode == "matahari")
             {
                 var c = SunCity();
-                var sun = SunFor(DateTime.Today);
-                if (c == null || sun == null) return Lang.T("Butuh kota di Pengaturan › Lokasi dan pengingat");
-                return Lang.F("Hari ini di {0}: gelap {1}, terang {2}", c.Name, Fmt.Hm(sun[1]), Fmt.Hm(sun[0]));
+                if (c == null) return Lang.T("Butuh kota di Pengaturan › Lokasi dan pengingat");
+                var day = c.ClockAt(HomeClock.UtcNow).Date;
+                var sun = SunAt(c, day);
+                string today = Lang.F("Hari ini di {0}: gelap {1}, terang {2}", c.Name, Fmt.Hm(sun[1]), Fmt.Hm(sun[0]));
+                return c.Abroad(day) ? today + ", " + c.Tag(day) : today;
             }
             return Lang.T("Mode gelap dan terang Windows berganti sendiri");
         }

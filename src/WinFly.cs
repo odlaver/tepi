@@ -45,7 +45,7 @@ namespace Tepi
         readonly bool restoring;
         readonly Action done;
         readonly Stopwatch clock = new Stopwatch();
-        readonly Timer frames = new Timer { Interval = 8 };
+        readonly Island.PacedTimer frames = new Island.PacedTimer();
         IntPtr thumb;
         Rectangle area;
         float aspect = 1;

@@ -91,7 +91,10 @@ namespace Tepi
 
         public static DateTime[] For(DateTime day, double lat, double lng, double tz, PrayMethod m, bool hanafi)
         {
-            double jd0 = DayNumber(day) - lng / 360.0;
+            // Hours from local mean time, past date line
+            double lead = tz - lng / 15, turn = lead >= 12 ? -24 : lead < -12 ? 24 : 0;
+            lead += turn;
+            double jd0 = DayNumber(day) - lng / 360.0 + turn / 24;
             double rise = Cross(jd0, lat, -HorizonDip, -1), set = Cross(jd0, lat, -HorizonDip, 1);
             // No sunrise or sunset: borrow latitude 45
             if (double.IsNaN(rise) || double.IsNaN(set))
@@ -112,7 +115,7 @@ namespace Tepi
             var times = new DateTime[6];
             for (int i = 0; i < 6; i++)
             {
-                var t = day.Date.AddHours(local[i] + tz - lng / 15).AddMinutes(m.Margin[i]);
+                var t = day.Date.AddHours(local[i] + lead).AddMinutes(m.Margin[i]);
                 if (!m.RoundUp) t = t.AddSeconds(30).AddTicks(-1);
                 long rest = t.Ticks % TimeSpan.TicksPerMinute;
                 times[i] = !m.RoundUp ? t.AddTicks(-rest) : rest == 0 ? t : t.AddTicks(TimeSpan.TicksPerMinute - rest);

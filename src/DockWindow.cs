@@ -608,7 +608,7 @@ namespace Tepi
                 // Shell hooks cover most changes; this catches the rest
                 if (tickN % 10 == 0 && watch.Rescan()) Refresh(false);
                 if (tickN % 5 == 0) ApplyBadges();
-                if (Signature() != drawnSig) Render();
+                if (!pacer.Running && Signature() != drawnSig) Render();
             }
 
             // Whatever a still frame shows, as text
@@ -649,8 +649,7 @@ namespace Tepi
             {
                 if (closing) return;
                 double t = clock.Elapsed.TotalSeconds;
-                float dt = (float)Math.Min(0.05, Math.Max(0.001, t - lastT));
-                lastT = t;
+                float dt = pacer.Advance(t, ref lastT);
                 bool more = false;
                 // A failed frame must not leave the pacer waiting forever
                 try

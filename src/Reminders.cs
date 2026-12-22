@@ -88,32 +88,56 @@ namespace Tepi
         }
 
         readonly string[] prayHm = new string[6];
-        string prayTomorrowHm = "", todayKey = "";
+        string prayTomorrowHm = "", todayKey = "", prayAbroad = "";
         City prayFor;
+        TimeZoneInfo prayZone;
         DateTime prayTomorrow, todayKeyDay;
 
-        // Today's times plus sunrise, cached daily
+        // City clock times, kept for reformatting
+        DateTime[] prayWall;
+        DateTime prayWallNext;
+
+        // City day as UTC instants, cached
         DateTime[] Prayers()
         {
             var city = PrayCity();
             if (city == null) return null;
-            var today = DateTime.Today;
-            bool same = prayToday != null && ReferenceEquals(city, prayFor);
-            if (same && (prayDay == today || (prayDay == today.AddDays(-1) && prayToday[5] > DateTime.Now))) return prayToday;
+            DateTime now = HomeClock.UtcNow, there = city.ClockAt(now), today = there.Date;
+            bool same = prayToday != null && ReferenceEquals(city, prayFor) && ReferenceEquals(prayZone, HomeClock.Zone);
+            if (same && (prayDay == today || (prayDay == today.AddDays(-1) && prayToday[5] > now))) return prayToday;
             var method = Method;
             bool hanafi = Hanafi;
             var day = today;
             // Far north, Isya can land after midnight
-            if (DateTime.Now.Hour < 4 && city.Prayers(today.AddDays(-1), method, hanafi)[5] > DateTime.Now) day = today.AddDays(-1);
-            prayToday = city.Prayers(day, method, hanafi);
-            prayTomorrow = city.Prayers(day.AddDays(1), method, hanafi)[0];
-            for (int i = 0; i < 6; i++) prayHm[i] = Fmt.Hm(prayToday[i]);
-            prayTomorrowHm = Fmt.Hm(prayTomorrow);
+            if (there.Hour < 4 && city.Here(city.Prayers(today.AddDays(-1), method, hanafi)[5], today.AddDays(-1)) > now) day = today.AddDays(-1);
+            var times = city.Prayers(day, method, hanafi);
+            var next = city.Prayers(day.AddDays(1), method, hanafi)[0];
+            // Show city time, compare instants
+            prayWall = (DateTime[])times.Clone();
+            prayWallNext = next;
+            PrayText();
+            for (int i = 0; i < 6; i++) times[i] = city.Here(times[i], day);
+            // A new zone alone never rings twice
+            if (prayToday == null || !ReferenceEquals(city, prayFor) || day != prayDay) prayAnnounced = prayWarned = -1;
+            prayTomorrow = city.Here(next, day.AddDays(1));
+            prayAbroad = city.Abroad(day) ? city.Tag(day) : "";
+            prayToday = times;
             prayDay = day;
             prayFor = city;
-            prayAnnounced = prayWarned = -1;
+            prayZone = HomeClock.Zone;
+            prayLeftKey = prayTailKey = -1;
             return prayToday;
         }
+
+        void PrayText()
+        {
+            if (prayWall == null) return;
+            for (int i = 0; i < 6; i++) prayHm[i] = Fmt.Hm(prayWall[i]);
+            prayTomorrowHm = Fmt.Hm(prayWallNext);
+        }
+
+        // City clock text for next prayer
+        string PrayClock(int i, DateTime at) { return at == prayTomorrow ? prayTomorrowHm : prayHm[i]; }
 
         // Next prayer; after Isya, tomorrow's Subuh
         int NextPrayer(out DateTime at)
@@ -121,7 +145,7 @@ namespace Tepi
             at = DateTime.MaxValue;
             var times = Prayers();
             if (times == null) return -1;
-            var now = DateTime.Now;
+            var now = HomeClock.UtcNow;
             for (int i = 0; i < 6; i++)
                 if (i != 1 && times[i] > now) { at = times[i]; return i; }
             at = prayTomorrow;
@@ -167,7 +191,7 @@ namespace Tepi
         bool RemindTick(DateTime nowUtc)
         {
             bool redraw = false;
-            var now = DateTime.Now;
+            var now = HomeClock.Now;
             // In use: input within 5 minutes
             double idle = IdleSeconds();
             if (idle > 300) { activeSinceUtc = nowUtc; lastEyesUtc = nowUtc; lastStretchUtc = nowUtc; }
@@ -178,12 +202,12 @@ namespace Tepi
                 for (int i = 0; i < 6; i++)
                 {
                     if (i == 1) continue;
-                    if (before > 0 && prayWarned < i && now >= times[i].AddMinutes(-before) && now < times[i])
+                    if (before > 0 && prayWarned < i && nowUtc >= times[i].AddMinutes(-before) && nowUtc < times[i])
                     {
                         prayWarned = i;
                         redraw |= ShowWorship(i, false, settings.Get("sound.pray.before", ""));
                     }
-                    if (prayAnnounced < i && now >= times[i] && now < times[i].AddMinutes(10))
+                    if (prayAnnounced < i && nowUtc >= times[i] && nowUtc < times[i].AddMinutes(10))
                     {
                         prayAnnounced = prayWarned = i;
                         redraw |= ShowWorship(i, true, settings.Get("sound.pray", ""));
@@ -320,8 +344,8 @@ namespace Tepi
             var times = Prayers();
             if (times == null || toast == null || !(toast.Data is int)) return "";
             int i = (int)toast.Data;
-            if (toast.Flag) return prayHm[i];
-            var left = times[i] - DateTime.Now;
+            if (toast.Flag) return prayAbroad.Length > 0 ? prayHm[i] + " " + prayAbroad : prayHm[i];
+            var left = times[i] - HomeClock.UtcNow;
             int key = i * 100000 + Math.Max(0, (int)left.TotalMinutes) * 2 + (Lang.English ? 1 : 0);
             if (key != prayTailKey) { prayTailKey = key; prayTailText = Fmt.Left(left); }
             return prayTailText;
@@ -468,7 +492,7 @@ namespace Tepi
         }
 
         static readonly int[] PrayRow = { 0, 2, 3, 4, 5 };
-        float prayLeftX, prayLeftY;
+        float prayLeftX, prayLeftY, prayLeftRoom;
         int prayLeftKey = -1;
         string prayLeftText = "";
         DateTime prayNextUtc;
@@ -480,13 +504,23 @@ namespace Tepi
             if (times == null) return;
             DateTime nextAt;
             int next = NextPrayer(out nextAt);
-            bool today = nextAt.Date == DateTime.Today;
+            bool today = nextAt != prayTomorrow;
             float pad = Ink.ModulePad, hy = r.Y + 27, x = r.X + pad;
             // Header right: city chip, then switch
             var sw = new RectangleF(r.Right - pad - 38, hy - 11, 38, 22);
             string name = PrayCity().Name;
             var chipFont = Ink.Semi(12.5f);
             float cw = Math.Min(120, p.Measure(name, chipFont));
+            string hero = Lang.T(PrayTimes.Names[next]), at = today ? prayHm[next] : prayTomorrowHm;
+            float heroW = p.Measure(hero, Ink.Title1), tw = p.Measure(at, Ink.Title1), leftW = 76;
+            prayNextUtc = nextAt;
+            // Long countdown borrows from chip
+            if (prayAbroad.Length > 0)
+            {
+                leftW = p.Measure(PrayLeftLabel(prayNextUtc - HomeClock.UtcNow, true), Ink.Callout);
+                float over = x + heroW + 8 + tw + 10 + leftW - (sw.X - 12 - cw - 38 - 12);
+                if (over > 0) cw = Math.Max(Math.Min(cw, 64), cw - over);
+            }
             var chip = new RectangleF(sw.X - 12 - cw - 38, hy - 14, cw + 38, 28);
             AddHit(chip, "prayCity", actCity);
             float s = Squish("prayCity", chip, 0.94f);
@@ -496,28 +530,27 @@ namespace Tepi
             Unsquish(chip, s);
             Switch(sw, "praySwitch", settings.GetBool("pray", false), actPraySwitch);
             // Hero: name, time, minutes left
-            string hero = Lang.T(PrayTimes.Names[next]), at = today ? prayHm[next] : prayTomorrowHm;
-            float room = chip.X - 12 - x, nw = Math.Min(room, p.Measure(hero, Ink.Title1)), tw = p.Measure(at, Ink.Title1);
+            float room = chip.X - 12 - x, nw = Math.Min(room, heroW);
             p.Text(hero, Ink.Title1, p.T.Text, x, hy, room, StringAlignment.Near);
             float lx = x + nw + 8;
             // Narrow panel: the row shows the time
-            if (lx + tw + 10 + 76 <= chip.X - 12)
+            if (lx + tw + 10 + leftW <= chip.X - 12)
             {
                 p.Text(at, Ink.Title1, p.T.Sub, lx, hy, tw + 2, StringAlignment.Near);
                 lx += tw + 10;
             }
-            prayNextUtc = nextAt.ToUniversalTime();
             prayLeftX = lx;
+            prayLeftRoom = chip.X - 8 - lx;
             prayLeftY = hy + 1.5f;
             LiveRect(new RectangleF(lx - 2, prayLeftY - 10, Math.Max(10, chip.X - 8 - lx), 20), prayLeftPaint);
             // Five times: past dims, next takes accent
-            var nowLocal = DateTime.Now;
+            var nowUtc = HomeClock.UtcNow;
             float top = r.Y + 52, cellW = (r.Width - 16) / PrayRow.Length;
             for (int k = 0; k < PrayRow.Length; k++)
             {
                 int i = PrayRow[k];
                 float cx = r.X + 8 + cellW * (k + 0.5f);
-                bool isNext = today && i == next, past = times[i] <= nowLocal;
+                bool isNext = today && i == next, past = times[i] <= nowUtc;
                 if (isNext) p.FillRound(new RectangleF(cx - cellW / 2 + 2, top, cellW - 4, 40), Ink.RadiusControl, Ink.A(p.T.Accent, 0.16f));
                 Color ink = isNext ? p.T.Text : past ? p.T.Hint : p.T.Sub;
                 p.TextCenter(Lang.T(PrayTimes.Names[i]), Ink.Caption, isNext ? p.T.AccentText : ink, cx, top + 12);
@@ -531,11 +564,23 @@ namespace Tepi
             var left = prayNextUtc - t;
             if (left.Ticks <= 0) return 0;
             int key = (int)left.TotalMinutes * 2 + (Lang.English ? 1 : 0);
-            if (key != prayLeftKey) { prayLeftKey = key; prayLeftText = Lang.F("dalam {0}", Fmt.Left(left)); }
+            if (key != prayLeftKey)
+            {
+                prayLeftKey = key;
+                prayLeftText = PrayLeftLabel(left, true);
+                if (prayAbroad.Length > 0 && p.Measure(prayLeftText, Ink.Callout) > prayLeftRoom)
+                    prayLeftText = PrayLeftLabel(left, false);
+            }
             prayRoller.Set(prayLeftText);
             prayRoller.Draw(p, Ink.Callout, p.T.Sub, prayLeftX, prayLeftY, StringAlignment.Near, t);
             if (prayRoller.Moving(t)) return 1 / 60.0;
             return left.TotalSeconds - Math.Floor(left.TotalMinutes) * 60 + 0.02;
+        }
+
+        string PrayLeftLabel(TimeSpan left, bool lead)
+        {
+            string text = lead ? Lang.F("dalam {0}", Fmt.Left(left)) : Fmt.Left(left);
+            return prayAbroad.Length > 0 ? text + ", " + prayAbroad : text;
         }
 
         // Picking a city here also turns the reminder on

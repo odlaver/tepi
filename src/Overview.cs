@@ -684,8 +684,9 @@ namespace Tepi
             DateTime at;
             int i = NextPrayer(out at);
             if (i < 0) return;
-            p.Text(Lang.T(PrayTimes.Names[i]) + " " + Fmt.Hm(at), Ink.Display(20f), p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
-            p.Text(Lang.F("{0} lagi", Fmt.Left(at - DateTime.Now)), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
+            p.Text(Lang.T(PrayTimes.Names[i]) + " " + PrayClock(i, at), Ink.Display(20f), p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
+            string left = Lang.F("{0} lagi", Fmt.Left(at - HomeClock.UtcNow));
+            p.Text(prayAbroad.Length > 0 ? left + ", " + prayAbroad : left, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
         }
     }
 }

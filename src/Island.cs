@@ -376,6 +376,8 @@ namespace Tepi
                     else if (m.WParam.ToInt64() == 1 && reservedPx > 0) { reservedPx = -1; ApplyReserve(); }
                     return;
                 case 0x001E: // WM_TIMECHANGE
+                    TimeZoneInfo.ClearCachedData();
+                    Kick();
                     AutoDarkSoon();
                     break;
                 case 0x0219: // WM_DEVICECHANGE
@@ -875,8 +877,8 @@ namespace Tepi
         {
             var now = DateTime.UtcNow;
             double t = clock.Elapsed.TotalSeconds;
-            float dt = (float)Math.Min(0.05, Math.Max(0.001, t - lastT));
-            lastT = t;
+            float dt = animating ? cadence.Advance(t, ref lastT) : (float)Math.Min(0.05, Math.Max(0.001, t - lastT));
+            if (!animating) lastT = t;
             sw.Step(dt); sh.Step(dt); sr.Step(dt); bubble.Step(dt); opacity.Step(dt); topGap.Step(dt);
             StepPlace(dt);
             StepPanel(dt);

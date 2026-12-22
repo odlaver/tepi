@@ -235,7 +235,7 @@ namespace Tepi
                 add(trayRow);
                 var trayLost = Switch("dockbar.traylost", true, null);
                 trayLost.Enabled = live && settings.GetBool("dockbar.tray", true);
-                add(Row(Lang.T("Pengganti ikon tray yang tidak diterima"), Lang.T("Aplikasi yang berjalan tanpa jendela dan ikonnya tidak sampai ke Dock tampil di kisi tray; klik membuka aplikasinya"), trayLost));
+                add(Row(Lang.T("Pengganti ikon tray yang tidak diterima"), Lang.T("Aplikasi tanpa jendela yang ikonnya tidak sampai ke Dock tampil di kisi tray"), trayLost));
                 cap(Lang.T("Lanjutan"));
                 var keynav = Switch("dockbar.keynav", true, null);
                 keynav.Enabled = live;
