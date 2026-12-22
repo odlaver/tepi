@@ -18,7 +18,7 @@ namespace Tepi
         {
             if (keyboardMode) { ExitKeyboard(); return; }
             // Island off: only waiting card takes keys
-            if (islandOff && approvals.Count == 0 && !PrompterOn) return;
+            if (islandOff && approvals.Count == 0 && !PrompterOn && !KirimShown()) return;
             if (hiddenByUser) ToggleHidden();
             keyboardReturn = FocusHome.Now();
             keyboardMode = true;
@@ -66,6 +66,7 @@ namespace Tepi
             switch (key)
             {
                 case Keys.Escape:
+                    if (KirimShown()) { CloseKirim(); ExitKeyboard(); return true; }
                     if (ConvAskBack()) return true;
                     // A toast goes first; a second Esc leaves
                     if (!expanded && toast != null && Swipeable(current)) { DismissToast(); return true; }
@@ -78,6 +79,12 @@ namespace Tepi
                 case Keys.Back:
                     if (!expanded && toast != null && Swipeable(current)) { Fling(1); return true; }
                     break;
+                case Keys.Apps:
+                    FocusedMenu();
+                    return true;
+                case Keys.F10:
+                    if (shift) FocusedMenu();
+                    return true;
                 case Keys.Tab:
                     MoveFocus(shift ? -1 : 1);
                     return true;
@@ -169,6 +176,8 @@ namespace Tepi
             }
             string clip = ClipLabel(id);
             if (clip != null) return clip;
+            string kirimName = KirimLabel(id);
+            if (kirimName != null) return kirimName;
             if (id.StartsWith("send", StringComparison.Ordinal)) return Lang.T("Chat");
             if (id.StartsWith("chip", StringComparison.Ordinal)) return id.Length > 4 && id[4] != '*' ? id.Substring(4) : Lang.T("Semua");
             return "";

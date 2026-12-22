@@ -506,6 +506,7 @@ namespace Tepi
                 CaptureRows(cap, add);
                 cap(Lang.T("Lainnya"));
                 add(SubRow("files-terima"));
+                add(KirimRow());
                 add(SubRow("files-tidy"));
             }
 

@@ -80,6 +80,8 @@ namespace Tepi
                     return DescribeConvert();
                 case View.Terima:
                     return DescribeTerima();
+                case View.Kirim:
+                    return DescribeKirim();
                 case View.Dictate:
                     return DescribeDictate();
                 case View.Record:

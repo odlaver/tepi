@@ -206,12 +206,11 @@ namespace Tepi
             if (picture && OcrNow()) m.Items.Add(Lang.T("Salin teks"), null, delegate { CopyText(item.Path); });
             if (picture && File.Exists(item.Path)) m.Items.Add(Lang.T("Edit gambar…"), null, delegate { OpenRedact(item.Path); });
             if (PhonePaired && File.Exists(item.Path)) m.Items.Add(Lang.T("Kirim ke HP"), null, delegate { SendToPhone(item.Path); });
+            KirimMenu(m, item);
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(Lang.T("Keluarkan dari rak"), null, delegate { Vanish(new[] { ShelfCellRect(item) }, false); RemoveShelfLater(new List<ShelfItem> { item }, Lang.T("Dikeluarkan dari rak")); });
             if (shelfPicked.Count > 1 && shelfPicked.Contains(item.Id)) m.Items.Add(Lang.F("Keluarkan {0} yang dipilih", shelfPicked.Count), null, delegate { RemovePicked(); });
-            StyleMenu(m);
-            m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };
-            m.Show(Control.MousePosition);
+            PopMenu(m, "shelf" + item.Id);
         }
 
         // Page
@@ -225,7 +224,7 @@ namespace Tepi
         }
 
         // Add cell, plus Paste while the clipboard has some
-        int ShelfLead { get { return (shelfPaste ? 2 : 1) + (TerimaFeature ? 1 : 0); } }
+        int ShelfLead { get { return (shelfPaste ? 2 : 1) + (TerimaFeature ? 1 : 0) + (KirimFeature ? 1 : 0); } }
 
         float ShelfHeight()
         {
@@ -253,6 +252,7 @@ namespace Tepi
             if (shelf.Count == 0)
             {
                 float by = Empty(w, '', Lang.T("Rak kosong"), Lang.T("Seret berkas ke island, atau pilih dari folder"));
+                if (KirimStart(w, by)) return;
                 if (shelfPaste)
                 {
                     Button(new RectangleF(w / 2 - 148, by, 140, 34), "shelfPick", Lang.T("Pilih berkas"), true, PickShelfFiles);
@@ -287,6 +287,7 @@ namespace Tepi
                 p.Alpha = keep * a;
                 if (i == 0) DrawShelfAdd(cell);
                 else if (i == 1 && shelfPaste) DrawShelfPaste(cell);
+                else if (i == lead - 1 && KirimFeature) DrawShelfKirim(cell);
                 else if (i < lead) DrawShelfTerima(cell);
                 else
                 {
@@ -348,7 +349,7 @@ namespace Tepi
             string id = "shelf" + item.Id, del = "shelfDel" + item.Id;
             var it = item;
             var hit = RectangleF.Inflate(cell, -4, -4);
-            AddHit(hit, id, delegate { ShelfClick(it); });
+            AddHit(hit, id, delegate { ShelfClick(it); }, null, delegate { ShelfMenu(it); });
             bool hover = Hover(id) || Hover(del), picked = shelfPicked.Contains(item.Id);
             float hk = Math.Max(HoverK(id), HoverK(del));
             if (Pressed(id) || picked) p.FillRound(hit, 16, p.T.FillHover);

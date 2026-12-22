@@ -160,7 +160,7 @@ namespace Tepi
             if (pk > 0) p.Icon(c.Pinned && HoverK(pin) > 0.5f ? '\uE77A' : '\uE718', 12f, Ink.A(c.Pinned ? p.T.Text : p.T.Sub, pk), pb.X + 14, rcy);
             if (!live) return;
             var pick = c;
-            AddHit(row, id, delegate { CopyClip(pick); });
+            AddHit(row, id, delegate { CopyClip(pick); }, null, delegate { ClipMenu(pick, id); });
             // Added last: wins over the row
             AddHit(pb, pin, delegate { TogglePin(pick); });
         }

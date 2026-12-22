@@ -71,6 +71,7 @@ namespace Tepi
                 case View.Prompter:
                 case View.Mirror:
                 case View.Terima:
+                case View.Kirim:
                 case View.Convert:
                 // Recording stays visible and stoppable
                 case View.Record:

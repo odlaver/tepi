@@ -30,7 +30,7 @@ namespace Tepi
             "listen", "listen.free", "listen.wake", "listen.aec", "fav.music", "rapat.summary",
             "activity.on", "items.on", "mcp.on", "power.follow", "power.eco",
             "screenrec", "screenrec.format", "screenrec.fps", "screenrec.cursor", "shots.delay", "shots.pin",
-            "terima", "terima.max", "terima.keep", "theme.auto", "theme.auto.dark", "theme.auto.light",
+            "terima", "terima.max", "terima.keep", "kirimqr", "theme.auto", "theme.auto.dark", "theme.auto.light",
             "corners.on", "corners.tl", "corners.tr", "corners.bl", "corners.br", "corners.delay",
             "agent.history", "bar.desktops", "dockbar.alldesktops", "dockbar.downloads.view", "search.more",
             "eyes.beat", "idle.screen", "idle.screen.min", "lyrics.translate", "screen.corners", "screen.corners.r",

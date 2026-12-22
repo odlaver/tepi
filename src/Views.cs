@@ -50,6 +50,7 @@ namespace Tepi
                 case View.Meet: return new SizeF(MeetWidth(), 38);
                 case View.Mirror: return new SizeF(MirrorW, MirrorH);
                 case View.Terima: return new SizeF(TerimaW, TerimaH);
+                case View.Kirim: return new SizeF(KirimW, KirimHeight());
                 case View.Convert: return new SizeF(ConvertW, ConvertHeight());
                 case View.Otp: return new SizeF(OtpWidth(), 64);
                 case View.Dictate: return new SizeF(DictWidth(), DictHeight());
@@ -76,6 +77,7 @@ namespace Tepi
                 case View.Prompter: return 26;
                 case View.Mirror: return 28;
                 case View.Terima: return 28;
+                case View.Kirim: return 28;
                 case View.Convert: return 26;
                 case View.Activity: return Math.Min(s.Height / 2, 24);
             }
@@ -120,6 +122,7 @@ namespace Tepi
                 case View.Meet: DrawMeet(w, h); break;
                 case View.Mirror: DrawMirror(w, h); break;
                 case View.Terima: DrawTerima(w, h, now); break;
+                case View.Kirim: DrawKirim(w, h, now); break;
                 case View.Convert: DrawConvert(w, h, now); break;
                 case View.Otp: DrawOtp(w, h); break;
                 case View.Dictate: DrawDictate(w, h, now); break;

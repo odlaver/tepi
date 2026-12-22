@@ -13,7 +13,7 @@ using WinTimer = System.Windows.Forms.Timer;
 
 namespace Tepi
 {
-    enum View { Idle, Media, Lyric, Track, Agent, Approve, Done, Notif, Volume, Power, Network, Privacy, Info, Task, Deadline, Timer, Prompter, Class, Download, Brightness, AudioDevice, ShelfDrop, Pray, Remind, Locks, Shot, Mic, Drive, Run, Meet, Mirror, Convert, Otp, Dictate, Record, Mini, Panel, Activity, Terima }
+    enum View { Idle, Media, Lyric, Track, Agent, Approve, Done, Notif, Volume, Power, Network, Privacy, Info, Task, Deadline, Timer, Prompter, Class, Download, Brightness, AudioDevice, ShelfDrop, Pray, Remind, Locks, Shot, Mic, Drive, Run, Meet, Mirror, Convert, Otp, Dictate, Record, Mini, Panel, Activity, Terima, Kirim }
 
     class Toast
     {
@@ -166,6 +166,8 @@ namespace Tepi
         {
             if (StageOn) return;
             if (pointerOver || !expanded) return;
+            // Its own menu is still open
+            if (MenuGuard.Showing) { Rearm(leaveTimer); return; }
             expanded = false;
             MiniLeft();
             Kick();
@@ -332,6 +334,7 @@ namespace Tepi
             EndCapture();
             CloseMirror();
             CloseTerima();
+            CloseKirim();
             foreach (var s in hotSensors) s.Close();
             CloseConvert();
             StopDictate();
@@ -622,6 +625,7 @@ namespace Tepi
             if (PrompterOn) return View.Prompter;
             if (MirrorOn) return View.Mirror;
             if (TerimaShown()) return View.Terima;
+            if (KirimShown()) return View.Kirim;
             if (ConvertOn) return View.Convert;
             if (expanded) return View.Panel;
             // A script waits for an answer: only urgent toasts cover it
@@ -734,6 +738,7 @@ namespace Tepi
                 case View.Prompter:
                 case View.Mirror:
                 case View.Terima:
+                case View.Kirim:
                 case View.Convert:
                 case View.Mini:
                 case View.Dictate:
@@ -1540,7 +1545,7 @@ namespace Tepi
             return !bubbleRect.IsEmpty && bubbleRect.Contains(pt);
         }
 
-        bool CanExpand() { return !islandOff && !hiddenByUser && !PrompterOn && !ConvertOn && approvals.Count == 0 && (toast == null || !toast.Interactive) && (!StageOn || stage.CanOpen); }
+        bool CanExpand() { return !islandOff && !hiddenByUser && !PrompterOn && !ConvertOn && !KirimShown() && approvals.Count == 0 && (toast == null || !toast.Interactive) && (!StageOn || stage.CanOpen); }
 
         // A toast opens where its story continues
         int ToastPage(bool hover)
@@ -1945,6 +1950,7 @@ namespace Tepi
             CornersTick();
             HotCornersTick();
             TickTerima();
+            TickKirim();
             AutoDarkTick();
             IdleScreenTick();
             // Running timers tick in their live areas
@@ -2115,6 +2121,7 @@ namespace Tepi
                 }
                 else kuliaItem.DropDownItems.Add(Lang.T("Masuk ke Kulia…"), null, delegate { OpenLogin(); });
             };
+            menu.Items.Insert(menu.Items.IndexOf(pickerItem), KirimTrayItem());
             trayIcon = MakeTrayIcon();
             KitWindow.AppIcon = AppMark() ?? trayIcon;
             tray = new NotifyIcon { Icon = trayIcon, Text = "Tepi", ContextMenuStrip = menu, Visible = true };

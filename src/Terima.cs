@@ -75,6 +75,7 @@ namespace Tepi
                 CloseTerima();
                 ShowWarn(IcoTerima, Lang.T("Terima berkas ditutup"), Lang.T("Terlalu banyak alamat salah dari jaringan"), true);
             });
+            CloseKirim();
             if (!box.Start(TerimaPort())) { ShowFail(IcoTerima, Lang.T("Port tidak bisa dibuka"), at.ToString(), true); return; }
             var dark = Qr.Encode(box.Url);
             if (dark == null) { box.Close(); return; }

@@ -2183,6 +2183,7 @@ namespace Tepi
             Merge(enAktivitas);
             Merge(enTangkap);
             Merge(enTerima);
+            Merge(enKirim);
             Merge(enJendela);
             Merge(enDock);
             Merge(enCari);

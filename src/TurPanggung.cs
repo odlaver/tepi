@@ -375,6 +375,7 @@ namespace Tepi
             if (PrompterOn || MirrorOn || ConvertOn || TerimaShown() || CaptureShown || RapatOn) return true;
             if (dropActive && !turDropping && st.Kind != TurKind.Shelf && st.Kind != TurKind.Convert) return true;
             if (fullscreen || dormant) return true;
+            if (KirimShown()) return true;
             if (hiddenByUser && !(st.Holding && st.Kind == TurKind.Hide)) return true;
             return toast != null && toast != st.Toast && toast.Priority >= 3;
         }
