@@ -81,7 +81,7 @@ namespace Tepi
     // Shared tick for Kit controls; stops when idle
     static class KitMotion
     {
-        static readonly Timer timer = new Timer { Interval = 15 };
+        static readonly Island.PacedTimer timer = new Island.PacedTimer();
         static readonly List<Func<float, bool>> live = new List<Func<float, bool>>();
         static DateTime last;
 
@@ -834,7 +834,7 @@ namespace Tepi
             if (Modal) foreach (Form f in Application.OpenForms) if (f is IAlwaysUsable && f.IsHandleCreated) EnableWindow(f.Handle, true);
             if (Opacity >= 1) return;
             var start = DateTime.UtcNow;
-            var fade = new Timer { Interval = 15 };
+            var fade = new Island.PacedTimer();
             fade.Tick += delegate
             {
                 if (IsDisposed) { fade.Stop(); fade.Dispose(); return; }
@@ -855,7 +855,7 @@ namespace Tepi
             leaving = true;
             double from = Opacity;
             var start = DateTime.UtcNow;
-            var fade = new Timer { Interval = 15 };
+            var fade = new Island.PacedTimer();
             fade.Tick += delegate
             {
                 if (IsDisposed) { fade.Stop(); fade.Dispose(); return; }

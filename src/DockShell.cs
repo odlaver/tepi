@@ -350,6 +350,7 @@ namespace Tepi
             if (PrivateExtractIcons(file, index, px, px, arr, ids, 1, 0) <= 0 || arr[0] == IntPtr.Zero) return null;
             try
             {
+                DrawGate.Wait();
                 using (var ic = System.Drawing.Icon.FromHandle(arr[0]))
                 using (var raw = ic.ToBitmap())
                 {
@@ -383,6 +384,7 @@ namespace Tepi
             }
             // No alpha at all: an opaque picture
             if (!alpha) for (int i = 3; i < px.Length; i += 4) px[i] = 255;
+            DrawGate.Wait();
             var bmp = new Bitmap(w, h, alpha && !straight ? PixelFormat.Format32bppPArgb : PixelFormat.Format32bppArgb);
             var data = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, bmp.PixelFormat);
             Marshal.Copy(px, 0, data.Scan0, px.Length);

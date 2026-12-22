@@ -250,6 +250,7 @@ namespace Tepi
 
         static Bitmap BakeBackdrop(Bitmap src, int pw, int ph, Color tone, Color wash)
         {
+            DrawGate.Wait();
             var baked = new Bitmap(pw, ph, PixelFormat.Format32bppPArgb);
             using (var bg = Graphics.FromImage(baked))
             using (var soft = Blur(src, Math.Max(8, pw / 8), Math.Max(8, ph / 8)))
@@ -618,6 +619,7 @@ namespace Tepi
 
         static Bitmap BakeLabel(Bitmap src, int px)
         {
+            DrawGate.Wait();
             var label = new Bitmap(px, px, PixelFormat.Format32bppPArgb);
             using (var lg = Graphics.FromImage(label))
             using (var path = new GraphicsPath())

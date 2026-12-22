@@ -50,6 +50,7 @@ namespace Tepi
                 WatchPins(true);
                 dockWin = new DockWindow(this);
                 dockWin.Show();
+                WarmCards();
             }
             else if (!DockBarOn && dockWin != null)
             {

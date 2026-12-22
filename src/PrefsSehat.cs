@@ -513,6 +513,7 @@ namespace Tepi
             {
                 DateTime when = DateTime.MinValue;
                 string line = null;
+                DiskQueue.Flush();
                 foreach (var path in new[] { Log.FilePath, Log.FilePath + ".1" })
                 {
                     string hit = LastFatal(path);

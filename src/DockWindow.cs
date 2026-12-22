@@ -295,6 +295,7 @@ namespace Tepi
                     if (System.Threading.Interlocked.Exchange(ref trayPosted, 1) != 0) return;
                     try { BeginInvoke(new Action(TrayChanged)); } catch (Exception) { trayPosted = 0; }
                 };
+                tray.Poked += TrayPoked;
                 tray.Start(TrayArea());
             }
 

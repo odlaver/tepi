@@ -16,6 +16,8 @@ namespace Tepi
         {
             public Bitmap Thumb;
             public int W, H;
+            // Smaller file kept for huge pictures
+            public Size Kept;
             public DateTime Utc;
             // Saved by Windows, else our temp copy
             public string Found, TempPath;
@@ -31,39 +33,36 @@ namespace Tepi
 
         static string ShotsTemp() { return System.IO.Path.Combine(System.IO.Path.GetTempPath(), @"Tepi\shots"); }
 
-        void OnClipImage(IDataObject data)
+        void OnClipImage(CopiedPicture picture)
         {
-            Bitmap full = null;
-            try
-            {
-                // Own copy: clipboard bitmap breaks off-thread
-                using (var clip = data.GetData(DataFormats.Bitmap, true) as Bitmap)
-                    if (clip != null && clip.Width >= 8 && clip.Height >= 8) full = OwnCopy(clip);
-            }
-            catch (Exception ex) { Log.Write("shot read: " + ex.Message); }
-            if (full == null) return;
             // One copy can fire twice
             var prev = shot;
-            if (prev != null && prev.W == full.Width && prev.H == full.Height && (DateTime.UtcNow - prev.Utc).TotalSeconds < 1.5) { full.Dispose(); return; }
-            var s = new Shot { W = full.Width, H = full.Height, Utc = DateTime.UtcNow };
+            if (prev != null && prev.W == picture.W && prev.H == picture.H && (DateTime.UtcNow - prev.Utc).TotalSeconds < 1.5) return;
+            var s = new Shot { W = picture.W, H = picture.H, Utc = DateTime.UtcNow };
+            if (picture.Scaled) s.Kept = new Size(picture.KeptW, picture.KeptH);
             SetShot(s);
             string dir = ShotsTemp();
             float k = scale;
+            picture.Use();
             // Thumb and save off the UI thread
             ThreadPool.QueueUserWorkItem(delegate
             {
                 Bitmap thumb = null;
                 string path = null;
-                try { thumb = ShotThumb(full, k); }
-                catch (Exception ex) { Log.Write("shot thumb: " + ex.Message); }
-                try
+                lock (picture)
                 {
-                    Directory.CreateDirectory(dir);
-                    path = System.IO.Path.Combine(dir, "Tepi " + DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss.fff") + ".png");
-                    full.Save(path, ImageFormat.Png);
+                    try { DrawGate.Wait(); thumb = ShotThumb(picture.Bmp, k); }
+                    catch (Exception ex) { Log.Write("shot thumb: " + ex.Message); }
+                    try
+                    {
+                        Directory.CreateDirectory(dir);
+                        path = System.IO.Path.Combine(dir, "Tepi " + DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss.fff") + ".png");
+                        DrawGate.Wait();
+                        picture.Bmp.Save(path, ImageFormat.Png);
+                    }
+                    catch (Exception ex) { Log.Write("shot save: " + ex.Message); path = null; }
                 }
-                catch (Exception ex) { Log.Write("shot save: " + ex.Message); path = null; }
-                finally { full.Dispose(); }
+                picture.Done();
                 Post(() =>
                 {
                     if (shot != s) { if (thumb != null) thumb.Dispose(); TryDelete(path); return; }
@@ -192,7 +191,7 @@ namespace Tepi
             int pills = OcrShown ? 2 : 1;
             float right = w - 16 - bw - pw * pills - gap * pills - (ShotPinOn ? ShotPinW + gap : 0);
             p.Text(s.Found != null ? Lang.T("Screenshot") : Lang.T("Gambar disalin"), Ink.Semi(13.5f), p.T.Text, x, cy - 10, right - x - 8, StringAlignment.Near);
-            p.Text(ocrBusy ? Lang.T("Membaca teks…") : s.W + " × " + s.H, Ink.Text(12.5f), p.T.Sub, x, cy + 11, right - x - 8, StringAlignment.Near);
+            p.Text(ocrBusy ? Lang.T("Membaca teks…") : s.Kept.IsEmpty ? s.W + " × " + s.H : s.Kept.Width + " × " + s.Kept.Height + " · " + Lang.T("diperkecil"), Ink.Text(12.5f), p.T.Sub, x, cy + 11, right - x - 8, StringAlignment.Near);
             if (OcrShown) { Pill(new RectangleF(right, cy - 15, pw, 30), "shotText", Lang.T("Teks"), PillKind.Secondary, delegate { CopyText(s.Path); }, ready && !ocrBusy); right += pw + gap; }
             Pill(new RectangleF(right, cy - 15, bw, 30), "shotBlur", Lang.T("Edit"), PillKind.Secondary, delegate { OpenRedact(s.Path); }, ready);
             Pill(new RectangleF(right + bw + gap, cy - 15, pw, 30), "shotShelf", Lang.T("Rak"), PillKind.Secondary, delegate { ShelveShot(); }, ready);

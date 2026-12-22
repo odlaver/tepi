@@ -48,18 +48,19 @@ namespace Tepi
             var parts = new List<string>();
             foreach (var e in plan) parts.Add(e.Key + ">" + e.Value);
             if (plan.Count > 0) settings.Set("dockbar.trayicons", string.Join("|", parts.ToArray()));
-            else settings.Remove("dockbar.trayicons");
+            else { settings.Remove("dockbar.trayicons"); settings.Remove("dockbar.trayhide"); }
             settings.Save();
             if (dockWin != null) dockWin.TrayPlanChanged();
         }
 
-        bool TrayArranged { get { return TrayPlan().Count > 0; } }
+        bool TrayArranged { get { return TrayPlan().Count > 0 || settings.Get("dockbar.trayhide", "").Length > 0; } }
 
         void ResetTrayPlan() { SetTrayPlan(new List<KeyValuePair<string, char>>()); }
 
         // GUID, else exe path and uID
         static string TrayId(TrayIcon ic)
         {
+            if (ic.Lost) return "";
             if (ic.Guid != Guid.Empty) return "{" + ic.Guid.ToString() + "}";
             if (string.IsNullOrEmpty(ic.Exe)) return "";
             return ic.Exe.ToLowerInvariant() + ":" + ic.Uid;
@@ -89,6 +90,7 @@ namespace Tepi
 
             bool InBar(TrayIcon ic)
             {
+                if (ic.Lost) return false;
                 char f = FlagOf(ic);
                 return f == 'p' || (f != 'h' && TrayPromo.Promoted(ic));
             }
@@ -97,7 +99,8 @@ namespace Tepi
             List<TrayIcon> TrayOrdered()
             {
                 var src = new List<TrayIcon>();
-                foreach (var ic in trayIcons) if (Listed(ic)) src.Add(ic);
+                bool lost = WantLost();
+                foreach (var ic in trayIcons) if (Listed(ic) && (!ic.Lost || (lost && !LostHidden(ic)))) src.Add(ic);
                 var plan = isle.TrayPlan();
                 if (plan.Count == 0 || src.Count < 2) return src;
                 var key = new Dictionary<TrayIcon, int>();
@@ -110,7 +113,7 @@ namespace Tepi
                 return src;
             }
 
-            public List<TrayIcon> TrayAll() { return TrayOrdered(); }
+            public List<TrayIcon> TrayAll() { return TrayOrdered().FindAll(x => !x.Lost); }
             public char TrayFlag(TrayIcon ic) { return FlagOf(ic); }
             public bool TrayInBar(TrayIcon ic) { return InBar(ic); }
             public bool TrayArranged { get { return isle.TrayArranged; } }

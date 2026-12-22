@@ -236,6 +236,9 @@ namespace Tepi
                 var trayRow = Row(Lang.T("Urutan ikon tray"), island.TrayArranged ? Lang.T("Diatur sendiri lewat ikon pensil di kisi tray") : Lang.T("Mengikuti Windows; diatur lewat ikon pensil di kisi tray"), trayReset);
                 trayRow.Glyph = (char)0xE8CB;
                 add(trayRow);
+                var trayLost = Switch("dockbar.traylost", true, null);
+                trayLost.Enabled = live && settings.GetBool("dockbar.tray", true);
+                add(Row(Lang.T("Pengganti ikon tray yang tidak diterima"), Lang.T("Aplikasi yang berjalan tanpa jendela dan ikonnya tidak sampai ke Dock tampil di kisi tray; klik membuka aplikasinya"), trayLost));
             }
 
             // Dock › Bar atas

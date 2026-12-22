@@ -554,6 +554,7 @@ namespace Tepi
 
         public static Bitmap Get(string path, int px)
         {
+            DrawGate.Wait();
             IShellItemImageFactory f;
             SHCreateItemFromParsingName(path, IntPtr.Zero, typeof(IShellItemImageFactory).GUID, out f);
             try
@@ -584,6 +585,7 @@ namespace Tepi
             for (int i = 3; i < bits.Length; i += 4) if (bits[i] != 0) { anyAlpha = true; break; }
             // No alpha at all: an opaque photo
             if (!anyAlpha) for (int i = 3; i < bits.Length; i += 4) bits[i] = 255;
+            DrawGate.Wait();
             var raw = new Bitmap(w, ht, PixelFormat.Format32bppPArgb);
             var data = raw.LockBits(new Rectangle(0, 0, w, ht), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
             try { for (int y = 0; y < ht; y++) Marshal.Copy(bits, y * w * 4, new IntPtr(data.Scan0.ToInt64() + (long)y * data.Stride), w * 4); }

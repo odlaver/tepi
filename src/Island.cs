@@ -338,12 +338,19 @@ namespace Tepi
             if (RapatOn) AbortRapat();
             if (tray != null) { tray.Visible = false; tray.Dispose(); }
             base.OnFormClosed(e);
+            DiskQueue.Flush();
         }
 
         protected override void WndProc(ref Message m)
         {
             switch (m.Msg)
             {
+                case 0x16:
+                    // Session ending: nothing may wait
+                    bool ending = m.WParam != IntPtr.Zero;
+                    base.WndProc(ref m);
+                    if (ending) DiskQueue.Close(); else DiskQueue.Reopen();
+                    return;
                 case Native.WM_MOUSEACTIVATE:
                     m.Result = (IntPtr)Native.MA_NOACTIVATE;
                     return;
@@ -662,6 +669,7 @@ namespace Tepi
             {
                 previous = current;
                 current = want;
+                if (want == View.Agent) ResetAgentPill();
                 AnnounceView(want);
                 viewSinceUtc = DateTime.UtcNow;
                 // Old view leaves as a picture
@@ -795,14 +803,17 @@ namespace Tepi
         const int Stopped = 0, Ambient = 1, Motion = 2, Paced = 3;
         readonly SlackTimer ambientTimer = new SlackTimer { Interval = 40, Slack = 0 };
 
+        readonly Cadence cadence = new Cadence();
+
         void OnIdle(object sender, EventArgs e)
         {
             while (animating && !IsDisposed && !Native.HasPendingMessage())
             {
+                double frameAt = clock.Elapsed.TotalMilliseconds;
                 int pf = Prof.Enter(Prof.PartIsland);
                 int mode = Frame();
                 Prof.Leave(pf);
-                if (mode == Motion) lastMotionUtc = DateTime.UtcNow;
+                if (mode == Motion) { lastMotionUtc = DateTime.UtcNow; DrawGate.Busy(); }
                 if (mode != Motion && mode != Paced)
                 {
                     animating = false;
@@ -811,7 +822,12 @@ namespace Tepi
                     break;
                 }
                 double before = clock.Elapsed.TotalMilliseconds;
+                if (mode == Motion) cadence.Spent(before - frameAt);
                 bool failed = Native.DwmFlush() != 0;
+                // Fast screens: rest whole refreshes
+                int divisor = mode == Motion && !failed ? cadence.Divisor(before) : 1;
+                for (int n = 1; n < divisor && clock.Elapsed.TotalMilliseconds - frameAt < Cadence.Gap(cadence.Period, divisor); n++)
+                    if (Native.DwmFlush() != 0) break;
                 // Paced areas: skip vsyncs until due
                 if (mode == Paced && !failed) PaceToDue();
                 // Compositor stopped blocking: avoid spinning

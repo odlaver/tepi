@@ -290,7 +290,7 @@ namespace Tepi
                 {
                     int cols = Math.Max(1, Math.Min(5, icons.Count));
                     int rows = Math.Max(1, (icons.Count + cols - 1) / cols);
-                    w = Math.Max(Pad * 2 + cols * Cell, arranging ? 236 : 176);
+                    w = Math.Max(Pad * 2 + cols * Cell, arranging || icons.Exists(x => x.Lost) ? 236 : 176);
                     h = Pad * 2 + rows * Cell + 34;
                 }
                 int pw2 = (int)Math.Ceiling(w * scale), ph2 = (int)Math.Ceiling(h * scale);

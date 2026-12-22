@@ -25,9 +25,10 @@ namespace Tepi
 
         public static void Write(string message)
         {
-            lock (gate)
+            try
             {
-                try
+                string text;
+                lock (gate)
                 {
                     var utc = DateTime.UtcNow;
                     if (message == previous && (utc - previousUtc).TotalSeconds < 60)
@@ -36,17 +37,27 @@ namespace Tepi
                         return;
                     }
                     string stamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ");
-                    string text = stamp + message + Environment.NewLine;
+                    text = stamp + message + Environment.NewLine;
                     if (skipped > 0) text = stamp + "(previous line " + skipped + " more times)" + Environment.NewLine + text;
-                    Directory.CreateDirectory(Settings.Dir);
-                    Rotate();
-                    File.AppendAllText(FilePath, text);
                     previous = message;
                     previousUtc = utc;
                     skipped = 0;
                 }
-                catch (Exception) { }
+                DiskQueue.Append(text);
             }
+            catch (Exception) { }
+        }
+
+        // Disk writer only
+        public static void Commit(string lines)
+        {
+            try
+            {
+                Directory.CreateDirectory(Settings.Dir);
+                Rotate();
+                File.AppendAllText(FilePath, lines);
+            }
+            catch (Exception) { }
         }
 
         // One older file, tepi.log.1
@@ -97,6 +108,7 @@ namespace Tepi
 
         public Settings()
         {
+            DiskQueue.Flush();
             Fresh = !File.Exists(FilePath);
             Load();
         }
@@ -116,6 +128,8 @@ namespace Tepi
 
         public void Load()
         {
+            // Pending saves land before reading
+            DiskQueue.Flush();
             var read = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             try
             {
@@ -143,11 +157,13 @@ namespace Tepi
         {
             try
             {
-                Directory.CreateDirectory(Dir);
                 var text = new StringBuilder();
+                // Snapshot and queue in one order
                 lock (entries)
+                {
                     foreach (var kv in entries) text.Append(kv.Key).Append('=').Append(kv.Value).Append("\r\n");
-                AtomicFile.Write(FilePath, new UTF8Encoding(false).GetBytes(text.ToString()));
+                    DiskQueue.Replace(FilePath, new UTF8Encoding(false).GetBytes(text.ToString()));
+                }
             }
             catch (Exception ex) { Log.Write("settings save: " + ex.Message); }
         }

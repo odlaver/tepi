@@ -10,6 +10,12 @@ namespace Tepi
         [STAThread]
         static int Main(string[] args)
         {
+            try { return Route(args); }
+            finally { DiskQueue.Close(); }
+        }
+
+        static int Route(string[] args)
+        {
             // Agent hook bridge: no window, no mutex
             if (args.Length > 0 && args[0] == "--relay") return Relay.Run(args);
             if (args.Length > 0 && args[0] == "--notify") return NotifyCommand.Run(args);
@@ -78,6 +84,8 @@ namespace Tepi
                 Application.ThreadException += (s, e) => Log.Write("ui: " + e.Exception);
                 AppDomain.CurrentDomain.UnhandledException += (s, e) =>
                 {
+                    // Process is dying: write at once
+                    DiskQueue.Close();
                     Log.Write("fatal: " + e.ExceptionObject);
                     // Never leave the user without a taskbar
                     try { Taskbar.Restore(new Settings()); } catch (Exception) { }
@@ -91,6 +99,8 @@ namespace Tepi
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 Application.Run(new Island());
+                // Saved before the mutex goes
+                DiskQueue.Flush();
             }
             return 0;
         }

@@ -77,12 +77,31 @@ namespace Tepi
                 var data = System.Windows.Forms.Clipboard.GetDataObject();
                 if (data == null || ClipGuard.Excluded(data)) return;
                 // Picture without text: preview it
-                if (data.GetDataPresent(DataFormats.Bitmap) && !data.GetDataPresent(DataFormats.UnicodeText))
+                CopiedPicture picture = null;
+                try
                 {
-                    if (TakeScreenText(data)) return;
-                    if (ShotsOn) OnClipImage(data);
+                    if (data.GetDataPresent(DataFormats.Bitmap) && !data.GetDataPresent(DataFormats.UnicodeText))
+                    {
+                        if (TakeScreenText(data)) return;
+                        // One copy for preview and history
+                        bool history = ClipsOn && !data.GetDataPresent(DataFormats.FileDrop);
+                        if (ShotsOn || history)
+                        {
+                            if (LargeOnClipboard())
+                            {
+                                ReadLarge(history);
+                                if (history) return;
+                            }
+                            else
+                            {
+                                picture = ReadPicture(data);
+                                if (ShotsOn && picture != null) OnClipImage(picture);
+                            }
+                        }
+                    }
+                    if (ClipsOn) TakeClip(data, picture);
                 }
-                if (ClipsOn) TakeClip(data);
+                finally { if (picture != null) picture.Done(); }
             }
             catch (ExternalException)
             {
@@ -92,7 +111,7 @@ namespace Tepi
         }
 
         // One copy, from any data object
-        void TakeClip(IDataObject data)
+        void TakeClip(IDataObject data, CopiedPicture picture)
         {
             if (ClipGuard.Excluded(data)) return;
             if (data.GetDataPresent(DataFormats.FileDrop))
@@ -111,34 +130,38 @@ namespace Tepi
                 PutClip(new ClipItem { Kind = ClipKind.Text, Text = text, Utc = DateTime.UtcNow });
                 return;
             }
-            if (data.GetDataPresent(DataFormats.Bitmap)) TakeImage(data);
+            if (picture != null) TakeImage(picture);
         }
 
-        void TakeImage(IDataObject data)
+        void TakeImage(CopiedPicture picture)
         {
-            Bitmap full = null;
-            try
-            {
-                using (var bmp = data.GetData(DataFormats.Bitmap, true) as Bitmap)
-                    if (bmp != null && bmp.Width >= 8 && bmp.Height >= 8) full = OwnCopy(bmp);
-            }
-            catch (Exception ex) { Log.Write("clip image: " + ex.Message); }
-            if (full == null) return;
-            var c = new ClipItem { Kind = ClipKind.Image, W = full.Width, H = full.Height, Utc = DateTime.UtcNow };
+            var c = new ClipItem { Kind = ClipKind.Image, W = picture.W, H = picture.H, Utc = DateTime.UtcNow };
             float k = scale;
+            picture.Use();
             // Thumb and PNG once, off the UI thread
             ThreadPool.QueueUserWorkItem(delegate
             {
                 Bitmap thumb = null;
                 byte[] png = null;
+                uint hash = 0;
                 try
                 {
-                    thumb = ClipThumb(full, k);
-                    png = EncodePng(full);
+                    lock (picture)
+                    {
+                        DrawGate.Wait();
+                        thumb = ClipThumb(picture.Bmp, k);
+                        // Huge ones keep the preview only
+                        if (picture.Scaled) hash = Fnv(EncodePng(thumb));
+                        else
+                        {
+                            DrawGate.Wait();
+                            png = EncodePng(picture.Bmp);
+                            hash = Fnv(png);
+                        }
+                    }
                 }
                 catch (Exception ex) { Log.Write("clip thumb: " + ex.Message); }
-                finally { full.Dispose(); }
-                uint hash = png != null ? Fnv(png) : 0;
+                finally { picture.Done(); }
                 Post(delegate
                 {
                     if (!ClipsOn || thumb == null) { if (thumb != null) thumb.Dispose(); return; }

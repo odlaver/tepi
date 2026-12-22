@@ -46,6 +46,9 @@ namespace Tepi
                 var left = new List<string>();
                 var why = new SortedDictionary<string, int>(StringComparer.Ordinal);
                 int blank = 0;
+                var lost = new List<string>();
+                foreach (var ic in all) if (ic.Lost) lost.Add(ic.ExeName);
+                all.RemoveAll(x => x.Lost);
                 foreach (var ic in all)
                 {
                     string w = ic.Unshown();
@@ -74,6 +77,7 @@ namespace Tepi
                 if (left.Count > 0) sb.Append("Not shown: ").Append(Names(left)).Append('\n');
                 sb.Append("In bar: ").Append(Names(bar)).Append('\n');
                 sb.Append("In grid: ").Append(Names(grid)).Append('\n');
+                sb.Append("Stand-ins in grid (icon never received): ").Append(Names(lost)).Append('\n');
                 sb.Append("Refused adds: ").Append(t.Refused)
                   .Append(", GUID icons moved to a new window: ").Append(t.Rebound)
                   .Append(", Explorer tray above Tepi's: ").Append(t.Covered)

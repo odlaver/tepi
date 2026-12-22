@@ -801,7 +801,7 @@ namespace Tepi
                     s.State = AgentState.Ended;
                     break;
             }
-            Kick();
+            AgentKick();
         }
 
         // Everything that will run or be written

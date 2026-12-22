@@ -71,7 +71,6 @@ namespace Tepi
             {
                 if (dictState == DictState.Listening && (DateTime.UtcNow - dictStartUtc).TotalSeconds >= MaxDictSec) FinishDictate();
             };
-            keyWatch.Tick += delegate { WatchKey(); };
             ApplyDictate();
         }
 
@@ -85,11 +84,11 @@ namespace Tepi
                 dictKeys.Start();
                 dictPark = new DesktopPark(delegate { var d = dockWin; return d != null && d.WinKeyOn; });
                 dictPark.Start();
-                keyWatch.Start();
+                PollKey(true);
             }
             else if (!want && dictKeys != null)
             {
-                keyWatch.Stop();
+                PollKey(false);
                 dictKeys.Stop();
                 dictKeys = null;
                 if (dictPark != null) { dictPark.Stop(); dictPark = null; }
@@ -101,7 +100,7 @@ namespace Tepi
 
         void StopDictate()
         {
-            keyWatch.Stop();
+            PollKey(false);
             if (dictKeys != null) { dictKeys.Stop(); dictKeys = null; }
             if (dictPark != null) { dictPark.Stop(); dictPark = null; }
             CancelDictate();
@@ -111,7 +110,6 @@ namespace Tepi
 
         KeyThread dictKeys;
         DesktopPark dictPark;
-        readonly System.Windows.Forms.Timer keyWatch = new System.Windows.Forms.Timer { Interval = 50 };
         volatile bool holdSeen;
         long otherTicks;
         DateTime physSince = DateTime.MinValue;
@@ -511,7 +509,7 @@ namespace Tepi
             }
             if (dictState == DictState.Working)
             {
-                LiveRect(new RectangleF(11, cy - 9, 18, 18), LiveFps, t => p.Orbit(20, cy, 7.5f, orbitPhase, p.T.Text));
+                LiveRect(new RectangleF(11, cy - 9, 18, 18), SpinFps, t => p.Orbit(20, cy, 7.5f, orbitPhase, p.T.Text));
                 p.Text(WorkingLabel, Ink.Semi(13.5f), p.T.Text, 38, cy, w - 52, StringAlignment.Near);
                 return;
             }

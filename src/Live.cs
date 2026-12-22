@@ -32,6 +32,8 @@ namespace Tepi
     {
         // Motion at 30 fps; times each second
         const float LiveFps = 30, TickFps = 1;
+        // Slow enough that the loop sleeps
+        const float SpinFps = 15;
         // Bars at 24 fps, one FFT each
         const float BarsLiveFps = 24;
         readonly List<LiveSlot> slots = new List<LiveSlot>();
@@ -310,6 +312,43 @@ namespace Tepi
             catch (Exception ex) { Log.Write("warm chrome: " + ex.Message); }
         }
 
+        static bool cardsWarmed;
+
+        // Compile Dock cards before first open
+        static void WarmCards()
+        {
+            if (cardsWarmed) return;
+            cardsWarmed = true;
+            var warm = new System.Threading.Thread(delegate ()
+            {
+                System.Threading.Thread.Sleep(4000);
+                try
+                {
+                    var all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance |
+                              System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly;
+                    foreach (var type in typeof(Island).Assembly.GetTypes())
+                    {
+                        if (type.ContainsGenericParameters || Array.FindIndex(CardTypes, type.FullName.Contains) < 0) continue;
+                        foreach (var m in type.GetMethods(all)) Prepare(m);
+                        foreach (var m in type.GetConstructors(all)) if (!m.IsStatic) Prepare(m);
+                    }
+                    StartCard.LoadAvatar();
+                }
+                catch (Exception ex) { Log.Write("warm cards: " + ex.Message); }
+            }) { IsBackground = true, Name = "warm cards", Priority = System.Threading.ThreadPriority.BelowNormal };
+            warm.SetApartmentState(System.Threading.ApartmentState.STA);
+            warm.Start();
+        }
+
+        static readonly string[] CardTypes = { "GlassSheet", "StartCard", "QuickSheet", "CalendarSheet", "DockCard" };
+
+        static void Prepare(System.Reflection.MethodBase m)
+        {
+            if (m.IsAbstract || m.ContainsGenericParameters || m.GetMethodBody() == null) return;
+            try { System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(m.MethodHandle); }
+            catch (Exception) { }
+        }
+
         // Bake tab icons before the panel opens
         void WarmTabs()
         {
@@ -353,18 +392,19 @@ namespace Tepi
         }
 
         // Event says redraw: wake that area now
-        void LiveWake(Func<DateTime, double> draw)
+        bool LiveWake(Func<DateTime, double> draw)
         {
-            if (!liveReady) return;
+            if (!liveReady) return false;
             bool found = false;
             double t = clock.Elapsed.TotalSeconds;
             for (int i = 0; i < slotCount; i++)
                 if (slots[i].Next == draw) { slots[i].Due = t; found = true; }
             // Vsync loop already running: picks it up
-            if (!found || animating) return;
+            if (!found || animating) return found;
             ambientTimer.Stop();
             ambientTimer.Interval = 1;
             ambientTimer.Start();
+            return true;
         }
 
         // Sleep whole vsyncs, no empty frames

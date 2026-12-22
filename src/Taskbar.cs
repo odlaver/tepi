@@ -73,6 +73,8 @@ namespace Tepi
                 s.Set("dockbar.taskbar.state", GetState(main));
                 s.Set("dockbar.taskbar.hidden", true);
                 s.Save();
+                // On disk before the bar goes
+                DiskQueue.Flush();
             }
             SetState(main, GetState(main) | 1);
             var mine = Mine();

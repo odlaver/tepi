@@ -26,8 +26,18 @@ namespace Tepi
         // Diagnostics: logged reason, reason seen last sweep
         public string Noted, Seen;
         public bool BadPic;
+        // Stored picture while no handle came
+        public Bitmap Own;
+        // Stands in for an icon never received
+        public bool Lost;
+        // Add seen; answers TaskbarCreated
+        public bool Added, Answers;
+        // Path came from the message: shown, never run
+        public bool Claimed;
+        // Set when clicks cannot reach the app
+        public Action<bool> Stand;
 
-        public string Key { get { return Guid != Guid.Empty ? Guid.ToString() : Hwnd.ToInt64() + ":" + Uid; } }
+        public string Key { get { return Lost ? "lost:" + Exe : Guid != Guid.Empty ? Guid.ToString() : Hwnd.ToInt64() + ":" + Uid; } }
 
         // Speaker, network, power: the status cluster
         static readonly Guid[] SystemIcons = { new Guid("7820ae73-23e3-4229-82c1-e41cb67d5b9c"), new Guid("7820ae74-23e3-4229-82c1-e41cb67d5b9c"), new Guid("7820ae75-23e3-4229-82c1-e41cb67d5b9c") };
@@ -41,7 +51,7 @@ namespace Tepi
         {
             if (IsSystem) return "system";
             if (Hidden) return "hidden by app";
-            if (Hicon == IntPtr.Zero) return "no icon";
+            if (Hicon == IntPtr.Zero && Own == null) return "no icon";
             return null;
         }
     }
@@ -115,6 +125,18 @@ namespace Tepi
         bool owed;
         // Diagnostics counters, read by the settings page
         public int Refused, Covered, Rebound, Broadcasts;
+        // Set by the UI, read by the watcher
+        volatile bool want, settled;
+        bool rechecked;
+        DateTime startUtc;
+        List<TrayIcon> lost = new List<TrayIcon>();
+        // Programs that did send an icon
+        readonly HashSet<string> heard = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Click on a stand-in; true asks for its menu
+        public event Action<TrayIcon, bool> Poked;
+
+        // Stand-ins wanted, per Settings
+        public bool WantLost { set { if (want == value) return; want = value; if (settled) TrayPromo.Invalidate(); } }
 
         public bool Running { get { return thread != null; } }
 
@@ -125,11 +147,14 @@ namespace Tepi
         {
             if (thread != null) return;
             anchor = area;
+            settled = rechecked = false;
+            startUtc = DateTime.UtcNow;
             ready.Reset();
             thread = new Thread(Run) { IsBackground = true, Name = "tray" };
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
             ready.WaitOne(2000);
+            TrayPromo.Watch(Raise, AfterRead);
         }
 
         public void Stop()
@@ -137,6 +162,8 @@ namespace Tepi
             var t = thread;
             if (t == null) return;
             thread = null;
+            TrayPromo.Unwatch();
+            TrayMemo.Save(this);
             if (hwnd != IntPtr.Zero) PostMessage(hwnd, StopMsg, IntPtr.Zero, IntPtr.Zero);
             t.Join(2000);
             // Apps add their icons back to Explorer's tray
@@ -154,7 +181,7 @@ namespace Tepi
 
         public List<TrayIcon> Snapshot()
         {
-            lock (gate) return new List<TrayIcon>(icons);
+            lock (gate) { var all = new List<TrayIcon>(icons); all.AddRange(lost); return all; }
         }
 
         // UI thread: a drawable copy of the current icon
@@ -162,15 +189,15 @@ namespace Tepi
         {
             lock (gate)
             {
-                if (ic.BmpStamp == ic.Stamp) return ic.Bmp;
+                if (ic.BmpStamp == ic.Stamp) return ic.Bmp ?? ic.Own;
                 if (ic.Bmp != null) { ic.Bmp.Dispose(); ic.Bmp = null; }
                 ic.BmpStamp = ic.Stamp;
-                if (ic.Hicon == IntPtr.Zero) return null;
+                if (ic.Hicon == IntPtr.Zero) return ic.Own;
                 try { using (var i = Icon.FromHandle(ic.Hicon)) ic.Bmp = i.ToBitmap(); ic.BadPic = false; }
                 catch (Exception ex)
                 {
                     ic.Bmp = null;
-                    if (!ic.BadPic) Log.Write("tray: icon unreadable, blank slot: " + ic.ExeName + " (" + ex.GetType().Name + ")");
+                    if (!ic.BadPic) TrayOnce.Write("unreadable", ic.ExeName, "tray: icon unreadable, blank slot: " + ic.ExeName + " (" + ex.GetType().Name + ")");
                     ic.BadPic = true;
                 }
                 return ic.Bmp;
@@ -180,7 +207,7 @@ namespace Tepi
         // An icon whose app died without saying so
         public bool Gone(TrayIcon ic)
         {
-            if (IsWindow(ic.Hwnd)) return false;
+            if (ic.Lost || IsWindow(ic.Hwnd)) return false;
             lock (gate) { icons.Remove(ic); Free(ic); }
             Raise();
             return true;
@@ -221,7 +248,7 @@ namespace Tepi
                 IntPtr inst = GetModuleHandle(null);
                 UnregisterClass("TrayNotifyWnd", inst);
                 UnregisterClass("Shell_TrayWnd", inst);
-                lock (gate) { foreach (var ic in icons) Free(ic); icons.Clear(); }
+                lock (gate) { foreach (var ic in icons) Free(ic); icons.Clear(); lost.Clear(); heard.Clear(); }
                 ready.Set();
             }
         }
@@ -304,7 +331,19 @@ namespace Tepi
             {
                 owed = false;
                 Broadcast();
+                // Some never answer: look again after
+                startUtc = now;
+                settled = rechecked = false;
             }
+            // Apps had time to answer: fill the gaps
+            if (!settled && (now - startUtc).TotalSeconds > 4)
+            {
+                Restore();
+                settled = true;
+                TrayPromo.Invalidate();
+            }
+            // Sign-in: apps still starting at first look
+            if (!rechecked && (now - startUtc).TotalSeconds > 30) { rechecked = true; TrayPromo.Invalidate(); }
             if ((now - sweepUtc).TotalSeconds > 5)
             {
                 sweepUtc = now;
@@ -320,7 +359,7 @@ namespace Tepi
         // Log settled left-out icons once
         void NoteUnshown()
         {
-            List<string> lines = null;
+            List<KeyValuePair<string, string>> lines = null;
             lock (gate)
                 foreach (var ic in icons)
                 {
@@ -328,12 +367,61 @@ namespace Tepi
                     if (why != null && why == ic.Seen && why != ic.Noted)
                     {
                         ic.Noted = why;
-                        if (lines == null) lines = new List<string>();
-                        lines.Add("tray: icon not shown (" + why + "): " + ic.ExeName + (ic.Guid != Guid.Empty ? " guid" : " uid " + ic.Uid));
+                        if (lines == null) lines = new List<KeyValuePair<string, string>>();
+                        lines.Add(new KeyValuePair<string, string>(why, ic.ExeName));
                     }
                     ic.Seen = why;
                 }
-            if (lines != null) foreach (var s in lines) Log.Write(s);
+            if (lines != null) foreach (var s in lines) TrayOnce.Write(s.Key, s.Value, "tray: icon not shown (" + s.Key + "): " + s.Value);
+        }
+
+        // Watcher thread: pictures and stand-ins
+        bool AfterRead()
+        {
+            bool hit = false;
+            foreach (var ic in Snapshot())
+            {
+                if (ic.Lost || ic.IsSystem || ic.Hicon != IntPtr.Zero || ic.Own != null) continue;
+                var bmp = TrayPromo.Shot(ic);
+                // Changes only: Windows holds the real one
+                if (bmp == null && !ic.Added) bmp = TrayPromo.ShotOf(ic.Exe) ?? ShellApp.Icon(ic.Exe, 32);
+                if (bmp == null) continue;
+                lock (gate)
+                    if (ic.Hicon == IntPtr.Zero) { ic.Own = bmp; ic.Stamp = ++stamp; hit = true; }
+            }
+            if (!settled) return hit;
+            List<TrayIcon> was;
+            HashSet<string> known;
+            lock (gate) { was = lost; known = new HashSet<string>(heard, heard.Comparer); }
+            foreach (var ic in Snapshot()) if (!ic.Lost) known.Add(ic.Exe);
+            var now = want ? TrayLost.Find(known, was) : new List<TrayIcon>();
+            bool same = now.Count == was.Count;
+            for (int i = 0; same && i < now.Count; i++) same = ReferenceEquals(now[i], was[i]);
+            if (same) return hit;
+            foreach (var ic in now) if (ic.Stand == null) ic.Stand = Poke(ic);
+            // An icon may have arrived meanwhile
+            lock (gate) { now.RemoveAll(x => icons.Exists(y => SameExe(x, y.Exe))); lost = now; }
+            return true;
+        }
+
+        static bool SameExe(TrayIcon ic, string exe) { return string.Equals(ic.Exe, exe, StringComparison.OrdinalIgnoreCase); }
+
+        Action<bool> Poke(TrayIcon ic) { return menu => { var h = Poked; if (h != null) h(ic, menu); }; }
+
+        // Icons known before the last stop
+        void Restore()
+        {
+            var kept = TrayMemo.Load();
+            bool any = false;
+            lock (gate)
+                foreach (var ic in kept)
+                {
+                    if (icons.Exists(x => ic.Guid != Guid.Empty ? x.Guid == ic.Guid : x.Hwnd == ic.Hwnd && x.Uid == ic.Uid)) continue;
+                    ic.Stamp = ++stamp;
+                    icons.Add(ic);
+                    any = true;
+                }
+            if (any) Raise();
         }
 
         // After an Explorer restart its tray sits on top again
@@ -369,14 +457,47 @@ namespace Tepi
             var b = new byte[TrayDataSize];
             Marshal.Copy(cds.lpData, b, 0, n);
             if (BitConverter.ToInt32(b, 0) != Signature) return Forward(msg, w, l);
+            // Adds carry the sender's exe path at the end
+            string from = "";
+            int more = Math.Min(cds.cbData - TrayDataSize, 520);
+            if (more >= 2)
+            {
+                var tail = new byte[more];
+                Marshal.Copy(IntPtr.Add(cds.lpData, TrayDataSize), tail, 0, more);
+                from = Str(tail, 0, more / 2);
+            }
             bool changed;
-            bool ok = Take(b, n, out changed);
-            Forward(msg, w, l);
+            string note;
+            bool ok = Take(b, n, from, out changed, out note);
+            IntPtr theirs = Forward(msg, w, l);
             if (changed) Raise();
+            if (note != null)
+            {
+                string who = Sender(from, w);
+                TrayOnce.Write(note, who, "tray: icon refused, " + note + ": " + who + " (" + (BitConverter.ToUInt32(b, 4) == NIM_ADD ? "add" : "change")
+                    + ((BitConverter.ToUInt32(b, 20) & NIF_GUID) != 0 ? ", guid" : ", uid " + BitConverter.ToUInt32(b, 16))
+                    + (explorer == IntPtr.Zero ? ", no Windows tray)" : theirs != IntPtr.Zero ? ", Windows took it)" : ", Windows refused it too)"));
+                // Not ours: the app hears Windows' answer
+                return theirs;
+            }
             return ok ? (IntPtr)1 : IntPtr.Zero;
         }
 
-        bool Take(byte[] b, int n, out bool changed)
+        // Program name for the log, never a path
+        static string Sender(string from, IntPtr window)
+        {
+            if (from.Length == 0 && window != IntPtr.Zero)
+            {
+                int pid;
+                GetWindowThreadProcessId(window, out pid);
+                if (pid != 0) from = ShellApp.ProcessPath(pid);
+            }
+            var sb = new StringBuilder();
+            foreach (char c in from.Substring(from.LastIndexOf('\\') + 1)) if (!char.IsControl(c) && sb.Length < 64) sb.Append(c);
+            return sb.Length > 0 ? sb.ToString() : "unknown program";
+        }
+
+        bool Take(byte[] b, int n, string from, out bool changed, out string note)
         {
             uint message = BitConverter.ToUInt32(b, 4), flags = BitConverter.ToUInt32(b, 20);
             IntPtr owner = Handle32(b, 12), hicon = Handle32(b, 28);
@@ -386,20 +507,18 @@ namespace Tepi
             var guidBytes = new byte[16];
             Array.Copy(b, 944, guidBytes, 0, 16);
             var guid = n >= 960 ? new Guid(guidBytes) : Guid.Empty;
-            string note;
-            bool ok = Apply(message, owner, uid, flags, callback, hicon, tip, state, mask, version, guid, out changed, out note);
-            // Refusals: one log line a minute
-            if (note != null && (DateTime.UtcNow - noteUtc).TotalSeconds >= 60)
-            {
-                noteUtc = DateTime.UtcNow;
-                Log.Write(note + ", total " + Refused);
-            }
-            return ok;
+            return Apply(message, owner, uid, flags, callback, hicon, tip, state, mask, version, guid, from, out changed, out note);
         }
 
-        DateTime noteUtc = DateTime.MinValue;
+        // Older than our broadcast: this add answers it
+        bool Answering(int pid)
+        {
+            if ((DateTime.UtcNow - sentUtc).TotalSeconds > 10) return false;
+            long born = TrayMemo.Born(pid);
+            return born != 0 && born < sentUtc.AddSeconds(-10).ToFileTimeUtc();
+        }
 
-        bool Apply(uint message, IntPtr owner, uint uid, uint flags, uint callback, IntPtr hicon, string tip, uint state, uint mask, uint version, Guid guid, out bool changed, out string note)
+        bool Apply(uint message, IntPtr owner, uint uid, uint flags, uint callback, IntPtr hicon, string tip, uint state, uint mask, uint version, Guid guid, string from, out bool changed, out string note)
         {
             changed = false;
             note = null;
@@ -411,6 +530,13 @@ namespace Tepi
                 {
                     case NIM_ADD:
                     case NIM_MODIFY:
+                        // Handle reused by another program
+                        if (i >= 0 && !byGuid && message == NIM_ADD)
+                        {
+                            int now;
+                            GetWindowThreadProcessId(owner, out now);
+                            if (now != icons[i].Pid) { Free(icons[i]); icons.RemoveAt(i); i = -1; }
+                        }
                         bool fresh = i < 0;
                         TrayIcon ic;
                         if (fresh)
@@ -418,13 +544,15 @@ namespace Tepi
                             if (owner == IntPtr.Zero || !IsWindow(owner))
                             {
                                 Refused++;
-                                note = "tray: icon refused, no owner window" + (byGuid ? " guid" : " uid " + uid);
+                                note = "no owner window";
                                 return false;
                             }
                             ic = new TrayIcon { Hwnd = owner, Uid = uid };
                             GetWindowThreadProcessId(owner, out ic.Pid);
                             ic.Exe = ShellApp.ProcessPath(ic.Pid);
+                            if (ic.Exe.Length == 0) { ic.Exe = from; ic.Claimed = true; }
                             icons.Add(ic);
+                            if (lost.Exists(x => SameExe(x, ic.Exe))) lost = lost.FindAll(x => !SameExe(x, ic.Exe));
                         }
                         else
                         {
@@ -433,18 +561,35 @@ namespace Tepi
                             if (byGuid && owner != ic.Hwnd && owner != IntPtr.Zero && IsWindow(owner) && !Rebind(ic, owner, uid))
                             {
                                 Refused++;
-                                note = "tray: icon refused, guid of another app";
+                                note = "guid of another app";
                                 return false;
                             }
                         }
+                        if (message == NIM_ADD)
+                        {
+                            if (!ic.Answers) ic.Answers = Answering(ic.Pid);
+                            // A new add starts visible
+                            ic.Added = true;
+                            if (heard.Count < 256) heard.Add(ic.Exe);
+                            ic.Hidden = false;
+                        }
                         if ((flags & NIF_MESSAGE) != 0) ic.Callback = callback;
+                        // Only changes seen: no way to click it
+                        ic.Stand = ic.Added || ic.Callback != 0 ? null : ic.Stand ?? Poke(ic);
                         if ((flags & NIF_ICON) != 0)
                         {
                             // The app may destroy its handle as soon as we return
                             IntPtr copy = hicon != IntPtr.Zero ? CopyIcon(hicon) : IntPtr.Zero;
-                            if (ic.Hicon != IntPtr.Zero) Native.DestroyIcon(ic.Hicon);
-                            ic.Hicon = copy;
+                            // Dead handle: the last picture stays
+                            if (copy != IntPtr.Zero || hicon == IntPtr.Zero)
+                            {
+                                if (ic.Hicon != IntPtr.Zero) Native.DestroyIcon(ic.Hicon);
+                                ic.Hicon = copy;
+                                ic.Own = null;
+                            }
                         }
+                        // Windows may have its picture stored
+                        if (ic.Hicon == IntPtr.Zero && fresh) TrayPromo.Invalidate();
                         if ((flags & NIF_TIP) != 0) ic.Tip = tip;
                         // Version 4 hides the plain tooltip unless asked
                         if ((flags & 0x80) != 0) ic.ShowTip = true;
@@ -483,10 +628,11 @@ namespace Tepi
                 int was = 0;
                 if (IsWindow(ic.Hwnd)) GetWindowThreadProcessId(ic.Hwnd, out was);
                 if (was != 0 && was == ic.Pid) return false;
-                // GUID stays with its exe
-                string exe = ShellApp.ProcessPath(pid) ?? "";
-                if (!string.Equals(exe, ic.Exe ?? "", StringComparison.OrdinalIgnoreCase)) return false;
+                // Owner gone: an update may move the exe
                 ic.Pid = pid;
+                ic.Exe = ShellApp.ProcessPath(pid);
+                ic.Claimed = false;
+                ic.Version = 0;
             }
             ic.Hwnd = owner;
             ic.Uid = uid;
@@ -532,6 +678,11 @@ namespace Tepi
         // Mouse traffic in the shape each icon version expects
         public static void Send(TrayIcon ic, uint mouse, Point at)
         {
+            if (ic.Stand != null)
+            {
+                if (mouse == 0x202 || mouse == 0x205) ic.Stand(mouse == 0x205);
+                return;
+            }
             if (ic.Callback == 0) return;
             long w, l;
             if (ic.Version > 3) { w = (uint)((at.Y << 16) | (at.X & 0xFFFF)); l = mouse | ((long)ic.Uid << 16); }
@@ -548,19 +699,96 @@ namespace Tepi
     }
 
     // Which icons Windows shows on the taskbar, per Settings › Taskbar
-    static class TrayPromo
+    static partial class TrayPromo
     {
-        sealed class Entry { public string Exe = ""; public long Uid = -1; public int Promoted = -1; public Guid Icon; }
-        static List<Entry> entries = new List<Entry>();
-        static DateTime readUtc = DateTime.MinValue;
+        sealed class Entry { public string Name = "", Exe = ""; public long Uid = -1; public int Promoted = -1; public Guid Icon; }
+        // Swapped whole by the watcher thread
+        static volatile List<Entry> entries = new List<Entry>();
+        static Watcher watcher;
+        // Older Windows with "always show all icons"
+        static volatile bool showAll;
         // Diagnostics: last read cost
         public static double ReadMs;
 
-        public static void Invalidate() { readUtc = DateTime.MinValue; }
+        [DllImport("advapi32.dll")]
+        static extern int RegNotifyChangeKeyValue(Microsoft.Win32.SafeHandles.SafeRegistryHandle key, bool subtree, int filter, Microsoft.Win32.SafeHandles.SafeWaitHandle signal, bool async);
+
+        // Runs only while the Dock tray does
+        public static void Watch(Action changed, Func<bool> after)
+        {
+            if (watcher == null) watcher = new Watcher(changed, after);
+        }
+
+        public static void Unwatch()
+        {
+            var w = watcher;
+            watcher = null;
+            if (w != null) w.Stop.Set();
+        }
+
+        public static void Invalidate()
+        {
+            var w = watcher;
+            if (w != null) w.Again.Set();
+        }
+
+        // Sleeps until the registry says otherwise
+        sealed class Watcher
+        {
+            public readonly ManualResetEvent Stop = new ManualResetEvent(false);
+            public readonly AutoResetEvent Again = new AutoResetEvent(false);
+            readonly Action changed;
+            readonly Func<bool> after;
+
+            public Watcher(Action changed, Func<bool> after)
+            {
+                this.changed = changed;
+                this.after = after;
+                new Thread(Run) { IsBackground = true, Name = "tray settings", Priority = ThreadPriority.BelowNormal }.Start();
+            }
+
+            void Run()
+            {
+                try
+                {
+                    using (var root = Registry.CurrentUser.OpenSubKey(KeyPath))
+                    using (var touched = new AutoResetEvent(false))
+                    {
+                        var wake = new WaitHandle[] { Stop, touched, Again };
+                        bool armed = false;
+                        while (true)
+                        {
+                            // Armed before reading: nothing slips between
+                            if (root != null && !armed) armed = RegNotifyChangeKeyValue(root.Handle, true, 1 | 4, touched.SafeWaitHandle, true) == 0;
+                            DrawGate.Wait();
+                            var list = Read();
+                            if (Stop.WaitOne(0)) return;
+                            bool fresh = !SameList(list, entries);
+                            if (fresh) entries = list;
+                            if (after() || fresh) changed();
+                            int hit = WaitHandle.WaitAny(wake);
+                            if (hit == 0) return;
+                            if (hit == 1) armed = false;
+                            // Explorer writes in bursts
+                            if (Stop.WaitOne(hit == 1 ? 300 : 60)) return;
+                        }
+                    }
+                }
+                catch (Exception ex) { Log.Write("tray watch: " + ex.Message); }
+            }
+        }
+
+        static bool SameList(List<Entry> a, List<Entry> b)
+        {
+            if (a.Count != b.Count) return false;
+            for (int i = 0; i < a.Count; i++)
+                if (a[i].Exe != b[i].Exe || a[i].Uid != b[i].Uid || a[i].Promoted != b[i].Promoted || a[i].Icon != b[i].Icon) return false;
+            return true;
+        }
 
         public static bool Promoted(TrayIcon ic)
         {
-            if ((DateTime.UtcNow - readUtc).TotalSeconds > 10) Read();
+            if (showAll) return true;
             bool byGuid = ic.Guid != Guid.Empty;
             Entry any = null;
             foreach (var e in entries)
@@ -574,6 +802,36 @@ namespace Tepi
             return any != null && any.Promoted == 1;
         }
 
+        // Stored picture of exactly this icon
+        public static Bitmap Shot(TrayIcon ic)
+        {
+            foreach (var e in entries)
+                if (string.Equals(e.Exe, ic.Exe, StringComparison.OrdinalIgnoreCase) && (ic.Guid != Guid.Empty ? e.Icon == ic.Guid : e.Uid == ic.Uid)) return Shot(e.Name);
+            return null;
+        }
+
+        // Stored picture of any icon of this program
+        public static Bitmap ShotOf(string exe)
+        {
+            foreach (var e in entries)
+            {
+                if (!string.Equals(e.Exe, exe, StringComparison.OrdinalIgnoreCase)) continue;
+                var b = Shot(e.Name);
+                if (b != null) return b;
+            }
+            return null;
+        }
+
+        static Bitmap Shot(string name)
+        {
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(KeyPath + "\\" + name))
+                    return k == null ? null : TrayMemo.Decode(k.GetValue("IconSnapshot") as byte[]);
+            }
+            catch (Exception) { return null; }
+        }
+
         // Unknown or unexpanded paths still match
         static bool SameExe(string saved, string exe)
         {
@@ -584,26 +842,39 @@ namespace Tepi
         // Known exe paths, for diagnostics
         public static List<string> Exes()
         {
-            Read();
             var list = new List<string>();
-            foreach (var e in entries) if (e.Exe.Length > 0) list.Add(e.Exe);
+            foreach (var e in watcher != null ? entries : Read()) if (e.Exe.Length > 0) list.Add(e.Exe);
             return list;
         }
 
-        static void Read()
+        static partial void PilotRead(List<Entry> list);
+
+        const string KeyPath = @"Control Panel\NotifyIconSettings";
+
+        static bool AllShown()
         {
-            readUtc = DateTime.UtcNow;
+            using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer"))
+            {
+                object v = k == null ? null : k.GetValue("EnableAutoTray");
+                return v is int && (int)v == 0;
+            }
+        }
+
+        static List<Entry> Read()
+        {
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             var list = new List<Entry>();
             try
             {
-                using (var root = Registry.CurrentUser.OpenSubKey(@"Control Panel\NotifyIconSettings"))
-                    if (root != null)
+                using (var root = Registry.CurrentUser.OpenSubKey(KeyPath))
+                {
+                    if (root == null) showAll = AllShown();
+                    else
                         foreach (var name in root.GetSubKeyNames())
                             using (var k = root.OpenSubKey(name))
                             {
                                 if (k == null) continue;
-                                var e = new Entry { Exe = ShellApp.ExpandKnown(k.GetValue("ExecutablePath") as string ?? "") };
+                                var e = new Entry { Name = name, Exe = ShellApp.ExpandKnown(k.GetValue("ExecutablePath") as string ?? "") };
                                 object uid = k.GetValue("UID"), pro = k.GetValue("IsPromoted");
                                 if (uid is int) e.Uid = (uint)(int)uid;
                                 if (pro is int) e.Promoted = (int)pro;
@@ -611,10 +882,12 @@ namespace Tepi
                                 if (g != null) Guid.TryParse(g, out e.Icon);
                                 list.Add(e);
                             }
+                }
             }
             catch (Exception ex) { Log.Write("tray promo: " + ex.Message); }
-            entries = list;
+            PilotRead(list);
             ReadMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            return list;
         }
     }
 }

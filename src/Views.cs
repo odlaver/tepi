@@ -136,7 +136,8 @@ namespace Tepi
             volBar.Step(dt);
             batteryFill.Step(dt);
             lyricScroll.Step(dt);
-            orbitPhase = (orbitPhase + dt / 1.15f) % 1f;
+            // Clock-based: same speed at any rate
+            orbitPhase = (float)(clock.Elapsed.TotalSeconds / 1.15 % 1);
             if (spectrum.Active) spectrum.CopyBands(rawBands);
             bool on = mediaInfo.Playing && spectrum.Active;
             for (int i = 0; i < bands.Length; i++)
@@ -301,6 +302,7 @@ namespace Tepi
         static Bitmap BakeCover(Bitmap src, float size, float radius, float scale)
         {
             int px = (int)Math.Ceiling(size * scale);
+            DrawGate.Wait();
             var baked = new Bitmap(px, px, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
             using (var bg = Graphics.FromImage(baked))
             {
@@ -500,52 +502,6 @@ namespace Tepi
         }
 
         // Agents
-
-        float AgentWidth()
-        {
-            var s = BusySession();
-            if (s == null || p.G == null) return 200;
-            string step = PlanNow(s), count = PlanCount(s);
-            float a = p.Measure(s.Project, Ink.Semi(13f)), b = Math.Min(230, step.Length > 0 ? p.Measure(step, Ink.Text(12f)) : p.Measure(AgentLine(s), Ink.Mono(12f)));
-            float c = count.Length > 0 ? p.Measure(count, Ink.Semi(11.5f)) + 10 : 0;
-            float k = p.Measure(AgentKind(s), Ink.Small(11f)) + 8;
-            return Clamp(40 + a + 10 + k + b + c + 18 + (BusyCount() > 1 ? 26 : 0), 180, 520);
-        }
-
-        static string AgentLine(AgentSession s)
-        {
-            if (s.State == AgentState.Waiting) return s.Activity.Length > 0 ? s.Activity : Lang.T("Menunggu izin");
-            if (s.Tool.Length == 0) return s.Activity;
-            string label = AgentHub.ToolLabel(s.Tool);
-            return s.Activity.Length > 0 ? label + " " + s.Activity : label;
-        }
-
-        void DrawAgent(float w, float h)
-        {
-            var s = BusySession();
-            if (s == null) return;
-            float cy = h / 2;
-            if (s.State == AgentState.Waiting) p.Icon(Ink.IcoTerminal, 13f, p.T.Text, 20, cy);
-            else LiveRect(new RectangleF(11, cy - 9, 18, 18), LiveFps, t => p.Orbit(20, cy, 7.5f, orbitPhase, p.T.Text));
-            var semi = Ink.Semi(13f);
-            float x = 40, right = w - 18;
-            p.Text(s.Project, semi, p.T.Text, x, cy, 160, StringAlignment.Near);
-            x += Math.Min(160, p.Measure(s.Project, semi)) + 8;
-            // Which agent is busy
-            string kind = AgentKind(s);
-            p.Text(kind, Ink.Small(11f), p.T.Sub, x, cy, 90, StringAlignment.Near);
-            x += Math.Min(90, p.Measure(kind, Ink.Small(11f))) + 10;
-            int n = BusyCount();
-            if (n > 1) { p.TextRight("+" + (n - 1), Ink.Small(11.5f), p.T.Sub, right, cy); right -= 26; }
-            // Plan: step, count, thin bottom bar
-            string count = PlanCount(s), step = PlanNow(s);
-            if (count.Length > 0) { p.TextRight(count, Ink.Semi(11.5f), p.T.Text, right, cy); right -= p.Measure(count, Ink.Semi(11.5f)) + 10; }
-            if (step.Length > 0) p.Text(step, Ink.Text(12f), p.T.Sub, x, cy, right - x, StringAlignment.Near);
-            else p.Text(AgentLine(s), Ink.Mono(12f), p.T.Sub, x, cy, right - x, StringAlignment.Near);
-            // Edge light already traces the plan
-            if (s.Plan != null && s.Plan.Count > 0 && !EdgeOn) DrawPlanBar(s, new RectangleF(h / 2, h - 3.4f, w - h, 2f));
-            AddHit(new RectangleF(0, 0, w, h), "agentView", delegate { ShowAgent(s); });
-        }
 
         const int ApproveMaxLines = 10, ApproveScrollMax = 300;
         const float ApproveW = 452, ApproveDiffW = 520;
@@ -1022,8 +978,8 @@ namespace Tepi
             p.Alpha = alpha;
             View kind = BubbleKind();
             var busy = kind == View.Agent ? BusySession() : null;
-            // Spinner 30 fps, timer ring each second
-            float fps = busy != null && busy.State != AgentState.Waiting ? LiveFps : kind == View.Timer && !timerPaused ? TickFps : 0;
+            // Spinner 15 fps, timer ring each second
+            float fps = busy != null && busy.State != AgentState.Waiting ? SpinFps : kind == View.Timer && !timerPaused ? TickFps : 0;
             LiveRect(new RectangleF(bx - br, cy - br, br * 2, br * 2), fps, t => PaintBubble(kind, cy, bx));
             p.Alpha = 1f;
         }

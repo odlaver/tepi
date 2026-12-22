@@ -14,22 +14,20 @@ namespace Tepi
         [DllImport("user32.dll")] static extern int GetKeyboardLayoutList(int n, IntPtr[] list);
         [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, IntPtr pid);
 
-        SlackTimer locksTimer;
-        bool capsOn, numOn, scrollOn, locksRead, capsPref = true;
+        bool capsOn, numOn, scrollOn, locksRead, capsPref = true, locksStarted;
 
         void StartLocks()
         {
-            locksTimer = new SlackTimer { Interval = 120, Slack = 40 };
-            locksTimer.Tick += delegate { ReadLocks(); };
+            locksStarted = true;
             SyncLocks();
         }
 
         // Key HUD shows on the island only
         void SyncLocks()
         {
-            if (locksTimer == null) return;
-            if (islandOff) { locksTimer.Stop(); locksRead = false; }
-            else if (!locksTimer.Enabled) locksTimer.Start();
+            if (!locksStarted) return;
+            if (islandOff) locksRead = false;
+            PollLocks(!islandOff);
         }
 
         static bool Toggled(int vk) { return (GetKeyState(vk) & 1) != 0; }

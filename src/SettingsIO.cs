@@ -95,6 +95,7 @@ namespace Tepi
         // New process waits for this one, like an update
         public void RestartTepi()
         {
+            DiskQueue.Flush();
             try { Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--after " + Process.GetCurrentProcess().Id) { UseShellExecute = false }); }
             catch (Exception ex) { Log.Write("restart: " + ex.Message); return; }
             Close();

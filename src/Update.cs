@@ -134,6 +134,8 @@ namespace Tepi
                 try { File.Delete(fresh); } catch (Exception) { }
                 throw;
             }
+            // New copy reads settings from disk
+            DiskQueue.Flush();
             try { Process.Start(new ProcessStartInfo(exe, "--after " + Process.GetCurrentProcess().Id) { UseShellExecute = false, WorkingDirectory = dir }); }
             catch (Exception ex) { Log.Write("update restart: " + ex.Message); return Restart; }
             return null;

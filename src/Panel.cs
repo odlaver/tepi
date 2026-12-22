@@ -354,7 +354,7 @@ namespace Tepi
         {
             switch (s.State)
             {
-                case AgentState.Working: LiveRect(new RectangleF(cx - 10, cy - 10, 20, 20), LiveFps, t => p.Orbit(cx, cy, 8f, orbitPhase, p.T.Text)); break;
+                case AgentState.Working: LiveRect(new RectangleF(cx - 10, cy - 10, 20, 20), SpinFps, t => p.Orbit(cx, cy, 8f, orbitPhase, p.T.Text)); break;
                 case AgentState.Waiting: p.Icon(Ink.IcoTerminal, 14f, p.T.Text, cx, cy); break;
                 case AgentState.Done:
                     p.Circle(cx, cy, 10, p.T.Text);

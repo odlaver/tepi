@@ -102,6 +102,7 @@ namespace Tepi
             // Born: arrived from the index, fades in
             public DateTime When, IconUtc, Born;
             public Bitmap Icon;
+            public int IconGen;
             // Search: folder shown under a file, ranking
             public string Where = "", IconKey;
             public MatchKey Key;
@@ -116,10 +117,14 @@ namespace Tepi
             static DateTime catalogUtc = DateTime.MinValue;
             static readonly Dictionary<string, Bitmap> iconCache = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
             static readonly object iconGate = new object();
+            // Bumped when the cache is emptied
+            static int iconGen;
             static bool importing;
 
             float scroll, scrollTo, allTop, contentH;
-            Bitmap avatar;
+            // Loaded once, kept for every open
+            static volatile Bitmap avatar;
+            static int avatarAsked;
             string query = "", userName = "";
             int sel, hot = -1;
             bool loading;
@@ -202,14 +207,13 @@ namespace Tepi
                 fileWait.Stop();
                 fileWait.Dispose();
                 if (index != null) index.Dispose();
-                if (avatar != null) avatar.Dispose();
             }
 
             protected override void Opening(Rectangle mon, int barTop)
             {
                 iconPx = Math.Max(32, (int)Math.Ceiling(40 * scale));
                 userName = UserName();
-                avatar = Avatar();
+                if (avatarAsked == 0) Background(delegate { LoadAvatar(); Post(Render); });
                 iconThread = new Thread(IconLoop) { IsBackground = true, Name = "start icons" };
                 iconThread.SetApartmentState(ApartmentState.STA);
                 iconThread.Start();
@@ -229,6 +233,13 @@ namespace Tepi
                 return Environment.UserName;
             }
 
+            // Off the UI thread, first caller only
+            public static void LoadAvatar()
+            {
+                if (Interlocked.Exchange(ref avatarAsked, 1) != 0) return;
+                avatar = Avatar();
+            }
+
             // The account picture Windows shows, when there is one
             static Bitmap Avatar()
             {
@@ -237,7 +248,10 @@ namespace Tepi
                     // Shell's readable copy; the originals are locked to the system
                     var sb = new StringBuilder(520);
                     if (SHGetUserPicturePath(null, 0x80000000, sb, sb.Capacity) == 0 && System.IO.File.Exists(sb.ToString()))
+                    {
+                        DrawGate.Wait();
                         using (var img = Image.FromFile(sb.ToString())) return new Bitmap(img, 96, 96);
+                    }
                 }
                 catch (Exception) { }
                 try
@@ -246,6 +260,7 @@ namespace Tepi
                     using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\AccountPicture\Users\" + sid))
                     {
                         string file = k == null ? null : (k.GetValue("Image96") ?? k.GetValue("Image192")) as string;
+                        DrawGate.Wait();
                         if (file != null && System.IO.File.Exists(file)) using (var img = Image.FromFile(file)) return new Bitmap(img, 96, 96);
                     }
                 }
@@ -446,18 +461,34 @@ namespace Tepi
                     lock (iconGate) iconCache.TryGetValue(e.IconKey, out bmp);
                     if (bmp == null)
                     {
+                        DrawGate.Wait();
                         bmp = ShellApp.Icon(e.Target, iconPx);
                         lock (iconGate)
                             if (bmp != null)
                             {
-                                if (iconCache.Count >= 512) iconCache.Clear();
+                                if (iconCache.Count >= 512) DropIcons();
                                 iconCache[e.IconKey] = bmp;
                             }
                     }
-                    lock (iconGate) { e.Icon = bmp; e.IconUtc = Anim.Reduced ? DateTime.MinValue : DateTime.UtcNow; }
+                    lock (iconGate) { e.Icon = bmp; e.IconGen = iconGen; e.IconUtc = Anim.Reduced ? DateTime.MinValue : DateTime.UtcNow; }
                     iconUtc = DateTime.UtcNow;
                     Post(Animate);
                 }
+            }
+
+            public static List<Bitmap> CachedIcons()
+            {
+                lock (iconGate) return new List<Bitmap>(iconCache.Values);
+            }
+
+            // Under iconGate; freed where drawing happens
+            void DropIcons()
+            {
+                var old = new List<Bitmap>(iconCache.Values);
+                iconCache.Clear();
+                iconGen++;
+                try { isle.BeginInvoke(new Action(delegate { foreach (var b in old) b.Dispose(); })); }
+                catch (InvalidOperationException) { }
             }
 
             // Documents share their type's icon
@@ -480,9 +511,11 @@ namespace Tepi
                 string key = IconKeyOf(e);
                 lock (iconGate)
                 {
+                    // Emptied since: fetch again
+                    if (e.Icon != null && e.IconGen != iconGen) { e.Icon = null; e.Asked = false; }
                     if (e.Icon != null) return e.Icon;
                     Bitmap cached;
-                    if (iconCache.TryGetValue(key, out cached)) { e.Icon = cached; return cached; }
+                    if (iconCache.TryGetValue(key, out cached)) { e.Icon = cached; e.IconGen = iconGen; return cached; }
                 }
                 if (!e.Asked)
                 {
