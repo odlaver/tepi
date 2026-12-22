@@ -319,7 +319,7 @@ namespace Tepi
         {
             if (NextExam() != null) return;
             var day = DateTime.Today.AddDays(5).AddHours(9);
-            Fake(new List<ClassSlot> { new ClassSlot { Title = "UTS", Exam = true, Start = day, End = day.AddHours(2) } }, () => classes, v => classes = v);
+            Fake(new List<ClassSlot> { new ClassSlot { Title = Lang.T("UTS"), Exam = true, Start = day, End = day.AddHours(2) } }, () => classes, v => classes = v);
         }
 
         // Own date alone, no exam before it

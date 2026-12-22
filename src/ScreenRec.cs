@@ -26,7 +26,7 @@ namespace Tepi
             if (screenRec != null) { StopScreenRec(); return; }
             if (areaPick != null && !areaPick.IsDisposed) { DeskPlace.Bring(areaPick); return; }
             if (shotCountdown > 0) return;
-            if (!ScreenRecOn) { ShowWarn(Ink.IcoCam, Lang.T("Rekam layar mati"), Lang.T("Nyalakan di Pengaturan › Berkas dan layar"), true); return; }
+            if (!ScreenRecOn) { ShowWarn(Ink.IcoCam, Lang.T("Rekam layar mati"), Lang.T("Nyalakan di Pengaturan › Berkas dan layar › Rekam layar"), true); return; }
             string exe = Converter.Tool("ffmpeg");
             if (exe == null) { FfmpegMissing(); return; }
             var pick = new AreaPick();

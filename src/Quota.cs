@@ -1070,7 +1070,7 @@ namespace Tepi
                     break;
                 }
             }
-            return parts.Count > 0 ? string.Join(" · ", parts.ToArray()) : Lang.T("Muncul setelah sesi agent berikutnya");
+            return parts.Count > 0 ? string.Join(" · ", parts.ToArray()) : Lang.T("Muncul setelah sesi agen berikutnya");
         }
 
         // Claude and Antigravity by status line, Codex and Copilot by log
@@ -1087,7 +1087,7 @@ namespace Tepi
             if (on) { LogQuota("codex"); LogQuota("copilot"); }
             else { quotas.Clear(); quotaVersion++; }
             if (err != null) ShowFail(IcoGauge, Lang.T("Kuota belum dipantau"), err, true);
-            else ShowInfo(IcoGauge, on ? Lang.T("Kuota agent dipantau") : Lang.T("Kuota agent dilepas"), "", true);
+            else ShowInfo(IcoGauge, on ? Lang.T("Kuota agen dipantau") : Lang.T("Kuota agen dilepas"), "", true);
             Kick();
         }
 

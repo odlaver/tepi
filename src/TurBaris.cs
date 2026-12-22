@@ -97,7 +97,8 @@ namespace Tepi
             HushRow(false);
             turRowWin = null;
             w.FormClosed -= RowWinClosed;
-            string title = w.StageTitle;
+            // The lit switch when the row is hidden
+            string title = w.StageSwitch.Length > 0 ? w.StageSwitch : w.StageTitle;
             w.StageDone();
             BeginInvoke(new Action(delegate { if (!w.IsDisposed) { w.Activate(); w.Spot(title); } }));
         }
@@ -319,10 +320,16 @@ namespace Tepi
             {
                 var all = RectangleF.Empty;
                 float mid = cw / scale / 2;
+                bool arrow = isle.stage != null && isle.stage.Ring == "chev", whole = isle.stage != null && isle.stage.Ring == "all";
                 foreach (var kv in hits)
-                    if ((kv.Key.X + kv.Key.Width / 2 < mid) == (side < 0)) all = all.IsEmpty ? kv.Key : RectangleF.Union(all, kv.Key);
+                {
+                    if (arrow && kv.Value == "chev") return kv.Key;
+                    if (whole || (kv.Key.X + kv.Key.Width / 2 < mid) == (side < 0)) all = all.IsEmpty ? kv.Key : RectangleF.Union(all, kv.Key);
+                }
                 return all;
             }
+
+            public bool StageArrow { get { return hits.Exists(kv => kv.Value == "chev"); } }
 
             // Shown place, without the test offset
             Rectangle StageScreen(RectangleF r)

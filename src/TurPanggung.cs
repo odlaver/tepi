@@ -759,7 +759,9 @@ namespace Tepi
                 // As keyboard control draws it
                 var first = keyboardMode ? null : HitById("tab" + tabs[0]);
                 if (first == null) return;
-                p.StrokeRound(RectangleF.Inflate(first.Rect, 2, 2), Math.Min(12, first.Rect.Height / 2), p.T.Accent, 2f);
+                var tab = RectangleF.Inflate(first.Rect, 2, 2);
+                if (tabRects.Length == tabs.Length) tab.X += tabRects[0].X - tabToX[0];
+                p.StrokeRound(tab, Math.Min(12, first.Rect.Height / 2), p.T.Accent, 2f);
                 return;
             }
             else if (stage.Ring == "bubble")
@@ -901,8 +903,9 @@ namespace Tepi
                 int cx = Math.Max(room.Left, Math.Min(room.Right - w, subject.Left + subject.Width / 2 - w / 2));
                 int cy = Math.Max(room.Top, Math.Min(room.Bottom - h, subject.Top + subject.Height / 2 - h / 2));
                 int top = Math.Max(room.Top, Math.Min(room.Bottom - h, subject.Top));
-                var below = new Point(cx, subject.Bottom + gap);
-                var above = new Point(cx, subject.Top - gap - h);
+                // Bars may sit outside the work area
+                var below = new Point(cx, Math.Max(room.Top, subject.Bottom + gap));
+                var above = new Point(cx, Math.Min(room.Bottom - h, subject.Top - gap - h));
                 Point right = new Point(subject.Right + gap, cy), left = new Point(subject.Left - gap - w, cy);
                 Point[] tries = where == PlaceLeft ? new[] { right, below, above }
                     : where == PlaceRight ? new[] { left, below, above }
@@ -956,6 +959,9 @@ namespace Tepi
             // Start, tray and clock live here
             public bool TourReplaces { get { return Replacing; } }
 
+            // Arrow of the hidden tray icons
+            public bool TourArrow { get { return Replacing && isle.topBar == null && OverflowTray().Count > 0; } }
+
             // -1 left edge, 1 right, 0 bottom
             public int TourSide { get { return Pos == "left" ? -1 : Pos == "right" ? 1 : 0; } }
 
@@ -995,6 +1001,8 @@ namespace Tepi
                 if (st.Ring == "open" || st.Ring == "first")
                     foreach (var s in slots)
                         if (s.App != null && s.Show > 0.9f && (st.Ring == "first" || s.App.Running)) { r = RectangleF.Inflate(s.Icon, 5, 5); break; }
+                // The sketch rings what is missing here
+                if (r.IsEmpty && st.Kind == TurKind.Sketch) return;
                 if (r.IsEmpty) r = centerPill;
                 // The dot below belongs in it
                 else if (st.Ring == "open") r.Height += 5.5f;

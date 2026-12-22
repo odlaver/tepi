@@ -580,6 +580,8 @@ namespace Tepi
                 });
                 if (island.phone != null) phoneSw.Checked = true;
                 add(Row(Lang.T("Hubungkan HP"), Lang.T("Tepi di Android, lewat Wi-Fi yang sama"), phoneSw));
+                if (island.phone == null || !island.phone.IsPaired)
+                    add(Row(Lang.T("Aplikasi di HP"), Lang.T("Tepi untuk Android 8 ke atas, gratis"), Button(Lang.T("Unduh"), false, delegate { OpenUrl("https://github.com/odlaver/tepi-android/releases/latest"); })));
                 if (island.phone != null)
                 {
                     if (island.phone.Error != null) add(Row(island.phone.Error, null, null));
@@ -631,7 +633,7 @@ namespace Tepi
                 // One switch: every agent's quota
                 var quota = new KitSwitch { Checked = island.QuotaOn, Size = new Size((int)(46 * Ui), (int)(26 * Ui)) };
                 quota.CheckedChanged += delegate { if (building) return; island.SetQuota(quota.Checked); Relayout(); };
-                add(Row(Lang.T("Kuota agent"), island.QuotaNote(), quota));
+                add(Row(Lang.T("Kuota agen"), island.QuotaNote(), quota));
                 add(Row(Lang.T("Suara agen"), Lang.T("Saat agen minta izin atau selesai, dan saat --run selesai"), Switch("sound.agent", false, null)));
                 AgentHistoryRows(add);
                 cap(Lang.T("Lanjutan"));
@@ -816,7 +818,7 @@ namespace Tepi
                 if (notes != null) add(Row(Lang.T("Apa yang baru"), Lang.F("Ringkasan Tepi {0}", AppVersion), Button(Lang.T("Lihat"), false, delegate { island.ShowWhatsNew(this, new List<WhatsNew.Note> { notes }); })));
                 // Links as listed on the Tepi site
                 cap(Lang.T("Pembuat"));
-                add(Row(Lang.T("Layanan luar"), Lang.T("Lirik, cuaca, integrasi, dan AI; semua bisa dimatikan"), null));
+                add(Row(Lang.T("Layanan luar"), Lang.T("Lirik, cuaca, integrasi, dan AI; semua bisa dimatikan"), Button(Lang.T("Rincian"), false, delegate { BeginInvoke(new Action(delegate { ShowGuide("privasi-layanan"); })); })));
                 add(Row(Lang.T("Traktir Tepi kopi"), Lang.T("QRIS, dari bank atau e-wallet mana pun"), Button(Lang.T("Traktir"), false, delegate { ShowSupport(true); })));
                 var maker = Row("R. Revaldo Vabiansyah", Lang.T("Membuat dan merawat Tepi"), null);
                 maker.Glyph = '\uE77B';

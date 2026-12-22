@@ -681,6 +681,7 @@ namespace Tepi
             result = 0;
             string s = Regex.Replace(low, @"^(berapa|hitung|hitungin|calc|what is|what's)\s+", "");
             s = s.Replace("berapa", "").Replace("=", "").Trim();
+            s = Regex.Replace(s, @"([\d.,]*\d)\s*(ribu|rb|juta|jt|miliar|thousand|million|billion)\b", Scaled);
             var pct = Regex.Match(s, @"^([\d.,]+)\s*(%|persen|percent)\s*(dari|of)\s*([\d.,]+)$");
             if (pct.Success)
             {
@@ -745,6 +746,16 @@ namespace Tepi
         }
 
         // 240.000 and 2,5 the Indonesian way; 2.5 too
+        // "1,5 juta" to 1500000
+        static string Scaled(Match m)
+        {
+            double v;
+            if (!Num(m.Groups[1].Value, out v)) return m.Value;
+            char k = m.Groups[2].Value[0];
+            v *= k == 'r' || k == 't' ? 1e3 : k == 'b' || m.Groups[2].Value == "miliar" ? 1e9 : 1e6;
+            return Math.Round(v).ToString("0", CultureInfo.InvariantCulture);
+        }
+
         static bool Num(string s, out double v)
         {
             s = s.Trim();

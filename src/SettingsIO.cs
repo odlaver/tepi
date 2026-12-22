@@ -35,6 +35,9 @@ namespace Tepi
             "agent.history", "bar.desktops", "dockbar.alldesktops", "dockbar.downloads.view", "search.more",
             "eyes.beat", "idle.screen", "idle.screen.min", "lyrics.translate", "screen.corners", "screen.corners.r",
             "bar.lyric", "bar.appmenu", "dockbar.pos", "dockbar.mark", "dockbar.w.disk", "dockbar.w.net", "dockbar.shelf",
+            "desk", "edge.light", "reserve.top", "bar.hide", "bar.disk", "bar.net", "focus.hold", "notif.tint", "convert.limit",
+            "dockbar.desktop", "dockbar.downloads", "dockbar.trash", "dockbar.trayicons", "dockbar.traylost", "dockbar.winkey", "dockbar.groups", "start.pins",
+            "lyrics.win", "lyrics.win.look", "lyrics.win.top", "lyrics.win.text", "lyrics.latin",
         };
 
         // Kept on reset: identity, links, internal state

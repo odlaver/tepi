@@ -401,17 +401,17 @@ namespace Tepi
 
                 // Services
                 var hub = island.hub;
-                if (hub == null) c = Check('\uE756', Lang.T("Server agent"), Lang.T("Belum berjalan"));
+                if (hub == null) c = Check('\uE756', Lang.T("Server agen"), Lang.T("Belum berjalan"));
                 else if (hub.Error != null)
                 {
-                    c = Check('\uE756', Lang.T("Server agent"), hub.Error);
+                    c = Check('\uE756', Lang.T("Server agen"), hub.Error);
                     c.Report = Lang.T("Port sudah dipakai aplikasi lain");
                     c.FixText = Lang.T("Buka Agen");
                     c.Fix = delegate { Go("agents-hook"); };
                 }
                 else
                 {
-                    c = Check('\uE756', Lang.T("Server agent"), Lang.F("Mendengar di 127.0.0.1:{0}", hub.Port));
+                    c = Check('\uE756', Lang.T("Server agen"), Lang.F("Mendengar di 127.0.0.1:{0}", hub.Port));
                     c.Report = Lang.T("Mendengar di 127.0.0.1");
                 }
                 list.Add(c);

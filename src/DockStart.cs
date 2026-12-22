@@ -1393,7 +1393,7 @@ namespace Tepi
                 m.Items.Add(new ToolStripSeparator());
                 m.Items.Add(Lang.T("Kunci"), null, delegate { Done(); SessionPower.Lock(); });
                 m.Items.Add(Lang.T("Ganti pengguna"), null, delegate { Done(); SessionPower.SwitchUser(); });
-                m.Items.Add(Lang.T("Keluar"), null, delegate { Done(); SessionPower.SignOut(); });
+                m.Items.Add(Lang.T("Keluar dari Windows"), null, delegate { Done(); SessionPower.SignOut(); });
                 ShowMenu(m);
             }
 

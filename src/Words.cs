@@ -93,7 +93,7 @@ namespace Tepi
             "sampai jumpa di video berikutnya", "thank you", "thanks for watching", "thank you for watching", "you", "bye", "subtitle by", ".",
         };
 
-        static readonly Regex Fillers = new Regex(@"(?:,\s*)?(?<![\p{L}\p{N}])(e+h+m*|e+m+|h+m+|u+h+m*|u+m+|a+n+u+|apa namanya)(?![\p{L}\p{N}]),?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        static readonly Regex Fillers = new Regex(@"(?:,\s*)?(?<![\p{L}\p{N}])(e+h+m*|e+m+|e{2,}|h+m+|u+h+m*|u+m+|a+n+u+|apa namanya)(?![\p{L}\p{N}]),?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         // Drops a leading comma, keeps periods
         static readonly Regex NewPara = new Regex(@",?\s*\b(paragraf baru|new paragraph)\b[,.]?\s*", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         static readonly Regex NewLine = new Regex(@",?\s*\b(baris baru|new line)\b[,.]?\s*", RegexOptions.IgnoreCase | RegexOptions.Compiled);

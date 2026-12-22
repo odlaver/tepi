@@ -184,8 +184,20 @@ namespace Tepi
         void Snooze(int minutes)
         {
             snoozeUntilUtc = DateTime.UtcNow.AddMinutes(minutes);
-            if (toast != null && toast.View == View.Remind) DismissToast();
+            if (toast == null || toast.View != View.Remind) return;
+            // Due again then, not a full turn later
+            if (toast.Data is RemindKind)
+            {
+                var k = (RemindKind)toast.Data;
+                if (k == RemindKind.Drink) lastDrinkUtc = snoozeUntilUtc.AddMinutes(-DrinkGap);
+                if (k == RemindKind.Stretch) lastStretchUtc = snoozeUntilUtc.AddMinutes(-StretchGap);
+            }
+            DismissToast();
         }
+
+        int DrinkGap { get { return Math.Max(15, settings.GetInt("drink.every", 60)); } }
+
+        int StretchGap { get { return Math.Max(30, settings.GetInt("stretch.every", 60)); } }
 
         // Each clock tick
         bool RemindTick(DateTime nowUtc)
@@ -219,11 +231,11 @@ namespace Tepi
             if (idle > 120 || fullscreen || Quiet || PrompterOn || nowUtc < snoozeUntilUtc || toast != null) return redraw;
             int hour = now.Hour;
             if (settings.GetBool("drink", false) && hour >= 7 && hour < 22 && DrinkCount() < DrinkGoal &&
-                (nowUtc - lastDrinkUtc).TotalMinutes >= Math.Max(15, settings.GetInt("drink.every", 60)))
+                (nowUtc - lastDrinkUtc).TotalMinutes >= DrinkGap)
                 return Nudge(RemindKind.Drink, ref lastDrinkUtc);
             if (settings.GetBool("eyes", false) && (nowUtc - lastEyesUtc).TotalMinutes >= 20)
                 return Nudge(RemindKind.Eyes, ref lastEyesUtc);
-            if (settings.GetBool("stretch", false) && (nowUtc - lastStretchUtc).TotalMinutes >= Math.Max(30, settings.GetInt("stretch.every", 60)))
+            if (settings.GetBool("stretch", false) && (nowUtc - lastStretchUtc).TotalMinutes >= StretchGap)
                 return Nudge(RemindKind.Stretch, ref lastStretchUtc);
             return redraw;
         }

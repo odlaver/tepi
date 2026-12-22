@@ -159,8 +159,14 @@ namespace Tepi
         void HoverOpen()
         {
             if (!pointerOver || expanded || !CanExpand()) return;
+            // Stop buttons and clickable cards stay reachable
+            if (StopHit(HitAt(mouse)) || ToastActs) { Rearm(hoverTimer); return; }
             Expand(ToastPage(true));
         }
+
+        static bool StopHit(string id) { return id == "recStop" || id == "recDot" || id == "recSide" || id == "rapatStop" || id == "shotDelayStop" || id == "dictStop"; }
+
+        bool ToastActs { get { return toast != null && (toast.Data is Action || toast.View == View.Deadline); } }
 
         void LeaveClose()
         {
@@ -1490,7 +1496,11 @@ namespace Tepi
             float grow = Anim.Reduced || Kin(previous, current) ? 0 : 1 - Springs.Progress(t - 0.05f, 0.34f, 0.86f);
             DrawViewAt(current, inA, 1 + 0.04f * grow, registerHits && inA > 0.8f && grow < 0.15f, now);
             if (registerHits) DrawFocusRing();
-            if (registerHits) DrawStageRing();
+            if (!registerHits || stage == null) return;
+            // Tour ring comes in once the view has settled
+            p.Alpha = Ease.OutCubic((t - 0.18f) / 0.24f);
+            if (p.Alpha > 0.01f) DrawStageRing();
+            p.Alpha = 1f;
         }
 
         // Same frame, only the words differ

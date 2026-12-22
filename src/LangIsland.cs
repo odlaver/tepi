@@ -13,7 +13,7 @@ namespace Tepi
             "Island sedang mati. Bilang \"Tepi, nyalakan island\" untuk menyalakannya.", "The island is off. Say \"Tepi, turn on island\" to turn it on.",
             "Letak island, kapan ia menyingkir, isi saat diam, kartu Ringkasan, dan urutan tab panel. Sakelar Island paling atas: mati berarti hanya Dock, dan notifikasi pindah ke atas Dock.", "Where the island sits, when it steps aside, what it shows when idle, Overview cards, and the order of panel tabs. The Island switch at the top: off means Dock only, and notifications move above the Dock.",
             "Pilih tampilan", "Choose layout",
-            "Island menampilkan lagu, pesan, dan izin agent. Dock berisi aplikasi dan widget. Hanya Dock mematikan island dan menyalakan Dock; notifikasi pindah ke kartu di atas Dock. Tetap bawaan tidak mengubah pengaturan.", "The island shows music, messages, and agent permissions. The Dock holds apps and widgets. Dock only turns the island off and the Dock on; notifications move to cards above the Dock. Keep default changes no setting.",
+            "Island menampilkan lagu, pesan, dan izin agen. Dock berisi aplikasi dan widget. Hanya Dock mematikan island dan menyalakan Dock; notifikasi pindah ke kartu di atas Dock. Tetap bawaan tidak mengubah pengaturan.", "The island shows music, messages, and agent permissions. The Dock holds apps and widgets. Dock only turns the island off and the Dock on; notifications move to cards above the Dock. Keep default changes no setting.",
             "Tetap bawaan", "Keep default",
             "Hanya Dock", "Dock only",
         };

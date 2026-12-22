@@ -250,7 +250,7 @@ namespace Tepi
             {
                 var keep = g.Save();
                 g.TranslateTransform(0, Math.Max(0, qh - 8));
-                float ay = Empty(w, Ink.IcoTerminal, Lang.T("Belum ada sesi agen"), linked.Length > 0 ? Lang.T("Terhubung: ") + linked : Lang.T("Belum terhubung · tray > Hubungkan agen"));
+                float ay = Empty(w, Ink.IcoTerminal, Lang.T("Belum ada sesi agen"), linked.Length > 0 ? Lang.T("Terhubung: ") + linked : Lang.T("Belum terhubung"));
                 // Nothing linked yet: one click to the setup
                 if (linked.Length == 0) Button(new RectangleF(w / 2 - 80, ay, 160, 34), "agentLink", Lang.T("Hubungkan agen"), true, delegate { OpenPrefs("agents"); });
                 g.Restore(keep);
@@ -498,7 +498,7 @@ namespace Tepi
         {
             if (!NotifOn)
             {
-                float oy = Empty(w, Ink.IcoBell, Lang.T("Notifikasi pesan dimatikan"), Lang.T("Saklarnya ada di menu klik kanan"));
+                float oy = Empty(w, Ink.IcoBell, Lang.T("Notifikasi pesan dimatikan"), Lang.T("Pesan baru tidak tampil di sini"));
                 Button(new RectangleF(w / 2 - 70, oy, 140, 34), "notifOn", Lang.T("Nyalakan"), true, delegate { SetFlag("notif", true); });
                 return;
             }

@@ -17,7 +17,7 @@ namespace Tepi
 
             void AgentHistoryRows(Action<KitRow> add)
             {
-                var history = Row(Lang.T("Riwayat agent"), Lang.T("Sesi, lama kerja, berkas, dan kuota 7 hari. Dibaca dari log, tidak disimpan"),
+                var history = Row(Lang.T("Riwayat agen"), Lang.T("Sesi, lama kerja, berkas, dan kuota 7 hari. Dibaca dari log, tidak disimpan"),
                     Switch("agent.history", false, on => { settings.Set("agent.history", on); settings.Save(); BeginInvoke(new Action(Relayout)); }));
                 history.Glyph = '\uE81C';
                 add(history);
@@ -51,12 +51,12 @@ namespace Tepi
                         add(row);
                     }
                 string note = wslBusy ? Lang.T("Mencari distro…") : wslFound != null && wslFound.Count == 0 ? Lang.T("Tidak ada distro WSL") : Lang.T("Claude Code, Codex, dan Factory Droid di dalam distro");
-                var find = Row(Lang.T("Agent di WSL"), note, Button(Lang.T("Cari distro"), false, WslFind));
+                var find = Row(Lang.T("Agen di WSL"), note, Button(Lang.T("Cari distro"), false, WslFind));
                 find.Glyph = '\uE756';
                 find.Field.Enabled = !wslBusy;
                 add(find);
                 int port = island.hub != null ? island.hub.Port : settings.GetInt("agent.port", 47821);
-                var ssh = Row(Lang.T("Agent lewat SSH"), Lang.F("Skrip relay dan perintah ssh -R ke port {0}", port), Button(Lang.T("Buat skrip"), false, delegate
+                var ssh = Row(Lang.T("Agen lewat SSH"), Lang.F("Skrip relay dan perintah ssh -R ke port {0}", port), Button(Lang.T("Buat skrip"), false, delegate
                 {
                     try { ShellApp.Open(AgentSsh.Make(port, settings.Get("agent.token", ""))); }
                     catch (Exception ex) { Log.Write("ssh relay: " + ex.Message); island.ShowFail(Ink.IcoTerminal, Lang.T("Skrip gagal dibuat"), Fmt.OneLine(ex.Message, 60), true); }

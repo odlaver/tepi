@@ -164,7 +164,7 @@ namespace Tepi
                 this.isle = isle;
                 session = s;
                 shared = isle.SharesWindow(s);
-                Text = Lang.T("Chat dengan agent");
+                Text = Lang.T("Chat dengan agen");
                 FormBorderStyle = FormBorderStyle.FixedSingle;
                 MaximizeBox = MinimizeBox = false;
                 StartPosition = FormStartPosition.Manual;

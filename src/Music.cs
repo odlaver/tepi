@@ -394,7 +394,7 @@ namespace Tepi
             DrawBars(w - 24, 78, 6, 18, 3f, 2.6f);
             double pt = Prof.T();
             var lyricBox = new RectangleF(tx, 118, tw, h - 118 - 56);
-            Mark("lyrics", RectangleF.Inflate(lyricBox, 8, 6), 14);
+            Mark("lyrics", RectangleF.Inflate(lyricBox, 12, 6), 14);
             if (LyricWinShown) DrawLyricsAway(lyricBox);
             else DrawTeleprompter(lyricBox, now);
             Prof.Add("lyrics", pt);

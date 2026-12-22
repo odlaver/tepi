@@ -145,7 +145,7 @@ namespace Tepi
         void TourSetUp()
         {
             if (turPlay == null || stage == null) return;
-            var go = turStep.Isi.Do;
+            var go = OpenPart(turStep.Need) ?? turStep.Isi.Do;
             turPlay.On.SetUp = true;
             // Its row is already on screen
             if (turStep.Kind == TurKind.Row) KeepRowWin();
@@ -229,7 +229,7 @@ namespace Tepi
         {
             switch (s.Kind)
             {
-                case TurKind.DockBar: return dockWin == null || (s.Ring == "chev" && !dockWin.TourReplaces);
+                case TurKind.DockBar: return dockWin == null || (s.Ring == "chev" && !dockWin.TourArrow);
                 case TurKind.DockOpen:
                 case TurKind.DockFirst: return dockWin == null;
                 case TurKind.DockWidgets: return dockWin == null || !dockWin.TourHasWidgets;
@@ -241,6 +241,15 @@ namespace Tepi
                 case TurKind.Window: return s.Arg == "lirik" && islandOff;
             }
             return islandOff && s.Isi.Stage.Length > 0;
+        }
+
+        // Setting that brings the missing part
+        string PartSwitch(TurStep s)
+        {
+            if (s.Kind == TurKind.BarLeft || s.Kind == TurKind.BarRight) return "desk.bar";
+            if (!AtDock(s)) return "island.on";
+            if (dockWin == null) return "dockbar.on";
+            return s.Kind == TurKind.DockWidgets || dockWin.TourReplaces ? "" : "dockbar.replace";
         }
 
         static string StandIn(TurStep s)
@@ -281,10 +290,14 @@ namespace Tepi
             if (!raw.Named) return raw;
             turSeat = SeatNow();
             var step = ReadStep(raw.Isi, raw.Isi.Stage) ?? ReadStep(raw.Isi, "");
+            bool arrow = step.Ring == "chev" && dockWin != null && dockWin.TourReplaces;
+            // The top bar holds the tray
+            if (arrow && topBar != null && topBar.StageArrow) step.Kind = TurKind.BarRight;
             if (PartOff(step))
             {
                 var other = ReadStep(raw.Isi, step.Alt.Length > 0 ? step.Alt : StandIn(step)) ?? ReadStep(raw.Isi, "");
-                other.Off = other.Kind == TurKind.Sketch;
+                other.Off = other.Kind == TurKind.Sketch && !arrow;
+                if (other.Off) other.Need = PartSwitch(step);
                 if (other.Arg == IslandSketch) other.Shown = step;
                 step = other;
             }

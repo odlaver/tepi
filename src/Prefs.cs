@@ -448,6 +448,8 @@ namespace Tepi
                 content.SuspendLayout();
                 var old = new List<Control>();
                 foreach (Control c in content.Controls) old.Add(c);
+                // Otherwise focus drops into the search box
+                if (KitInk.ByMouse && content.ContainsFocus) side.Focus();
                 content.Controls.Clear();
                 foreach (var c in old) c.Dispose();
                 content.AutoScrollPosition = Point.Empty;
@@ -483,6 +485,8 @@ namespace Tepi
                 content.Controls.Add(spacer);
                 tail = spacer;
                 content.ResumeLayout();
+                // Hidden window: rows without a handle never scroll
+                if (!Visible) foreach (Control c in content.Controls) GC.KeepAlive(c.Handle);
                 if (IsGuide(section)) GuideShown();
                 if (mode == Soft) content.AutoScrollPosition = new Point(-keep.X, -keep.Y);
                 LightJelas();
@@ -880,7 +884,7 @@ namespace Tepi
                 new[] { "Num Lock, Scroll Lock", "\uE765" }, new[] { "Bahasa input", "\uE765" }, new[] { "Kelas yang berlangsung", "\uE7BE" },
                 new[] { "Progres unduhan", "\uE896" }, new[] { "Riwayat clipboard", "\uE77F" }, new[] { "Flashdisk", "\uE88E" },
                 new[] { "Preview screenshot", "\uE91B" }, new[] { "Rak berkas", "\uE7B8" }, new[] { "Istirahat fokus", "\uE916" }, new[] { "Tahan notifikasi saat fokus", "\uE7E7" },
-                new[] { "Claude Code", "\uE756" }, new[] { "Kuota agent", "\uEC4A" }, new[] { "Menahan izin", "\uE72E" },
+                new[] { "Claude Code", "\uE756" }, new[] { "Kuota agen", "\uEC4A" }, new[] { "Menahan izin", "\uE72E" },
                 new[] { "Kulia", "\uE7BE" }, new[] { "Tugas dan jadwal", "\uE787" }, new[] { "Kolom tanggal", "\uE787" }, new[] { "Kolom selesai", "\uE73E" },
                 new[] { "Belum ada database", "\uE8F1" }, new[] { "Pengingat sholat", "\uE708" }, new[] { "Sholat", "\uE708" }, new[] { "Suara adzan", "\uE767" }, new[] { "Suara sebelum waktu", "\uE767" }, new[] { "Suara minum", "\uE767" }, new[] { "Suara istirahat mata", "\uE767" }, new[] { "Suara peregangan", "\uE767" }, new[] { "Tambah ibadah", "\uE710" }, new[] { "Nama", "\uE8AC" }, new[] { "Jam", "\uE823" }, new[] { "Hari", "\uE787" }, new[] { "Kota", "\uE707" }, new[] { "Metode waktu sholat", "\uE8EF" }, new[] { "Waktu Ashar", "\uE706" }, new[] { "Ingatkan sebelum", "\uEA8F" },
                 new[] { "Minum air", "\uEB42" }, new[] { "Selang minum", "\uE916" }, new[] { "Target harian", "\uE73E" },
@@ -890,7 +894,7 @@ namespace Tepi
                 new[] { "Ringkasan", "\uE80F" }, new[] { "Musik", "\uE8D6" }, new[] { "Agen", "\uE756" }, new[] { "Kuliah", "\uE7BE" },
                 new[] { "Pesan", "\uE8BD" }, new[] { "Rak", "\uE7B8" }, new[] { "Kontrol", "\uE9E9" }, new[] { "Pengingat", "\uEA8F" },
                 new[] { "HP", "\uE8EA" }, new[] { "Ubah", "\uE8AB" }, new[] { "Ubah format", "\uE8AB" },
-                new[] { "Hubungkan HP", "\uE8EA" }, new[] { "Notifikasi HP", "\uE8BD" }, new[] { "Kode OTP", "\uE8D7" },
+                new[] { "Hubungkan HP", "\uE8EA" }, new[] { "Aplikasi di HP", "\uE896" }, new[] { "Notifikasi HP", "\uE8BD" }, new[] { "Kode OTP", "\uE8D7" },
                 new[] { "Notion", "\uE8F1" }, new[] { "Todoist", "\uE73E" }, new[] { "Kalender iCal", "\uE787" },
                 new[] { "Sembunyikan island", "\uED1A" }, new[] { "Navigasi keyboard", "\uE765" }, new[] { "Mini", "\uE898" }, new[] { "Mikrofon", "\uE720" },
                 new[] { "Catatan kilat", "\uE70B" }, new[] { "Cermin kamera", "\uE714" }, new[] { "Jeda dan lanjut", "\uE769" }, new[] { "Ulang dari awal", "\uE72C" },
@@ -1582,6 +1586,8 @@ namespace Tepi
             }
 
             protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover = -1; Invalidate(); }
+
+            protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); }
 
             protected override void OnMouseUp(MouseEventArgs e)
             {

@@ -12,7 +12,7 @@ namespace Tepi
         sealed partial class DockWindow
         {
             [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string name);
-            [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(int access, bool inherit, int pid);
+            [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(int access, bool inherit, int pid);
             [DllImport("kernel32.dll")] static extern bool TerminateProcess(IntPtr h, uint code);
             [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
 
@@ -68,16 +68,27 @@ namespace Tepi
                     e.Cancel = true;
                     item.Text = Lang.T("Klik lagi untuk mengakhiri");
                 };
-                m.Closed += delegate { if (end) foreach (int pid in pids) EndProcess(pid); };
+                m.Closed += delegate
+                {
+                    bool refused = false;
+                    if (end) foreach (int pid in pids) refused |= !EndProcess(pid);
+                    if (refused) isle.ShowWarn(Ink.IcoLock, Lang.T("Tidak bisa diakhiri"), Lang.T("Aplikasinya berjalan sebagai administrator"), true);
+                };
             }
 
-            // Elevated processes refuse; nothing is shown
-            static void EndProcess(int pid)
+            // False when Windows refuses, as with elevated processes
+            static bool EndProcess(int pid)
             {
                 IntPtr h = OpenProcess(0x0001, false, pid);
-                if (h == IntPtr.Zero) { Log.Write("end task " + pid + ": no access"); return; }
+                if (h == IntPtr.Zero)
+                {
+                    int err = Marshal.GetLastWin32Error();
+                    Log.Write("end task " + pid + ": no access, " + err);
+                    return err != 5;
+                }
                 if (!TerminateProcess(h, 1)) Log.Write("end task " + pid + ": refused");
                 CloseHandle(h);
+                return true;
             }
         }
     }

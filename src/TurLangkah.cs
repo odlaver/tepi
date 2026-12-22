@@ -20,6 +20,8 @@ namespace Tepi
 
             // Below: steps handed in by name
             public string Id = "", Arg = "", Ring, Alt = "", With = "";
+            // Key of the switch it waits for
+            public string Need = "";
             public View View;
             // Segment of a panel page, or -1
             public int Seg = -1;
@@ -71,7 +73,9 @@ namespace Tepi
         {
             Lang.LoadPanduan();
             int left = ChaptersLeft;
-            var s = Langkah(kind, title, left > 0 ? body + " " + Lang.F("Ada {0} bab lagi untuk bagian lain Tepi. Bisa dilihat sekarang atau nanti.", left) : body);
+            string more = left == 1 ? Lang.T("Ada 1 bab lagi untuk bagian lain Tepi. Bisa dilihat sekarang atau nanti.")
+                : Lang.F("Ada {0} bab lagi untuk bagian lain Tepi. Bisa dilihat sekarang atau nanti.", left);
+            var s = Langkah(kind, title, left > 0 ? body + " " + more : body);
             s.Guide = true;
             return s;
         }

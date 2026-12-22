@@ -52,7 +52,7 @@ namespace Tepi
                 OfflineRows(add, sttId != Ai.Offline);
 
                 cap(Lang.T("Privasi"));
-                add(Row(Lang.T("Yang dikirim"), Lang.T("Hanya teks dan rekaman yang kamu minta diproses, langsung ke layanan pilihanmu"), null));
+                add(Row(Lang.T("Yang dikirim"), Lang.T("Teks dan rekaman yang kamu minta, ditambah konteks seperti lagu dan tugas terdekat"), Button(Lang.T("Rincian"), false, delegate { BeginInvoke(new Action(delegate { ShowGuide("privasi-layanan"); })); })));
                 if (late.Count == 0) return;
                 cap(Lang.T("Lanjutan"));
                 foreach (var r in late) add(r);

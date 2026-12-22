@@ -61,7 +61,7 @@ namespace Tepi
             switch (v)
             {
                 case View.Approve:
-                    return Lang.T("Agent minta izin. Buka tab Agen atau jawab di terminal.");
+                    return Lang.T("Agen minta izin. Buka tab Agen atau jawab di terminal.");
                 case View.Info:
                 case View.Notif:
                 case View.Done:

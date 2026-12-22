@@ -267,7 +267,7 @@ namespace Tepi
         // ready: kept by the open Settings window only
         public AgentHistoryRow(string home, AgentHistory ready, Action<AgentHistory> done)
         {
-            AccessibleName = Lang.T("Riwayat agent");
+            AccessibleName = Lang.T("Riwayat agen");
             if (ready != null) { data = ready; AccessibleDescription = Summary(); return; }
             // Read off the UI thread, once per view
             var t = new Thread(delegate ()
@@ -334,7 +334,7 @@ namespace Tepi
                 int all = 0;
                 for (int i = 0; i < AgentHistory.Days; i++) all += data.Total(i);
                 if (all == 0)
-                    KitInk.Draw(g, Lang.T("Tidak ada sesi agent di log 7 hari terakhir"), small, KitInk.Sub, new RectangleF(x0, top + barsH / 2 - 10 * s, x1 - x0, 20 * s), ContentAlignment.MiddleCenter);
+                    KitInk.Draw(g, Lang.T("Tidak ada sesi agen di log 7 hari terakhir"), small, KitInk.Sub, new RectangleF(x0, top + barsH / 2 - 10 * s, x1 - x0, 20 * s), ContentAlignment.MiddleCenter);
                 Bars(g, small, x0, x1, top, barsH, s);
                 float qTop = top + barsH + 62 * s;
                 Quota(g, small, x0, x1, qTop, 56 * s, s);

@@ -118,7 +118,7 @@ namespace Tepi
             // Asked for by the step, or its feature is off
             bool CanSet
             {
-                get { return !Solo && step.Isi.Do != null && (step.Off || step.Isi.Act == TurTombol.SetUp || (step.Isi.Off != null && step.Kind != TurKind.Row)); }
+                get { return !Solo && (step.Need.Length > 0 || (step.Isi.Do != null && (step.Off || step.Isi.Act == TurTombol.SetUp || (step.Isi.Off != null && step.Kind != TurKind.Row)))); }
             }
 
             // One button at most

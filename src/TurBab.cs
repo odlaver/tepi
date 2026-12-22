@@ -223,6 +223,15 @@ namespace Tepi
             return isi;
         }
 
+        // Read before the tour frees its data
+        Action OpenPart(string key)
+        {
+            var k = Fitur.Kunci(key);
+            if (k == null) return null;
+            string page = k.Page, row = k.Row;
+            return delegate { OpenSetting(page, row); };
+        }
+
         // "Atur": the row, or what turns it on
         void OpenSetting(string page, string row)
         {

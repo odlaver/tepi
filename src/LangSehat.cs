@@ -69,7 +69,7 @@ namespace Tepi
             "Mati, ikut hook tombol Windows", "Off, follows the Windows key hook",
             "Aktif, Start Windows diganti Start Tepi", "On, Windows Start is replaced by Tepi Start",
             "Tidak aktif, Start Windows bisa muncul", "Not running, Windows Start can appear",
-            "Server agent", "Agent server",
+            "Server agen", "Agent server",
             "Belum berjalan", "Not running",
             "Port sudah dipakai aplikasi lain", "Port is used by another app",
             "Buka Agen", "Open Agents",

@@ -132,7 +132,7 @@ namespace Tepi
                 if (err != null) return err;
                 names.Add(k.Label);
             }
-            if (names.Count == 0) return Lang.F("Tidak ada agent di {0}", distro);
+            if (names.Count == 0) return Lang.F("Tidak ada agen di {0}", distro);
             done = string.Join(", ", names.ToArray());
             return null;
         }
@@ -227,7 +227,7 @@ namespace Tepi
             foreach (var m in made) sb.Append("   ").Append(m).Append("\r\n");
             sb.Append("\r\n").Append(Lang.T("3. Sambungkan dengan port Tepi diteruskan balik:")).Append("\r\n");
             sb.Append("   ssh -R ").Append(port).Append(":127.0.0.1:").Append(port).Append(" user@server\r\n\r\n");
-            sb.Append(Lang.T("Tanpa ssh -R, skrip diam dan agent jalan seperti biasa. Port Tepi berganti: buat skrip lagi.")).Append("\r\n");
+            sb.Append(Lang.T("Tanpa ssh -R, skrip diam dan agen jalan seperti biasa. Port Tepi berganti: buat skrip lagi.")).Append("\r\n");
             File.WriteAllText(Path.Combine(dir, Lang.T("cara-pakai.txt")), sb.ToString(), new UTF8Encoding(true));
             return dir;
         }

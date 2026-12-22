@@ -63,6 +63,7 @@ namespace Tepi
             "Folder contoh", "Sample folder",
             "Catatan", "Notes",
             "Wisuda", "Graduation",
+            "UTS", "Midterm",
             "Kode contoh dari tur Tepi", "Sample code from the Tepi tour",
         };
 

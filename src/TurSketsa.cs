@@ -954,8 +954,7 @@ namespace Tepi
                 p.Icon(Ink.IcoVol2, 12f, t.Text, 252, 15);
                 p.Battery(264, 15, 0.8f, t.Text, false);
                 p.TextRight(Clock(9, 41), Ink.Text(11.5f), t.Text, 330, 15);
-                bool right = ring == "right";
-                Ring(right ? new RectangleF(220, 3, 116, 24) : new RectangleF(4, 3, 126, 24), 8);
+                Ring(ring == "all" ? new RectangleF(4, 3, SketchW - 8, 24) : ring == "right" ? new RectangleF(220, 3, 116, 24) : new RectangleF(4, 3, 126, 24), 8);
             }
 
             void Dock()

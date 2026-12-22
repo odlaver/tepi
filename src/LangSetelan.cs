@@ -173,7 +173,7 @@ namespace Tepi
             // Paths in messages
             "Buka HP dan akun", "Open Phone and accounts",
             "Butuh kota di Pengaturan › Lokasi dan pengingat", "Needs a city in Settings › Location and reminders",
-            "Nyalakan di Pengaturan › Berkas dan layar", "Turn on in Settings › Files and screen",
+            "Nyalakan di Pengaturan › Berkas dan layar › Rekam layar", "Turn on in Settings › Files and screen › Screen recording",
             "Bar atas dipakai. Taskbar Windows kembali saat bar atas dimatikan di Pengaturan › Bar atas dan sudut.", "Top bar applied. The Windows taskbar returns when the top bar is turned off in Settings › Top bar and corners.",
             "Profil {0} dipakai. Bisa diganti atau diurungkan di Pengaturan › Mulai cepat › Profil.", "{0} profile applied. Change or undo it in Settings › Quick setup › Profiles.",
             "Belum ada lagu favorit. Tempel tautan YouTube di Pengaturan › Suara dan AI › Perintah suara", "No favorite song yet. Paste a YouTube link in Settings › Voice and AI › Voice commands",

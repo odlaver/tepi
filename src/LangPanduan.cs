@@ -46,6 +46,7 @@ namespace Tepi
             "Selesai", "Done",
             "Mulai tur bagian ini", "Start the tour of this part",
             "Ada {0} bab lagi untuk bagian lain Tepi. Bisa dilihat sekarang atau nanti.", "There are {0} more chapters for the other parts of Tepi. You can watch them now or later.",
+            "Ada 1 bab lagi untuk bagian lain Tepi. Bisa dilihat sekarang atau nanti.", "There is 1 more chapter for another part of Tepi. You can watch it now or later.",
             "Bab ini selesai", "Chapter finished",
             "Bab berikutnya: {0}.", "Next chapter: {0}.",
             "Lanjut", "Next",
