@@ -291,10 +291,9 @@ namespace Tepi
         // Tepi's bubbles: a step off the window
         static Color TepiFill { get { return Ink.Light ? KitInk.Hover : Ink.Mix(KitInk.Group, KitInk.Line, 0.4f); } }
 
-        // Multi-line box with its own placeholder
+        // Multi-line box for chat
         class ChatInput : KitText
         {
-            public string Cue = "";
             [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
 
             public ChatInput()
@@ -320,16 +319,6 @@ namespace Tepi
                 // Multi-line boxes skip Ctrl+A on their own
                 if (e.Control && e.KeyCode == Keys.A) { SelectAll(); e.SuppressKeyPress = true; return; }
                 base.OnKeyDown(e);
-            }
-
-            protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); if (TextLength <= 1) Invalidate(); }
-
-            protected override void WndProc(ref Message m)
-            {
-                base.WndProc(ref m);
-                if (m.Msg != 0x000F || TextLength > 0 || Cue.Length == 0) return;
-                using (var g = Graphics.FromHwnd(Handle))
-                    TextRenderer.DrawText(g, Cue, Font, new Point(0, 0), KitInk.Sub, BackColor, TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
             }
         }
 

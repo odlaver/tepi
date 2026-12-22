@@ -192,7 +192,7 @@ namespace Tepi
             readonly Timer preview = new Timer { Interval = 2500 };
             // Opens on General's page list
             string section = "cat:0", beforeSearch = "cat:0";
-            readonly TextBox search = new KitText();
+            readonly KitText search = new KitText();
             readonly SmoothPanel content = new SmoothPanel();
             KitVeil veil;
             bool builtLight;
@@ -380,7 +380,7 @@ namespace Tepi
                 search.BackColor = KitInk.Line;
                 search.ForeColor = KitInk.Text;
                 // Hint stays while focused
-                SendMessage(search.Handle, 0x1501, (IntPtr)1, Lang.T("Cari pengaturan"));
+                search.Cue = Lang.T("Cari pengaturan");
                 TourText(false);
                 Place();
                 // A toggle's own motion plays out before the page is rebuilt
@@ -814,7 +814,7 @@ namespace Tepi
                 new[] { "Preview screenshot", "\uE91B" }, new[] { "Rak berkas", "\uE7B8" }, new[] { "Istirahat fokus", "\uE916" }, new[] { "Tahan notifikasi saat fokus", "\uE7E7" },
                 new[] { "Claude Code", "\uE756" }, new[] { "Kuota agent", "\uEC4A" }, new[] { "Menahan izin", "\uE72E" },
                 new[] { "Kulia", "\uE7BE" }, new[] { "Tugas dan jadwal", "\uE787" }, new[] { "Kolom tanggal", "\uE787" }, new[] { "Kolom selesai", "\uE73E" },
-                new[] { "Belum ada database", "\uE8F1" }, new[] { "Pengingat sholat", "\uE708" }, new[] { "Sholat", "\uE708" }, new[] { "Suara adzan", "\uE767" }, new[] { "Suara sebelum waktu", "\uE767" }, new[] { "Suara minum", "\uE767" }, new[] { "Suara istirahat mata", "\uE767" }, new[] { "Suara peregangan", "\uE767" }, new[] { "Tambah ibadah", "\uE710" }, new[] { "Nama", "\uE8AC" }, new[] { "Jam", "\uE823" }, new[] { "Hari", "\uE787" }, new[] { "Kota", "\uE707" }, new[] { "Ingatkan sebelum", "\uEA8F" },
+                new[] { "Belum ada database", "\uE8F1" }, new[] { "Pengingat sholat", "\uE708" }, new[] { "Sholat", "\uE708" }, new[] { "Suara adzan", "\uE767" }, new[] { "Suara sebelum waktu", "\uE767" }, new[] { "Suara minum", "\uE767" }, new[] { "Suara istirahat mata", "\uE767" }, new[] { "Suara peregangan", "\uE767" }, new[] { "Tambah ibadah", "\uE710" }, new[] { "Nama", "\uE8AC" }, new[] { "Jam", "\uE823" }, new[] { "Hari", "\uE787" }, new[] { "Kota", "\uE707" }, new[] { "Metode waktu sholat", "\uE8EF" }, new[] { "Waktu Ashar", "\uE706" }, new[] { "Ingatkan sebelum", "\uEA8F" },
                 new[] { "Minum air", "\uEB42" }, new[] { "Selang minum", "\uE916" }, new[] { "Target harian", "\uE73E" },
                 new[] { "Istirahat mata 20-20-20", "\uE890" }, new[] { "Peregangan", "\uE805" }, new[] { "Selang peregangan", "\uE916" },
                 new[] { "Tampil di rekaman layar", "\uE7F4" }, new[] { "Umumkan ke pembaca layar", "\uE7F5" }, new[] { "Kurangi gerak", "\uE7AD" }, new[] { "Gerak", "\uE7AD" },
@@ -1582,33 +1582,7 @@ namespace Tepi
                         Integrations(add, cap, show);
                         break;
                     case "remind":
-                        var cities = new List<string>();
-                        int cityAt = 0;
-                        string city = settings.Get("pray.city", "");
-                        foreach (var c in Cities.List) { if ((string)c[0] == city) cityAt = cities.Count; cities.Add((string)c[0]); }
-                        bool prayOn = settings.GetBool("pray", false);
-                        add(Row(Lang.T("Kota"), Lang.T("Untuk sholat dan cuaca"), Popup(cities.ToArray(), cityAt, i => { settings.Set("pray.city", cities[i]); settings.Save(); island.prayToday = null; island.Kick(); Relayout(); })));
-                        add(Row(Lang.T("Sholat"), Lang.T("Dihitung di laptop ini, metode Kemenag"), Switch("pray", false, on =>
-                        {
-                            if (on && city.Length == 0) settings.Set("pray.city", cities[cityAt]);
-                            settings.Set("pray", on);
-                            settings.Save();
-                            island.prayToday = null;
-                            island.Kick();
-                            BeginInvoke(new Action(Relayout));
-                        })));
-                        if (prayOn || listing)
-                        {
-                            var before = Slider(0, 30, 5, settings.GetInt("pray.before", 10), v => v == 0 ? Lang.T("tidak") : v + Lang.T(" menit"), v => { settings.Set("pray.before", v); settings.Save(); });
-                            before.Enabled = prayOn;
-                            add(Row(Lang.T("Ingatkan sebelum"), null, before));
-                        }
-                        // Adzan rows only once Sholat is on
-                        if (prayOn)
-                        {
-                            add(Row(Lang.T("Suara adzan"), null, SoundSetting("sound.pray", Lang.T("Bawaan"))));
-                            add(Row(Lang.T("Suara sebelum waktu"), null, SoundSetting("sound.pray.before", Lang.T("Bawaan"))));
-                        }
+                        PrayRows(add);
                         var weatherSw = Switch("weather", false, null);
                         weatherSw.Enabled = island.PrayCity() != null;
                         add(Row(Lang.T("Cuaca dan hujan"), weatherSw.Enabled ? Lang.T("Suhu di Ringkasan dan peringatan hujan, dari Open-Meteo") : Lang.T("Pilih kota dulu"), weatherSw));

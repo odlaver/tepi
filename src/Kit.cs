@@ -133,6 +133,26 @@ namespace Tepi
     // TextBox with Ctrl+Backspace and Ctrl+Delete
     class KitText : TextBox
     {
+        string cue = "";
+
+        // Readable placeholder; the system one is too dim
+        public string Cue { get { return cue; } set { cue = value ?? ""; Invalidate(); } }
+
+        protected override void OnTextChanged(EventArgs e)
+        {
+            if (cue.Length > 0 && TextLength <= 1) Invalidate();
+            base.OnTextChanged(e);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            bool print = m.Msg == 0x0318;
+            if ((m.Msg != 0x000F && !print) || cue.Length == 0 || TextLength > 0) return;
+            using (var g = print ? Graphics.FromHdc(m.WParam) : Graphics.FromHwnd(Handle))
+                TextRenderer.DrawText(g, cue, Font, new Rectangle(0, 0, ClientSize.Width, Font.Height), KitInk.Sub, BackColor, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+        }
+
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (e.Control && !e.Alt && (e.KeyCode == Keys.Back || e.KeyCode == Keys.Delete) && !ReadOnly)

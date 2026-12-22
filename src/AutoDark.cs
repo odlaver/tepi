@@ -64,14 +64,13 @@ namespace Tepi
         }
 
         // Prayer city, else the zone's main city
-        object[] SunCity()
+        City SunCity()
         {
             var c = PrayCity();
             if (c != null) return c;
             double tz = TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).TotalHours;
             string name = tz == 7 ? "Jakarta" : tz == 8 ? "Makassar" : tz == 9 ? "Jayapura" : null;
-            foreach (var k in Cities.List) if ((string)k[0] == name) return k;
-            return null;
+            return Cities.Find(name);
         }
 
         // Terbit and Maghrib from the prayer calculation
@@ -79,7 +78,7 @@ namespace Tepi
         {
             var c = SunCity();
             if (c == null) return null;
-            var times = PrayTimes.For(day, Convert.ToDouble(c[1]), Convert.ToDouble(c[2]), Convert.ToDouble(c[3]));
+            var times = PrayTimes.For(day, c.Lat, c.Lon, c.OffsetOn(day));
             return new[] { times[1], times[4] };
         }
 
@@ -147,7 +146,7 @@ namespace Tepi
                 var c = SunCity();
                 var sun = SunFor(DateTime.Today);
                 if (c == null || sun == null) return Lang.T("Butuh kota di Pengaturan › Pengingat");
-                return Lang.F("Hari ini di {0}: gelap {1}, terang {2}", (string)c[0], Fmt.Hm(sun[1]), Fmt.Hm(sun[0]));
+                return Lang.F("Hari ini di {0}: gelap {1}, terang {2}", c.Name, Fmt.Hm(sun[1]), Fmt.Hm(sun[0]));
             }
             return Lang.T("Mode gelap dan terang Windows berganti sendiri");
         }

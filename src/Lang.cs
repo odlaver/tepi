@@ -2198,6 +2198,7 @@ namespace Tepi
             Merge(enKontras);
             Merge(enPenanda);
             Merge(enTetap);
+            Merge(enKota);
             Merge(enKecil);
             Merge(enIsland);
         }

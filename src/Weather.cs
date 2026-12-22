@@ -41,7 +41,7 @@ namespace Tepi
             string url = string.Format(CultureInfo.InvariantCulture,
                 "https://api.open-meteo.com/v1/forecast?latitude={0:0.####}&longitude={1:0.####}&current=temperature_2m,weather_code,apparent_temperature&minutely_15=precipitation&forecast_minutely_15=8" +
                 "&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=12&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=auto",
-                Convert.ToDouble(c[1]), Convert.ToDouble(c[2]));
+                c.Lat, c.Lon);
             ThreadPool.QueueUserWorkItem(delegate
             {
                 WeatherNow w = null;
@@ -136,7 +136,7 @@ namespace Tepi
                 {
                     t.Glyph = '';
                     t.Title = w.RainIn < 15 ? Lang.T("Sebentar lagi hujan") : Lang.F("Hujan sekitar {0} menit lagi", (w.RainIn + 7) / 15 * 15);
-                    t.Detail = (string)PrayCity()[0];
+                    t.Detail = PrayCity().Name;
                 }
             }
             if (expanded && page == PageHome) Kick();

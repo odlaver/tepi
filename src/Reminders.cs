@@ -7,129 +7,6 @@ using System.Windows.Forms;
 
 namespace Tepi
 {
-    // Prayer times from solar altitude, computed locally
-    static class PrayTimes
-    {
-        public static readonly string[] Names = { "Subuh", "Terbit", "Dzuhur", "Ashar", "Maghrib", "Isya" };
-
-        // Kemenag: Subuh 20°, Isya 18°, Ashar shadow 1x
-        const double SubuhDip = 20, IsyaDip = 18, HorizonDip = 0.833, AsharShadow = 1;
-        static readonly int[] Ihtiyat = { 2, -2, 2, 2, 2, 2 };
-
-        public static DateTime[] For(DateTime day, double lat, double lng, double tz)
-        {
-            double jd0 = DayNumber(day) - lng / 360.0;
-            double noon = Transit(jd0, 0.5);
-            double[] local =
-            {
-                Cross(jd0, lat, -SubuhDip, -1),
-                Cross(jd0, lat, -HorizonDip, -1),
-                noon,
-                Ashar(jd0, lat),
-                Cross(jd0, lat, -HorizonDip, 1),
-                Cross(jd0, lat, -IsyaDip, 1),
-            };
-            var times = new DateTime[6];
-            for (int i = 0; i < 6; i++)
-            {
-                var t = day.Date.AddHours(local[i] + tz - lng / 15).AddMinutes(Ihtiyat[i]);
-                // Next whole minute, like printed schedules
-                long rest = t.Ticks % TimeSpan.TicksPerMinute;
-                times[i] = rest == 0 ? t : t.AddTicks(TimeSpan.TicksPerMinute - rest);
-            }
-            return times;
-        }
-
-        // Julian day at 0h UT, Meeus chapter 7
-        static double DayNumber(DateTime d)
-        {
-            int y = d.Year, m = d.Month;
-            if (m < 3) { y--; m += 12; }
-            int century = y / 100;
-            int gregorian = 2 - century + century / 4;
-            return Math.Floor(365.25 * (y + 4716)) + Math.Floor(30.6001 * (m + 1)) + d.Day + gregorian - 1524.5;
-        }
-
-        const double ToRad = Math.PI / 180;
-
-        static double Wrap(double v, double range)
-        {
-            double r = v % range;
-            return r < 0 ? r + range : r;
-        }
-
-        // USNO approximate solar coordinates
-        struct SunState { public double Decl, EqHours; }
-
-        static SunState Sun(double jd)
-        {
-            double n = jd - 2451545.0;
-            double anomaly = Wrap(357.529 + 0.98560028 * n, 360) * ToRad;
-            double meanLong = Wrap(280.459 + 0.98564736 * n, 360);
-            double eclLong = Wrap(meanLong + 1.915 * Math.Sin(anomaly) + 0.020 * Math.Sin(2 * anomaly), 360) * ToRad;
-            double tilt = (23.439 - 0.00000036 * n) * ToRad;
-            double rightAsc = Math.Atan2(Math.Cos(tilt) * Math.Sin(eclLong), Math.Cos(eclLong)) / ToRad / 15;
-            return new SunState
-            {
-                Decl = Math.Asin(Math.Sin(tilt) * Math.Sin(eclLong)) / ToRad,
-                EqHours = meanLong / 15 - Wrap(rightAsc, 24),
-            };
-        }
-
-        // Local mean hour of solar noon
-        static double Transit(double jd0, double fraction) { return Wrap(12 - Sun(jd0 + fraction).EqHours, 24); }
-
-        // Hours from noon to that altitude
-        static double HalfArc(double lat, double decl, double altitude)
-        {
-            double c = (Math.Sin(altitude * ToRad) - Math.Sin(decl * ToRad) * Math.Sin(lat * ToRad)) / (Math.Cos(decl * ToRad) * Math.Cos(lat * ToRad));
-            return Math.Acos(Math.Max(-1, Math.Min(1, c))) / ToRad / 15;
-        }
-
-        // Refined from noon until the time settles
-        static double Cross(double jd0, double lat, double altitude, int side)
-        {
-            double hour = 12;
-            for (int pass = 0; pass < 4; pass++)
-            {
-                var s = Sun(jd0 + hour / 24);
-                hour = Transit(jd0, hour / 24) + side * HalfArc(lat, s.Decl, altitude);
-            }
-            return hour;
-        }
-
-        // Shadow equals object plus its noon shadow
-        static double Ashar(double jd0, double lat)
-        {
-            double hour = 15;
-            for (int pass = 0; pass < 4; pass++)
-            {
-                var s = Sun(jd0 + hour / 24);
-                double altitude = Math.Atan(1 / (AsharShadow + Math.Tan(Math.Abs(lat - s.Decl) * ToRad))) / ToRad;
-                hour = Transit(jd0, hour / 24) + HalfArc(lat, s.Decl, altitude);
-            }
-            return hour;
-        }
-    }
-
-    // City presets: name, latitude, longitude, UTC offset
-    static class Cities
-    {
-        public static readonly object[][] List =
-        {
-            new object[] { "Banda Aceh", 5.5483, 95.3238, 7 }, new object[] { "Medan", 3.5952, 98.6722, 7 }, new object[] { "Padang", -0.9471, 100.4172, 7 },
-            new object[] { "Pekanbaru", 0.5071, 101.4478, 7 }, new object[] { "Palembang", -2.9761, 104.7754, 7 }, new object[] { "Bandar Lampung", -5.4292, 105.261, 7 },
-            new object[] { "Serang", -6.12, 106.1503, 7 }, new object[] { "Tangerang", -6.1783, 106.6319, 7 }, new object[] { "Jakarta", -6.2088, 106.8456, 7 },
-            new object[] { "Depok", -6.4025, 106.7942, 7 }, new object[] { "Bogor", -6.595, 106.8166, 7 }, new object[] { "Bekasi", -6.2383, 106.9756, 7 },
-            new object[] { "Bandung", -6.9175, 107.6191, 7 }, new object[] { "Semarang", -6.9667, 110.4167, 7 }, new object[] { "Yogyakarta", -7.7956, 110.3695, 7 },
-            new object[] { "Surakarta", -7.5755, 110.8243, 7 }, new object[] { "Surabaya", -7.2575, 112.7521, 7 }, new object[] { "Malang", -7.9666, 112.6326, 7 },
-            new object[] { "Pontianak", -0.0263, 109.3425, 7 }, new object[] { "Banjarmasin", -3.3186, 114.5944, 8 }, new object[] { "Balikpapan", -1.2379, 116.8529, 8 },
-            new object[] { "Samarinda", -0.5022, 117.1536, 8 }, new object[] { "Denpasar", -8.6705, 115.2126, 8 }, new object[] { "Mataram", -8.5833, 116.1167, 8 },
-            new object[] { "Makassar", -5.1477, 119.4327, 8 }, new object[] { "Manado", 1.4748, 124.8421, 8 }, new object[] { "Kupang", -10.1772, 123.607, 8 },
-            new object[] { "Ambon", -3.6954, 128.1814, 9 }, new object[] { "Jayapura", -2.5916, 140.669, 9 },
-        };
-    }
-
     enum RemindKind { None, Drink, Eyes, Stretch }
 
     // Pengingat: prayer, water, eyes, moving
@@ -155,15 +32,64 @@ namespace Tepi
 
         bool PrayOn { get { return settings.GetBool("pray", false) && PrayCity() != null; } }
 
-        object[] PrayCity()
+        City cityNow;
+        string placeName = "", placeMore = "";
+
+        // Chosen city: from the list or from search
+        public City PrayCity()
         {
-            string want = settings.Get("pray.city", "");
-            foreach (var c in Cities.List) if ((string)c[0] == want) return c;
-            return null;
+            string name = settings.Get("pray.city", ""), more = settings.Get("pray.place", "");
+            if (name == placeName && more == placeMore) return cityNow;
+            placeName = name;
+            placeMore = more;
+            var p = City.Parse(more);
+            return cityNow = p != null && p.Name == name ? p : Cities.Find(name);
+        }
+
+        public void UseCity(City p)
+        {
+            var listed = Cities.Find(p.Name);
+            bool known = listed != null && listed.Same(p);
+            if (!known) p = City.Parse(p.Save());
+            if (p == null) return;
+            settings.Set("pray.city", p.Name);
+            if (known) settings.Remove("pray.place"); else settings.Set("pray.place", p.Save());
+            settings.Save();
+            weather = null;
+            weatherAskedUtc = DateTime.MinValue;
+            autoDarkNext = DateTime.MinValue;
+            PrayChanged();
+        }
+
+        public void PrayChanged()
+        {
+            prayToday = null;
+            Kick();
+        }
+
+        // Chosen authority, else the country's own
+        public PrayMethod Method
+        {
+            get
+            {
+                var c = PrayCity();
+                return PrayMethod.Find(settings.Get("pray.method", "")) ?? PrayMethod.ForCountry(c == null ? "" : c.Country);
+            }
+        }
+
+        public bool Hanafi
+        {
+            get
+            {
+                string v = settings.Get("pray.asr", "");
+                var c = PrayCity();
+                return v == "hanafi" || (v != "standar" && c != null && PrayMethod.HanafiCountry(c.Country));
+            }
         }
 
         readonly string[] prayHm = new string[6];
-        string prayTomorrowHm = "", prayFor = "", todayKey = "";
+        string prayTomorrowHm = "", todayKey = "";
+        City prayFor;
         DateTime prayTomorrow, todayKeyDay;
 
         // Today's times plus sunrise, cached daily
@@ -171,18 +97,21 @@ namespace Tepi
         {
             var city = PrayCity();
             if (city == null) return null;
-            string name = (string)city[0];
-            if (prayToday == null || prayDay != DateTime.Today || !ReferenceEquals(name, prayFor))
-            {
-                double lat = Convert.ToDouble(city[1]), lng = Convert.ToDouble(city[2]), tz = Convert.ToDouble(city[3]);
-                prayToday = PrayTimes.For(DateTime.Today, lat, lng, tz);
-                prayTomorrow = PrayTimes.For(DateTime.Today.AddDays(1), lat, lng, tz)[0];
-                for (int i = 0; i < 6; i++) prayHm[i] = Fmt.Hm(prayToday[i]);
-                prayTomorrowHm = Fmt.Hm(prayTomorrow);
-                prayDay = DateTime.Today;
-                prayFor = name;
-                prayAnnounced = prayWarned = -1;
-            }
+            var today = DateTime.Today;
+            bool same = prayToday != null && ReferenceEquals(city, prayFor);
+            if (same && (prayDay == today || (prayDay == today.AddDays(-1) && prayToday[5] > DateTime.Now))) return prayToday;
+            var method = Method;
+            bool hanafi = Hanafi;
+            var day = today;
+            // Far north, Isya can land after midnight
+            if (DateTime.Now.Hour < 4 && city.Prayers(today.AddDays(-1), method, hanafi)[5] > DateTime.Now) day = today.AddDays(-1);
+            prayToday = city.Prayers(day, method, hanafi);
+            prayTomorrow = city.Prayers(day.AddDays(1), method, hanafi)[0];
+            for (int i = 0; i < 6; i++) prayHm[i] = Fmt.Hm(prayToday[i]);
+            prayTomorrowHm = Fmt.Hm(prayTomorrow);
+            prayDay = day;
+            prayFor = city;
+            prayAnnounced = prayWarned = -1;
             return prayToday;
         }
 
@@ -555,7 +484,7 @@ namespace Tepi
             float pad = Ink.ModulePad, hy = r.Y + 27, x = r.X + pad;
             // Header right: city chip, then switch
             var sw = new RectangleF(r.Right - pad - 38, hy - 11, 38, 22);
-            string name = (string)PrayCity()[0];
+            string name = PrayCity().Name;
             var chipFont = Ink.Semi(12.5f);
             float cw = Math.Min(120, p.Measure(name, chipFont));
             var chip = new RectangleF(sw.X - 12 - cw - 38, hy - 14, cw + 38, 28);
@@ -609,27 +538,12 @@ namespace Tepi
             return left.TotalSeconds - Math.Floor(left.TotalMinutes) * 60 + 0.02;
         }
 
+        // Picking a city here also turns the reminder on
         void CityMenu()
         {
-            var m = new ContextMenuStrip();
-            string cur = settings.Get("pray.city", "");
-            foreach (var c in Cities.List)
-            {
-                string name = (string)c[0];
-                m.Items.Add(new ToolStripMenuItem(name, null, delegate
-                {
-                    settings.Set("pray.city", name);
-                    settings.Set("pray", true);
-                    settings.Save();
-                    prayToday = null;
-                    Kick();
-                }) { Checked = name == cur });
-            }
-            StyleMenu(m);
-            m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };
-            m.Show(MenuAt("prayCity"));
+            var at = MenuAt("prayCity");
+            new CityPick(scale, PrayCity(), p => { settings.Set("pray", true); UseCity(p); }).ShowAt(new Rectangle(at.X, at.Y, 1, 1), null);
         }
-
 
         // Keyboard opens under the control
         Point MenuAt(string id)

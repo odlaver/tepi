@@ -37,7 +37,7 @@ namespace Tepi
                 if (!isle.WeatherOn) { DrawSetup(); return; }
                 var city = isle.PrayCity();
                 p.Icon((char)0xE707, 13f, p.T.Sub, Pad + 10, 26);
-                p.Text(city != null ? (string)city[0] : Lang.T("Cuaca"), Ink.Semi(14f), p.T.Text, Pad + 26, 26, W - Pad * 2 - 26, StringAlignment.Near);
+                p.Text(city != null ? city.Name : Lang.T("Cuaca"), Ink.Semi(14f), p.T.Text, Pad + 26, 26, W - Pad * 2 - 26, StringAlignment.Near);
                 var w = Now;
                 if (w == null)
                 {

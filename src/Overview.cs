@@ -594,7 +594,7 @@ namespace Tepi
             }
             CardBase(r, "homeWeather", HomeCard.Weather, null);
             var city = PrayCity();
-            CardCaption(r, '', city != null ? (string)city[0] : Lang.T("Cuaca"));
+            CardCaption(r, '', city != null ? city.Name : Lang.T("Cuaca"));
             var w = weather;
             if (w == null || (DateTime.UtcNow - w.Utc).TotalHours > 3)
             {
