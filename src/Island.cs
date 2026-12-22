@@ -247,6 +247,8 @@ namespace Tepi
         {
             if (e.Reason == SessionSwitchReason.SessionLock) Post(delegate { SetDormant(true, screenOff); });
             else if (e.Reason == SessionSwitchReason.SessionUnlock) Post(delegate { CaptureGuard.Relatch(); SetDormant(false, screenOff); });
+            // Remote Desktop came or went
+            else if (e.Reason != SessionSwitchReason.SessionLogon && e.Reason != SessionSwitchReason.SessionLogoff) Post(RecheckGlass);
         }
 
         protected override void OnLoad(EventArgs e)
@@ -428,7 +430,7 @@ namespace Tepi
                     if (m.WParam.ToInt64() == 0x1043) { Anim.Read(settings); Retune(); Kick(); }
                     else if (m.LParam != IntPtr.Zero && Marshal.PtrToStringUni(m.LParam) == "ImmersiveColorSet") { OnColorSetChanged(); FollowWindows(); }
                     // High contrast switched
-                    else if (m.WParam.ToInt64() == 0x0043) FollowWindows();
+                    else if (m.WParam.ToInt64() == 0x0043) { FollowWindows(); RecheckGlass(); }
                     break;
                 case Native.WM_DPICHANGED:
                     // We scale ourselves: no default resize
@@ -658,6 +660,7 @@ namespace Tepi
         {
             // Upright capsule has no room beside it
             if ((current != View.Media && current != View.Lyric) || OnSide) return View.Idle;
+            if (StageOn && stage.Bubble != View.Idle) return stage.Bubble;
             // Locks first: easy to miss while typing
             if (LockShown) return View.Locks;
             if (BusySession() != null) return View.Agent;
@@ -672,6 +675,7 @@ namespace Tepi
 
         void Kick()
         {
+            if (sampleIn) { frameDirty = true; return; }
             if (stage != null) HoldStage();
             if (islandOff && RestOff()) return;
             if (g == null) return;
@@ -684,7 +688,7 @@ namespace Tepi
                 previous = current;
                 current = want;
                 if (want == View.Agent) ResetAgentPill();
-                AnnounceView(want);
+                if (!StageOn) AnnounceView(want);
                 viewSinceUtc = DateTime.UtcNow;
                 // Old view leaves as a picture
                 snapWanted = true;
@@ -699,7 +703,8 @@ namespace Tepi
             MiniSync();
             // Music tab chosen early: bake its backdrop
             if (current == View.Panel && page == PageMusic && mediaInfo.Present) BackdropFor();
-            SizeF size = Lifted(ViewSize(current));
+            bool beside;
+            SizeF size = Lifted(ShownSize(out beside));
             // Jelly: leading axis moves first
             bool growing = size.Width > sw.Value + 1;
             // Into the sliver without a bounce
@@ -712,7 +717,7 @@ namespace Tepi
             if (current != View.Panel) { DropBackdrop(); DropCorner(); }
             sr.Target = ViewRadius(current, size);
             topGap.Target = current == View.Mini && !Docked ? 0 : Gap;
-            bubble.Target = BubbleKind() != View.Idle ? 1 : 0;
+            bubble.Target = beside ? 1 : 0;
             opacity.Target = (fullscreen || hiddenByUser) && current != View.Approve && current != View.Dictate ? 0 : 1;
             if (StageOn && !hiddenByUser) opacity.Target = 1;
             spectrum.SetActive((VisualizerVisible() || EyesBeatLive()) && !spectrum.Failed);
@@ -922,7 +927,9 @@ namespace Tepi
             if (!frameDirty && !moving && liveReady && wholePeriod <= 0 && !wholeLive)
             {
                 frameT = t;
-                LiveFrame(now, t);
+                SampleIn();
+                try { LiveFrame(now, t); }
+                finally { SampleOut(); }
                 DumpFrame();
                 return LiveMode();
             }
@@ -931,8 +938,10 @@ namespace Tepi
             liveRecord = !moving && LiveAllowed();
             frameT = t;
             if (current == View.Prompter) prompterDrawn = PrompterKey();
+            SampleIn();
             try { Render(now); }
             catch (Exception ex) { liveRecord = false; slotCount = 0; Log.Write("render: " + ex); }
+            finally { SampleOut(); }
             inRender = false;
             liveReady = liveRecord;
             if (liveRecord)
@@ -1031,7 +1040,11 @@ namespace Tepi
                     DrawBubbleShape(rowCy, bx, br, pxW);
                     g.Restore(sb);
                 }
-                if (paneFrame) SetPane(path, R);
+                if (paneFrame)
+                {
+                    try { SetPane(path, R); }
+                    catch (Exception ex) { DropPane(); GlassHost.Fail(ex); }
+                }
                 if (flip < 0.999f)
                 {
                     t0 = Prof.T();
@@ -1071,6 +1084,7 @@ namespace Tepi
             p.T = Ink.Base;
             p.Alpha = 1f;
             if (!bubbleRect.IsEmpty) DrawBubbleContent(now, rowCy, bx, br, Ease.Clamp01((pb - 0.5f) / 0.5f));
+            if (stage != null) DrawBubbleRing();
             DrawCorner(now);
             DrawFlyers(now, pxW);
             t0 = Prof.T();
@@ -1503,7 +1517,12 @@ namespace Tepi
             if (inSlot && fpsLog) Log.Write("live: hit " + id + " inside a live area is lost");
             // No pointer, no hits to allocate
             if (!hitsOn || !(pointerOver || keyboardMode || dragId != null || StageOn)) return;
-            if (StageOn && StageBlocks(local, id)) return;
+            if (StageOn)
+            {
+                if (StageBlocks(local, id)) return;
+                // Tabs still turn the page
+                if (stage.Mock != null && !id.StartsWith("tab", StringComparison.Ordinal)) { act = stage.Mock; drag = null; menu = dragEnd = null; }
+            }
             local.Offset(originX, originY + hitDy);
             Hit h;
             if (hitPool.Count > 0) { h = hitPool[hitPool.Count - 1]; hitPool.RemoveAt(hitPool.Count - 1); }
@@ -1518,6 +1537,7 @@ namespace Tepi
         {
             hitPool.AddRange(hits);
             hits.Clear();
+            if (stage != null) stage.RingAt = RectangleF.Empty;
         }
 
         Hit HitById(string id)
@@ -1759,6 +1779,7 @@ namespace Tepi
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
+            if (StageOn && !stage.Wheel) return;
             if (current == View.Prompter) { ScrollPrompter(e.Delta); return; }
             if (current == View.Approve && ScrollApproval(e.Delta)) return;
             // Open panel: wheel changes tabs, lists scroll

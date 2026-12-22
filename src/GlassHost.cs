@@ -304,9 +304,24 @@ namespace Tepi
                 var o = new QueueOptions { Size = Marshal.SizeOf(typeof(QueueOptions)), Thread = 2, Apartment = 0 };
                 Marshal.ThrowExceptionForHR(CreateDispatcherQueueController(o, out queue));
             }
-            if (comp == null) comp = new Compositor();
+            if (comp == null)
+            {
+                if (!Fast()) throw new NotSupportedException("effects are slow or missing on this display");
+                comp = new Compositor();
+            }
             users++;
             return comp;
+        }
+
+        // Same test as the acrylic of Windows
+        static bool Fast()
+        {
+            try
+            {
+                var can = CompositionCapabilities.GetForCurrentView();
+                return can.AreEffectsSupported() && can.AreEffectsFast();
+            }
+            catch (Exception ex) { Log.Write("glass capabilities: " + ex.Message); return true; }
         }
 
         // Bumped when DWM restarts; older panes are dead

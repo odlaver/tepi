@@ -182,9 +182,14 @@ namespace Tepi
             Kick();
         }
 
-        // A running download is never thrown away
+        // A running transfer is never thrown away
         bool KirimBusy()
         {
+            if (inbox != null && inbox.Busy > 0)
+            {
+                KirimSay(2, Lang.T("Masih ada kiriman masuk"), Lang.T("Tunggu selesai atau tutup kartunya dulu"));
+                return true;
+            }
             if (kirim == null || kirim.Box == null || kirim.Box.Sending == 0) return false;
             KirimSay(2, Lang.T("Masih ada unduhan berjalan"), Lang.T("Tunggu selesai atau tutup kartunya dulu"));
             return true;

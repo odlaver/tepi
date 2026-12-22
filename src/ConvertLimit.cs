@@ -130,7 +130,7 @@ namespace Tepi
                 if (item.Before < limit) { item.Kind = FitKind.Already; item.Size = item.Before; return; }
                 item.Whitened = HasAlpha(bmp);
                 int longSide = Math.Max(bmp.Width, bmp.Height), shortSide = Math.Min(bmp.Width, bmp.Height);
-                double k = Math.Min(1.0, (double)FitSide / longSide);
+                double k = Math.Min(1.0, Math.Max((double)FitSide / longSide, (double)FitShort / shortSide));
                 double floor = Math.Min(k, Math.Max((double)FitLong / longSide, (double)FitShort / shortSide));
                 float part = 0.2f;
                 while (true)

@@ -59,6 +59,7 @@ namespace Tepi
         void OpenTerima()
         {
             if (inbox != null) { Kick(); return; }
+            if (KirimBusy()) return;
             IPAddress at = TerimaLoopback ? IPAddress.Loopback : QrInbox.LanAddress();
             if (at == null) { ShowFail(IcoTerima, Lang.T("Tidak ada jaringan lokal"), Lang.T("Sambungkan laptop ke Wi-Fi dulu"), true); return; }
             string dir = TerimaDir();

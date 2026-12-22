@@ -65,7 +65,7 @@ namespace Tepi
         // Canvas origin for this frame's size
         Point CanvasAt(int pxW, float shellW, float shellH)
         {
-            if (PlaceNow == PlaceTop && Math.Abs(placeGlide.Value) < 0.5f) return new Point(WindowLeft(pxW), monitorPx.Top);
+            if (PlaceNow == PlaceTop && Math.Abs(placeGlide.Value) < 0.5f && (stage == null || !stage.Aside)) return new Point(WindowLeft(pxW), monitorPx.Top);
             return new Point((int)Math.Round(MidX(shellW)) - pxW / 2, TopY(shellH));
         }
 

@@ -140,7 +140,7 @@ namespace Tepi
             batteryFill.Step(dt);
             lyricScroll.Step(dt);
             // Clock-based: same speed at any rate
-            orbitPhase = (float)(clock.Elapsed.TotalSeconds / 1.15 % 1);
+            orbitPhase = StageStill ? 0.12f : (float)(clock.Elapsed.TotalSeconds / 1.15 % 1);
             if (spectrum.Active) spectrum.CopyBands(rawBands);
             bool on = mediaInfo.Playing && spectrum.Active;
             for (int i = 0; i < bands.Length; i++)
@@ -176,6 +176,7 @@ namespace Tepi
         // Views still redrawn whole at ambient rate
         bool Live(DateTime now)
         {
+            if (StageStill) return false;
             if (current == View.Approve || PrompterRunning()) return true;
             if (current == View.ShelfDrop && dropActive && !StageOn) return true;
             if (current == View.Panel && page == PageClass && classSeg == 0 && tasksLoading) return true;
@@ -436,7 +437,7 @@ namespace Tepi
             return LatinOn && line.Roman != null ? line.Roman : line.Text;
         }
 
-        bool LatinOn { get { return settings.GetBool("lyrics.latin", false); } }
+        bool LatinOn { get { return turReading || settings.GetBool("lyrics.latin", false); } }
 
         float lyricW;
         string lyricWKey;

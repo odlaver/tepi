@@ -83,9 +83,19 @@ namespace Tepi
 
         public void Shape(GraphicsPath outer, GraphicsPath inner, PointF at, float alpha, float depth)
         {
-            pane.Begin();
-            if (alpha > 0.002f) pane.Add(outer, inner, null, null, made, at.X - pane.Bounds.X, at.Y - pane.Bounds.Y, alpha, depth);
-            pane.End();
+            if (pane == null) return;
+            // Effects are first made here
+            try
+            {
+                pane.Begin();
+                if (alpha > 0.002f) pane.Add(outer, inner, null, null, made, at.X - pane.Bounds.X, at.Y - pane.Bounds.Y, alpha, depth);
+                pane.End();
+            }
+            catch (Exception ex)
+            {
+                Drop();
+                GlassHost.Fail(ex);
+            }
         }
 
         // Inside the clear edge: where tinted content may go

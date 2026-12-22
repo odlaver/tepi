@@ -37,6 +37,7 @@ namespace Tepi
         volatile int shiftPct;
         int CenterX(Rectangle mon)
         {
+            if (stage != null && stage.Aside) return StageMid(mon);
             float free = Math.Max(0, mon.Width / 2f - (BaseHalf + Pad) * scale);
             return mon.Left + mon.Width / 2 + (int)Math.Round(shiftPct / 100f * free);
         }
@@ -66,6 +67,7 @@ namespace Tepi
             }
             if (dockWin != null) dockWin.Guard();
             if (topBar != null) topBar.Guard();
+            if (lyricWin != null && !lyricWin.IsDisposed) lyricWin.Guard();
             Kick();
         }
 

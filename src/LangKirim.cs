@@ -49,6 +49,7 @@ namespace Tepi
             "Teks terlalu panjang untuk QR", "The text is too long for a QR",
             "Potong dulu, atau kirim sebagai berkas", "Shorten it, or send it as a file",
             "Masih ada unduhan berjalan", "A download is still running",
+            "Masih ada kiriman masuk", "Files are still coming in",
             "Tunggu selesai atau tutup kartunya dulu", "Wait for it or close the card first",
             "Kirim ke HP ditutup", "Send to phone closed",
             "Jaringan laptop berganti. Buat QR baru", "The network changed. Make a new QR",

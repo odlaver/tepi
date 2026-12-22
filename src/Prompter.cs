@@ -458,7 +458,7 @@ namespace Tepi
                 }
                 p.Alpha = keep;
             }
-            if (prompterPaused && (pointerOver || prompterSizing != 0)) DrawPrompterGrips(w, h);
+            if (prompterPaused && !turScript && (pointerOver || prompterSizing != 0)) DrawPrompterGrips(w, h);
         }
 
         void DrawPrompterLines(float w, float h, Font f, float lh, float textW)
@@ -530,7 +530,7 @@ namespace Tepi
 
         int PrompterEdgeAt(PointF pt)
         {
-            if (current != View.Prompter || !prompterPaused || !PrompterOn) return 0;
+            if (current != View.Prompter || !prompterPaused || !PrompterOn || turScript) return 0;
             var s = shell;
             if (!s.Contains(pt)) return 0;
             bool nearL = pt.X <= s.X + GripReach, nearR = pt.X >= s.Right - GripReach, nearB = pt.Y >= s.Bottom - GripReach;

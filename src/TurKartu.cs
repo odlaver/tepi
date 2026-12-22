@@ -57,6 +57,7 @@ namespace Tepi
                     Controls.Add(acts[i]);
                 }
                 skip.Click += delegate { Close(); };
+                picture.Isle = isle;
                 back.Click += delegate { isle.TourGo(at - 1); };
                 next.Click += delegate { isle.TourGo(at + 1); };
                 Controls.Add(skip);
@@ -91,8 +92,35 @@ namespace Tepi
                 else ActiveControl = Primary();
             }
 
+            bool Solo { get { return isle.turPlay != null && isle.turPlay.Solo; } }
+
+            // "Dock · 3 dari 10"
+            string Where(bool strip)
+            {
+                var isi = step.Isi;
+                if (isi == null) return total > 1 && !strip ? Lang.F("{0} dari {1}", at + 1, total) : "";
+                string chapter = isi.Chapter ?? "";
+                if (isi.Of < 1 || Solo) return chapter;
+                string n = Lang.F("{0} dari {1}", isi.At, isi.Of);
+                return chapter.Length > 0 ? chapter + " · " + n : n;
+            }
+
+            // The one button a named step has
+            string OneAction()
+            {
+                var isi = step.Isi;
+                if (step.Off || isi.Act == TurTombol.SetUp) return isi.Do != null && !Solo ? Lang.T("Atur") : "";
+                if (isi.Act == TurTombol.Open) return Lang.T("Bukakan");
+                if (isi.Act != TurTombol.Try) return "";
+                bool lyric = step.With == "Window:lirik" || step.Arg == "lirik";
+                return lyric && isle.LyricWinWanted ? "" : Lang.T("Coba ini");
+            }
+
             string NoteFor(TurStep s)
             {
+                if (s.Off) return Lang.T("Bagian ini sedang mati. Gambarnya menunjukkan tampilannya kalau dinyalakan.");
+                if (s.Kind == TurKind.Row && isle.RowSwitch.Length > 0) return Lang.F("Baris ini tampil setelah {0} dinyalakan.", isle.RowSwitch);
+                if (s.Named) return isle.StageFake ? Lang.T("Ini contoh. Tidak ada yang disimpan.") : "";
                 if (s.Kind == TurKind.Message || s.Kind == TurKind.DockNote) return Lang.T("Ini contoh, bukan pesan sungguhan.");
                 return s.Kind == TurKind.Song && isle.turSong != null ? Lang.T("Ini contoh, bukan lagu sungguhan.") : "";
             }
@@ -100,7 +128,8 @@ namespace Tepi
             void SetActions()
             {
                 var names = new List<string>();
-                switch (step.Kind)
+                if (step.Named) { if (OneAction().Length > 0) names.Add(OneAction()); }
+                else switch (step.Kind)
                 {
                     case TurKind.Open: names.Add(Lang.T("Bukakan")); break;
                     case TurKind.Hide: names.Add(Lang.T("Coba ini")); break;
@@ -116,6 +145,12 @@ namespace Tepi
 
             void Act(int i)
             {
+                if (step.Named)
+                {
+                    if (step.Off || step.Isi.Act == TurTombol.SetUp) isle.TourSetUp();
+                    else isle.TourTry();
+                    return;
+                }
                 switch (step.Kind)
                 {
                     case TurKind.Choose: isle.TourChoose(i); return;
@@ -137,6 +172,9 @@ namespace Tepi
                 if (text != null) isle.Announce(text);
             }
 
+            // Known only once the page is open
+            public void CheckNote() { if (note.Text != NoteFor(step)) Note(null); }
+
             public void Done()
             {
                 stepDone = true;
@@ -146,7 +184,14 @@ namespace Tepi
                 else ActiveControl = next;
             }
 
-            KitButton Primary() { return step.Kind == TurKind.DockAsk ? acts[0] : next; }
+            KitButton Primary() { return step.Kind == TurKind.DockAsk ? acts[0] : Solo ? skip : next; }
+
+            // The action outranks Lanjut until done
+            bool ActFirst()
+            {
+                if (step.Named) return actCount > 0 && !step.Off && step.Isi.Act != TurTombol.SetUp;
+                return step.Kind == TurKind.Open || step.Kind == TurKind.Hide;
+            }
 
             // Lays out at width, returns size
             public Size Fit(float widthDip)
@@ -168,30 +213,55 @@ namespace Tepi
                 float s = Ui;
                 Func<float, int> u = v => (int)Math.Round(v * s);
                 // Narrow column, or a low wide strip
-                bool narrow = widthDip < 300, strip = widthDip > 500;
-                int w = u(widthDip), pad = u(widthDip < 170 ? 10 : narrow ? 16 : 22), inner = w - pad * 2;
+                bool narrow = widthDip < 300, slim = widthDip < 260, strip = widthDip > 500, drawn = step.Kind == TurKind.Picture, sketch = step.Kind == TurKind.Sketch;
+                int w = u(widthDip), pad = u(widthDip < 170 ? 10 : slim ? 13 : narrow ? 16 : sketch ? 20 : 22), inner = w - pad * 2;
                 SuspendLayout();
                 BackColor = KitInk.Window;
                 Native.DarkFrame(Handle, !Ink.Light);
-                count.Text = total > 1 && !strip ? Lang.F("{0} dari {1}", at + 1, total) : "";
+                count.Text = Where(strip);
                 title.Text = step.Title;
                 body.Text = step.Body;
                 done.Text = Lang.T("Berhasil");
-                int y = u(strip ? 14 : 18);
-                y = Put(count, 12f, KitInk.Sub, pad, y, inner) + (count.Text.Length > 0 ? u(4) : 0);
-                y = Put(title, 17f, KitInk.Text, pad, y, inner) + u(strip ? 2 : 6);
-                y = Put(body, 13.5f, KitInk.Text, pad, y, inner);
-                if (note.Text.Length > 0) y = Put(note, 12.5f, KitInk.Sub, pad, y + u(8), inner);
-                else note.Visible = false;
-                bool drawn = step.Kind == TurKind.Picture;
-                picture.Visible = drawn;
-                if (drawn)
+                int y = u(strip ? 14 : 18), left = pad, column = inner, foot = 0;
+                picture.Visible = drawn || sketch;
+                picture.Ui = s;
+                picture.Step = sketch ? step : null;
+                if (sketch && strip)
                 {
-                    picture.Ui = s;
-                    picture.SetBounds(pad, y + u(10), inner, u(86));
-                    picture.Invalidate();
+                    // Low screens: picture beside the words
+                    int pw = Math.Min(u(340), (int)(inner * 0.565f));
+                    picture.SetBounds(pad, y + u(4), pw, pw / 2);
+                    foot = picture.Bottom;
+                    left = picture.Right + u(18);
+                    column = pad + inner - left;
+                }
+                int room = column;
+                if (strip && !sketch && count.Text.Length > 0)
+                {
+                    // Chapter line shares the title's row
+                    Put(count, 12f, KitInk.Sub, pad, y, inner);
+                    int cw = Math.Min(inner / 2, TextRenderer.MeasureText(count.Text, count.Font).Width + u(4));
+                    count.SetBounds(pad + inner - cw, y + u(4), cw, count.Height);
+                    room = inner - cw - u(16);
+                }
+                else y = Put(count, slim ? 11.5f : 12f, KitInk.Sub, left, y, column) + (count.Text.Length > 0 ? u(4) : 0);
+                y = Put(title, slim ? 15f : 17f, KitInk.Text, left, y, room) + u(strip ? 2 : slim ? 4 : 6);
+                y = Put(body, slim ? 12.5f : 13.5f, KitInk.Text, left, y, column);
+                if (sketch && !strip)
+                {
+                    int pw = Math.Min(u(340), inner);
+                    picture.SetBounds(pad, y + u(12), pw, pw / 2);
                     y = picture.Bottom;
                 }
+                if (note.Text.Length > 0) y = Put(note, slim ? 11.5f : 12.5f, KitInk.Sub, left, y + u(8), column);
+                else note.Visible = false;
+                y = Math.Max(y, foot);
+                if (drawn)
+                {
+                    picture.SetBounds(pad, y + u(10), inner, u(86));
+                    y = picture.Bottom;
+                }
+                if (drawn || sketch) picture.Invalidate();
                 // Finished action turns into a check
                 doneAt = Rectangle.Empty;
                 done.Visible = stepDone;
@@ -204,18 +274,24 @@ namespace Tepi
                 }
                 int shown = stepDone ? 0 : actCount;
                 for (int i = 0; i < acts.Length; i++) acts[i].Visible = i < shown;
-                for (int i = 0; i < shown; i++) acts[i].Primary = step.Kind == TurKind.Open || step.Kind == TurKind.Hide || step.Kind == TurKind.DockAsk;
-                if (shown > 0 && !strip) y = Row(acts, shown, pad, y + u(14), inner, step.Kind == TurKind.Choose);
-                bool ask = step.Kind == TurKind.DockAsk;
-                skip.Text = Lang.T("Tutup");
+                for (int i = 0; i < shown; i++) acts[i].Primary = ActFirst() || step.Kind == TurKind.DockAsk;
+                bool ask = step.Kind == TurKind.DockAsk, alone = ask || Solo;
+                skip.Text = step.Named && step.Isi.Close != null ? step.Isi.Close : Lang.T("Tutup");
                 back.Text = Lang.T("Kembali");
-                next.Text = at == total - 1 ? Lang.T("Selesai") : Lang.T("Lanjut");
-                next.Primary = !ask && (stepDone || (step.Kind != TurKind.Open && step.Kind != TurKind.Hide && step.Kind != TurKind.Choose));
-                bool hasBack = at > 0 && !ask;
+                next.Text = step.Named && step.Isi.Next != null ? step.Isi.Next : at == total - 1 ? Lang.T("Selesai") : Lang.T("Lanjut");
+                next.Primary = !ask && (stepDone || (!ActFirst() && step.Kind != TurKind.Choose));
+                skip.Primary = Solo && (stepDone || !ActFirst());
+                bool hasBack = at > 0 && !alone;
                 back.Visible = hasBack;
-                next.Visible = !ask;
+                next.Visible = !alone;
                 AcceptButton = Primary();
-                y = Footer(pad, y + u(strip ? 8 : 16), inner, hasBack, !ask);
+                // Narrow column: two buttons a row
+                bool pairs = narrow && shown < 2 && Pairs(shown, pad, y + u(14), inner, hasBack, !alone, out y);
+                if (!pairs)
+                {
+                    if (shown > 0 && !strip) y = Row(acts, shown, pad, y + u(14), inner, step.Kind == TurKind.Choose);
+                    y = Footer(pad, y + u(strip ? 8 : 16), inner, hasBack, !alone);
+                }
                 // Strip: actions share the footer row
                 if (strip && shown > 0) Row(acts, shown, skip.Right + u(8), skip.Top, inner - skip.Width - u(8), false);
                 if (strip && stepDone)
@@ -271,6 +347,27 @@ namespace Tepi
                     left += w + gap;
                 }
                 return y + h;
+            }
+
+            // Filled from the bottom, odd one topmost
+            bool Pairs(int shown, int x, int y, int width, bool hasBack, bool hasNext, out int end)
+            {
+                int h = (int)Math.Round(30 * Ui), gap = (int)Math.Round(8 * Ui), half = (width - gap) / 2;
+                var list = new List<KitButton> { skip };
+                if (shown > 0) list.Add(acts[0]);
+                if (hasBack) list.Add(back);
+                if (hasNext) list.Add(next);
+                end = y - (int)Math.Round(14 * Ui);
+                foreach (var b in list) if (Wanted(b) > half) return false;
+                int i = 0;
+                if (list.Count % 2 == 1) { list[i++].SetBounds(x, y, width, h); y += h + gap; }
+                for (; i < list.Count; i += 2, y += h + gap)
+                {
+                    list[i].SetBounds(x, y, half, h);
+                    list[i + 1].SetBounds(x + width - half, y, half, h);
+                }
+                end = y - gap;
+                return true;
             }
 
             int Footer(int pad, int y, int inner, bool hasBack, bool hasNext)
@@ -382,7 +479,7 @@ namespace Tepi
 
             protected override bool ProcessCmdKey(ref Message msg, Keys keys)
             {
-                if (step != null && step.Kind != TurKind.DockAsk)
+                if (step != null && step.Kind != TurKind.DockAsk && !Solo)
                 {
                     if (keys == Keys.Left) { if (at > 0) isle.TourGo(at - 1); return true; }
                     if (keys == Keys.Right) { isle.TourGo(at + 1); return true; }
@@ -405,10 +502,23 @@ namespace Tepi
             }
         }
 
-        // Still drawing of an approval card
+        // Still drawing inside the card
         sealed class TurPicture : Control
         {
             public float Ui = 1f;
+            public Island Isle;
+            // Sketch of this step, or null
+            TurStep step;
+
+            public TurStep Step
+            {
+                get { return step; }
+                set
+                {
+                    step = value;
+                    AccessibleName = value != null ? Lang.F("Gambar contoh: {0}", value.Title) : Lang.T("Contoh kartu izin dengan tombol Tolak dan Izinkan");
+                }
+            }
 
             public TurPicture()
             {
@@ -416,7 +526,6 @@ namespace Tepi
                 SetStyle(ControlStyles.Selectable, false);
                 TabStop = false;
                 AccessibleRole = AccessibleRole.Graphic;
-                AccessibleName = Lang.T("Contoh kartu izin dengan tombol Tolak dan Izinkan");
             }
 
             protected override void OnPaint(PaintEventArgs e)
@@ -424,6 +533,13 @@ namespace Tepi
                 var g = e.Graphics;
                 KitInk.Smooth(g);
                 g.Clear(KitInk.Window);
+                if (step != null)
+                {
+                    float k = Width / SketchW;
+                    g.ScaleTransform(k, k);
+                    using (var p = new Painter { G = g, HalfPx = 0.5f / k }) Sketsa.Draw(step.Arg, step.Id, step.Ring, p, () => Isle.PaintOffView(g, k));
+                    return;
+                }
                 float s = Ui;
                 var box = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
                 using (var path = Ink.Round(box, 10 * s))

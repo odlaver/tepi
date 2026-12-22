@@ -52,6 +52,10 @@ namespace Tepi
             uint inputAt;
             string drawnSig = "";
             double fade;
+            // Checks that ignore the opening click
+            int settle;
+
+            public void Settle() { settle = 6; }
 
             [StructLayout(LayoutKind.Sequential)] struct LastInput { public uint Size, Time; }
             [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LastInput info);
@@ -104,6 +108,7 @@ namespace Tepi
             // Any input ends it; fades in, redraws only when its text changes
             void Step()
             {
+                if (settle > 0) { settle--; inputAt = InputTime(); }
                 if (InputTime() != inputAt || isle.fullscreen || isle.dormant || isle.PrivacyOn) { tick.Stop(); Close(); return; }
                 if (fade < 1)
                 {

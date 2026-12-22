@@ -11,13 +11,13 @@ namespace Tepi
 
         bool ShowInCapture { get { return settings.GetBool("capture.show", true); } }
 
-        // Older installs stay hidden, new ones show
+        // Older glass installs stay hidden
         void MigrateCapture()
         {
             // Old Dock switch, now part of this one
             bool dock = settings.GetBool("dockbar.capture", false);
             if (!dock && settings.Has("capture.show")) return;
-            settings.Set("capture.show", dock || settings.Fresh ? 1 : 0);
+            settings.Set("capture.show", dock || settings.Fresh || MaterialChoice == "solid" ? 1 : 0);
             settings.Remove("dockbar.capture");
             settings.Save();
         }

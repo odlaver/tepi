@@ -170,9 +170,21 @@ namespace Tepi
 
         public bool Has(string key) { return Get(key, "").Length > 0; }
 
+        // Values shown by the tour, never stored
+        Dictionary<string, string> shown;
+        int shownTo;
+
+        public void Lend(Dictionary<string, string> values)
+        {
+            shownTo = Environment.CurrentManagedThreadId;
+            shown = values;
+        }
+
         public string Get(string key, string fallback)
         {
             string v;
+            var lent = shown;
+            if (lent != null && shownTo == Environment.CurrentManagedThreadId && lent.TryGetValue(key, out v)) return v;
             lock (entries)
                 if (entries.TryGetValue(key, out v)) return v;
             return fallback;

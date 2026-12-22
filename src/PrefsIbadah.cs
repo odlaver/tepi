@@ -160,10 +160,14 @@ namespace Tepi
                 var dayNames = new List<string> { Lang.T("Setiap hari"), Lang.T("Senin sampai Jumat"), Lang.T("Sabtu dan Minggu") };
                 foreach (var n in IbadahItem.DayNames) dayNames.Add(Lang.F("Tiap {0}", Lang.T(n)));
                 if (d.General) dayNames.Add(Lang.T("Tiap bulan"));
-                add(Row(Lang.T("Hari"), null, Popup(dayNames.ToArray(), d.MonthDay > 0 ? DayMasks.Length : Math.Max(0, day), i =>
+                // Several days, set by a sentence
+                int mix = day < 0 && d.MonthDay == 0 ? dayNames.Count : -1, mixDays = d.Days;
+                if (mix >= 0) dayNames.Add(d.DaysText());
+                add(Row(Lang.T("Hari"), null, Popup(dayNames.ToArray(), mix >= 0 ? mix : d.MonthDay > 0 ? DayMasks.Length : Math.Max(0, day), i =>
                 {
                     bool was = d.MonthDay > 0;
-                    if (i == DayMasks.Length) { d.MonthDay = was ? d.MonthDay : HomeClock.Now.Day; d.Days = IbadahItem.Daily; }
+                    if (i == mix) { d.MonthDay = 0; d.Days = mixDays; }
+                    else if (i == DayMasks.Length) { d.MonthDay = was ? d.MonthDay : HomeClock.Now.Day; d.Days = IbadahItem.Daily; }
                     else { d.MonthDay = 0; d.Days = DayMasks[i]; }
                     if (was != (d.MonthDay > 0)) BeginInvoke(new Action(Relayout));
                 })));

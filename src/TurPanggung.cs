@@ -17,7 +17,7 @@ namespace Tepi
             public string[] Allow = new string[0];
             public bool Holding;
             public TurKind Kind;
-            public bool Dock, CanOpen, Done, SawHidden, Dropped, Dragged;
+            public bool Dock, CanOpen, Done, SawHidden, SawToast, Dropped, Dragged;
             public int StartPage;
             public Toast Toast;
             public DockNote Note;
@@ -25,6 +25,20 @@ namespace Tepi
             public RectangleF RingAt;
             // Card was placed against this
             public Rectangle Placed, Monitor;
+            public string Id = "";
+            // Ring corner, 0 for a pill
+            public float RingR;
+            // Drawn once, nothing runs inside
+            public bool Still;
+            // Wheel still reaches the island
+            public bool Wheel = true;
+            // Stands in for every real action
+            public Action Mock;
+            public View Bubble = View.Idle;
+            // Ringed bar half: -1 left, 1 right
+            public int Bar;
+            // Small screen: narrow panel at one side
+            public bool Tight, Aside;
 
             public bool Allows(string id)
             {
@@ -60,6 +74,10 @@ namespace Tepi
         // Island held, not merely touring the Dock
         bool StageOn { get { return stage != null && stage.Holding && !stage.Dock; } }
 
+        bool StageStill { get { return stage != null && stage.Still && StageOn; } }
+
+        bool StageTight { get { return stage != null && stage.Tight && StageOn; } }
+
         void TourOnFirstRun()
         {
             if (!settings.Fresh || settings.GetBool("tour.done", false)) return;
@@ -80,6 +98,7 @@ namespace Tepi
         void BeginTour(string bab, int step, bool quiet)
         {
             Lang.LoadTur();
+            if (turPlay != null) StopPlay();
             bool fresh = stage == null;
             bool dock = bab == "dock" || (bab == null && islandOff);
             var list = dock && dockWin == null ? new List<TurStep> { Langkah(TurKind.DockAsk, "Dock", Lang.T("Bab ini memakai Dock, dan Dock sedang mati.")) }
@@ -90,14 +109,20 @@ namespace Tepi
             turSteps = list;
             turBab = bab;
             turAt = Math.Max(0, Math.Min(list.Count - 1, step - 1));
+            if (fresh) stage = new Stage { Kind = list[turAt].Kind };
+            stage.Dock = dock && dockWin != null;
+            RaiseStage(fresh, quiet);
+        }
+
+        // Card up with its first step
+        void RaiseStage(bool fresh, bool quiet)
+        {
             if (fresh)
             {
-                stage = new Stage { Kind = list[turAt].Kind, Dock = dock && dockWin != null };
                 tourCard = new TourCard(this, quiet);
                 var made = tourCard.Handle;
                 stage.Holding = !StageMustYield();
             }
-            else stage.Dock = dock && dockWin != null;
             if (!stage.Holding) { StageWait(); return; }
             EnterStep();
             tourCard.Reveal();
@@ -130,34 +155,43 @@ namespace Tepi
         void TourGo(int i)
         {
             if (stage == null || !stage.Holding) return;
+            if (i >= turSteps.Count && PlayedOut()) return;
             if (i >= turSteps.Count) { FinishTour(); return; }
+            bool on = i > turAt;
             UnhideForNext();
             TurLeave();
             turAt = Math.Max(0, i);
             EnterStep();
+            PlayMoved(on);
         }
 
         // Sets up the island for one step
         void EnterStep()
         {
-            var step = turSteps[turAt];
+            var step = SeatStep(turSteps[turAt]);
             var st = stage;
             turBusy = true;
             try
             {
                 st.Kind = step.Kind;
+                st.Id = step.Id;
+                st.RingR = 0;
+                st.Still = false;
+                st.Wheel = true;
+                st.Mock = null;
+                st.Bubble = View.Idle;
                 st.View = View.Idle;
                 st.Page = -1;
                 st.Ring = "shell";
                 st.Allow = new string[0];
-                st.CanOpen = st.Done = st.SawHidden = st.Dropped = st.Dragged = false;
+                st.CanOpen = st.Done = st.SawHidden = st.SawToast = st.Dropped = st.Dragged = false;
                 st.Toast = null;
                 st.RingAt = RectangleF.Empty;
                 st.Placed = Rectangle.Empty;
                 hoverTimer.Stop();
                 leaveTimer.Stop();
                 expanded = false;
-                if (st.Dock) EnterDockStep();
+                if (st.Dock && !step.Named) EnterDockStep();
                 else
                     switch (step.Kind)
                     {
@@ -188,6 +222,8 @@ namespace Tepi
                             break;
                         case TurKind.Shelf:
                         case TurKind.Convert:
+                            // A named step shows the options
+                            if (step.Named && step.Kind == TurKind.Convert) break;
                             st.View = View.ShelfDrop;
                             st.Ring = step.Kind == TurKind.Shelf ? "rak" : "ubah";
                             turDropping = !dropActive;
@@ -195,11 +231,13 @@ namespace Tepi
                             dropUtc = DateTime.UtcNow;
                             break;
                     }
+                if (step.Named) EnterNamed(step, st);
             }
             finally { turBusy = false; }
             tourCard.SetStep(step, turAt, turSteps.Count);
             Kick();
             if (st.Dock && dockWin != null) dockWin.StageLook();
+            if (step.Named) NamedShown(step, st);
             PlaceTour();
             Announce(step.Title + ". " + step.Body);
         }
@@ -225,7 +263,9 @@ namespace Tepi
             turBusy = true;
             try
             {
+                LeaveNamed(st);
                 if (turLyricWin) { turLyricWin = false; SyncLyricWin(); }
+                SampleDrop();
                 DropSampleSong();
                 if (st.Toast != null)
                 {
@@ -276,10 +316,11 @@ namespace Tepi
         void HoldStageNow()
         {
             var st = stage;
-            if (!st.Dock && islandOff) { BeginInvoke(new Action(TourToDock)); return; }
-            if (st.Dock && dockWin == null) { BeginInvoke(new Action(CloseTour)); return; }
+            if (turPlay != null) { if (StageReseats()) return; }
+            else if (!st.Dock && islandOff) { BeginInvoke(new Action(TourToDock)); return; }
+            else if (st.Dock && dockWin == null) { BeginInvoke(new Action(CloseTour)); return; }
             // Settings from the menu ends the tour
-            if (st.Holding && st.Kind == TurKind.Menu && PrefsShown()) { BeginInvoke(new Action(FinishTour)); }
+            if (turPlay == null && st.Holding && st.Kind == TurKind.Menu && PrefsShown()) { BeginInvoke(new Action(FinishTour)); }
             if (StageMustYield())
             {
                 if (st.Holding) YieldStage();
@@ -328,7 +369,13 @@ namespace Tepi
                 case TurKind.Song:
                     if (!MediaVisible()) SampleSongIfSilent();
                     break;
+                case TurKind.Mini:
+                    HoldMini(st);
+                    break;
             }
+            if (st.Ring == "fokus" && keyboardMode && !st.Done) StepDone();
+            // The sample was swiped away
+            if (st.Id == "kartu-tutup" && toast == null && st.SawToast && !st.Done) StepDone();
             expanded = st.View == View.Panel;
             if (st.Page >= 0) HoldPage(st.Page);
             if (toast != st.Toast)
@@ -339,6 +386,7 @@ namespace Tepi
                 toastTimer.Stop();
                 ResetSwipe();
             }
+            st.SawToast = toast != null;
             if (st.Toast != null && notifBurst > 1) notifBurst = 1;
             if (turDropping) dropActive = true;
         }
@@ -362,6 +410,7 @@ namespace Tepi
         bool StageMustYield()
         {
             var st = stage;
+            if (st.Kind == TurKind.Row) return fullscreen || dormant;
             if (PrefsShown())
             {
                 if (turPrefs != prefs)
@@ -372,7 +421,7 @@ namespace Tepi
                 return true;
             }
             if (approvals.Count > 0 || ActAsking || dictState != DictState.Off) return true;
-            if (PrompterOn || MirrorOn || ConvertOn || TerimaShown() || CaptureShown || RapatOn) return true;
+            if ((PrompterOn && !turScript) || MirrorOn || ConvertOn || TerimaShown() || CaptureShown || RapatOn) return true;
             if (dropActive && !turDropping && st.Kind != TurKind.Shelf && st.Kind != TurKind.Convert) return true;
             if (fullscreen || dormant) return true;
             if (KirimShown()) return true;
@@ -389,6 +438,7 @@ namespace Tepi
             {
                 TurLeave();
                 stage.Holding = false;
+                StageAside(false);
                 if (!stage.Dock) expanded = false;
                 DockLetGo();
                 tourCard.Away();
@@ -491,6 +541,7 @@ namespace Tepi
         void TourTry()
         {
             if (stage == null) return;
+            if (turPlay != null && TryNamed()) return;
             if (stage.Kind == TurKind.Open) Expand(TourHomePage);
             else if (stage.Kind == TurKind.Hide) ToggleHidden();
             else if (turSteps[turAt].LyricWin)
@@ -505,6 +556,7 @@ namespace Tepi
         void FinishTour()
         {
             if (stage == null) return;
+            if (turPlay != null) { EndPlay(true); return; }
             if (turBab == null)
             {
                 settings.Set("tour.done", true);
@@ -519,6 +571,7 @@ namespace Tepi
         void CloseTour()
         {
             if (stage == null) return;
+            if (turPlay != null) { EndPlay(false); return; }
             KeepTourStep();
             EndStage();
         }
@@ -553,14 +606,16 @@ namespace Tepi
                 StopTimer(ref turBack);
                 StopTimer(ref turLimit);
                 TurLeave();
+                StageAside(false);
                 stage = null;
                 turSaved = null;
                 turSteps = null;
                 turPrefs = null;
                 DockLetGo();
-                if (hiddenByUser != saved.Hidden)
+                bool hidden = saved.Hidden && !islandOff;
+                if (hiddenByUser != hidden)
                 {
-                    hiddenByUser = saved.Hidden;
+                    hiddenByUser = hidden;
                     if (dockWin != null) dockWin.FollowHidden();
                 }
                 miniForce = saved.MiniForce;
@@ -594,7 +649,7 @@ namespace Tepi
         void TourQuit()
         {
             if (stage == null) return;
-            KeepTourStep();
+            if (turPlay == null) KeepTourStep();
             var card = tourCard;
             tourCard = null;
             StopTimer(ref turBack);
@@ -611,8 +666,9 @@ namespace Tepi
         bool StageToast(View v, double seconds, int priority, bool interactive, out Toast kept)
         {
             kept = null;
-            if (!stage.Holding) return false;
+            if (!stage.Holding || stage.Kind == TurKind.Row) return false;
             if (priority >= 3) { YieldStage(); return false; }
+            if (v == View.Locks && stage.View == View.Locks) { kept = stage.Toast; if (!stage.Done) BeginInvoke(new Action(StepTried)); return true; }
             if (stage.Dock) return false;
             if (v == View.ShelfDrop && stage.Kind == TurKind.Shelf) { stage.Dropped = true; return true; }
             if (Fleeting(v) || Hushed(v, priority)) return true;
@@ -625,20 +681,41 @@ namespace Tepi
         // Sample message, never listed anywhere
         static Toast SampleMessage()
         {
-            var item = new NotifItem { AppName = Lang.T("Contoh"), Title = "Rani", Body = Lang.T("Besok kita mulai jam 9, ya"), Chat = true, Time = DateTime.Now };
+            var item = new NotifItem { AppName = Lang.T("Contoh"), Title = "Rani", Body = Lang.T("Besok kita mulai jam 9, ya"), Chat = true, Time = DateTime.UtcNow };
             return new Toast { View = View.Notif, Priority = 1, Hold = true, Interactive = false, Data = item, ShownUtc = DateTime.UtcNow };
         }
+
+        // Sample song even over a real one
+        bool turForce;
 
         // Stand-in song while nothing plays
         void SampleSongIfSilent()
         {
-            if (turSong != null || (mediaInfo.Present && mediaInfo.Playing && mediaInfo.Title.Length > 0)) return;
+            if (turSong != null || (!turForce && !turForeign && mediaInfo.Present && mediaInfo.Playing && mediaInfo.Title.Length > 0)) return;
             var song = new MediaInfo { Present = true, Playing = !Anim.Reduced, Title = Lang.T("Contoh lagu"), Artist = "Tepi", Key = "tepi-tur-contoh",
                                        DurationMs = 600000, PositionAtUtc = DateTime.UtcNow };
             var lines = new[] { Lang.T("Baris ini sedang dinyanyikan"), Lang.T("Baris berikutnya menyusul"), Lang.T("Lirik mengikuti lagunya"), Lang.T("Lalu mulai lagi dari atas") };
             var words = new Lyrics { Key = song.Key, State = LyricState.Synced };
             // Title first, then lines every 4s
             for (int i = 1; i < 150; i++) words.Lines.Add(new LyricLine { AtMs = i * 4000, Text = lines[(i - 1) % lines.Length] });
+            // One line held, with reading and translation
+            if (turForeign)
+            {
+                song.Playing = false;
+                song.PositionMs = 6000;
+                words.Lines.Clear();
+                words.Lines.Add(new LyricLine { AtMs = 4000, Text = "\uC624\uB298\uB3C4 \uCC9C\uCC9C\uD788 \uAC78\uC5B4\uC694", Tr = Lang.T("Hari ini pun berjalan pelan") });
+            }
+            // Island off: only the picture has it
+            if (islandOff)
+            {
+                song.Playing = false;
+                song.PositionMs = 6000;
+                Fake(song, () => mediaInfo, v => mediaInfo = v);
+                Sample(words, () => lyrics, v => lyrics = v);
+                Sample(0, () => lyricIndex, v => lyricIndex = v);
+                return;
+            }
             turMedia = mediaInfo;
             turLyrics = lyrics;
             turSong = mediaInfo = song;
@@ -676,8 +753,11 @@ namespace Tepi
         bool StageBlocks(RectangleF local, string id)
         {
             var st = stage;
-            if (st.Ring != null && (st.Ring == id || (st.Ring == "tabs" && st.Allows(id))))
+            if (st.Ring != null && (st.Ring == id || (st.Ring == "tabs" && st.Allows(id)) || (st.Ring == "tile*" && id.StartsWith("tile", StringComparison.Ordinal))))
             {
+                // Tabs slide: the ring slides along
+                int tab = id.StartsWith("tab", StringComparison.Ordinal) && tabRects.Length == tabs.Length ? Array.IndexOf(tabs, int.Parse(id.Substring(3))) : -1;
+                if (tab >= 0) local = new RectangleF(tabRects[tab].X - 3, local.Y, tabRects[tab].Width + 6, local.Height);
                 local.Offset(originX, originY + hitDy);
                 st.RingAt = st.RingAt.IsEmpty ? local : RectangleF.Union(st.RingAt, local);
             }
@@ -689,7 +769,6 @@ namespace Tepi
         {
             if (!StageOn || stage.Ring == null) return;
             var r = stage.RingAt;
-            stage.RingAt = RectangleF.Empty;
             float radius;
             if (stage.Ring == "shell") { r = shell; radius = Math.Max(0, sr.Value - 2); }
             else if (stage.Ring == "rak" || stage.Ring == "ubah")
@@ -698,10 +777,36 @@ namespace Tepi
                 r = new RectangleF(shell.X + 10 + (stage.Ring == "ubah" && DropSplit ? bw + 6 : 0), shell.Y + 8, bw, h - 16);
                 radius = (h - 20) / 2;
             }
-            else radius = (r.Height - 4) / 2;
+            else if (stage.Ring == "fokus")
+            {
+                // As keyboard control draws it
+                var first = keyboardMode ? null : HitById("tab" + tabs[0]);
+                if (first == null) return;
+                p.StrokeRound(RectangleF.Inflate(first.Rect, 2, 2), Math.Min(12, first.Rect.Height / 2), p.T.Accent, 2f);
+                return;
+            }
+            else if (stage.Ring == "bubble")
+            {
+                // Drawn later, outside the island's clip
+                if (!bubbleRect.IsEmpty) return;
+                r = shell;
+                radius = Math.Max(0, sr.Value - 2);
+            }
+            else radius = stage.RingR > 0 ? stage.RingR : (r.Height - 4) / 2;
             if (r.Width < 8 || r.Height < 8) return;
-            r.Inflate(-2, -2);
+            // Filled buttons hide a ring on them
+            bool around = stage.Ring == "prayCity" || stage.Ring.StartsWith("tile", StringComparison.Ordinal);
+            if (around) { r.Inflate(3, 3); radius += 5; }
+            else if (stage.Ring == "tabs") r.Inflate(3, -2);
+            else r.Inflate(-2, -2);
             p.StrokeRound(r, Math.Max(0, Math.Min(radius, r.Height / 2)), p.T.Accent, 2f);
+        }
+
+        void DrawBubbleRing()
+        {
+            if (!StageOn || stage.Ring != "bubble" || bubbleRect.Width < 8) return;
+            var r = RectangleF.Inflate(bubbleRect, -1, -1);
+            p.StrokeRound(r, r.Height / 2, p.T.Accent, 2f);
         }
 
         // Island box at its target size
@@ -736,48 +841,82 @@ namespace Tepi
         Rectangle TourWorkArea()
         {
             // The Dock may sit on another monitor
-            var screen = stage.Dock && dockWin != null ? dockWin.TourScreen : monitorPx;
+            var screen = stage.Kind == TurKind.Row && RowWinShown ? Screen.FromControl(turRowWin).Bounds : stage.Dock && dockWin != null ? dockWin.TourScreen : monitorPx;
             var work = Rectangle.Intersect(screen, Screen.FromRectangle(screen).WorkingArea);
             return work.Width < screen.Width / 2 || work.Height < screen.Height / 2 ? screen : work;
         }
 
-        // Card beside its subject, never on it
+        // Panel 12 px from the left edge
+        int StageMid(Rectangle mon) { return mon.Left + (int)Math.Round((12 + PanelW / 2) * scale); }
+
+        // Glides like a change of place
+        void StageAside(bool on)
+        {
+            if (stage.Aside == on) return;
+            float before = MidX(sw.Value);
+            stage.Aside = on;
+            if (PlaceNow != PlaceTop) return;
+            placeGlide.Snap(0);
+            if (Anim.Reduced) return;
+            placeGlide.Snap(before - MidX(sw.Value));
+            placeGlide.Target = 0;
+        }
+
         void PlaceTour()
         {
             if (stage == null || !stage.Holding || tourCard == null || tourCard.IsDisposed) return;
-            if (monitorPx != stage.Monitor) stage.Dragged = false;
+            if (monitorPx != stage.Monitor) stage.Dragged = stage.Tight = false;
             stage.Monitor = monitorPx;
-            Rectangle subject;
-            if (stage.Dock)
+            bool panel = StageOn && StageView() == View.Panel;
+            if (stage.Aside != (panel && stage.Tight)) { StageAside(!stage.Aside); Kick(); }
+            if (PlaceCard(panel && !stage.Tight) || !panel || stage.Tight) return;
+            // No room below: the panel makes some
+            stage.Tight = true;
+            StageAside(true);
+            Kick();
+            PlaceCard(false);
+        }
+
+        // Card beside its subject, never on it
+        bool PlaceCard(bool must)
+        {
+            Rectangle subject, core = Rectangle.Empty;
+            int where = PlaceNow;
+            if (turPlay != null && NamedSpot(out subject, out core, out where)) { }
+            else if (stage.Dock)
             {
-                if (dockWin == null) return;
+                if (dockWin == null) return true;
                 subject = dockWin.TourRect(stage.Kind == TurKind.DockNote);
+                where = dockWin.TourSide > 0 ? PlaceRight : dockWin.TourSide < 0 ? PlaceLeft : -1;
             }
             else subject = IslandTargetRect();
             stage.Placed = subject;
-            if (stage.Dragged) return;
-            int where = stage.Dock ? (dockWin.TourSide > 0 ? PlaceRight : dockWin.TourSide < 0 ? PlaceLeft : -1) : PlaceNow;
+            if (stage.Dragged) return true;
             Size size;
-            Point at = CardSpot(TourWorkArea(), subject, tourCard.Ui, where, w => tourCard.Fit(w), out size);
+            bool free;
+            Point at = CardSpot(TourWorkArea(), subject, core, tourCard.Ui, where, must ? CardColumn : CardMinW, w => tourCard.Fit(w), out size, out free);
+            if (!free && must) return false;
             tourCard.Fit(size.Width / tourCard.Ui);
             tourCard.Glide(at);
+            return true;
         }
 
-        const float CardW = 380, CardMinW = 132, CardLong = 640;
+        const float CardW = 380, CardMinW = 132, CardColumn = 240, CardLong = 640;
 
-        // where: place id, -1 above Dock
-        static Point CardSpot(Rectangle work, Rectangle subject, float s, int where, Func<float, Size> fit, out Size size)
+        // Place id, -1 above Dock, or Spot*
+        static Point CardSpot(Rectangle work, Rectangle subject, Rectangle core, float s, int where, float least, Func<float, Size> fit, out Size size, out bool free)
         {
+            free = true;
             int edge = (int)Math.Ceiling(12 * s), gap = (int)Math.Ceiling(14 * s);
             var room = Rectangle.Inflate(work, -edge, -edge);
             var clear = Rectangle.Inflate(subject, gap - 1, gap - 1);
             var widths = new List<float> { Math.Min(CardW, room.Width / s) };
-            // Narrow column when only sides fit
-            float beside = (Math.Max(subject.Left - room.Left, room.Right - subject.Right) - gap) / s;
-            if (beside >= CardMinW && beside < widths[0]) widths.Add((float)Math.Floor(beside));
             // Low strip for short, scaled screens
             float longest = Math.Min(CardLong, (float)Math.Floor(room.Width / s));
             if (longest >= 520) widths.Add(longest);
+            // Narrow column when only sides fit
+            float beside = (Math.Max(subject.Left - room.Left, room.Right - subject.Right) - gap) / s;
+            if (where != SpotWindow && beside >= least && beside < widths[0]) widths.Add((float)Math.Floor(beside));
             foreach (float wide in widths)
             {
                 size = fit(wide);
@@ -790,21 +929,55 @@ namespace Tepi
                 Point right = new Point(subject.Right + gap, cy), left = new Point(subject.Left - gap - w, cy);
                 Point[] tries = where == PlaceLeft ? new[] { right, below, above }
                     : where == PlaceRight ? new[] { left, below, above }
+                    : where <= SpotSides ? new[] { right, left, above, below }
                     : where < 0 ? new[] { above, new Point(room.Left, subject.Top - gap - h) }
-                    : new[] { below, new Point(right.X, top), new Point(left.X, top) };
+                    : new[] { below, new Point(right.X, top), new Point(left.X, top), new Point(room.Left, below.Y), new Point(room.Right - w, below.Y) };
                 foreach (var t in tries)
                 {
                     var r = new Rectangle(t, size);
-                    if (room.Contains(r) && !r.IntersectsWith(clear)) return t;
+                    if (room.Contains(r) && !r.IntersectsWith(clear) && !r.IntersectsWith(core)) return t;
                 }
             }
-            size = fit(widths[0]);
-            return new Point(room.Right - size.Width, Math.Max(room.Top, room.Bottom - size.Height));
+            free = false;
+            return LeastHidden(room, subject, core, s, widths[0], fit, out size);
+        }
+
+        // No free spot: hide the least
+        static Point LeastHidden(Rectangle room, Rectangle subject, Rectangle core, float s, float widest, Func<float, Size> fit, out Size size)
+        {
+            double best = double.MaxValue;
+            float bestW = widest;
+            var spot = new Point(room.Right, room.Bottom);
+            foreach (float wide in new[] { widest, Math.Min(widest, 300), Math.Min(widest, 240) })
+            {
+                var sz = fit(wide);
+                int l = room.Left, r = Math.Max(l, room.Right - sz.Width), t = room.Top, b = Math.Max(t, room.Bottom - sz.Height), m = (l + r) / 2;
+                foreach (var at in new[] { new Point(r, b), new Point(l, b), new Point(r, t), new Point(l, t), new Point(m, b) })
+                {
+                    var box = new Rectangle(at, sz);
+                    double cost = Hidden(box, subject) + 40.0 * Hidden(box, core) + (sz.Height > room.Height ? 1e9 : 0) + (widest - wide) * s * s * 60;
+                    if (cost >= best) continue;
+                    best = cost;
+                    bestW = wide;
+                    spot = at;
+                }
+            }
+            size = fit(bestW);
+            return spot;
+        }
+
+        static double Hidden(Rectangle box, Rectangle what)
+        {
+            var both = Rectangle.Intersect(box, what);
+            return (double)both.Width * both.Height;
         }
 
         partial class DockWindow
         {
             public bool TourHasWidgets { get { return !Vertical && LeftWidgets().Count > 0; } }
+
+            // Start, tray and clock live here
+            public bool TourReplaces { get { return Replacing; } }
 
             // -1 left edge, 1 right, 0 bottom
             public int TourSide { get { return Pos == "left" ? -1 : Pos == "right" ? 1 : 0; } }
@@ -834,14 +1007,20 @@ namespace Tepi
             void DrawStageRing()
             {
                 var st = isle.stage;
-                if (!st.Holding || !st.Dock) return;
-                if (TourRect(st.Kind == TurKind.DockNote) != st.Placed) isle.PlaceTour();
-                if (st.Ring == null) return;
+                if (!st.Holding || !st.Dock || (isle.turPlay != null && !AtDock(isle.turStep))) return;
+                if (st.Kind != TurKind.Sheet && TourRect(st.Kind == TurKind.DockNote) != st.Placed) isle.PlaceTour();
+                if (st.Ring == null || st.Kind == TurKind.Sheet) return;
                 var r = st.Ring == "widgets" ? leftPill : RectangleF.Empty;
+                if (st.Ring == "shelf")
+                    foreach (var s in slots) { if (s.Id == "shelf") r = RectangleF.Inflate(s.Icon, 5, 5); }
+                else if (st.Ring == "chev")
+                    foreach (var kv in hits) if (kv.Value == "chev") r = RectangleF.Inflate(kv.Key, 0, -4);
                 if (st.Ring == "open" || st.Ring == "first")
                     foreach (var s in slots)
-                        if (s.App != null && (st.Ring == "first" || s.App.Running)) { r = RectangleF.Inflate(s.Icon, 5, 5); break; }
+                        if (s.App != null && s.Show > 0.9f && (st.Ring == "first" || s.App.Running)) { r = RectangleF.Inflate(s.Icon, 5, 5); break; }
                 if (r.IsEmpty) r = centerPill;
+                // The dot below belongs in it
+                else if (st.Ring == "open") r.Height += 5.5f;
                 r = V2R(r);
                 r.Inflate(-2, -2);
                 if (r.Width > 4 && r.Height > 4) p.StrokeRound(r, Math.Min(Radius - 2, Math.Min(r.Width, r.Height) / 2), p.T.Accent, 2f);

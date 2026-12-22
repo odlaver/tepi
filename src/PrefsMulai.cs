@@ -27,7 +27,7 @@ namespace Tepi
                 add(Row(Lang.T("Notifikasi pesan"), null, Switch("notif", true, on => { island.SetFlag("notif", on); })));
                 var city = island.PrayCity();
                 add(Link(Lang.T("Lokasi"), city == null ? Lang.T("Belum dipilih") : city.Name, '\uE707', delegate { OpenAt("remind", "Kota"); }));
-                add(Row(Lang.T("Tampil di rekaman layar"), Lang.T("Mati: island, Dock, dan bar atas tidak ikut terekam"), CaptureSwitch()));
+                add(Row(Lang.T("Tampil di rekaman layar"), Lang.T("Mati: island, Dock, bar atas, dan jendela lirik tidak ikut terekam"), CaptureSwitch()));
                 add(Row(Lang.T("Mulai bersama Windows"), null, StartupSwitch()));
 
                 cap(Lang.T("Susunan siap pakai"));

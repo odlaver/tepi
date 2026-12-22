@@ -233,7 +233,7 @@ namespace Tepi
             return Clamp(p.Measure(c.Title, Ink.Semi(12.5f)) + p.Measure(Lang.F("sampai {0}", Fmt.Hm(c.End)), Ink.Semi(12f)) + 84, 220, 440);
         }
 
-        readonly Roller classRoller = new Roller();
+        Roller classRoller = new Roller();
 
         void DrawClass(float w, float h, DateTime now)
         {

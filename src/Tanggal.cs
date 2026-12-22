@@ -65,7 +65,7 @@ namespace Tepi
             var today = HomeClock.Now.Date;
             var keep = list.FindAll(t => t.DaysFrom(today) >= 0);
             if (keep.Count > TanggalMax) keep.RemoveRange(TanggalMax, keep.Count - TanggalMax);
-            int old = settings.GetInt("tanggal.count", 0);
+            int old = Math.Min(100, settings.GetInt("tanggal.count", 0));
             for (int i = 0; i < old; i++) settings.Remove("tanggal." + i);
             for (int i = 0; i < keep.Count; i++) settings.Set("tanggal." + i, keep[i].Pack());
             settings.Set("tanggal.count", keep.Count);

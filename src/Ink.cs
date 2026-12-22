@@ -1166,6 +1166,13 @@ namespace Tepi
             changedUtc = DateTime.UtcNow;
         }
 
+        // At once, without rolling
+        public void Snap(string s)
+        {
+            shown = prev = s;
+            changedUtc = DateTime.MinValue;
+        }
+
         public string Value { get { return shown; } }
 
         public bool Moving(DateTime now) { return (now - changedUtc).TotalSeconds < Duration; }

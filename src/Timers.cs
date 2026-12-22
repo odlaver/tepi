@@ -18,7 +18,7 @@ namespace Tepi
         TimeSpan timerHeld;
         bool timerPaused;
         readonly List<TimeSpan> laps = new List<TimeSpan>();
-        readonly Roller timerRoller = new Roller();
+        Roller timerRoller = new Roller();
         // Countdown label from --mcp
         string timerNote;
 

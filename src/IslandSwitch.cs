@@ -35,6 +35,12 @@ namespace Tepi
             if (islandOff)
             {
                 expanded = false;
+                // Off replaces hidden, or the Dock hides too
+                if (hiddenByUser)
+                {
+                    hiddenByUser = false;
+                    if (dockWin != null) dockWin.FollowHidden();
+                }
                 // Shown and held toasts move over
                 var moving = new List<Toast>();
                 if (toast != null && !OffShows(toast.View) && (stage == null || toast != stage.Toast)) moving.Add(toast);

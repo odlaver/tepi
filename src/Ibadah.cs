@@ -41,7 +41,9 @@ namespace Tepi
         // name|minute|days|before|sound[|umum|date|shown]; no '|' inside
         public string Pack()
         {
-            string s = Name.Replace("|", " ") + "|" + Minute.ToString(CultureInfo.InvariantCulture) + "|" + Days.ToString(CultureInfo.InvariantCulture) + "|" + Before.ToString(CultureInfo.InvariantCulture) + "|" + Sound;
+            // Monthly: a minute 2.6.5 skips, not daily
+            int minute = MonthDay > 0 ? Minute + 1440 : Minute;
+            string s = Name.Replace("|", " ") + "|" + minute.ToString(CultureInfo.InvariantCulture) + "|" + Days.ToString(CultureInfo.InvariantCulture) + "|" + Before.ToString(CultureInfo.InvariantCulture) + "|" + Sound;
             // Worship entries keep five columns
             if (!General) return s;
             return s + "|umum|" + MonthDay.ToString(CultureInfo.InvariantCulture) + "|" + (Announced == DateTime.MinValue ? "" : Announced.ToString("yyyyMMdd", CultureInfo.InvariantCulture));
@@ -52,7 +54,9 @@ namespace Tepi
             var f = s.Split('|');
             if (f.Length < 5 || f[0].Trim().Length == 0) return null;
             int minute, days, before;
-            if (!int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out minute) || minute < 0 || minute >= 1440) return null;
+            if (!int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out minute) || minute < 0) return null;
+            if (minute >= 1440 && f.Length > 6 && f[5] == "umum") minute -= 1440;
+            if (minute >= 1440) return null;
             if (!int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out days) || (days & 127) == 0) days = Daily;
             int.TryParse(f[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out before);
             var it = new IbadahItem { Name = f[0].Trim(), Minute = minute, Days = days & 127, Before = Math.Max(0, Math.Min(60, before)), Sound = f[4] };
@@ -113,7 +117,7 @@ namespace Tepi
         void StoreIbadah()
         {
             var list = Ibadah();
-            int old = settings.GetInt("ibadah.count", 0);
+            int old = Math.Min(100, settings.GetInt("ibadah.count", 0));
             for (int i = 0; i < old; i++) settings.Remove("ibadah." + i);
             for (int i = 0; i < list.Count && i < IbadahMax; i++) settings.Set("ibadah." + i, list[i].Pack());
             settings.Set("ibadah.count", Math.Min(IbadahMax, list.Count));

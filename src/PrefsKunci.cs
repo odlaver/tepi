@@ -207,7 +207,7 @@ namespace Tepi
                 "dikte-perintah|Wajib sebut Tepi|listen.wake=1",
                 "dikte-perintah|Peredam gema|listen.aec=1",
                 "ai|Layanan teks|ai.text=groq",
-                "ai|Mesin suara|ai.stt=groq",
+                "ai|Mesin suara|ai.stt=groq dictate.engine=groq",
                 "ai|Model offline|dictate.model=seimbang",
                 "ai|Alamat server|ai.custom.url=",
                 "phone|Hubungkan HP|phone=0",

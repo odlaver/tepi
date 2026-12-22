@@ -19,6 +19,7 @@ namespace Tepi
                 "clipboard", "clip.save", "agent.quota", "agent.port", "agent.wsl", "lang", "capture.show",
                 "dockbar.pins", "dockbar.stacks", "panel.tabs", "island.except", "ibadah.count",
                 "tanggal.count", "pray.city", "pray.place",
+                "notif.muted", "notif.apps", "notif.vip", "terima.dir", "fav.music", "ai.custom.url",
             };
 
             string kembaliPage;
@@ -216,6 +217,8 @@ namespace Tepi
                 var gone = new Dictionary<string, string>();
                 foreach (var key in KunciHalaman(page)) if (settings.Get(key, null) != null) gone[key] = null;
                 var before = Potret();
+                // Gives the Dock and taskbar back first
+                if (gone.ContainsKey("desk")) island.SetDesk(false);
                 Tulis(gone);
                 island.Terapkan(gone.Keys);
                 // Setters write defaults back
@@ -269,6 +272,7 @@ namespace Tepi
                 else if (k == "terima" && !settings.GetBool(k, false)) CloseTerima();
                 else if (k == "kirimqr" && !settings.GetBool(k, false)) KirimOff();
             }
+            if (has("shelf.keep")) SaveShelf();
             if (has("desk")) SetDesk(settings.Get("desk", "biasa") != "biasa");
             if (has("island.on")) SetIslandOn(settings.GetBool("island.on", true));
             if (any("motion.")) { Anim.Read(settings); Retune(); }

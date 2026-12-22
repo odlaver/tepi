@@ -574,10 +574,12 @@ namespace Tepi
             int h = int.Parse(m.Groups[4].Value), min = m.Groups[5].Success && m.Groups[5].Value.Length > 0 ? int.Parse(m.Groups[5].Value) : 0;
             string part = m.Groups[6].Value.ToLowerInvariant();
             if (h > 23 || min > 59) return false;
-            if ((part == "sore" || part == "malam" || part == "pm") && h < 12) h += 12;
+            string day = m.Groups[1].Value.ToLowerInvariant();
+            // "besok jam 12 malam" ends that day
+            if (part == "malam" && h == 12) h = day.Length > 0 ? 24 : 0;
+            else if ((part == "sore" || part == "pm" || (part == "malam" && h > 4)) && h < 12) h += 12;
             else if (part == "siang" && h < 11) h += 12;
             else if ((part == "pagi" || part == "am") && h == 12) h = 0;
-            string day = m.Groups[1].Value.ToLowerInvariant();
             var date = now.Date.AddDays(day == "lusa" ? 2 : day.Length > 0 ? 1 : 0);
             at = date.AddHours(h).AddMinutes(min);
             // "jam 3" after 3 a.m. means the afternoon

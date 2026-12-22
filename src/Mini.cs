@@ -65,6 +65,7 @@ namespace Tepi
         // Policy says mini, before holds
         bool MiniWanted()
         {
+            if (StageOn && stage.Kind == TurKind.Mini) return true;
             string m = MiniMode;
             if (m == "mini") return true;
             if (m == "normal") return false;
@@ -194,7 +195,8 @@ namespace Tepi
         void ApplyClickThrough()
         {
             if (!IsHandleCreated) return;
-            bool want = PrompterRunning() || current == View.Mini;
+            // The tour's sample script takes clicks
+            bool want = (PrompterRunning() && !turScript) || current == View.Mini;
             PilotThrough(ref want);
             if (want == clickThrough) return;
             int ex = Native.GetWindowLong(Handle, ExStyle);

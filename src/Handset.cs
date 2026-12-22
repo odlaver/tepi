@@ -26,13 +26,13 @@ namespace Tepi
         string otpCode = "", otpApp = "";
         DateTime otpUtc = DateTime.MinValue;
         uint otpClipSeq;
-        readonly List<Transfer> transfers = new List<Transfer>();
+        List<Transfer> transfers = new List<Transfer>();
         readonly Dictionary<string, Bitmap> phoneLogos = new Dictionary<string, Bitmap>();
         readonly Dictionary<string, uint> phoneNotifIds = new Dictionary<string, uint>();
         DateTime moveUtc;
         bool otpCopied;
 
-        bool PhonePaired { get { return phone != null && phone.IsPaired; } }
+        bool PhonePaired { get { return turPhone || (phone != null && phone.IsPaired); } }
 
         void WirePhone()
         {
@@ -297,7 +297,8 @@ namespace Tepi
             p.Circle(r.X + pad + 20, cy, 20, p.T.FillHover);
             p.Icon(IcoPhone, 16f, p.T.Text, r.X + pad + 20, cy);
             float x = r.X + pad + 52, right = r.Right - pad;
-            bool online = phone.Online;
+            bool online = turPhone || phone.Online;
+            string device = turPhone ? Lang.T("HP contoh") : phone.Device;
             string status = online ? Lang.T("Terhubung") : phone.SeenUtc == DateTime.MinValue ? Lang.T("Belum terlihat") : Lang.F("Terakhir terlihat {0}", Fmt.Ago(phone.SeenUtc));
             float bw = 0;
             if (phoneBattery >= 0)
@@ -308,7 +309,7 @@ namespace Tepi
                 p.TextRight(pct, pf, p.T.Text, right, cy);
                 DrawPhoneBattery(right - bw + 2, cy);
             }
-            p.Text(phone.Device.Length > 0 ? phone.Device : Lang.T("HP"), Ink.Semi(14f), p.T.Text, x, cy - 10, right - bw - x - 10, StringAlignment.Near);
+            p.Text(device.Length > 0 ? device : Lang.T("HP"), Ink.Semi(14f), p.T.Text, x, cy - 10, right - bw - x - 10, StringAlignment.Near);
             if (online) p.Circle(x + 3.5f, cy + 11, 3.5f, p.T.Positive);
             float sx = online ? x + 13 : x;
             string sub = phoneCharging && online ? status + Lang.T(" · mengisi") : status;

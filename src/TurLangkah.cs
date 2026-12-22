@@ -6,7 +6,8 @@ namespace Tepi
     // Tour steps: main, Dock, per feature
     partial class Island
     {
-        enum TurKind { Rest, Open, Tabs, Song, Message, Shelf, Convert, Hide, Choose, Menu, Panel, Picture, DockBar, DockOpen, DockFirst, DockWidgets, DockNote, DockAsk }
+        enum TurKind { Rest, Open, Tabs, Song, Message, Shelf, Convert, Hide, Choose, Menu, Panel, Picture, DockBar, DockOpen, DockFirst, DockWidgets, DockNote, DockAsk,
+                       Card, Mini, Prompter, Window, Sheet, BarLeft, BarRight, Row, Sketch }
 
         sealed class TurStep
         {
@@ -17,6 +18,18 @@ namespace Tepi
             // Settings page behind a button
             public string Link, LinkRow;
             public bool LyricWin;
+
+            // Below: steps handed in by name
+            public string Id = "", Arg = "", Ring, Alt = "", With = "";
+            public View View;
+            // Segment of a panel page, or -1
+            public int Seg = -1;
+            public TurIsi Isi;
+            // The part is off: a picture instead
+            public bool Off;
+            // Island view that picture shows
+            public TurStep Shown;
+            public bool Named { get { return Isi != null; } }
         }
 
         static TurStep Langkah(TurKind kind, string title, string body) { return new TurStep { Kind = kind, Title = title, Body = body }; }

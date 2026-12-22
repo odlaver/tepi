@@ -308,7 +308,7 @@ namespace Tepi
                     return;
                 }
                 bool near = across && c.Y < Top0 + ch + (int)(8 * scale) && c.Y >= mon.Top;
-                bool busy = menuId != null || pressId != null || dock.Busy;
+                bool busy = menuId != null || pressId != null || dock.Busy || isle.StageBar != 0;
                 awayMs = near || busy ? 0 : awayMs + edge.Interval;
                 if (awayMs >= 500) SlideTo(0);
             }
@@ -615,6 +615,7 @@ namespace Tepi
                     lx = mr.Right;
                 }
                 p.Shadow = false;
+                if (isle.stage != null) DrawStageRing();
                 g.Flush(FlushIntention.Sync);
                 if (IsHandleCreated)
                 {

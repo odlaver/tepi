@@ -762,7 +762,7 @@ namespace Tepi
         const float QuotaRowH = 28, QuotaGlanceRowH = 32;
         static readonly string[] QuotaKeys = { "five_hour", "seven_day", "spend_limit" };
         static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        readonly List<QuotaInfo> quotas = new List<QuotaInfo>();
+        List<QuotaInfo> quotas = new List<QuotaInfo>();
         int quotaVersion, quotaBuilt = -1, quotaSig;
         long quotaMinute;
         bool quotaEnglish;
@@ -951,6 +951,7 @@ namespace Tepi
             if (h <= 0) return 0;
             QuotaActs();
             QuotaTexts();
+            Mark("quota", new RectangleF(16, top - 2, w - 32, h - 4), 13);
             int shown = 0, slot = 0;
             QuotaColumns(false);
             foreach (var q in quotas)

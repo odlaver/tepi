@@ -241,6 +241,8 @@ namespace Tepi
             protected override void OnShown(EventArgs e)
             {
                 base.OnShown(e);
+                // Opened by the tour: no offers
+                if (staged) { StageDim(); return; }
                 if (settings.GetInt("prefs.visits", 0) < SupportVisit) settings.Set("prefs.visits", settings.GetInt("prefs.visits", 0) + 1);
                 BeginInvoke(new Action(delegate { island.OfferWhatsNew(this); MaybeSupport(); }));
             }
@@ -335,6 +337,8 @@ namespace Tepi
                 {
                     using (var b = new SolidBrush(KitInk.Line)) e.Graphics.FillPath(b, path);
                     if (search.Focused) using (var pen = new Pen(KitInk.Sub, 1.2f)) e.Graphics.DrawPath(pen, path);
+                    // Tour points at the search field
+                    if (stageSearch) using (var pen = new Pen(KitInk.Accent, 2f * Ui)) e.Graphics.DrawPath(pen, path);
                 }
                 // Magnifier leads the field
                 using (var icons = new Font(Ink.IconFamily, 13f * Ui, GraphicsUnit.Pixel))
@@ -458,7 +462,7 @@ namespace Tepi
                 else
                 {
                     // Tour visits are not remembered
-                    if (jelas == null) settings.Set("prefs.last", section);
+                    if (jelas == null && !staged) settings.Set("prefs.last", section);
                     side.Selected = SideId(section);
                     side.Invalidate();
                     Head(section);
@@ -475,6 +479,7 @@ namespace Tepi
                 if (IsGuide(section)) GuideShown();
                 if (mode == Soft) content.AutoScrollPosition = new Point(-keep.X, -keep.Y);
                 LightJelas();
+                if (staged) StageLight();
                 building = false;
                 if (cover != null) cover.Play(mode == Slide ? 0.3f : 0.18f, mode == Slide ? 12 * Ui : 0);
             }
@@ -511,7 +516,7 @@ namespace Tepi
             // Row stays until answered from the row or accepted
             void Offer()
             {
-                if (jelas != null || settings.GetBool("support.row", false)) return;
+                if (jelas != null || staged || settings.GetBool("support.row", false)) return;
                 Action<bool> answer = yes =>
                 {
                     HideOffer();

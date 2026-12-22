@@ -712,7 +712,7 @@ namespace Tepi
 
             protected override bool ProcessCmdKey(ref Message msg, Keys key)
             {
-                if (Leaving) return true;
+                if (Leaving || StageKey(key)) return true;
                 if (wifiView)
                 {
                     if (asking != null)

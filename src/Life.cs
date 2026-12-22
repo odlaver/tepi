@@ -29,8 +29,8 @@ namespace Tepi
 
         float vol = 0.5f;
         bool muted, volKnown;
-        readonly Spring volBar = new Spring(0.5f, 320, 30, 0.001f);
-        readonly Roller volRoller = new Roller();
+        Spring volBar = new Spring(0.5f, 320, 30, 0.001f);
+        Roller volRoller = new Roller();
         bool hasBattery, onAc = true, powerKnown;
         int battery = 100;
         readonly Spring batteryFill = new Spring(0, 90, 12, 0.002f);
@@ -44,8 +44,8 @@ namespace Tepi
         UserNotificationListenerAccessStatus toastAccess = UserNotificationListenerAccessStatus.Allowed;
 
         AgentHub hub;
-        readonly Dictionary<string, AgentSession> sessions = new Dictionary<string, AgentSession>();
-        readonly List<Approval> approvals = new List<Approval>();
+        Dictionary<string, AgentSession> sessions = new Dictionary<string, AgentSession>();
+        List<Approval> approvals = new List<Approval>();
 
         KuliaClient kulia;
         List<KuliaTask> tasks;

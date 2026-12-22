@@ -276,6 +276,15 @@ namespace Tepi
                 DwmSetWindowAttribute(Handle, 34, ref none, 4);
                 DwmSetWindowAttribute(Handle, 33, ref square, 4);
                 if (Live) StartLive();
+                Guard();
+            }
+
+            // Same switch as island and Dock
+            public void Guard()
+            {
+                if (!IsHandleCreated) return;
+                CaptureGuard.Exclude(Handle, isle.HideFromCapture);
+                if (live != null) CaptureGuard.Exclude(live.Handle, isle.HideFromCapture);
             }
 
             // Wallpaper glass takes over if it cannot be made
@@ -396,6 +405,8 @@ namespace Tepi
                 base.OnResizeEnd(e);
                 // Glass shows the spot it now sits on
                 if (Glass) Render();
+                // Lent by the tour: place not kept
+                if (!isle.LyricWinWanted) return;
                 isle.settings.Set("lyrics.win.at", Left + "," + Top + "," + Width + "," + Height);
                 isle.settings.Save();
             }

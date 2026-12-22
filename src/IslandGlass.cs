@@ -290,6 +290,9 @@ namespace Tepi
             if (IsHandleCreated) BeginInvoke(new Action(GlassCameOrWent));
         }
 
+        // Same answer: nothing is redrawn
+        void RecheckGlass() { if (GlassHost.Unusable() != paneWhy) GlassCameOrWent(); }
+
         // Every surface picks its look again
         void GlassCameOrWent()
         {

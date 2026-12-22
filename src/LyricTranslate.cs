@@ -10,7 +10,7 @@ namespace Tepi
     // Translation under each lyric line: one AI call per song, kept on disk
     partial class Island
     {
-        internal bool TranslateOn { get { return settings.GetBool("lyrics.translate", false); } }
+        internal bool TranslateOn { get { return turReading || settings.GetBool("lyrics.translate", false); } }
 
         static string TrLang { get { return Lang.English ? "en" : "id"; } }
 
@@ -21,6 +21,7 @@ namespace Tepi
 
         void MaybeTranslate(Lyrics l)
         {
+            if (turReading || turSong != null) return;
             if (!TranslateOn || l == null || l.Lines.Count == 0 || l.Translated) return;
             var unique = new List<string>();
             var seen = new HashSet<string>();

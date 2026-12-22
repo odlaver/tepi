@@ -576,7 +576,7 @@ namespace Tepi
             {
                 cap(Lang.T("Screenshot dan rekaman"));
                 add(Row(Lang.T("Preview screenshot"), Lang.T("Gambar yang disalin tampil di island"), Switch("shots", true, null)));
-                add(Row(Lang.T("Tampil di rekaman layar"), Lang.T("Mati: island, Dock, dan bar atas tidak ikut terekam"), CaptureSwitch()));
+                add(Row(Lang.T("Tampil di rekaman layar"), Lang.T("Mati: island, Dock, bar atas, dan jendela lirik tidak ikut terekam"), CaptureSwitch()));
                 var delayRow = Row(Lang.T("Screenshot tertunda"), Lang.T("Hitung mundur 3 atau 5 detik, dari menu tray"), Switch("shots.delay", false, null));
                 delayRow.Glyph = (char)0xE722;
                 add(delayRow);

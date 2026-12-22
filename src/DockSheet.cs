@@ -87,7 +87,7 @@ namespace Tepi
             }
 
             protected override void OnPaintBackground(PaintEventArgs e) { }
-            protected override bool ShowWithoutActivation { get { return DockWindow.Dry; } }
+            protected override bool ShowWithoutActivation { get { return DockWindow.Dry || isle.StageSheet; } }
 
             protected override void OnHandleCreated(EventArgs e)
             {
@@ -153,7 +153,7 @@ namespace Tepi
             protected override void OnDeactivate(EventArgs e)
             {
                 base.OnDeactivate(e);
-                if (!menuOpen && !allowClose) BeginInvoke(new Action(Done));
+                if (!menuOpen && !allowClose && !isle.StageSheet) BeginInvoke(new Action(Done));
             }
 
             protected virtual void Opening(Rectangle mon, int barTop) { }
@@ -188,8 +188,15 @@ namespace Tepi
                 int want = anchor.X + anchor.Width / 2 - pw / 2;
                 // Wider than the dock: centred
                 if (!span.IsEmpty) want = pw <= span.Width ? Math.Max(span.Left, Math.Min(span.Right - pw, want)) : span.Left + (span.Width - pw) / 2;
-                int left = Math.Max(mon.Left + (int)(8 * scale), Math.Min(mon.Right - (int)(8 * scale) - pw, want));
+                int left = StageLeft(Math.Max(mon.Left + (int)(8 * scale), Math.Min(mon.Right - (int)(8 * scale) - pw, want)), pw, mon);
                 baseY = down ? anchor.Bottom + (int)(8 * scale) : Math.Min(barTop, anchor.Top) - (int)(10 * scale) - ph;
+                // Side dock: beside it, all on screen
+                if (dock.Pos != "bottom" && anchor.Width > 0 && anchor.Top > mon.Top + (int)(48 * scale))
+                {
+                    int gap = (int)(10 * scale);
+                    left = dock.Pos == "left" ? anchor.Right + gap : anchor.Left - gap - pw;
+                    baseY = Math.Max(mon.Top + gap, Math.Min(mon.Bottom - gap - ph, baseY));
+                }
                 MakeCanvas(pw, ph);
                 screen = mon;
                 spot = new Point(left, baseY + Rise());
@@ -202,7 +209,7 @@ namespace Tepi
                 Show();
                 frames.Start();
                 // Test runs leave the user's focus alone
-                if (DockWindow.Dry) return;
+                if (DockWindow.Dry || isle.StageSheet) return;
                 // Keyboard opens too: take focus
                 ShellApp.Activate(Handle);
                 Activate();
@@ -370,6 +377,7 @@ namespace Tepi
                 if (tk > 0) { p.Alpha = tk; DrawTip(); }
                 if (growing) g.ResetClip();
                 p.Alpha = 1;
+                if (isle.StageSheet) StageRing(r, radius);
                 g.Flush(FlushIntention.Sync);
                 if (!IsHandleCreated) return;
                 // Glass, window and pixels in one go
@@ -439,7 +447,7 @@ namespace Tepi
             protected override void OnMouseDown(MouseEventArgs e)
             {
                 base.OnMouseDown(e);
-                if (leaving) return;
+                if (leaving || isle.StageSheet) return;
                 pressId = HitAt(e.Location);
                 if (pressId != null && e.Button == MouseButtons.Left) Drag(pressId, Local(e.Location));
                 Render();
@@ -449,26 +457,28 @@ namespace Tepi
             protected override void OnMouseUp(MouseEventArgs e)
             {
                 base.OnMouseUp(e);
-                if (leaving) return;
+                if (leaving || isle.StageSheet) return;
                 string id = HitAt(e.Location), was = pressId;
                 pressId = null;
                 Animate();
                 if (id == null || id != was) { Render(); return; }
-                Clicked(id, e.Button);
+                bool taken = false;
+                PilotClick(id, ref taken);
+                if (!taken) Clicked(id, e.Button);
                 if (!IsDisposed) Render();
             }
 
             protected override void OnMouseWheel(MouseEventArgs e)
             {
                 base.OnMouseWheel(e);
-                if (leaving) return;
+                if (leaving || (isle.StageSheet && Kind == "quick")) return;
                 Wheel(HitAt(e.Location), e.Delta);
                 Render();
             }
 
             protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
             {
-                if (leaving) return true;
+                if (leaving || StageKey(keyData)) return true;
                 if (keyData == Keys.Escape) { Done(); return true; }
                 return base.ProcessCmdKey(ref msg, keyData);
             }

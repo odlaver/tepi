@@ -56,14 +56,14 @@ namespace Tepi
         // Polls sig at fps, redraws on change
         void LiveRect(RectangleF local, float fps, Func<int> sig, Action<DateTime> draw)
         {
-            if (fps <= 0 || !inRender || inSlot) { draw(frameNow); return; }
+            if (fps <= 0 || !inRender || inSlot || StageStill) { draw(frameNow); return; }
             Declare(local, 1.0 / fps, draw, null, sig);
         }
 
         // Draw returns seconds to next redraw
         void LiveRect(RectangleF local, Func<DateTime, double> draw)
         {
-            if (!inRender || inSlot) { draw(frameNow); return; }
+            if (!inRender || inSlot || StageStill) { draw(frameNow); return; }
             Declare(local, 0, null, draw, null);
         }
 

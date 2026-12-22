@@ -405,6 +405,7 @@ namespace Tepi
                     {
                         jelasRest.Stop();
                         if (jelasWatch == null || jelasWatch.IsDisposed) return;
+                        if (jelas == null) { StageDim(); return; }
                         var group = jelasWatch as KitGroup;
                         jelasArea = Daerah(new List<Sasaran> { new Sasaran { Group = group } });
                         Redupkan();
@@ -440,7 +441,8 @@ namespace Tepi
             protected override void OnMove(EventArgs e)
             {
                 base.OnMove(e);
-                if (redup != null && redup.Visible) Redupkan();
+                if (redup == null || !redup.Visible) return;
+                if (jelas == null) StageDim(); else Redupkan();
             }
 
             protected override void OnFormClosing(FormClosingEventArgs e)

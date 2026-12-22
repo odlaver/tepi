@@ -18,7 +18,7 @@ Satu klik membuka halamannya, dan Pengaturan membuka lagi halaman yang terakhir 
 
 Tiap halaman punya tombol **Jelaskan halaman ini**, yang menjelaskan grup di halaman itu satu per satu. Di beberapa langkah ada **Coba sekarang**; sesudahnya pilih **Urungkan** atau **Biarkan**. **Tur Pengaturan**, di **Mulai cepat** dan **Bantuan**, menjalankan penjelasan itu dari halaman pertama sampai terakhir, dan bisa dilanjutkan kalau ditutup di tengah.
 
-Di bawah halaman yang punya pilihan untuk dikembalikan ada **Kembalikan halaman ini**, yang mengembalikan pilihan di halaman itu ke bawaan dan bisa diurungkan. Mulai cepat tidak punya baris ini.
+Di bawah halaman yang punya pilihan untuk dikembalikan ada **Kembalikan halaman ini**, yang mengembalikan pilihan di halaman itu ke bawaan dan bisa diurungkan. Daftar yang kamu isi sendiri, folder, dan alamat server tetap seperti semula. Mulai cepat tidak punya baris ini.
 
 Kolom cari Pengaturan mengerti kata sehari-hari (misalnya "jam tebal" atau "azan"), salah ketik, dan nama halaman.
 
@@ -99,7 +99,7 @@ Lirik di island, lirik di bar atas, jendela lirik, latar jendela lirik (Sampul a
 - **Screenshot dan rekaman**: preview screenshot, tampil di rekaman layar, screenshot tertunda, sematkan screenshot, dan halaman **Rekam layar** (format, frame per detik, kursor).
 - **Lainnya**: halaman **Terima berkas lewat QR** (tampilkan QR, folder tujuan, batas per berkas, tetap buka), sakelar **Kirim ke HP lewat QR** (mati sampai dinyalakan), dan **Rapikan Downloads** (tawarkan saat, susunan folder, rapikan sekarang, urungkan).
 
-**Tampil di rekaman layar** menyala di pemasangan baru. Kaca digambar Windows, jadi island, Dock, dan bar atas ikut terekam bersama kacanya.
+**Tampil di rekaman layar** menyala di pemasangan baru. Kaca digambar Windows, jadi island, Dock, bar atas, dan jendela lirik ikut terekam bersama kacanya.
 
 ### Suara dan AI
 
@@ -257,7 +257,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `prompter.width`, `prompter.height`, `prompter.bg` | `560`, `150`, `55` | Ukuran teleprompter dalam px (diubah dengan menyeret tepinya) dan kepekatan latar dalam persen |
 | `lang` | `id` | `id`, `en`, atau kode berkas di folder `lang` (misalnya `es`); kode yang berkasnya hilang atau kosong memakai bahasa Inggris |
 | `clock.24` | `1` | `1` jam 24 (14.30), `0` jam 12 (2.30 pm) |
-| `capture.show` | `1` | Island, Dock, dan bar atas ikut screenshot dan rekaman layar. Pemasangan yang lebih lama dari 2.6.6 tetap `0` sampai diubah |
+| `capture.show` | `1` | Island, Dock, bar atas, dan jendela lirik ikut screenshot dan rekaman layar. Pemasangan yang lebih lama dari 2.6.6 dan memakai kaca tetap `0` sampai diubah; yang memakai Hitam pekat tetap terlihat seperti sebelumnya |
 | `a11y.announce` | `1` | Bacakan toast ke pembaca layar yang sedang aktif |
 | `notif.banner` | `auto` | `auto`: Tepi muncul hanya untuk aplikasi yang banner Windows-nya mati; `tepi`: selalu |
 | `share.mode` | `auto` | Mode berbagi layar: `auto`, `on`, atau `off` |

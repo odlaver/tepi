@@ -87,7 +87,7 @@ namespace Tepi
             "Keduanya", "Both",
             "Letak island", "Island position",
             "Belum dipilih", "Not chosen",
-            "Mati: island, Dock, dan bar atas tidak ikut terekam", "Off: the island, Dock, and top bar stay out of recordings",
+            "Mati: island, Dock, bar atas, dan jendela lirik tidak ikut terekam", "Off: the island, Dock, top bar, and lyric window stay out of recordings",
             "Huruf jam", "Clock font",
             "Halaman yang cocok", "Matching pages",
             "Terlihat saat Tampilan saat diam memakai Jam", "Visible when Shown when idle is set to Time",

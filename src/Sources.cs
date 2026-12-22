@@ -949,7 +949,7 @@ namespace Tepi
 
         DataState TaskState()
         {
-            if (!KuliaOn && OnlyKuliaTasks) return DataState.Off;
+            if (!sampleIn && !KuliaOn && OnlyKuliaTasks) return DataState.Off;
             if (tasks != null) return tasks.Count > 0 ? DataState.Ready : DataState.Empty;
             if (tasksLoading || (sources != null && sources.Waiting(true)) || (KuliaOn && tasksError == null)) return DataState.Loading;
             return taskNote != null ? DataState.Failed : DataState.Loading;
@@ -957,7 +957,7 @@ namespace Tepi
 
         DataState ScheduleState()
         {
-            if (!KuliaOn && OnlyKuliaEvents) return DataState.Off;
+            if (!sampleIn && !KuliaOn && OnlyKuliaEvents) return DataState.Off;
             if (classes != null) return classes.Count > 0 ? DataState.Ready : DataState.Empty;
             if (tasksLoading || (sources != null && sources.Waiting(false)) || (KuliaOn && tasksError == null && classesError == null)) return DataState.Loading;
             return eventNote != null ? DataState.Failed : DataState.Loading;

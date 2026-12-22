@@ -482,12 +482,14 @@ namespace Tepi
             bool city = PrayCity() != null;
             float ph = city ? PrayCardH : PrayEmptyH;
             p.Alpha = keep * RowIn(0, now, out dy);
+            Mark("pray", new RectangleF(x0, y + dy, full, ph), Ink.RadiusModule - 2);
             if (city) DrawPrayCard(new RectangleF(x0, y + dy, full, ph));
             else DrawPrayEmpty(new RectangleF(x0, y + dy, full, ph));
             y += ph + Ink.ModuleGap;
             p.Alpha = keep * RowIn(1, now, out dy);
             var well = new RectangleF(x0, y + dy, full, 3 * WellRowH + 2 * WellPad);
             Module(well, Ink.RadiusModule);
+            Mark("well", well, Ink.RadiusModule - 2);
             for (int i = 0; i < 3; i++)
                 DrawWellRow(new RectangleF(well.X + 6, well.Y + WellPad + i * WellRowH, well.Width - 12, WellRowH), i, i < 2);
             p.Alpha = keep;

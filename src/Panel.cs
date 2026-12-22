@@ -180,7 +180,7 @@ namespace Tepi
         }
 
         // Plan list unrolls: opening row in, previous out
-        readonly Spring planOpenK = new Spring(0, 1, 1, 0.003f), planCloseK = new Spring(0, 1, 1, 0.003f);
+        Spring planOpenK = new Spring(0, 1, 1, 0.003f), planCloseK = new Spring(0, 1, 1, 0.003f);
         string planClosing;
 
         void TogglePlan(string id)
@@ -294,7 +294,7 @@ namespace Tepi
             // Hover offers prompt box for live sessions
             string sendId = "send" + s.Id;
             bool canSend = s.State != AgentState.Ended && s.Window != IntPtr.Zero;
-            float ck = canSend ? Math.Max(HoverK(rowId), HoverK(sendId)) : 0;
+            float ck = turSend ? 1 : canSend ? Math.Max(HoverK(rowId), HoverK(sendId)) : 0;
             if (ck > 0)
             {
                 // Status word hands over to Chat
@@ -329,6 +329,7 @@ namespace Tepi
                 // Plan: segments, count, list toggle
                 var bar = new RectangleF(60, cy + 24, w - 60 - 26 - 64, 4);
                 DrawPlanBar(s, bar);
+                Mark("plan", new RectangleF(50, cy + 16, w - 50 - 16, 20), 9);
                 string toggle = "plan" + s.Id;
                 // Bigger than the glyph: a 44 px-wide target
                 var chip = new RectangleF(w - 26 - 72, cy + 12, 76, 28);

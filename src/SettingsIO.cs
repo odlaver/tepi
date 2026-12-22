@@ -86,6 +86,7 @@ namespace Tepi
 
         public void ResetSettings()
         {
+            if (settings.Get("notif.muted", "").Length > 0) RestoreWindowsBanners();
             foreach (var k in settings.Keys())
                 if (Array.IndexOf(KeepOnReset, k) < 0) settings.Remove(k);
             // Missing would read as an old install

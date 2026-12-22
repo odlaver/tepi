@@ -1031,7 +1031,8 @@ namespace Tepi
                         string img = UniqueFile(dir, stem, alpha ? ".png" : ".jpg");
                         Shrunk(job, src, img, delegate
                         {
-                            double k = Math.Min(1.0, 2560.0 / Math.Max(bmp.Width, bmp.Height));
+                            // Long screenshots keep a readable width
+                            double k = Math.Min(1.0, Math.Max(2560.0 / Math.Max(bmp.Width, bmp.Height), 720.0 / Math.Min(bmp.Width, bmp.Height)));
                             using (var small = Scaled(bmp, Math.Max(1, (int)Math.Round(bmp.Width * k)), Math.Max(1, (int)Math.Round(bmp.Height * k))))
                             {
                                 if (alpha) small.Save(img, ImageFormat.Png);

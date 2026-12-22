@@ -170,7 +170,7 @@ namespace Tepi
 
             const float Pad = 20, CellW = 100, CellH = 90, RowH = 56, Head = 34, Foot = 64;
             const float ChipsH = 36, SecHead = 30, SRow = 48, BestH = 60;
-            const int Cols = 6;
+            int Cols = 6;
             // Chip row slides in while searching
             float BodyTop { get { return 72 + ChipsH * Ease.Clamp01(searchK.Value); } }
             float ViewH { get { return H - BodyTop - FootH; } }
@@ -211,6 +211,7 @@ namespace Tepi
 
             protected override void Opening(Rectangle mon, int barTop)
             {
+                StageFit(mon);
                 iconPx = Math.Max(32, (int)Math.Ceiling(40 * scale));
                 userName = UserName();
                 if (avatarAsked == 0) Background(delegate { LoadAvatar(); Post(Render); });
@@ -305,7 +306,7 @@ namespace Tepi
             // Pins live in Tepi's settings; the first time they come from Windows' Start
             void LoadPins()
             {
-                string saved = isle.settings.Get("start.pins", null);
+                string saved = isle.settings.Get("start.pins", null) ?? stagePins;
                 if (saved == null)
                 {
                     if (!importing) ImportPins();
@@ -369,10 +370,19 @@ namespace Tepi
                 });
             }
 
+            // Opened by the tour: pins not kept
+            bool byTour;
+            string stagePins;
+
             void SavePins(List<string> targets)
             {
-                isle.settings.Set("start.pins", string.Join("|", targets.ToArray()));
-                isle.settings.Save();
+                string all = string.Join("|", targets.ToArray());
+                if (byTour) stagePins = all;
+                else
+                {
+                    isle.settings.Set("start.pins", all);
+                    isle.settings.Save();
+                }
                 LoadPins();
                 Filter();
                 Render();
@@ -1183,7 +1193,7 @@ namespace Tepi
 
             protected override bool ProcessCmdKey(ref Message msg, Keys key)
             {
-                if (Leaving) return true;
+                if (Leaving || StageKey(key)) return true;
                 switch (key)
                 {
                     case Keys.Escape:

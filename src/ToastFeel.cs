@@ -74,7 +74,7 @@ namespace Tepi
         // Down on a toast: maybe the start of a swipe
         void SwipeDown(PointF pt)
         {
-            swipeFrom = !expanded && toast != null && Swipeable(current) && current == toast.View && dragId == null ? pt.X : float.NaN;
+            swipeFrom = !expanded && (!StageOn || stage.Kind == TurKind.Message) && toast != null && Swipeable(current) && current == toast.View && dragId == null ? pt.X : float.NaN;
             swiping = false;
         }
 

@@ -35,7 +35,7 @@ namespace Tepi
         // Image originals: total and per image
         const int ClipImageBudget = 6 << 20, ClipImageOne = 3 << 20;
         const float ClipRowH = 50, ClipThumbW = 44, ClipThumbH = 34;
-        readonly List<ClipItem> clips = new List<ClipItem>();
+        List<ClipItem> clips = new List<ClipItem>();
         readonly Spring clipScroll = new Spring(0, 300, 34, 0.2f);
         readonly System.Windows.Forms.Timer clipRetry = new System.Windows.Forms.Timer { Interval = 120 };
         bool clipListening;

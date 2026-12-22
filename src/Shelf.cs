@@ -24,7 +24,7 @@ namespace Tepi
     // Rak: drop in, drag out; memory only
     partial class Island
     {
-        readonly List<ShelfItem> shelf = new List<ShelfItem>();
+        List<ShelfItem> shelf = new List<ShelfItem>();
         readonly Spring shelfScroll = new Spring(0, 300, 34, 0.2f);
         const int ShelfMax = 20;
         const float ShelfCellW = 104, ShelfCellH = 100, ShelfThumbPx = 56;
@@ -158,7 +158,7 @@ namespace Tepi
         Point dragFrom;
         bool draggingOut;
 
-        void ShelfMouseDown(ShelfItem item) { dragItem = item; dragFrom = Control.MousePosition; }
+        void ShelfMouseDown(ShelfItem item) { dragItem = StageOn ? null : item; dragFrom = Control.MousePosition; }
 
         // Mouse move with left button held
         bool ShelfDragCheck()

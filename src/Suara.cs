@@ -25,6 +25,7 @@ namespace Tepi
         // Pending first, then newest
         List<VoiceEntry> VoiceItems()
         {
+            if (turVoice != null) return turVoice;
             if ((DateTime.UtcNow - transcriptsReadUtc).TotalSeconds > 30) ReadTranscripts();
             var list = new List<VoiceEntry>();
             foreach (var o in oneShots) list.Add(new VoiceEntry { Kind = "nanti", Text = o.Text, Reminder = o, Utc = o.At.ToUniversalTime() });

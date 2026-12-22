@@ -17,7 +17,7 @@ namespace Tepi
         const string DefaultTabs = "home,music,agents,class,messages,shelf,control,remind,convert,suara";
         const float PanelTop = 54, SegTop = 36;
         float panelW = 560;
-        float PanelW { get { return panelW; } }
+        float PanelW { get { return StageTight ? Math.Min(panelW, 440) : panelW; } }
         int[] tabs = { 0, 1, 2, 3, 4, 5, 6, 7 };
         // Segments: Kuliah tasks/schedule, Rak files/clipboard
         int classSeg, shelfSeg;
@@ -78,7 +78,7 @@ namespace Tepi
         DateTime panelOpenedUtc, pageSwitchUtc, segSwitchUtc;
         int prevPage, prevSeg;
         readonly Spring agentScroll = new Spring(0, 300, 34, 0.2f), taskScroll = new Spring(0, 300, 34, 0.2f), notifScroll = new Spring(0, 300, 34, 0.2f);
-        readonly Spring classSegX = new Spring(0, 420, 34, 0.004f), shelfSegX = new Spring(0, 420, 34, 0.004f);
+        Spring classSegX = new Spring(0, 420, 34, 0.004f), shelfSegX = new Spring(0, 420, 34, 0.004f);
 
         // Deep links into segments
         void ShowTasks() { SetSegment(PageClass, 0, true); Show(PageClass); }

@@ -515,6 +515,7 @@ namespace Tepi
             // From the top bar: cards open beneath its button
             public void OpenSheetFrom(string kind, Rectangle anchor)
             {
+                if (isle.StageSheet && !stageOpening) return;
                 if (sheet != null)
                 {
                     bool same = sheet.Kind == kind;
@@ -546,6 +547,7 @@ namespace Tepi
             // One card; its button toggles it
             void ToggleSheet(string kind, string at = null)
             {
+                if (isle.StageSheet && !stageOpening) return;
                 if (sheet != null)
                 {
                     bool same = sheet.Kind == kind;
