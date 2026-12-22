@@ -89,6 +89,7 @@ namespace Tepi
             "Belum dipilih", "Not chosen",
             "Mati: island, Dock, dan bar atas tidak ikut terekam", "Off: the island, Dock, and top bar stay out of recordings",
             "Huruf jam", "Clock font",
+            "Halaman yang cocok", "Matching pages",
             "Terlihat saat Tampilan saat diam memakai Jam", "Visible when Shown when idle is set to Time",
             "Tanpa paket", "No pack",
             "{0} kartu", "{0} cards",

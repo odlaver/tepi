@@ -16,7 +16,7 @@ namespace Tepi
             public int At, Score;
         }
 
-        static readonly string[] Umum =
+        internal static readonly string[] Umum =
         {
             "ga", "gak", "nggak", "tidak", "nya", "di", "ke", "yang", "yg", "dan", "untuk", "biar", "supaya", "cara",
             "matiin", "matikan", "mematikan", "nyalain", "nyalakan", "hidupkan", "aktifkan", "ubah", "ganti", "atur",
@@ -42,7 +42,7 @@ namespace Tepi
         }
 
         // Lower case letters and digits only
-        static string Norm(string s)
+        internal static string Norm(string s)
         {
             var b = new StringBuilder(s.Length);
             foreach (char c in s.ToLowerInvariant().Normalize(NormalizationForm.FormD))
@@ -50,7 +50,7 @@ namespace Tepi
             return b.ToString().Trim();
         }
 
-        static string[] Split(string s) { return s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); }
+        internal static string[] Split(string s) { return s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); }
 
         // Best hits first; close means partial
         public List<Fitur> Rank(string query, out bool close)
@@ -121,7 +121,7 @@ namespace Tepi
         }
 
         // One insert, delete, replace or swap
-        static bool Near(string a, string b)
+        internal static bool Near(string a, string b)
         {
             if (Math.Abs(a.Length - b.Length) > 1) return false;
             int i = 0;

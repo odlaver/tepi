@@ -346,6 +346,84 @@ namespace Tepi
             float y;
             int rowW;
 
+            // Pages named by the words, at most three
+            int PageHits(CariBaris look)
+            {
+                var rows = new List<KitRow>();
+                Action<string, string[]> take = (id, p) =>
+                {
+                    if (rows.Count < 3 && look.Names(Lang.T(p[1]))) rows.Add(Link(Lang.T(p[1]), Lang.T(p[4]), p[2][0], delegate { BeginInvoke(new Action(delegate { Go(id); })); }));
+                };
+                foreach (var p in Sections) take(p[0], p);
+                foreach (var p in SubPages) if (!Live(p[0])) take(p[0], p);
+                if (rows.Count == 0) return 0;
+                Caption(Lang.T("Halaman yang cocok"));
+                Group(rows);
+                return rows.Count;
+            }
+
+            // Row texts of every page, kept while searching
+            List<KeyValuePair<string, List<CariBaris.Teks>>> indeks;
+
+            void ReadRows()
+            {
+                indeks = new List<KeyValuePair<string, List<CariBaris.Teks>>>();
+                foreach (var id in SearchPages())
+                {
+                    var rows = new List<KitRow>();
+                    Build(id, rows, false);
+                    indeks.Add(new KeyValuePair<string, List<CariBaris.Teks>>(id, rows.ConvertAll(r => cariBaris.Read(r, id, PlaceName(id)))));
+                    foreach (var r in rows) r.Dispose();
+                }
+            }
+
+            // Pages by best row; each step looks wider
+            int FindRows(string q)
+            {
+                GuideData();
+                if (cariBaris == null) { cariBaris = new CariBaris(guideAll); indeks = null; }
+                if (indeks == null) ReadRows();
+                int named = PageHits(cariBaris.For(q, 0));
+                var best = new List<KeyValuePair<int, int>>();
+                var hits = new List<int>[indeks.Count];
+                for (int level = 0; level < 3 && best.Count == 0; level++)
+                {
+                    var look = cariBaris.For(q, level);
+                    for (int p = 0; p < indeks.Count; p++)
+                    {
+                        int top = 0;
+                        hits[p] = new List<int>();
+                        for (int i = 0; i < indeks[p].Value.Count; i++)
+                        {
+                            int v = look.Score(indeks[p].Value[i]);
+                            if (v == 0) continue;
+                            hits[p].Add(i);
+                            top = Math.Max(top, v);
+                        }
+                        if (top > 0) best.Add(new KeyValuePair<int, int>(top * 100 - p, p));
+                    }
+                }
+                best.Sort((a, b) => b.Key.CompareTo(a.Key));
+                int found = 0;
+                foreach (var b in best)
+                {
+                    string id = indeks[b.Value].Key;
+                    var text = indeks[b.Value].Value;
+                    var rows = new List<KitRow>();
+                    Build(id, rows, false);
+                    // Options appeared or left meanwhile
+                    bool same = rows.Count == text.Count && hits[b.Value].TrueForAll(i => rows[i].Title == text[i].Title);
+                    var show = same ? hits[b.Value].ConvertAll(i => rows[i]) : rows.FindAll(r => text.Exists(t => t.Title == r.Title) && hits[b.Value].Exists(i => text[i].Title == r.Title));
+                    if (!same) indeks[b.Value] = new KeyValuePair<string, List<CariBaris.Teks>>(id, rows.ConvertAll(r => cariBaris.Read(r, id, PlaceName(id))));
+                    foreach (var r in rows) if (!show.Contains(r)) r.Dispose();
+                    if (show.Count == 0) continue;
+                    found += show.Count;
+                    Caption(PlaceName(id));
+                    Group(show);
+                }
+                return found + named;
+            }
+
             void Fill(int mode = Instant)
             {
                 if (!IsHandleCreated) return;
@@ -366,23 +444,13 @@ namespace Tepi
                 if (section != foldPage) { openFolds.Clear(); foldPage = section; }
                 // Outer width: the old page's scrollbar must not narrow rows
                 rowW = content.Width - (int)(56 * Ui) - SystemInformation.VerticalScrollBarWidth;
+                if (section != "search") indeks = null;
                 y = 22 * Ui;
                 if (section == "search")
                 {
                     string q = search.Text.Trim();
                     Heading(Lang.F("Hasil untuk \"{0}\"", q));
-                    int found = 0;
-                    foreach (var id in SearchPages())
-                    {
-                        var rows = new List<KitRow>();
-                        Build(id, rows, false);
-                        var hits = rows.FindAll(r => r.Title.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0 || r.Detail.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0);
-                        foreach (var r in rows) if (!hits.Contains(r)) r.Dispose();
-                        if (hits.Count == 0) continue;
-                        found += hits.Count;
-                        Caption(PlaceName(id));
-                        Group(hits);
-                    }
+                    int found = FindRows(q);
                     found += GuideUnderSearch(q);
                     if (found == 0) Caption(Lang.T("Tidak ada yang cocok"));
                 }

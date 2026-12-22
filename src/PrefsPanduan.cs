@@ -25,6 +25,7 @@ namespace Tepi
             // Loaded on first use, freed with the window
             List<Fitur> guideAll;
             CariFitur guideCari;
+            CariBaris cariBaris;
             string guideLang;
             bool guideHooked;
 
@@ -81,6 +82,7 @@ namespace Tepi
                 Naskah.Lepas();
                 guideAll = null;
                 guideCari = null;
+                cariBaris = null;
             }
 
             void GuidePage()
