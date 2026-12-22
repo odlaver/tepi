@@ -29,8 +29,12 @@ namespace Tepi
 
         void StartTimer(TimerKind kind, TimeSpan span, string note = null)
         {
+            DropSleep();
             timerKind = kind;
             timerNote = note;
+            // New label for the card
+            tmLabelKey = -1;
+
             timerPaused = false;
             laps.Clear();
             timerStartUtc = DateTime.UtcNow;
@@ -79,6 +83,7 @@ namespace Tepi
             if (timerKind == TimerKind.Focus) FocusSummary(Lang.T("Fokus dihentikan"), "");
             timerKind = TimerKind.Off;
             timerPaused = false;
+            DropSleep();
             Kick();
         }
 
@@ -131,8 +136,18 @@ namespace Tepi
         bool TimerTick(DateTime now)
         {
             if (!TimerOn) return false;
-            if (!Counting || timerPaused || now < timerEndUtc) return true;
+            if (!Counting || timerPaused || now < timerEndUtc)
+            {
+                if (sleepDo != null) SleepWarn(now);
+                return true;
+            }
+            if (sleepDo != null)
+            {
+                SleepEnd(now);
+                return true;
+            }
             if (!Anim.Reduced) topGap.Velocity += 120;
+
             Chime();
             if (timerKind == TimerKind.Focus)
             {

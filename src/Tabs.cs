@@ -662,9 +662,11 @@ namespace Tepi
             float titleRight = (n > 0 ? rects[0].X : w / 2) - 14;
             int named = hover >= 0 ? tabs[hover] : page;
             SwapTitle(TabLabel(named), hover >= 0 && tabs[hover] != page ? p.T.Sub : p.T.Text);
-            float tk = TitleK();
-            if (tk < 1 && titlePrev != null) p.Text(titlePrev, Ink.Display(15f), Ink.A(titlePrevInk, 1 - tk), 62, cy - 4 * tk, titleRight - 62, StringAlignment.Near);
-            p.Text(titleNow, Ink.Display(15f), Ink.A(titleNowInk, tk), 62, cy + 4 * (1 - tk), titleRight - 62, StringAlignment.Near);
+            float tk = TitleK(), room = titleRight - 62, need = sw.Settled ? 0 : p.Measure(titleNow, Ink.Display(15f)) + 2, seen = 1;
+            // Opening panel: name fades in, never shortened
+            if (room < need) { seen = Ease.Clamp01(1 - (need - room) / 14); room = need; }
+            if (tk < 1 && titlePrev != null) p.Text(titlePrev, Ink.Display(15f), Ink.A(titlePrevInk, (1 - tk) * seen), 62, cy - 4 * tk, room, StringAlignment.Near);
+            if (seen > 0.01f) p.Text(titleNow, Ink.Display(15f), Ink.A(titleNowInk, tk * seen), 62, cy + 4 * (1 - tk), room, StringAlignment.Near);
             DrawTabAction(w);
         }
 

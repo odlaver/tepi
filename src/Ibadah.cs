@@ -15,21 +15,36 @@ namespace Tepi
         public string Sound = "";
         // Last day warned and announced
         public DateTime Warned = DateTime.MinValue, Announced = DateTime.MinValue;
+        // Plain reminder: bell, shown late
+        public bool General;
+        // Monthly date; 0 uses weekdays
+        public int MonthDay;
+        // Shown late; rung while dark
+        public bool Late;
+        public DateTime Rung = DateTime.MinValue;
 
         public const int Daily = 127, Weekdays = 31, Weekend = 96;
 
         public static int DayBit(DayOfWeek d) { return 1 << (((int)d + 6) % 7); }
 
-        public bool On(DateTime day) { return (Days & DayBit(day.DayOfWeek)) != 0; }
+        public bool On(DateTime day)
+        {
+            // Short months use their last day
+            if (MonthDay > 0) return day.Day == Math.Min(MonthDay, DateTime.DaysInMonth(day.Year, day.Month));
+            return (Days & DayBit(day.DayOfWeek)) != 0;
+        }
 
         public DateTime At(DateTime day) { return day.Date.AddMinutes(Minute); }
 
         public string Hm { get { return Fmt.Hm(DateTime.Today.AddMinutes(Minute)); } }
 
-        // name|minute|days|before|sound; no '|' in names or paths
+        // name|minute|days|before|sound[|umum|date|shown]; no '|' inside
         public string Pack()
         {
-            return Name.Replace("|", " ") + "|" + Minute.ToString(CultureInfo.InvariantCulture) + "|" + Days.ToString(CultureInfo.InvariantCulture) + "|" + Before.ToString(CultureInfo.InvariantCulture) + "|" + Sound;
+            string s = Name.Replace("|", " ") + "|" + Minute.ToString(CultureInfo.InvariantCulture) + "|" + Days.ToString(CultureInfo.InvariantCulture) + "|" + Before.ToString(CultureInfo.InvariantCulture) + "|" + Sound;
+            // Worship entries keep five columns
+            if (!General) return s;
+            return s + "|umum|" + MonthDay.ToString(CultureInfo.InvariantCulture) + "|" + (Announced == DateTime.MinValue ? "" : Announced.ToString("yyyyMMdd", CultureInfo.InvariantCulture));
         }
 
         public static IbadahItem Unpack(string s)
@@ -40,11 +55,19 @@ namespace Tepi
             if (!int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out minute) || minute < 0 || minute >= 1440) return null;
             if (!int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out days) || (days & 127) == 0) days = Daily;
             int.TryParse(f[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out before);
-            return new IbadahItem { Name = f[0].Trim(), Minute = minute, Days = days & 127, Before = Math.Max(0, Math.Min(60, before)), Sound = f[4] };
+            var it = new IbadahItem { Name = f[0].Trim(), Minute = minute, Days = days & 127, Before = Math.Max(0, Math.Min(60, before)), Sound = f[4] };
+            if (f.Length < 6 || f[5] != "umum") return it;
+            it.General = true;
+            int date;
+            if (f.Length > 6 && int.TryParse(f[6], NumberStyles.Integer, CultureInfo.InvariantCulture, out date)) it.MonthDay = Math.Max(0, Math.Min(31, date));
+            DateTime shown;
+            if (f.Length > 7 && DateTime.TryParseExact(f[7], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out shown)) it.Announced = it.Warned = shown;
+            return it;
         }
 
         public string DaysText()
         {
+            if (MonthDay > 0) return Lang.F("Tiap tanggal {0}", MonthDay);
             if (Days == Daily) return Lang.T("Setiap hari");
             if (Days == Weekdays) return Lang.T("Senin sampai Jumat");
             if (Days == Weekend) return Lang.T("Sabtu dan Minggu");
@@ -76,24 +99,31 @@ namespace Tepi
 
         internal void SaveIbadah(List<IbadahItem> list)
         {
+            // Edited today: do not ring twice
+            var now = HomeClock.Now;
+            var before = Ibadah();
+            foreach (var it in list)
+            {
+                if ((!it.General || !before.Contains(it)) && now >= it.At(now)) it.Announced = it.Warned = now.Date;
+            }
+            ibadah = list;
+            StoreIbadah();
+        }
+
+        void StoreIbadah()
+        {
+            var list = Ibadah();
             int old = settings.GetInt("ibadah.count", 0);
             for (int i = 0; i < old; i++) settings.Remove("ibadah." + i);
             for (int i = 0; i < list.Count && i < IbadahMax; i++) settings.Set("ibadah." + i, list[i].Pack());
             settings.Set("ibadah.count", Math.Min(IbadahMax, list.Count));
             settings.Save();
-            // Edited today: do not ring twice
-            var now = DateTime.Now;
-            foreach (var it in list)
-            {
-                if (now >= it.At(now)) it.Announced = it.Warned = now.Date;
-            }
-            ibadah = list;
         }
 
-        // Each clock tick, like prayers
-        bool IbadahTick(DateTime now)
+        // Each clock tick; here: someone at laptop
+        bool IbadahTick(DateTime now, bool here, bool dark)
         {
-            bool redraw = false;
+            bool redraw = false, shown = false;
             foreach (var it in Ibadah())
             {
                 if (!it.On(now)) continue;
@@ -103,14 +133,34 @@ namespace Tepi
                     it.Warned = now.Date;
                     redraw |= ShowWorship(it, false, it.Sound.Length > 0 && it.Sound != SoundNone ? "" : it.Sound);
                 }
-                if (it.Announced != now.Date && now >= at && now < at.AddMinutes(10))
+                if (it.Announced == now.Date || now < at) continue;
+                bool onTime = now < at.AddMinutes(10);
+                if (!it.General)
                 {
+                    if (!onTime) continue;
                     it.Announced = it.Warned = now.Date;
                     redraw |= ShowWorship(it, true, it.Sound);
+                    continue;
                 }
+                // Screen dark: ring now, card later
+                if (dark)
+                {
+                    if (onTime && it.Rung != now.Date) { it.Rung = now.Date; PlayRemind(it.Sound); }
+                    continue;
+                }
+                // One due card at a time
+                if (toast != null && toast.View == View.Pray && toast.Flag) continue;
+                // Missed: wait for a free, present user
+                if (!onTime && (!here || toast != null || expanded || fullscreen)) continue;
+                it.Late = !onTime;
+                if (!ShowWorship(it, true, it.Late || it.Rung == now.Date ? SoundNone : it.Sound)) continue;
+                it.Announced = it.Warned = now.Date;
+                redraw = shown = true;
             }
+            if (shown) StoreIbadah();
             return redraw;
         }
+
 
         // Prayer index or custom item; due holds until closed
         bool ShowWorship(object what, bool due, string sound)

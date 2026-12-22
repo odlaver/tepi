@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 
 namespace Tepi
 {
@@ -120,6 +121,57 @@ namespace Tepi
             g.CompositingMode = CompositingMode.SourceCopy;
             g.FillPath(p.B(GlassHold), path);
             g.CompositingMode = was;
+        }
+
+        // Moving lower edge: words fade into it, no hard cut
+        int[] footRow = new int[0];
+        const float FootBand = 18f;
+
+        void SoftFoot(float radius)
+        {
+            float go = Math.Abs(sh.Target - sh.Value);
+            if (sh.Settled || go < 2 || current == View.Prompter) return;
+            float band = Math.Min(FootBand, 0.5f * Math.Min(go, shell.Height - 34));
+            if (band < 1) return;
+            double t0 = Prof.T();
+            if (paneFrame) FadeRows(radius * scale, (int)Math.Round(band * scale));
+            else CoverRows(band);
+            Prof.Add("foot", t0);
+        }
+
+        // Glass: content alone is on the canvas
+        void FadeRows(float r, int rows)
+        {
+            g.Flush(FlushIntention.Sync);
+            int stride = surface.Width, foot = Math.Min(surface.Height, (int)Math.Ceiling(shell.Bottom * scale));
+            if (footRow.Length < stride) footRow = new int[stride];
+            for (int i = 0; i < rows && foot - 1 - i >= 0; i++)
+            {
+                // Round corners: the shadow outside stays
+                float d = r - i - 0.5f, cut = d > 0 ? r - (float)Math.Sqrt(Math.Max(0, r * r - d * d)) : 0;
+                int x0 = Math.Max(0, (int)Math.Ceiling(shell.X * scale + cut) + 1), n = Math.Min(stride, (int)Math.Floor(shell.Right * scale - cut) - 1) - x0;
+                if (n <= 0) continue;
+                float t = (i + 0.5f) / rows;
+                uint k = (uint)(256 * t * t * (3 - 2 * t));
+                var at = new IntPtr(surface.Bits.ToInt64() + ((long)(foot - 1 - i) * stride + x0) * 4);
+                Marshal.Copy(at, footRow, 0, n);
+                for (int x = 0; x < n; x++)
+                {
+                    uint c = (uint)footRow[x];
+                    // Click-catching film stays
+                    if (c >> 24 < 3) continue;
+                    footRow[x] = (int)(((c & 0x00FF00FF) * k >> 8 & 0x00FF00FF) | ((c >> 8 & 0x00FF00FF) * k & 0xFF00FF00));
+                }
+                Marshal.Copy(footRow, 0, at, n);
+            }
+        }
+
+        // Solid look: its own colour closes over
+        void CoverRows(float band)
+        {
+            var bg = p.T.Bg;
+            var r = new RectangleF(shell.X + 1, shell.Bottom - band - 1, shell.Width - 2, band);
+            using (var b = new LinearGradientBrush(RectangleF.Inflate(r, 1, 1), Color.FromArgb(0, bg), bg, LinearGradientMode.Vertical)) g.FillRectangle(b, r);
         }
 
         // Inverted card: nearly solid paint over the glass

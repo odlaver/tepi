@@ -79,12 +79,12 @@ namespace Tepi
             void IbadahRows(Action<KitRow> add, Action<string> cap)
             {
                 var list = island.Ibadah();
-                cap(Lang.T("Ibadah sendiri"));
+                cap(Lang.T("Pengingat buatanmu"));
                 for (int i = 0; i < list.Count; i++)
                 {
                     int k = i;
                     var it = list[i];
-                    var edit = Button(Lang.T("Ubah"), false, delegate { ibadahEdit = k; ibadahDraft = Copy(list[k]); Relayout(); });
+                    var edit = Button(Lang.T("Sunting"), false, delegate { ibadahEdit = k; ibadahDraft = Copy(list[k]); Relayout(); });
                     var del = Button(Lang.T("Hapus"), false, delegate
                     {
                         var next = new List<IbadahItem>(list);
@@ -96,33 +96,60 @@ namespace Tepi
                     del.AccessibleName = Lang.F("Hapus {0}", it.Name);
                     edit.AccessibleName = Lang.F("Ubah {0}", it.Name);
                     var row = Row(it.Name, it.Hm + " · " + it.DaysText(), new KitPair(Ui, edit, del));
-                    row.Glyph = '\uE787';
+                    row.Glyph = it.General ? Ink.IcoBell : Island.IcoPray;
                     add(row);
                 }
                 if (ibadahEdit == -2)
                 {
-                    if (list.Count < IbadahMax)
-                        add(Row(Lang.T("Tambah ibadah"), Lang.T("Doa, kebaktian, meditasi, atau waktu lain"), Button(Lang.T("Tambah"), false, delegate
-                        {
-                            ibadahEdit = -1;
-                            ibadahDraft = new IbadahItem { Minute = 6 * 60 };
-                            Relayout();
-                        })));
+                    if (list.Count >= IbadahMax)
+                    {
+                        var full = Row(Lang.F("Sudah {0} pengingat", IbadahMax), Lang.T("Hapus satu untuk menambah yang baru"), null);
+                        full.Glyph = Ink.IcoBell;
+                        add(full);
+                        return;
+                    }
+                    var fresh = Row(Lang.T("Tambah pengingat"), list.Count == 0 ? Lang.T("Belum ada. Muncul hanya saat laptop menyala") : Lang.T("Muncul hanya saat laptop menyala"),
+                        Button(Lang.T("Tambah"), false, delegate { StartDraft(new IbadahItem { General = true, Minute = 8 * 60 }); }));
+                    fresh.Glyph = '\uE710';
+                    add(fresh);
+                    var medicine = Button(Lang.T("Minum obat"), false, delegate { StartDraft(new IbadahItem { General = true, Name = Lang.T("Minum obat"), Minute = 8 * 60 }); });
+                    var present = Button(Lang.T("Absen"), false, delegate { StartDraft(new IbadahItem { General = true, Name = Lang.T("Absen"), Minute = 8 * 60, Days = IbadahItem.Weekdays }); });
+                    var rent = Button(Lang.T("Bayar kos"), false, delegate { StartDraft(new IbadahItem { General = true, Name = Lang.T("Bayar kos"), Minute = 9 * 60, MonthDay = 1 }); });
+                    var examples = Row(Lang.T("Contoh pengingat"),
+ Lang.T("Belum disimpan"), new KitPair(Ui, medicine, present, rent));
+                    examples.Glyph = '\uE8FD';
+                    add(examples);
                     return;
                 }
                 IbadahForm(add, cap, list);
             }
 
-            static IbadahItem Copy(IbadahItem a) { return new IbadahItem { Name = a.Name, Minute = a.Minute, Days = a.Days, Before = a.Before, Sound = a.Sound }; }
+            void StartDraft(IbadahItem draft)
+            {
+                ibadahEdit = -1;
+                ibadahDraft = draft;
+                Relayout();
+            }
+
+            static IbadahItem Copy(IbadahItem a) { return new IbadahItem { Name = a.Name, Minute = a.Minute, Days = a.Days, Before = a.Before, Sound = a.Sound, General = a.General, MonthDay = a.MonthDay }; }
 
             void IbadahForm(Action<KitRow> add, Action<string> cap, List<IbadahItem> list)
             {
                 var d = ibadahDraft;
-                cap(ibadahEdit == -1 ? Lang.T("Ibadah baru") : Lang.F("Ubah {0}", d.Name));
-                var name = new KitField(Ui, false, Lang.T("Contoh: Doa pagi"), 40);
+                cap(ibadahEdit == -1 ? Lang.T("Pengingat baru") : Lang.F("Ubah {0}", d.Name));
+                var name = new KitField(Ui, false, d.General ? Lang.T("Contoh: Minum obat") : Lang.T("Contoh: Doa pagi"), 40);
                 name.Box.Text = d.Name;
                 name.Box.TextChanged += delegate { d.Name = name.Box.Text; };
                 add(Row(Lang.T("Nama"), null, name));
+                var kind = Row(Lang.T("Jenis pengingat"), Lang.T("Menentukan ikon; hanya Umum yang tampil susulan"),
+                    Seg(new[] { Lang.T("Umum"), Lang.T("Ibadah") }, d.General ? 0 : 1, i =>
+                    {
+                        d.General = i == 0;
+                        if (!d.General) d.MonthDay = 0;
+                        BeginInvoke(new Action(Relayout));
+                    }));
+                kind.Glyph = Ink.IcoBell;
+                add(kind);
                 var time = new KitField(Ui, false, "06.00", 5);
                 time.Width = (int)(90 * Ui);
                 time.Box.Text = Fmt2(d.Minute);
@@ -132,7 +159,27 @@ namespace Tepi
                 int day = Array.IndexOf(DayMasks, d.Days);
                 var dayNames = new List<string> { Lang.T("Setiap hari"), Lang.T("Senin sampai Jumat"), Lang.T("Sabtu dan Minggu") };
                 foreach (var n in IbadahItem.DayNames) dayNames.Add(Lang.F("Tiap {0}", Lang.T(n)));
-                add(Row(Lang.T("Hari"), null, Popup(dayNames.ToArray(), Math.Max(0, day), i => d.Days = DayMasks[i])));
+                if (d.General) dayNames.Add(Lang.T("Tiap bulan"));
+                add(Row(Lang.T("Hari"), null, Popup(dayNames.ToArray(), d.MonthDay > 0 ? DayMasks.Length : Math.Max(0, day), i =>
+                {
+                    bool was = d.MonthDay > 0;
+                    if (i == DayMasks.Length) { d.MonthDay = was ? d.MonthDay : HomeClock.Now.Day; d.Days = IbadahItem.Daily; }
+                    else { d.MonthDay = 0; d.Days = DayMasks[i]; }
+                    if (was != (d.MonthDay > 0)) BeginInvoke(new Action(Relayout));
+                })));
+                KitField date = null;
+                KitRow dateRow = null;
+                if (d.MonthDay > 0)
+                {
+                    date = new KitField(Ui, false, "1", 2);
+                    date.Width = (int)(90 * Ui);
+                    date.Box.Text = d.MonthDay.ToString(CultureInfo.InvariantCulture);
+                    var typed = date;
+                    date.Box.TextChanged += delegate { int n; if (int.TryParse(typed.Box.Text, NumberStyles.None, CultureInfo.InvariantCulture, out n) && n >= 1 && n <= 31) d.MonthDay = n; };
+                    dateRow = Row(Lang.T("Tanggal"), Lang.T("Bulan yang lebih pendek memakai hari terakhirnya"), date);
+                    dateRow.Glyph = '\uE787';
+                    add(dateRow);
+                }
                 var befores = new List<string>();
                 foreach (int b in BeforeSteps) befores.Add(b == 0 ? Lang.T("tidak") : b + Lang.T(" menit"));
                 add(Row(Lang.T("Ingatkan sebelum"), null, Popup(befores.ToArray(), Math.Max(0, Array.IndexOf(BeforeSteps, d.Before)), i => d.Before = BeforeSteps[i])));
@@ -150,7 +197,16 @@ namespace Tepi
                         time.Box.Focus();
                         return;
                     }
+                    int typedDate;
+                    if (date != null && (!int.TryParse(date.Box.Text, NumberStyles.None, CultureInfo.InvariantCulture, out typedDate) || typedDate < 1 || typedDate > 31))
+                    {
+                        dateRow.Detail = Lang.T("Isi tanggal 1 sampai 31");
+                        dateRow.Invalidate();
+                        date.Box.Focus();
+                        return;
+                    }
                     d.Name = clean;
+
                     d.Minute = minute;
                     var next = new List<IbadahItem>(list);
                     if (ibadahEdit >= 0 && ibadahEdit < next.Count) next[ibadahEdit] = d; else next.Add(d);

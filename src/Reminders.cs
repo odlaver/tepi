@@ -214,7 +214,7 @@ namespace Tepi
                     }
                 }
             }
-            redraw |= IbadahTick(now);
+            redraw |= IbadahTick(now, idle <= 120, dormant);
             // Nudges wait: away, fullscreen, or quiet
             if (idle > 120 || fullscreen || Quiet || PrompterOn || nowUtc < snoozeUntilUtc || toast != null) return redraw;
             int hour = now.Hour;
@@ -313,11 +313,13 @@ namespace Tepi
         float PrayWidth()
         {
             if (toast == null || p.G == null) return 280;
+            if (toast.Data is SleepCard) return Clamp(p.Measure(SleepTitle(), Ink.Headline) + p.Measure(Lang.F("{0} detik", 60), Ink.Semi(13f)) + 52 + 44 + DoneW + 12, 300, 460);
             return Clamp(p.Measure(PrayTitle(), Ink.Headline) + p.Measure(PrayTail(), Ink.Semi(13f)) + 52 + 44 + DoneW + 12, 300, 460);
         }
 
         string PrayTitle()
         {
+            if (toast != null && toast.Data is SleepCard) return SleepTitle();
             bool due = toast != null && toast.Flag;
             var custom = toast != null ? toast.Data as IbadahItem : null;
             if (custom != null) return due ? custom.Name : Lang.F("{0} sebentar lagi", custom.Name);
@@ -335,11 +337,12 @@ namespace Tepi
         // Time when due, else minutes left
         string PrayTail()
         {
+            if (toast != null && toast.Data is SleepCard) return SleepLeft();
             var custom = toast != null ? toast.Data as IbadahItem : null;
             if (custom != null)
             {
-                if (toast.Flag) return custom.Hm;
-                return Fmt.Left(custom.At(DateTime.Now) - DateTime.Now);
+                if (toast.Flag) return custom.Late ? Lang.F("tadi pukul {0}", custom.Hm) : custom.Hm;
+                return Fmt.Left(custom.At(HomeClock.Now) - HomeClock.Now);
             }
             var times = Prayers();
             if (times == null || toast == null || !(toast.Data is int)) return "";
@@ -353,19 +356,31 @@ namespace Tepi
 
         void DrawPray(float w, float h, DateTime now)
         {
-            if (toast == null || !(toast.Data is int || toast.Data is IbadahItem)) return;
+            if (toast == null || !(toast.Data is int || toast.Data is IbadahItem || toast.Data is SleepCard)) return;
             RemindActs();
+            bool sleeping = toast.Data is SleepCard;
+            if (sleeping && actSleepCancel == null) actSleepCancel = SleepCancel;
             float cy = h / 2;
-            LeadTile(cy, IcoPray);
+            LeadTile(cy, PrayGlyph());
             var done = new RectangleF(w - 14 - DoneW, cy - RemindPillH / 2, DoneW, RemindPillH);
             string tail = PrayTail();
             float tw = tail.Length > 0 ? p.Measure(tail, Ink.Semi(13f)) + 12 : 0;
             p.Text(PrayTitle(), Ink.Headline, p.T.Text, 52, cy, done.X - 12 - 52 - tw, StringAlignment.Near);
             if (tw > 0) p.TextRight(tail, Ink.Semi(13f), p.T.Sub, done.X - 12, cy);
-            Pill(done, "prayDone", Lang.T("Selesai"), PillKind.Primary, actRemindDone);
+            Pill(done, "prayDone", sleeping ? Lang.T("Batal") : Lang.T("Selesai"), PillKind.Primary, sleeping ? actSleepCancel : actRemindDone);
+        }
+
+        // Bell for plain reminders
+        char PrayGlyph()
+        {
+            if (toast != null && toast.Data is SleepCard) return Ink.IcoQuiet;
+
+            var custom = toast != null ? toast.Data as IbadahItem : null;
+            return custom != null && custom.General ? Ink.IcoBell : IcoPray;
         }
 
         const float RemindPillH = 30, LaterW = 66, DoneW = 72;
+
 
         float RemindWidth()
         {

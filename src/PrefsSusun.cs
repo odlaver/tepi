@@ -19,7 +19,8 @@ namespace Tepi
                 new[] { "bar", "Bar atas dan sudut", "\uE78B", "1", "Bar di tepi atas dan aksi di pojok layar" },
                 new[] { "music", "Musik dan lirik", "\uE8D6", "2", "Lirik di island dan jendela lirik" },
                 new[] { "messages", "Notifikasi", "\uE8BD", "2", "Pesan yang tampil dan kapan ditahan" },
-                new[] { "remind", "Lokasi dan pengingat", "\uE823", "2", "Cuaca, sholat, minum, dan istirahat" },
+                new[] { "remind", "Lokasi dan pengingat", "\uE823", "2", "Cuaca, sholat, pengingatmu, minum, dan istirahat" },
+
                 new[] { "files", "Berkas dan layar", "\uE7B8", "2", "Rak, clipboard, screenshot, dan rekaman" },
                 new[] { "dikte", "Suara dan AI", "\uE720", "2", "Dikte, perintah suara, dan rekam rapat" },
                 new[] { "akun", "HP dan akun", "\uE8EA", "2", "HP, tugas, dan kalender yang tersambung" },

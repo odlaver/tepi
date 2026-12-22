@@ -408,7 +408,11 @@ namespace Tepi
             string low = text.ToLowerInvariant();
             Match m;
 
+            var nap = SleepAsk(low);
+            if (nap != null) return nap;
+
             if (Regex.IsMatch(low, @"^(stop|hentikan|matikan|batalkan)\s+(timer|stopwatch|fokus)$"))
+
                 return Plan(Ink.IcoTimer, Lang.T("Hentikan timer"), delegate
                 {
                     if (!TimerOn) return Said(Lang.T("Tidak ada timer yang jalan"));
@@ -446,7 +450,10 @@ namespace Tepi
             if (m.Success)
             {
                 string rest = m.Groups[5].Value;
+                // "tiap hari" must not become one-shot
+                if (RepeatAsk.IsMatch(rest)) return RepeatPlan(rest);
                 string what;
+
                 DateTime at;
                 if (!ParseWhen(rest, out at, out what)) return null;
                 if (what.Length == 0) what = Lang.T("Pengingat");

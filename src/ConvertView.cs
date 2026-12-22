@@ -58,6 +58,9 @@ namespace Tepi
             convMissing = ConvMissing();
             convBytes = ConvBytes();
             convJob = null;
+            convAsk = false;
+            convLimit = 0;
+            convCanFit = Converter.CanFit(ConvPaths());
             convSeenUtc = DateTime.UtcNow;
             expanded = false;
             Kick();
@@ -82,13 +85,14 @@ namespace Tepi
         void StartConvert(ConvTarget target)
         {
             if (ConvRunning || convItems == null) return;
-            var job = new ConvJob { Files = ConvPaths(), Target = target };
+            var job = new ConvJob { Files = ConvPaths(), Target = target, Limit = target.Id == "min" ? convLimit : 0 };
+            convAsk = false;
             convIndexSeen = 0;
             convKnownSeen = job.Files.Count > 1;
             job.Changed += delegate { ConvChanged(job); };
             convJob = job;
             Converter.Start(job);
-            Announce(Lang.F("Mengubah ke {0}", target.Label));
+            Announce(ConvRunTitle(job));
             Kick();
         }
 
@@ -120,7 +124,9 @@ namespace Tepi
             if (job.Cancelled) { convJob = null; Kick(); return; }
             if (job.Outputs.Count > 0) RememberConvert(job);
             if (job.Outputs.Count > 0 && ShelfOn) AddToShelf(job.Outputs);
-            Announce(ConvTitle(job));
+            string said = ConvTitle(job);
+            if (job.Limit > 0 && job.Fits.Count == 1) said += ". " + string.Join(". ", FitLines(job.Fits[0]));
+            Announce(said);
             Kick();
         }
 
@@ -132,7 +138,7 @@ namespace Tepi
             if (pointerOver) { convSeenUtc = now; return; }
             if (ConvRunning) return;
             bool done = convJob != null && convJob.Finished;
-            if (done) { if ((now - convDoneUtc).TotalSeconds > 4 && (now - convSeenUtc).TotalSeconds > 1.5) CloseConvert(); return; }
+            if (done) { if ((now - convDoneUtc).TotalSeconds > ConvLinger(convJob) && (now - convSeenUtc).TotalSeconds > 1.5) CloseConvert(); return; }
             if ((now - convSeenUtc).TotalSeconds > 90) CloseConvert();
         }
 
@@ -140,6 +146,8 @@ namespace Tepi
 
         float ConvertHeight()
         {
+            if (convJob == null && convAsk) return AskHeight();
+            if (convJob != null && convJob.Finished && convJob.Limit > 0) return FitHeight(convJob);
             if (convJob == null) return ConvHead + ConvChipRows() * (ConvChipH + ConvGap) - ConvGap + (convMissing.Length > 0 ? 30 : 0) + ConvPad;
             if (!convJob.Finished) return 100;
             return ConvHead + ConvChipH + ConvPad;
@@ -162,6 +170,7 @@ namespace Tepi
 
         string ConvTitle(ConvJob job)
         {
+            if (job.Limit > 0) return FitTitle(job);
             int ok = job.Outputs.Count, bad = job.Errors.Count;
             if (ConvSmall(job)) return Lang.T("Sudah sekecil mungkin");
             if (ok == 0) return Lang.T("Gagal mengubah");
@@ -176,8 +185,10 @@ namespace Tepi
         {
             if (convItems == null) return;
             var job = convJob;
-            if (job == null) DrawConvertPick(w);
+            if (job == null && convAsk) DrawConvertAsk(w);
+            else if (job == null) DrawConvertPick(w);
             else if (!job.Finished) DrawConvertRun(w, job, now);
+            else if (job.Limit > 0) DrawConvertFit(w, job);
             else DrawConvertDone(w, job);
         }
 
@@ -230,7 +241,7 @@ namespace Tepi
             {
                 var t = convTargets[i];
                 var r = new RectangleF(ConvPad + (i % ConvCols) * (chipW + ConvGap), ConvHead + (i / ConvCols) * (ConvChipH + ConvGap), chipW, ConvChipH);
-                Pill(r, "conv_" + t.Id, t.Label, PillKind.Secondary, delegate { StartConvert(t); }, t.Ok);
+                Pill(r, "conv_" + t.Id, t.Label, PillKind.Secondary, delegate { PickConvert(t); }, t.Ok);
             }
             string missing = convMissing;
             if (missing.Length > 0)
@@ -247,7 +258,7 @@ namespace Tepi
             string detail = job.Files.Count > 1 ? Lang.F("{0} dari {1}", i + 1, job.Files.Count) + " · " + Path.GetFileName(job.Files[i].TrimEnd('\\')) : Path.GetFileName(job.Files[0].TrimEnd('\\'));
             if (job.Cancelled) detail = Lang.T("Membatalkan…");
             float x = ConvPad + 54, bx = w - ConvPad - 64;
-            p.Text(Lang.F("Mengubah ke {0}", job.Target.Label), Ink.Semi(14f), p.T.Text, x, 30, bx - 8 - x, StringAlignment.Near);
+            p.Text(ConvRunTitle(job), Ink.Semi(14f), p.T.Text, x, 30, bx - 8 - x, StringAlignment.Near);
             p.Text(detail, Ink.Text(12.5f), p.T.Sub, x, 50, bx - 8 - x, StringAlignment.Near);
             Pill(new RectangleF(bx, 23, 64, 30), "convCancel", Lang.T("Batal"), PillKind.Secondary, CancelConvert, !job.Cancelled);
             convTrack = new RectangleF(ConvPad, ConvHead + 6, w - 2 * ConvPad, 4);
@@ -348,8 +359,9 @@ namespace Tepi
         string DescribeConvert()
         {
             if (convItems == null) return "";
+            if (convJob == null && convAsk) return Lang.T("Batas unggah");
             if (convJob == null) return Lang.T("Ubah format") + ". " + Lang.F("{0} berkas", convItems.Count);
-            if (!convJob.Finished) return Lang.F("Mengubah ke {0}", convJob.Target.Label);
+            if (!convJob.Finished) return ConvRunTitle(convJob);
             return ConvTitle(convJob);
         }
     }

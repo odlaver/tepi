@@ -217,15 +217,22 @@ namespace Tepi
                         }
                         break;
                     case View.Pray:
-                        if (!(t.Data is int || t.Data is IbadahItem)) return null;
-                        n.Glyph = IcoPray;
+                        if (!(t.Data is int || t.Data is IbadahItem || t.Data is SleepCard)) return null;
+                        n.Glyph = PrayGlyph();
+
                         n.Title = PrayTitle();
                         n.Detail = PrayTail();
                         n.Gone = StopRemind;
                         n.Labels = new[] { Lang.T("Selesai") };
                         n.Acts = new Action[] { delegate { } };
+                        if (t.Data is SleepCard)
+                        {
+                            n.Labels = new[] { Lang.T("Batal") };
+                            n.Acts = new Action[] { SleepCancel };
+                        }
                         break;
                     case View.Power:
+
                         string kind = t.Data as string ?? "";
                         n.Glyph = kind == "low" ? IcoAlert : kind == "unplug" ? IcoBattery : Ink.IcoPlug;
                         n.Kind = kind == "low" ? 2 : 0;

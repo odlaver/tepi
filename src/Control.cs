@@ -380,7 +380,9 @@ namespace Tepi
                 float gap = 8, cw = (r.Width - 2 * pad - gap * (n - 1)) / n;
                 for (int i = 0; i < n; i++)
                     Pill(new RectangleF(r.X + pad + i * (cw + gap), r.Bottom - pad - 32, cw, 32), ChipIds[i], Lang.T(ChipNames[i]), PillKind.Secondary, chipActs[i]);
+                DrawSleepPill(r);
                 return;
+
             }
             float cy = r.Y + r.Height / 2;
             ctlRingX = r.X + pad + 26;

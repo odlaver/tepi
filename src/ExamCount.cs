@@ -9,9 +9,21 @@ namespace Tepi
 
         sealed class ExamCount { public string Short = ""; public int Days; }
 
+        // Nearer of exam and own date
         ExamCount NextExam()
         {
+            var exam = ClassExam();
+            int days;
+            var own = NearestDate(Tanggals(), HomeClock.Now, out days);
+            if (own == null || (exam != null && exam.Days <= days)) return exam;
+            string name = DateName(own);
+            return new ExamCount { Days = days, Short = !Sharing && name.Length > 12 ? name.Substring(0, 11).TrimEnd() + "…" : name };
+        }
+
+        ExamCount ClassExam()
+        {
             var today = DateTime.Now.Date;
+
             DateTime best = DateTime.MaxValue;
             string title = null;
             bool fromClass = false;

@@ -66,6 +66,7 @@ namespace Tepi
             switch (key)
             {
                 case Keys.Escape:
+                    if (ConvAskBack()) return true;
                     // A toast goes first; a second Esc leaves
                     if (!expanded && toast != null && Swipeable(current)) { DismissToast(); return true; }
                     ExitKeyboard();

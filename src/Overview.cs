@@ -156,7 +156,7 @@ namespace Tepi
                 case HomeCard.Media: return HomeHasMedia;
                 case HomeCard.Agents: return approvals.Count > 0 || sessions.Count > 0;
                 case HomeCard.Timer: return TimerOn;
-                case HomeCard.Class: return ClassCardOn();
+                case HomeCard.Class: return ClassCardOn() || HasOwnDate();
                 case HomeCard.Messages: return notifs.Count > 0 && NotifOn;
                 case HomeCard.Shelf: return shelf.Count > 0;
                 case HomeCard.Battery: return hasBattery || btBattery.Count > 0;
@@ -495,7 +495,9 @@ namespace Tepi
 
         void DrawClassCard(RectangleF r)
         {
+            if (!ClassCardOn()) { DrawDateCard(r); return; }
             var next = NextClass();
+
             var task = tasks != null && tasks.Count > 0 ? tasks[0] : null;
             var now = DateTime.Now;
             bool classFirst = next != null && (task == null || ((next.Start - now).TotalHours < 12 && next.Start.ToUniversalTime() < task.DeadlineUtc));

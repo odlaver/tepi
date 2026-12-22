@@ -1037,6 +1037,7 @@ namespace Tepi
                     g.SetClip(path, CombineMode.Intersect);
                     liveInShell = true;
                     DrawContent(now, IsleTone(), flip < 0.5f);
+                    if (flip <= 0.001f) SoftFoot(R);
                     DrawEdgeLight(now, shell, R);
                     liveInShell = false;
                     DrawWater(now);
@@ -2139,6 +2140,10 @@ namespace Tepi
                 focusItem.DropDownItems.Add(new ToolStripMenuItem(Lang.F("Timer {0} menit", minutes), null, delegate { StartTimer(TimerKind.Countdown, minutes); }));
             }
             focusItem.DropDownItems.Add(new ToolStripMenuItem(Lang.T("Stopwatch"), null, delegate { StartTimer(TimerKind.Stopwatch, 0); }));
+            var sleep = new ToolStripMenuItem(Lang.T("Timer tidur"));
+            FillSleepMenu(sleep.DropDownItems);
+            focusItem.DropDownItems.Add(sleep);
+
             focusItem.DropDownItems.Add(new ToolStripSeparator());
             focusItem.DropDownItems.Add(new ToolStripMenuItem(timerPaused ? Lang.T("Lanjutkan") : Lang.T("Jeda"), null, delegate { ToggleTimerPause(); }) { Enabled = TimerOn });
             focusItem.DropDownItems.Add(new ToolStripMenuItem(Lang.T("Hentikan"), null, delegate { StopTimer(); }) { Enabled = TimerOn });

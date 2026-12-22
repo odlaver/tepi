@@ -42,6 +42,9 @@ namespace Tepi
         // Compress: files already as small as they get, and the bytes saved
         public int Small;
         public long BytesIn, BytesOut;
+        // Upload limit in bytes; 0 plain
+        public long Limit;
+        public readonly List<FitItem> Fits = new List<FitItem>();
         // Current file, 0..1; below 0 unknown
         public volatile float Part = -1;
         public readonly List<string> Outputs = new List<string>();
@@ -64,7 +67,7 @@ namespace Tepi
     }
 
     // Converts beside source; tools never bundled
-    static class Converter
+    static partial class Converter
     {
         static readonly Dictionary<string, ConvKind> kinds = new Dictionary<string, ConvKind>(StringComparer.OrdinalIgnoreCase);
 
@@ -381,6 +384,7 @@ namespace Tepi
             string dir = Path.GetDirectoryName(src.TrimEnd('\\'));
             string name = Path.GetFileNameWithoutExtension(src.TrimEnd('\\'));
             if (kind == ConvKind.Zip && id == "unzip") { Unzip(job, src, dir, name); return; }
+            if (id == "min" && job.Limit > 0) { Fit(job, src, kind, dir, name); return; }
             if (id == "min") { Compress(job, src, kind, dir, name); return; }
             if (id == "ocr") { OcrText(job, src, kind, dir, name); return; }
             if (kind == ConvKind.Pdf && (id == "png" || id == "jpg")) { PdfToImages(job, src, dir, name, id); return; }

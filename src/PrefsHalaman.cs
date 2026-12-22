@@ -318,8 +318,10 @@ namespace Tepi
                 foreach (var slot in new[] { new[] { "idle.left", "Isi kiri" }, new[] { "idle.right", "Isi kanan" } })
                 {
                     string sk = slot[0];
-                    add(Row(Lang.T(slot[1]), Lang.T("Di samping mata atau jam saat island diam"), Popup(slotNames, Math.Max(0, Array.IndexOf(SlotIds, settings.Get(sk, ""))), i => island.SetChoice(sk, SlotIds[i]))));
+                    add(Row(Lang.T(slot[1]), Lang.T("Di samping mata atau jam saat island diam"), Popup(slotNames, Math.Max(0, Array.IndexOf(SlotIds, settings.Get(sk, ""))), i => { island.SetChoice(sk, SlotIds[i]); BeginInvoke(new Action(Relayout)); })));
                 }
+                DateRows(cap, add);
+
             }
 
             void HomeRows(Action<string> cap, Action<KitRow> add)
