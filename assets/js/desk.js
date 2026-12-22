@@ -148,7 +148,7 @@
     "pf.r4": "Private memory, Music panel open",
     "pf.real": "On a real screen with Liquid glass, Tepi used 2.2–6.3% of one core after and 2.3–9.3% before, while the laptop was in use. The ranges overlap, so the load is the same.",
     "pf.glass": "The glass does not read the screen while anything moves, then refreshes 0.2 seconds after everything is still. With a fake backdrop that never stops moving, the island, Dock, and top bar together use 4.3% of one core.",
-    "pf.exe": "one exe, no installer, 459 KB more than 2.6.4.",
+    "pf.exe": "one 2.6.5 exe, no installer, 459 KB more than 2.6.4.",
     "pf.note": "Measured on 2 December 2026 on an Intel Core i3-1115G4 laptop that was also in use. The build before 2.6.5 and the 2.6.5 build ran side by side off screen; each condition settled for 15 seconds, then was measured for 60 seconds, 3 rounds.",
     "pf.more": "Measurement details on GitHub",
     "priv.title": "Privacy and security", "priv.lead": "Stays on your laptop.",
