@@ -543,6 +543,7 @@
         bab.f.forEach(function (x) {
           var d = el("details", "st-doc");
           d.innerHTML = '<summary class="st-row noic"><span class="st-tx"><span class="st-t">' + esc(L(x[0])) + '</span></span><span class="st-chev">' + (gl("E70D") || "›") + '</span></summary><div class="st-doc-b"><p>' + esc(L(x[1])) + "</p><h5>" + esc(tr("how")) + "</h5><p>" + esc(L(x[2])) + "</p></div>";
+          d.firstChild._r = {};
           g.appendChild(d);
         });
         w.appendChild(g);

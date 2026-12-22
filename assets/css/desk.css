@@ -1520,6 +1520,8 @@ html.noglyph .st-sep::after { content: "›"; }
 }
 @media (max-width: 719px) {
   .js .win-body, .js .side-main, .st-pg { padding-bottom: calc(var(--dock-ic) + 76px); }
+  .st-tour { bottom: calc(var(--dock-ic) + 40px); }
+  .st.touring .st-pg { padding-bottom: calc(var(--dock-ic) + 280px); }
 }
 /* No ticking where nothing shows */
 .isle-panel:not(.on) .orb, .isle-panel:not(.on) .plan i.cur, .isle-panel:not(.on) .agp li.cu i, .isle-panel:not(.on) .bars i,
