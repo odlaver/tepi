@@ -145,34 +145,14 @@ namespace Tepi
             int pw = baked.Width, ph = baked.Height;
             var pts = new[] { new PointF(0, 0) };
             g.TransformPoints(CoordinateSpace.Device, CoordinateSpace.World, pts);
+            var dst = new Rectangle((int)Math.Round(pts[0].X), (int)Math.Round(pts[0].Y), pw, ph);
+            float a = p.Alpha * alpha;
+            // Glass keeps its clear edge: colour stays on the body
+            if (paneFrame && shellInner != null) { WashRows(baked, dst.X, dst.Y, a); return; }
             var st = g.Save();
             g.ResetTransform();
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
             g.PixelOffsetMode = PixelOffsetMode.Half;
-            var dst = new Rectangle((int)Math.Round(pts[0].X), (int)Math.Round(pts[0].Y), pw, ph);
-            float a = p.Alpha * alpha;
-            // Glass keeps its clear edge: colour stays on the body
-            if (paneFrame && shellInner != null)
-            {
-                g.ScaleTransform(scale, scale);
-                if (a < 0.99f) g.SetClip(shellInner, CombineMode.Intersect);
-                else
-                {
-                    if (washBrush == null || !ReferenceEquals(washFor, baked))
-                    {
-                        if (washBrush != null) washBrush.Dispose();
-                        washBrush = new TextureBrush(baked, WrapMode.Clamp);
-                        washFor = baked;
-                    }
-                    washBrush.ResetTransform();
-                    washBrush.TranslateTransform(dst.X / scale, dst.Y / scale);
-                    washBrush.ScaleTransform(1 / scale, 1 / scale);
-                    g.FillPath(washBrush, shellInner);
-                    g.Restore(st);
-                    return;
-                }
-                g.ResetTransform();
-            }
             if (a >= 0.99f) g.DrawImage(baked, dst, 0, 0, pw, ph, GraphicsUnit.Pixel);
             else
                 using (var attr = new ImageAttributes())
@@ -183,8 +163,6 @@ namespace Tepi
             g.Restore(st);
         }
 
-        TextureBrush washBrush;
-        Bitmap washFor;
         bool backdropBaking;
         string backdropWant;
 
@@ -273,7 +251,6 @@ namespace Tepi
         void DropBackdrop()
         {
             if (blurCache == null) return;
-            if (washBrush != null) { washBrush.Dispose(); washBrush = null; washFor = null; }
             blurCache.Dispose();
             blurCache = null;
             blurKey = null;

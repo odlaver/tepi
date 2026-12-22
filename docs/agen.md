@@ -22,7 +22,7 @@ Klik nama yang sama sekali lagi untuk melepasnya. Sebelum mengubah berkas, Tepi 
 
 Cara kerjanya:
 
-- Claude Code mengirim event ke `http://127.0.0.1:<port>/hook`. Instalasi baru memakai port acak; instalasi lama tetap di 47821 sampai kamu menekan **Ganti port acak** di Pengaturan › Agen. Agent lain menjalankan `Tepi.exe --relay <agent>`, yang membaca port dari `settings.ini` dan meneruskan event ke alamat yang sama. Semua request memakai token acak yang dibuat saat Tepi pertama kali jalan. Request tanpa token yang benar, atau yang datang dari browser, ditolak.
+- Claude Code mengirim event ke `http://127.0.0.1:<port>/hook`. Instalasi baru memakai port acak; instalasi lama tetap di 47821 sampai kamu menekan **Ganti port acak** di Pengaturan › Agen coding › Sambungan agen. Agent lain menjalankan `Tepi.exe --relay <agent>`, yang membaca port dari `settings.ini` dan meneruskan event ke alamat yang sama. Semua request memakai token acak yang dibuat saat Tepi pertama kali jalan. Request tanpa token yang benar, atau yang datang dari browser, ditolak.
 - Tab **Agen** menampilkan durasi setiap sesi, jumlah berkas yang diubah, dan jumlah perintah yang dijalankan. Tiap sesi bertanda **Claude**, **Codex**, **Gemini**, **Antigravity**, **Copilot**, **Cursor**, atau **Droid**, juga di island saat agent bekerja dan di toast **Selesai**. Sesi Claude dari profil kedua ikut menyebut nama profilnya.
 - Codex dan Antigravity tidak mengabarkan saat sesinya ditutup, jadi sesinya hilang sendiri dari daftar setelah diam 30 menit. Sesi Claude Code hilang 3 menit setelah ditutup.
 - Klik sesi di tab **Agen**, atau toast **Selesai**, untuk membuka jendela terminal sesi itu. Kalau beberapa sesi ada di tab berbeda dalam satu jendela Windows Terminal, yang dibuka jendelanya.
@@ -33,7 +33,7 @@ Cara kerjanya:
 
 ## Agent di WSL
 
-Pengaturan › Agen › WSL dan SSH › **Agent di WSL** › **Cari distro**, lalu **Pasang di WSL** di distro yang diinginkan. Tepi memasang hook untuk Claude Code, Codex, dan Factory Droid yang foldernya ada di home Linux (`~/.claude`, `~/.codex`, `~/.factory`). Hook memanggil `Tepi.exe --relay` lewat interop WSL, jadi tidak butuh jaringan atau token di sisi Linux. Izin Claude Code dan Codex di WSL bisa dijawab dari island seperti biasa.
+Pengaturan › Agen coding › WSL dan SSH › **Agent di WSL** › **Cari distro**, lalu **Pasang di WSL** di distro yang diinginkan. Tepi memasang hook untuk Claude Code, Codex, dan Factory Droid yang foldernya ada di home Linux (`~/.claude`, `~/.codex`, `~/.factory`). Hook memanggil `Tepi.exe --relay` lewat interop WSL, jadi tidak butuh jaringan atau token di sisi Linux. Izin Claude Code dan Codex di WSL bisa dijawab dari island seperti biasa.
 
 - Interop WSL harus menyala (`[interop] enabled` di `/etc/wsl.conf` tidak `false`).
 - Folder mount dari `[automount] root` dihormati; bawaannya `/mnt/`.
@@ -42,7 +42,7 @@ Pengaturan › Agen › WSL dan SSH › **Agent di WSL** › **Cari distro**, la
 
 ## Agent lewat SSH
 
-Untuk agent di server Linux. Pengaturan › Agen › WSL dan SSH › **Agent lewat SSH** › **Buat skrip** membuka folder `ssh` di folder data Tepi:
+Untuk agent di server Linux. Pengaturan › Agen coding › WSL dan SSH › **Agent lewat SSH** › **Buat skrip** membuka folder `ssh` di folder data Tepi:
 
 - `.tepi\tepi-relay.sh`: skrip `sh` kecil yang mengirim event ke Tepi lewat `curl`. Kalau Tepi tidak terjangkau, skrip diam dan agent jalan seperti biasa.
 - `.tepi\tepi-header`: token Tepi. Skrip memberikannya ke curl dari berkas, jadi token tidak muncul di daftar proses server.
@@ -53,7 +53,7 @@ Server butuh `sh` dan `curl` 7.55 atau lebih baru. Siapa pun yang bisa membaca `
 
 ## Riwayat
 
-Pengaturan › Agen › **Riwayat agent**, mati sampai dinyalakan. Saat nyala, halaman Agen menampilkan 7 hari terakhir dari log sesi yang sudah ada di laptop: sesi per hari untuk Claude Code, Codex, dan Copilot CLI, lama kerja per hari, jumlah berkas yang diubah beserta lima nama yang paling sering, dan kuota puncak per hari dari log Codex dan Copilot. Log dibaca di latar saat halaman dibuka, paling banyak 300 berkas, 96 MB, dan 6 detik; hasilnya tidak disimpan di disk. Yang dicatat hanya angka dan nama berkas, isi prompt dan kode tidak diambil. Kuota Claude tidak tercatat di log sesinya, jadi tidak ikut di grafik.
+Pengaturan › Agen coding › **Riwayat agent**, mati sampai dinyalakan. Saat nyala, halaman Agen coding menampilkan 7 hari terakhir dari log sesi yang sudah ada di laptop: sesi per hari untuk Claude Code, Codex, dan Copilot CLI, lama kerja per hari, jumlah berkas yang diubah beserta lima nama yang paling sering, dan kuota puncak per hari dari log Codex dan Copilot. Log dibaca di latar saat halaman dibuka, paling banyak 300 berkas, 96 MB, dan 6 detik; hasilnya tidak disimpan di disk. Yang dicatat hanya angka dan nama berkas, isi prompt dan kode tidak diambil. Kuota Claude tidak tercatat di log sesinya, jadi tidak ikut di grafik.
 
 ## Kuota
 
@@ -66,11 +66,11 @@ Tepi membaca kuota Claude Code dari status line resminya, tanpa menyentuh token 
 - Tab **Agen** menampilkan pemakaian jendela 5 jam dan 7 hari beserta jam resetnya. Ringkasan ikut menampilkannya saat pemakaian 70% ke atas.
 - Peringatan muncul sekali per jendela di 80% dan 95%. Yang 95% tetap muncul walau Senyap atau Mini.
 - Data baru ada untuk langganan Pro atau Max, setelah balasan pertama di sesi baru.
-- Kalau Claude Code sudah dihubungkan sebelum versi 2.0, nyalakan **Pengaturan > Agen > Kuota agent**.
+- Kalau Claude Code sudah dihubungkan sebelum versi 2.0, nyalakan **Pengaturan › Agen coding › Kuota agent**.
 
 ### Codex, Antigravity, Copilot
 
-Diatur bersama kuota Claude lewat satu sakelar, **Pengaturan > Agen > Kuota agent**, yang menyala sejak awal. Agentnya perlu dihubungkan dulu.
+Diatur bersama kuota Claude lewat satu sakelar, **Pengaturan › Agen coding › Kuota agent**, yang menyala sejak awal. Agentnya perlu dihubungkan dulu.
 
 | Agent | Sumber | Yang tampil |
 |---|---|---|
@@ -97,4 +97,4 @@ Kalau beberapa sesi berjalan di tab berbeda dalam satu jendela Windows Terminal,
 
 ## Server MCP
 
-Agent yang mendukung MCP bisa memakai island lewat `Tepi.exe --mcp`, tanpa hook khusus: toast, aktivitas dengan progres, pertanyaan dengan sampai tiga tombol yang jawabannya kembali ke agent, timer, dan pengingat. Nyalakan **Pengaturan › Agen › Skrip dan MCP › Server MCP** (mati sampai dinyalakan), lalu tekan **Salin konfigurasi** dan tempel isinya ke pengaturan MCP agent itu. Tiap agent yang tersambung menjalankan satu proses `Tepi.exe --mcp`, sekitar 28 MB selama sesinya. Server ini hanya menampilkan teks polos dan tidak membuka atau menjalankan apa pun dari isinya. Alat, versi protokol, dan batasnya ada di [Protokol](protokol.md#--mcp).
+Agent yang mendukung MCP bisa memakai island lewat `Tepi.exe --mcp`, tanpa hook khusus: toast, aktivitas dengan progres, pertanyaan dengan sampai tiga tombol yang jawabannya kembali ke agent, timer, dan pengingat. Nyalakan **Pengaturan › Agen coding › Skrip dan MCP › Server MCP** (mati sampai dinyalakan), lalu tekan **Salin konfigurasi** dan tempel isinya ke pengaturan MCP agent itu. Tiap agent yang tersambung menjalankan satu proses `Tepi.exe --mcp`, sekitar 28 MB selama sesinya. Server ini hanya menampilkan teks polos dan tidak membuka atau menjalankan apa pun dari isinya. Alat, versi protokol, dan batasnya ada di [Protokol](protokol.md#--mcp).

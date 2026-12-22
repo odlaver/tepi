@@ -16,7 +16,7 @@ Perintah ini memakai server hook dan token yang sama dengan agent, jadi hanya pr
 
 ## Aktivitas, butir, dan MCP
 
-Tepi 2.6.5 menambah tiga perintah. Ketiganya mati sampai dinyalakan di Pengaturan › Agen.
+Tepi 2.6.5 menambah tiga perintah. Ketiganya mati sampai dinyalakan di Pengaturan › Agen coding.
 
 ```
 Tepi.exe --activity build --title "Build" --progress 40 --icon build

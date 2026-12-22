@@ -15,7 +15,7 @@ Setelah tersambung ke Tepi di laptop:
 ## Menyambungkan
 
 1. Di HP: pasang APK Tepi Android dari [tepi-android/releases](https://github.com/odlaver/tepi-android/releases).
-2. Di laptop: **Pengaturan > HP**, nyalakan **Hubungkan HP**, lalu klik **Buat kode**.
+2. Di laptop: **Pengaturan › HP dan akun › HP**, nyalakan **Hubungkan HP**, lalu klik **Buat kode**.
 3. Di HP: Tepi > **Integrasi** > **Laptop** > **Pindai QR**, arahkan kamera ke kode QR di laptop, lalu ketuk **Sambungkan**. Bisa juga dipindai dari aplikasi kamera HP. Tanpa kamera, ketik alamat dan kode 12 karakter yang muncul di laptop.
 4. Windows Firewall akan bertanya sekali; izinkan untuk jaringan privat.
 

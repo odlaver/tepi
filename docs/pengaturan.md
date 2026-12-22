@@ -2,61 +2,150 @@
 
 [← Kembali ke README](../README.md)
 
-Klik ikon gear di pojok kanan atas panel, atau klik kanan ikon Tepi lalu **Pengaturan**. Jendelanya punya kolom cari dan bagian di samping; setiap perubahan langsung berlaku tanpa perlu menyimpan.
+Klik ikon gear di pojok kanan atas panel, atau klik kanan ikon Tepi lalu **Pengaturan**. Jendelanya punya kolom cari dan daftar halaman di samping; setiap perubahan langsung berlaku tanpa perlu menyimpan.
 
-Bagian di samping dikelompokkan: **Umum**, **Tampilan**, **Dynamic Island**, **Dock**, dan **Fitur**, lalu **Aksesibilitas**, **Pintasan**, dan **Tentang** di bawah label **Bantuan**. Klik satu kategori untuk melihat daftar halamannya beserta keterangan singkat, lalu klik halaman yang dicari. Judul halaman menunjukkan jalurnya, misalnya **Dynamic Island › Ringkasan**; klik nama kategori di judul itu atau tekan **Alt+←** untuk kembali ke daftar. Dock dan halaman di bawah Bantuan langsung terbuka tanpa daftar. Halaman besar punya halaman di dalamnya, misalnya **Dock › Perilaku**: barisnya bertanda panah di kanan, dan Alt+← kembali ke halaman induknya. Pilihan yang bergantung pada satu sakelar baru tampil setelah sakelar itu dinyalakan; kolom cari tetap menemukan semuanya beserta letaknya.
+Daftar di samping dibuka dengan **Mulai cepat**, lalu tiga kelompok:
 
-Saat Pengaturan pertama kali dibuka, tur 12 langkah membuka tiap kategori dan halaman penting, menandai grup yang dibahas, dan menunjukkan pintasan yang terpasang di laptop ini beserta yang belum. **Lewati** atau Esc menutupnya, dan tur bisa diulang dari **Tentang › Tur Pengaturan**.
+- **Tampilan**: Tema dan warna, Island, Dock, Bar atas dan sudut.
+- **Fitur**: Musik dan lirik, Notifikasi, Lokasi dan pengingat, Berkas dan layar, Suara dan AI, HP dan akun, Agen coding.
+- **Tepi**: Umum, Pintasan, Aksesibilitas, Bantuan.
 
-### Umum
+Satu klik membuka halamannya, dan Pengaturan membuka lagi halaman yang terakhir dilihat. Sebagian halaman punya halaman di dalamnya: barisnya bertanda panah di kanan, judulnya menunjukkan jalurnya (misalnya **Dock › Perilaku**), dan **Alt+←** kembali ke halaman induknya. Pilihan yang jarang diubah ada di bagian **Lanjutan**. Pilihan yang bergantung pada satu sakelar baru tampil setelah sakelar itu dinyalakan; kolom cari tetap menemukan semuanya beserta letaknya.
 
-- **Dasar**: bahasa (Indonesia, English, dan setiap berkas terjemahan di folder `lang`, dengan tombol **Buat berkas terjemahan** di baris **Bahasa lain**; lihat [Terjemahan](terjemahan.md)), format jam (24 jam, atau 12 jam dengan am/pm; jam besar di island tanpa am/pm), mulai bersama Windows, cek versi baru, halaman **Profil** (Minimal, Kuliah, Coding, Lengkap; **Urungkan profil** mengembalikan pengaturan sebelum profil terakhir, dan setelah Lengkap ada **Pakai bar atas** sebagai pilihan terpisah), folder data, ekspor dan impor pengaturan (token agent, port, pasangan HP, dan sesi Kulia tidak pernah ikut; impor hanya menerima kunci yang dikenal Tepi; dikte, Dengarkan terus, dan lagu favorit ikut, hitungan kata tidak), serta setel ulang pengaturan dengan integrasi, agen, dan HP tetap tersambung.
-- **Siapkan suara dan AI**: status mikrofon (dengan **Buka izin** kalau izin mikrofon Windows mati, atau **Nyalakan** kalau mikrofon dimatikan), mesin dikte (dengan **Unduh runtime** kalau mesin offline butuh Visual C++ runtime), layanan teks, dan pengenal ucapan Inggris untuk Dengarkan terus (**Pasang** atau **Pengaturan Windows**). Selama dikte atau layanan teks belum siap, **Pilih cara** memandu langkah demi langkah lewat Groq, Offline, Ollama, atau Lainnya (OpenAI, Claude, Gemini, OpenRouter, DeepSeek, Mistral); setelah key disimpan, hanya bagian yang belum jalan yang dipindah ke layanan itu. Halaman ini dicek ulang setiap jendela Pengaturan kembali aktif.
-- **AI**: baris panduan ke Siapkan suara dan AI (**Belum siap** dan **Buka panduan** kalau ada yang kurang), layanan teks untuk ringkasan rapat, Suruh Tepi, dan perbaiki atau terjemahkan teks; key, tombol Tes, dan model tiap layanan; alamat server kustom; mesin suara (Groq, OpenAI, kustom, atau offline) beserta unduhan model offline.
-- **HP**: hubungkan HP lewat kode pasangan, ganti HP, serta pilih apakah notifikasi pesan dan kode OTP dari HP ditampilkan.
-- **Integrasi**: Kulia, Notion, Todoist, dan kalender iCal untuk tab Tugas dan Jadwal, dengan tautan **Buat token Notion** dan **Ambil token Todoist**; serta Spotify (Client ID dari **Dashboard Spotify**, butuh akun Premium) supaya lagu yang diminta lewat Suruh Tepi main di Spotify.
+## Panduan, penjelasan, dan pencarian
 
-### Tampilan
+**Pengaturan › Bantuan › Panduan**, juga **Panduan** di menu klik kanan, memuat semua fitur Tepi dalam 21 bagian. Tiap fitur punya penjelasan, cara memakai, dan keadaannya sekarang: yang mati bertanda **Mati**, dan sebagian bisa dinyalakan di tempat. Tombol **Tunjukkan**, ada di fitur yang bisa diperagakan, memperagakannya di layar, dan **Atur** melompat ke pilihannya (**Alt+←** kembali). Kolom **Cari fitur** menyaring semuanya, dan **Mulai tur bagian ini** memutar satu bagian langkah demi langkah.
 
-- **Tema dan warna**: tema (gelap, terang, atau otomatis mengikuti mode aplikasi Windows), material (Liquid, Frost, Hitam), tingkat bening (Bening, Seimbang, Pekat) dan kilau ikut kursor untuk Liquid dan Frost, bentuk cair, ikuti Windows (Hitam saat efek transparansi mati, kontras tinggi, atau Penghemat baterai menyala), mode gelap Windows otomatis (Mati, Jadwal, atau Matahari), aksen (termasuk dari sampul album: warna paling mencolok di sampul lagu yang diputar, diterangkan atau digelapkan sampai terbaca di island), dan warna sendiri (pilih latar, teks, dan aksen dari preset, ambil dari layar, atau warna bebas; warna lain diturunkan dari ketiganya seperti di pembuat paket, kontras teks ditampilkan, dan hasilnya bisa disimpan jadi paket tema).
-- **Paket tema**: paket, suara sapaan paket, folder paket, dan pembuat paket.
+Tiap halaman punya tombol **Jelaskan halaman ini**, yang menjelaskan grup di halaman itu satu per satu. Di beberapa langkah ada **Coba sekarang**; sesudahnya pilih **Urungkan** atau **Biarkan**. **Tur Pengaturan**, di **Mulai cepat** dan **Bantuan**, menjalankan penjelasan itu dari halaman pertama sampai terakhir, dan bisa dilanjutkan kalau ditutup di tengah.
 
-### Dynamic Island
+Di bawah halaman yang punya pilihan untuk dikembalikan ada **Kembalikan halaman ini**, yang mengembalikan pilihan di halaman itu ke bawaan dan bisa diurungkan. Mulai cepat tidak punya baris ini.
 
-- **Letak dan bentuk**: sakelar **Island** (mati: hanya Dock; notifikasi dan pengingat tampil sebagai kartu di atas Dock, dan Dock ikut menyala), letak lewat sketsa layar (atas tengah, pojok kiri atas, pojok kanan atas, sisi kiri, sisi kanan; di sisi kiri dan kanan island berdiri tegak dan panelnya mekar ke samping), lalu geser, jarak dari pojok, atau tinggi sesuai letaknya; menempel di tepi layar, garis cahaya, lebar panel, layar, dan sisakan ruang di tepi atas. Panel terbuka sebentar selama diatur supaya hasilnya terlihat.
-- **Perilaku**: mode (Normal, Mini, Otomatis), notifikasi saat Mini, buka panel dengan arahkan kursor atau klik beserta jedanya, dan aplikasi yang membuat island menyingkir atau menahan notifikasi saat jendelanya di depan.
-- **Saat diam**: mata, mata mengikuti kursor, ikut irama (mata di Mini melompat mengikuti ketukan lagu), wajah saat diam (mata atau jam), bobot jam (Normal atau Tebal, saat jam dipilih), layar santai (jam besar, tanggal, dan lagu setelah laptop lama tidak disentuh), serta isi kiri dan kanan (kosong, jam, tanggal, baterai, cuaca, hitung mundur ujian, kecepatan internet).
-- **Ringkasan**: urutan kartu (Otomatis: yang sedang berjalan naik; atau Sesuai daftar) dan kartu yang tampil beserta urutannya: kuota AI, musik, agen, timer, kuliah, pesan, rak, cuaca, baterai, clipboard, dan sholat. Klik kanan kartu di Ringkasan untuk menyembunyikannya.
-- **Tab panel**: gaya tab (otomatis, ikon, titik), pindah tab dengan klik atau cukup diarahkan kursor (gulir roda mouse selalu bisa), tab yang terbuka pertama, serta tab yang tampil beserta urutannya (seret pegangan di kiri ikon, atau fokuskan lalu tekan panah atas dan bawah).
+Kolom cari Pengaturan mengerti kata sehari-hari (misalnya "jam tebal" atau "azan"), salah ketik, dan nama halaman.
+
+## Mulai cepat
+
+Pilihan yang paling sering diubah. Baris di halaman ini juga ada di halaman masing-masing.
+
+- **Kenalan**: Tur Tepi (dilanjutkan dari langkah terakhir kalau ditutup di tengah) dan Tur Pengaturan.
+- **Tampilan**: yang ditampilkan (Island, Dock, atau Keduanya), tema, letak island, dan huruf jam.
+- **Kebiasaan**: buka panel, notifikasi pesan, lokasi, tampil di rekaman layar, dan mulai bersama Windows.
+- **Susunan siap pakai**: halaman **Profil** (Minimal, Kuliah, Coding, Lengkap). **Urungkan profil** mengembalikan pengaturan sebelum profil terakhir, dan setelah Lengkap ada **Pakai bar atas** sebagai pilihan terpisah.
+
+## Tampilan
+
+### Tema dan warna
+
+- **Tema**: Gelap, Terang, atau Otomatis mengikuti mode aplikasi Windows, dan **Jadwal gelap Windows** (Mati, Jadwal, atau Matahari).
+- **Kaca**: **Gaya kaca** (Cair, Buram, atau Hitam pekat) dan **Kejernihan kaca** (Bening, Seimbang, atau Pekat).
+- **Warna**: warna aksen (termasuk dari sampul album), **Pakai warna sendiri** (latar, teks, dan aksen; kontras teks ditampilkan, dan hasilnya bisa disimpan jadi paket tema), serta halaman **Paket tema** (paket, suara sapaan, pembuat paket, dan folder paket).
+- **Lanjutan**: kilau ikut kursor, ikuti transparansi Windows, dan bentuk cair.
+
+### Island
+
+- **Utama**: sakelar **Island** (mati: hanya Dock; notifikasi dan pengingat tampil sebagai kartu di atas Dock, island masih muncul untuk izin agen, dan Dock ikut menyala), **Letak** lewat sketsa layar (atas tengah, pojok kiri atas, pojok kanan atas, sisi kiri, sisi kanan), lalu geser posisi, jarak dari pojok, atau tinggi sesuai letaknya, dan monitor.
+- **Membuka panel**: mode mini (Normal, Mini, Otomatis), notifikasi saat mini, buka panel dengan arahkan kursor atau klik, dan jeda sebelum panel terbuka.
+- **Bentuk**: menempel di tepi layar, garis cahaya, dan lebar panel.
+- **Lanjutan**: sisakan ruang di tepi atas.
+
+Halaman di dalamnya:
+
+- **Saat diam**: mata, tampilan saat diam (Mata atau Jam), huruf jam (Normal atau Tebal), ikuti kursor, ikut irama, layar santai (jam besar setelah laptop lama tidak disentuh), isi kiri dan kanan (kosong, jam, tanggal, baterai, cuaca, hitung mundur, internet), dan **Tanggal penting** (paling banyak 8).
+- **Ringkasan**: urutan kartu (Otomatis atau Sesuai daftar) dan kartu yang tampil beserta urutannya. Klik kanan kartu di Ringkasan untuk menyembunyikannya.
+- **Tab panel**: gaya tab (Otomatis, Ikon, Titik), pindah tab dengan klik atau arahkan kursor, tab yang dibuka pertama, serta tab yang tampil beserta urutannya (seret pegangan di kiri ikon, atau fokuskan lalu tekan panah atas dan bawah).
+- **Yang ditampilkan island**: Caps Lock, Num Lock dan Scroll Lock, bahasa input, flashdisk, kelas yang berlangsung, dan progres unduhan.
+- **Aplikasi tertentu**: aplikasi yang membuat island menyingkir atau menahan notifikasi saat jendelanya di depan.
 
 ### Dock
 
-- **Dock**: tampilan desktop (Biasa atau Bar atas), Dock (bar aplikasi dan widget di tepi bawah, mati sampai dinyalakan), dan Ganti taskbar Windows (Start, tray, Quick Settings, dan jam pindah ke dock; taskbar kembali saat dimatikan). Halaman di dalamnya:
-  - **Tampilan**: bentuk (mengambang atau selebar layar), posisi (bawah, kiri, atau kanan), ukuran ikon, perbesar saat disorot, lebar Dock saat ikon membesar (tetap atau bergeser), penanda aplikasi (jelas atau klasik), ikon Start.
-  - **Perilaku**: sembunyikan dock (selalu tampil, otomatis, atau saat tertutup jendela), tetap tampil di desktop kosong, sisakan ruang, pratinjau jendela, jendela dari semua desktop, klik lagi untuk meminimalkan, animasi minimize, angka notifikasi, hasil tambahan di kapsul cari.
-  - **Aplikasi dan folder**: aplikasi tersemat, ambil dari taskbar Windows, folder di Dock, Rak, Unduhan, dan Recycle Bin di Dock.
-  - **Widget**: jam, musik, kuota AI dan agen, timer, cuaca, baterai, CPU dan RAM, disk, kecepatan internet, kalender (tanggal hari ini dan acara berikutnya dari jadwal; klik membuka kalender; mati sampai dinyalakan).
-  - **Pengganti taskbar** (selama Dock menggantikan taskbar): tombol cari dan semua jendela, tombol Windows membuka Tepi Start, Win+T, urutan ikon tray.
-  - **Bar atas** (selama tampilan bar atas dipakai): sembunyi otomatis, menu asli aplikasi, disk, kecepatan internet, lirik, dan desktop virtual di bar.
-  - **Sudut layar**: sudut layar membulat, sudut aktif (aksi tiap pojok layar dan jeda diamnya).
+Sakelar **Dock** (mati sampai dinyalakan), **Ganti taskbar Windows** (Start, tray, dan jam pindah ke dock; taskbar kembali saat dimatikan), ukuran ikon, dan sembunyikan dock (selalu tampil, otomatis, atau saat tertutup). Halaman di dalamnya:
 
-### Fitur
+- **Aplikasi dan folder**: aplikasi tersemat, ambil dari taskbar Windows, folder di Dock, serta Rak, Unduhan, dan Recycle Bin di Dock.
+- **Widget**: jam, musik, kuota AI dan agen, timer, cuaca, baterai, CPU dan RAM, disk, kecepatan internet, dan kalender (tanggal hari ini dan acara berikutnya dari jadwal; klik membuka kalender; mati sampai dinyalakan).
+- **Tampilan**: bentuk (mengambang atau selebar layar), posisi (bawah, kiri, atau kanan), tanda aplikasi terbuka (Jelas atau Klasik), ikon Start, perbesar saat disorot, dan **Saat ikon membesar** (Dock tetap atau Dock melebar).
+- **Perilaku**: tetap tampil di desktop kosong, sisakan ruang untuk dock, angka notifikasi, pratinjau jendela, klik lagi untuk meminimalkan, animasi minimize, jendela dari semua desktop, dan hasil tambahan di kapsul cari.
+- **Pengganti taskbar** (dipakai selama Dock menggantikan taskbar): tombol cari, tombol semua jendela, tombol Windows membuka Tepi Start, urutan ikon tray, pengganti ikon tray yang tidak diterima, dan Win+T memilih aplikasi di Dock.
 
-- **Musik**: lirik di island, jendela lirik, latar jendela lirik (Sampul album, Kaca, Liquid glass, atau Tembus), terjemahan lirik, lirik online, visualizer, dan lagu favorit (tautan YouTube yang diputar saat kamu bilang "putar lagu biasa").
-- **Pesan**: notifikasi pesan dan isinya, aplikasi chat tambahan, pengirim prioritas (nama atau kata yang tetap muncul saat Senyap dan rapat). Banner pesan (Otomatis atau Tepi) dan mode berbagi layar (Otomatis, Nyala, Mati). **Tepi penerima utama** mematikan banner Windows untuk aplikasi chat, panggilan, dan Snipping Tool sekali klik (notifikasinya tetap di pusat notifikasi untuk dibaca Tepi), dan **Kembalikan banner Windows** membatalkannya.
-- **Sistem**: HUD Caps Lock, Num Lock dan Scroll Lock, bahasa input; pengingat cabut charger di 80, 85, atau 90%, flashdisk; kelas yang berlangsung, progres unduhan, mode rapat.
-- **Rak dan berkas**: rak berkas, simpan isi rak, kosongkan rak otomatis, ubah format; riwayat clipboard, simpan riwayat; preview screenshot, screenshot tertunda, sematkan screenshot. Halaman di dalamnya: **Rekam layar** (format, frame per detik, kursor), **Terima berkas lewat QR** (tampilkan QR, folder tujuan, batas per berkas, tetap buka), dan **Rapikan Downloads** (tawarkan saat, susunan folder, rapikan sekarang, urungkan).
-- **Agen**: hubungkan atau lepas tiap agent, satu sakelar **Kuota agent** untuk kuota semua agent, suara saat agen minta izin atau selesai dan saat `--run` selesai (suara bawaan Windows, diam saat Senyap atau layar penuh), dan **Riwayat agent** 7 hari. Halaman di dalamnya: **Skrip dan MCP** (**Aktivitas dari skrip**, **Butir dari skrip**, dan **Server MCP** beserta **Salin konfigurasi**; lihat [Protokol](protokol.md)), **Server hook** (port, termasuk **Ganti port acak**, dan berapa lama izin ditahan), serta **WSL dan SSH** (hook di distro WSL dan skrip relay untuk agent lewat SSH).
-- **Dikte**: nyalakan dikte, tombol yang ditahan (Ctrl kanan atau Alt kanan), bahasa ucapan, mesin dikte (diatur di halaman AI; tombol **Siapkan** muncul kalau belum siap), perintah suara (**Dengarkan terus**, **Perintah bebas setelah Tepi**, **Wajib sebut Tepi**, **Peredam gema**; Dengarkan terus baru bisa dinyalakan kalau Windows punya pengenal ucapan Inggris, lewat baris **Pasang pengenal ucapan**), halaman **Hasil dikte** (kamus dan snippet, buang kata pengisi, perintah baris baru, gaya per aplikasi, kecilkan musik), rekam rapat, ringkasan dan to-do, folder transkrip, serta hitungan kata.
-- **Pengingat**: sholat (negara, kota, dan menit sebelum), cuaca dan hujan, minum (selang dan target), istirahat mata, peregangan, lama istirahat fokus, tahan notifikasi saat fokus.
+### Bar atas dan sudut
+
+- **Bar atas**: sakelar **Bar atas** (menu, status, dan jam di tepi atas, dengan island sebagai notch), sembunyikan bar atas otomatis, disk, kecepatan internet, dan desktop virtual di bar atas.
+- **Sudut layar**: sudut layar membulat dan **Sudut aktif** (aksi tiap pojok layar).
+- **Lanjutan**: jeda sudut dan menu asli aplikasi.
+
+## Fitur
+
+### Musik dan lirik
+
+Lirik di island, lirik di bar atas, jendela lirik, latar jendela lirik (Sampul album, Kaca, Liquid glass, atau Tembus), terjemahan lirik, huruf latin, cari lirik online, dan gelombang suara.
+
+### Notifikasi
+
+- **Pesan**: notifikasi pesan, tampilkan isi pesan, warna aplikasi, dan mode berbagi layar (Otomatis, Nyala, Mati).
+- **Kapan ditahan**: mode rapat, tahan notifikasi saat fokus, Senyap, dan Senyap ikut Windows.
+- **Notifikasi ganda**: banner pesan (Otomatis atau Tepi) dan **Cegah notifikasi ganda**, yang mematikan banner Windows untuk chat, panggilan, dan screenshot. **Kembalikan banner Windows** membatalkannya.
+- **Aplikasi dan pengirim**: aplikasi chat tambahan dan pengirim prioritas.
+
+### Lokasi dan pengingat
+
+- **Lokasi**: negara, kota, serta cuaca dan hujan.
+- **Sholat**: sakelar **Sholat**, metode waktu sholat, waktu Ashar, ingatkan sebelum, serta suara adzan dan suara sebelum waktu.
+- **Pengingat buatanmu**: nama, jenis, jam, hari atau tanggal tiap bulan, pengingat awal, dan suara; paling banyak 12.
+- **Timer fokus**: istirahat fokus.
+- **Istirahat dan minum**: minum air (selang, target, dan suara), istirahat mata 20-20-20, dan peregangan.
+
+### Berkas dan layar
+
+- **Rak**: rak berkas, simpan isi rak, kosongkan rak otomatis, dan ubah format.
+- **Clipboard**: riwayat clipboard dan simpan riwayat.
+- **Screenshot dan rekaman**: preview screenshot, tampil di rekaman layar, screenshot tertunda, sematkan screenshot, dan halaman **Rekam layar** (format, frame per detik, kursor).
+- **Lainnya**: halaman **Terima berkas lewat QR** (tampilkan QR, folder tujuan, batas per berkas, tetap buka), sakelar **Kirim ke HP lewat QR** (mati sampai dinyalakan), dan **Rapikan Downloads** (tawarkan saat, susunan folder, rapikan sekarang, urungkan).
+
+**Tampil di rekaman layar** menyala di pemasangan baru. Kaca digambar Windows, jadi island, Dock, dan bar atas ikut terekam bersama kacanya.
+
+### Suara dan AI
+
+- **Dikte**: nyalakan dikte, tombol yang ditahan (Ctrl kanan atau Alt kanan), bahasa ucapan, dan mesin dikte.
+- **Hasil dikte**: kamus dan snippet, buang kata pengisi, perintah baris baru, gaya per aplikasi, dan kecilkan musik.
+- **Perintah suara**: lagu favorit, **Dengarkan terus** (butuh pengenal ucapan Inggris dari Windows, lewat baris **Pasang pengenal ucapan**), perintah bebas setelah Tepi, wajib sebut Tepi, peredam gema, dan hitungan kata.
+- **Rapat**: rekam rapat, ringkasan dan to-do, serta folder transkrip.
+- **Siapkan suara dan AI**: status mikrofon (dengan **Buka izin** atau **Nyalakan**), mesin dikte (dengan **Unduh runtime** kalau mesin offline butuh Visual C++ runtime), layanan teks, dan pengenal ucapan Inggris (**Pasang** atau **Pengaturan Windows**). Selama dikte atau layanan teks belum siap, **Pilih cara** memandu lewat Groq, Offline, Ollama, atau Lainnya.
+- **AI**: layanan teks, key, tombol Tes, dan model tiap layanan, mesin suara (Groq, OpenAI, kustom, atau offline) beserta unduhan model offline, dan alamat server kustom.
+
+### HP dan akun
+
+- **HP**: hubungkan HP lewat kode pasangan, ganti HP, serta pilih apakah notifikasi pesan dan kode OTP dari HP ditampilkan.
+- **Kulia**, **Notion**, **Todoist**, dan **Kalender** (tautan iCal) untuk tab Tugas dan Jadwal.
+- **Spotify** (Client ID dari Dashboard Spotify, butuh akun Premium) supaya lagu yang diminta lewat Suruh Tepi main di Spotify.
+
+### Agen coding
+
+Hubungkan atau lepas tiap agent, satu sakelar **Kuota agent**, suara agen, dan **Riwayat agent** 7 hari. Halaman di dalamnya, di bagian Lanjutan: **Skrip dan MCP** (aktivitas dari skrip, butir dari skrip, server MCP, dan **Salin konfigurasi**; lihat [Protokol](protokol.md)), **Sambungan agen** (port, termasuk **Ganti port acak**, dan berapa lama izin ditahan), serta **WSL dan SSH**.
+
+## Tepi
+
+### Umum
+
+- **Bahasa dan jam**: bahasa (Indonesia, English, dan setiap berkas terjemahan di folder `lang`) dan format jam (14.30 atau 2.30 pm).
+- **Tepi berjalan**: mulai bersama Windows, cek versi baru, dan pembaruan.
+- **Baterai**: ingatkan cabut charger di 80, 85, atau 90%, dan hemat saat pakai baterai.
+- **Cadangan dan setel ulang**: ekspor dan impor pengaturan (token agent, port, pasangan HP, dan sesi Kulia tidak pernah ikut; impor hanya menerima kunci yang dikenal Tepi), setel ulang (integrasi, agen, dan HP tetap tersambung), **Bahasa lain** dengan tombol **Buat berkas terjemahan** (lihat [Terjemahan](terjemahan.md)), dan folder data.
+- **Lanjutan**: mode efisiensi saat terkunci.
+
+### Pintasan
+
+Ganti atau kosongkan setiap pintasan: klik pintasannya lalu tekan kombinasi baru (Backspace mengosongkan, Esc batal). Pintasan dibagi jadi **Utama**, **Teks**, dan **Lainnya**; pintasan tata jendela ada di halaman **Tata jendela**, pintasan teleprompter di halaman **Teleprompter**. Rekam layar dan Tempel teks polos kosong sampai dipasang. Kombinasi yang sudah dipakai aplikasi lain ditolak saat itu juga, dan saat Tepi dibuka island memberi tahu kalau ada pintasan yang direbut aplikasi lain. **Kembalikan** di baris **Pintasan bawaan** memasang lagi semua pintasan bawaan. Di keyboard yang punya AltGr (misalnya Jerman atau Polandia), AltGr tetap mengetik karakternya walau kombinasinya sama dengan pintasan Ctrl+Alt Tepi.
+
+### Aksesibilitas
+
+Kurangi gerak, gaya gerak (Tenang tanpa pantulan, Bawaan, atau Lincah), dan umumkan ke pembaca layar.
 
 ### Bantuan
 
-- **Aksesibilitas**: tampil di rekaman layar (island, Dock, dan bar atas sekaligus), umumkan ke pembaca layar, kurangi gerak, gerak (Tenang tanpa pantulan, Bawaan, atau Lincah), Senyap, Senyap ikut Jangan ganggu Windows, dan **Daya** (hemat saat pakai baterai, mode efisiensi saat terkunci).
-- **Pintasan**: ganti atau kosongkan setiap pintasan, termasuk pintasan teleprompter. Klik pintasannya lalu tekan kombinasi baru (Backspace mengosongkan, Esc batal). Pintasan dibagi jadi **Pintasan utama** (kapsul cari, navigasi keyboard, Suruh Tepi, catatan kilat, mikrofon, sembunyikan island), **Teks**, dan **Lainnya**; pintasan tata jendela dan jendela berikutnya ada di halaman **Tata jendela**, pintasan teleprompter di halaman **Teleprompter**. Rekam layar dan Tempel teks polos kosong sampai dipasang. Kombinasi yang sudah dipakai aplikasi lain ditolak saat itu juga, dan saat Tepi dibuka island memberi tahu kalau ada pintasan yang direbut aplikasi lain. **Kembalikan** memasang lagi semua pintasan bawaan. Di keyboard yang punya AltGr (misalnya Jerman atau Polandia), AltGr tetap mengetik karakternya walau kombinasinya sama dengan pintasan Ctrl+Alt Tepi.
-- **Tentang**: versi, cek pembaruan, **Apa yang baru**, ulangi **Tur Tepi**, **Kirim saran** (ide fitur atau laporan masalah, langsung dari Tepi tanpa login), info pembuat, serta dua halaman di bawahnya: **Beban** (CPU, memori, thread, pembagian per bagian Tepi, diukur hanya selama halaman terbuka, dan **PC menyala**: waktu sejak restart terakhir, yang tidak diatur ulang saat mematikan PC bila Mulai Cepat Windows nyala) dan **Cek kesehatan** (status hook, bar atas, taskbar, penjaga Start, server agent, mikrofon, HP, pembaruan, dan crash terakhir, dengan **Salin laporan**), lalu **Info diagnostik › Salin info diagnostik**: teks berbahasa Inggris untuk issue GitHub berisi versi, Windows, status Dock, ikon tray yang diterima, yang tampil, dan yang tidak tampil beserta alasannya. Tanpa path, nama pengguna, atau tooltip.
-
-**Tampil di rekaman layar** menyala di pemasangan baru. Kaca digambar Windows, jadi island, Dock, dan bar atas ikut terekam bersama kacanya.
+- **Panduan dan tur**: **Panduan**, **Tur Tepi**, dan **Tur Pengaturan**.
+- **Pemakaian CPU dan memori**: CPU, memori, thread, pembagian per bagian Tepi (diukur hanya selama halaman terbuka), dan **PC menyala**: waktu sejak restart terakhir, yang tidak diatur ulang saat mematikan PC bila Mulai Cepat Windows nyala.
+- **Cek kesehatan**: status hook, bar atas, taskbar, penjaga Start, server agent, mikrofon, HP, pembaruan, dan crash terakhir, dengan **Salin laporan**.
+- **Kirim saran**: ide fitur atau laporan masalah, langsung dari Tepi tanpa login.
+- **Tentang**: versi, **Apa yang baru**, layanan luar, dukungan lewat QRIS, dan info pembuat.
+- **Info diagnostik** (bagian Lanjutan): **Salin info diagnostik** menyalin teks berbahasa Inggris untuk issue GitHub berisi versi, Windows, status Dock, dan ikon tray yang diterima, yang tampil, serta yang tidak tampil beserta alasannya. Tanpa path, nama pengguna, atau tooltip.
 
 ## Pengaturan lanjutan
 
@@ -92,7 +181,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `activity.on` | `0` | `Tepi.exe --activity` dan `POST /activity`: aktivitas dari skrip di island, paling banyak 5 |
 | `items.on` | `0` | `Tepi.exe --item` dan `POST /item`: teks dan ikon dari skrip di bar atas atau Dock, paling banyak 3 |
 | `mcp.on` | `0` | `Tepi.exe --mcp`: toast, progres, pertanyaan bertombol, timer, dan pengingat untuk agent yang mendukung MCP |
-| `agent.history` | `0` | Riwayat agent 7 hari di Pengaturan › Agen, dibaca dari log sesi saat halaman dibuka |
+| `agent.history` | `0` | Riwayat agent 7 hari di Pengaturan › Agen coding, dibaca dari log sesi saat halaman dibuka |
 | `agent.wsl` | kosong | Distro WSL yang hook-nya dipasang Tepi, dipisah `\|` |
 | `update.check` | `1` | Cek versi baru sekali sehari |
 | `accent` | kosong | Warna aksen, misalnya `#4C8DFF`; kosong untuk monokrom; `album` mengambil warna dari sampul lagu yang diputar |
@@ -124,7 +213,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `dockbar.pos` | `bottom` | `bottom`, `left`, atau `right`. Di samping Dock hanya berisi aplikasi, tanpa widget dan pratinjau jendela; samping hanya berlaku bila Dock tidak menggantikan taskbar atau `desk=bar` |
 | `dockbar.groups` | kosong | Grup ikon: `nama>jalur;jalur` dipisah garis tegak. Ikon pilihan sendiri disimpan sebagai PNG di `icons\` |
 | `dockbar.keynav` | `1` | Win+T memilih aplikasi di Dock dengan keyboard; selama itu penanda tampil di atas Dock, dan ketikan huruf langsung kembali ke aplikasi |
-| `prefs.tour` | `0` | `1` setelah tur Pengaturan selesai atau dilewati; tur bisa diulang dari Tentang |
+| `prefs.tour.di`, `prefs.tour.bab` | kosong | Tempat Tur Pengaturan berhenti, dan halaman yang penjelasannya sudah selesai |
 | `dockbar.icon` | dari `dockbar.size` | Ukuran ikon dock dalam px, `28` sampai `64` |
 | `dockbar.size` | `m` | Ukuran lama `s`, `m`, `l`; dipakai bila `dockbar.icon` kosong |
 | `dockbar.hide` | `never` | `never`; `auto`: muncul saat kursor menyentuh tepi bawah; `smart`: menyingkir saat jendela menutupinya |
@@ -139,6 +228,8 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `search.more` | `0` | Hasil tambahan di kapsul cari dan Tepi Start (Pengaturan › Dock › Perilaku › **Hasil tambahan di kapsul cari**, aktif kalau Dock menyala): perintah offline, jendela terbuka, baris Pengaturan, Jalankan, dan teks dari riwayat clipboard (paling banyak 3). Mati: indeks program di PATH dan baris Pengaturan tidak dibangun, dan yang sudah ada dibuang |
 | `dockbar.stacks` | kosong | Folder yang disematkan ke Dock: `jalur>l` (daftar) atau `jalur>g` (kisi) dipisah `\|`, paling banyak 8; folder jaringan ditolak. Isinya dibaca hanya saat tile diklik |
 | `dockbar.trayicons` | kosong | Urutan ikon tray dan pilihan bar: `id>p` selalu di bar, `id>h` disembunyikan dari bar, `id>-` urutan saja, dipisah `\|`, paling banyak 64. `id` adalah GUID ikon dalam kurung kurawal, atau jalur exe huruf kecil + `:` + uID. Kosong mengikuti Windows |
+| `dockbar.traylost` | `1` | Aplikasi yang berjalan tanpa jendela dan ikonnya tidak diterima Dock tampil di kisi tray |
+| `dockbar.trayhide` | kosong | Aplikasi yang tidak ditampilkan sebagai pengganti, jalur exe huruf kecil dipisah `\|`, paling banyak 32 |
 | `dockbar.search`, `dockbar.taskview` | `1`, `0` | Tombol cari dan semua jendela saat menggantikan taskbar |
 | `dockbar.tray` | `1` | Ikon tray pindah ke dock saat menggantikan taskbar |
 | `dockbar.w.clock`, `dockbar.w.media`, `dockbar.w.ai`, `dockbar.w.timer`, `dockbar.w.weather`, `dockbar.w.battery`, `dockbar.w.system`, `dockbar.w.disk`, `dockbar.w.net`, `dockbar.w.calendar` | `1` (`system`, `disk`, `net`, `calendar`: `0`) | Widget dock; `system` menampilkan lama PC menyala saat disorot; `calendar` tanggal hari ini dan acara berikutnya dari jadwal, klik membuka kalender; `disk` satu bar per drive tetap, paling banyak empat, ruang kosong saat disorot (dibaca tiap menit); `net` kecepatan unduh dan unggah dengan grafik semenit terakhir (tiap 2 detik) |
@@ -170,7 +261,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `a11y.announce` | `1` | Bacakan toast ke pembaca layar yang sedang aktif |
 | `notif.banner` | `auto` | `auto`: Tepi muncul hanya untuk aplikasi yang banner Windows-nya mati; `tepi`: selalu |
 | `share.mode` | `auto` | Mode berbagi layar: `auto`, `on`, atau `off` |
-| `idle.left`, `idle.right` | kosong | Isi samping island diam: `clock`, `date`, `battery`, `weather`, `countdown` (ujian terdekat dalam 60 hari, misalnya `UTS · 5 hari`), `net` (kecepatan unduh atau unggah, dibaca tiap 2 detik) |
+| `idle.left`, `idle.right` | kosong | Isi samping island diam: `clock`, `date`, `battery`, `weather`, `countdown` (ujian terdekat dalam 60 hari atau tanggal penting terdekat dalam 366 hari, misalnya `UTS · 5 hari`), `net` (kecepatan unduh atau unggah, dibaca tiap 2 detik) |
 | `tidy` | `0` | Rapikan Downloads |
 | `tidy.layout` | `type` | `type` (per jenis) atau `year` (tahun, lalu jenis) |
 | `tidy.nudge` | `15` | Jumlah berkas lepas sebelum Tepi bertanya; `0` tidak pernah |
@@ -185,6 +276,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `screenrec`, `screenrec.format`, `screenrec.fps`, `screenrec.cursor` | `0`, `mp4`, `15`, `1` | Rekam layar lewat ffmpeg yang terpasang; format `mp4` atau `gif`; frame per detik `10`, `15`, `20`, atau `30`; kursor ikut terekam |
 | `shots.delay`, `shots.pin` | `0`, `0` | Screenshot tertunda di menu tray; tombol sematkan di preview screenshot |
 | `terima`, `terima.dir`, `terima.max`, `terima.keep` | `0`, kosong, `500`, `0` | Terima berkas lewat QR; folder tujuan (kosong: `Downloads\Tepi`); batas per berkas dalam MB (`100`, `500`, `1000`, atau `2000`); tetap buka setelah HP selesai mengirim |
+| `kirimqr` | `0` | Kirim ke HP lewat QR: menu di Rak, riwayat clipboard, dan tray |
 | `drives` | `1` | Flashdisk dicolok dan dikeluarkan |
 | `meeting` | `1` | Mode rapat |
 | `keys.caps`, `keys.num`, `keys.lang` | `1`, `0`, `1` | HUD Caps Lock, HUD Num Lock dan Scroll Lock, HUD bahasa input |
@@ -235,7 +327,11 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `key.search` | `Win+Alt+Space` | Kapsul cari di sepertiga atas layar: aplikasi, berkas, halaman Pengaturan, dan web; butuh Dock. Perintah offline, jendela terbuka, baris Pengaturan, jalur seperti Win+R, dan clipboard hanya muncul kalau `search.more` menyala |
 | `whatsnew.seen` | versi terpasang | Versi terakhir yang ringkasannya sudah tampil; kosongkan untuk melihatnya lagi saat Pengaturan dibuka |
 | `tour.done` | `0` | Tur pengguna baru sudah selesai atau ditutup |
-| `profile.offered` | `0` | `1` setelah kartu pilihan profil pernah tampil sesudah tur pertama |
+| `tour.step` | tidak ada | Langkah terakhir saat tur Tepi ditutup sebelum selesai |
+| `tour.bab` | kosong | Bab tur yang sudah selesai |
+| `convert.limit` | kosong | Batas unggah terakhir yang dipilih di Kompres, dalam byte |
+| `tanggal.count`, `tanggal.N` | `0`, kosong | Tanggal penting: nama, tanggal, dan ulang tiap bulan; paling banyak 8 |
+| `ibadah.count`, `ibadah.N` | `0`, kosong | Pengingat buatanmu; paling banyak 12 |
 | `key.rapat`, `key.dictate.paste` | `Ctrl+Alt+T`, kosong | Mulai atau hentikan rekaman rapat; tempel dikte terakhir |
 | `key.paste.plain` | kosong | Tempel isi clipboard sebagai teks polos |
 | `key.screenrec` | kosong | Rekam layar; tekan lagi untuk berhenti |

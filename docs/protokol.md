@@ -17,7 +17,7 @@ Contoh siap pakai ada di [Contoh skrip](contoh-skrip.md).
 | | |
 |---|---|
 | Alamat | `http://127.0.0.1:<port>`, hanya loopback. Tidak bisa dijangkau dari komputer lain. |
-| Port | `agent.port` di `%APPDATA%\Tepi\settings.ini`. Instalasi baru memakai port acak 20000 sampai 59999; instalasi lama `47821` sampai **Ganti port acak** ditekan di Pengaturan › Agen. |
+| Port | `agent.port` di `%APPDATA%\Tepi\settings.ini`. Instalasi baru memakai port acak 20000 sampai 59999; instalasi lama `47821` sampai **Ganti port acak** ditekan di Pengaturan › Agen coding › Sambungan agen. |
 | Token | `agent.token` di berkas yang sama: 48 karakter heksadesimal huruf kecil, dibuat acak saat Tepi pertama kali jalan. Tidak ikut ekspor pengaturan dan tetap ada saat pengaturan disetel ulang. |
 | Header | `X-Tepi-Token: <token>` di setiap request. |
 | Tanda Tepi jalan | Mutex `Local\TepiIsland`. Perintah `Tepi.exe` di bawah memeriksanya dulu supaya tidak menunggu sambungan yang pasti ditolak. |
@@ -119,7 +119,7 @@ Paling banyak 8 run sekaligus.
 
 ## `--activity`
 
-Aktivitas menetap di island sampai selesai, dihapus, atau habis masa berlakunya. Butuh **Pengaturan › Agen › Skrip dan MCP › Aktivitas dari skrip**, bawaannya mati.
+Aktivitas menetap di island sampai selesai, dihapus, atau habis masa berlakunya. Butuh **Pengaturan › Agen coding › Skrip dan MCP › Aktivitas dari skrip**, bawaannya mati.
 
 ```
 Tepi.exe --activity <id> --title <teks> [--detail <teks>] [--progress 0-100 | --busy] [--icon <nama>] [--ttl <detik>] [--button <label>]... [--wait]
@@ -223,7 +223,7 @@ Kalau pemanggil yang menunggu menutup sambungannya, tombolnya hilang dari island
 
 ## `--item`
 
-Butir kecil berisi ikon dan teks di bar atas atau Dock. Butuh **Pengaturan › Agen › Skrip dan MCP › Butir dari skrip**, bawaannya mati. Tidak ada yang terjadi saat butir diklik.
+Butir kecil berisi ikon dan teks di bar atas atau Dock. Butuh **Pengaturan › Agen coding › Skrip dan MCP › Butir dari skrip**, bawaannya mati. Tidak ada yang terjadi saat butir diklik.
 
 ```
 Tepi.exe --item <id> --text <teks> [--icon <nama>] [--where bar|dock] [--ttl <detik>]
@@ -257,7 +257,7 @@ Jawabannya sama dengan `/activity` tanpa `wait`. Kata `error` tambahan: `text` (
 
 `Tepi.exe --mcp` adalah server [Model Context Protocol](https://modelcontextprotocol.io) lewat stdio. Agent coding yang mendukung MCP menjalankannya sebagai proses anak dan bisa memakai island tanpa hook khusus: toast, aktivitas dengan progres, pertanyaan bertombol, timer, dan pengingat. Proses ini tidak menggambar apa pun. Setiap panggilan alat diteruskan ke Tepi yang sedang jalan lewat `POST /mcp` dengan token yang sama seperti perintah lain.
 
-Butuh **Pengaturan › Agen › Skrip dan MCP › Server MCP** (`mcp.on`), bawaannya mati. Saat mati, `--mcp` tetap berjalan dan `tools/list` tetap menjawab, tapi setiap `tools/call` dijawab sebagai galat alat dengan teks yang menyuruh menyalakannya. Kalau Tepi tidak sedang jalan, `tools/call` dijawab galat alat **Tepi is not running**.
+Butuh **Pengaturan › Agen coding › Skrip dan MCP › Server MCP** (`mcp.on`), bawaannya mati. Saat mati, `--mcp` tetap berjalan dan `tools/list` tetap menjawab, tapi setiap `tools/call` dijawab sebagai galat alat dengan teks yang menyuruh menyalakannya. Kalau Tepi tidak sedang jalan, `tools/call` dijawab galat alat **Tepi is not running**.
 
 Konfigurasi klien. Tombol **Salin konfigurasi** di baris yang sama menyalin isi ini dengan lokasi `Tepi.exe` yang sedang dipakai:
 
@@ -338,7 +338,7 @@ Gambar lebih dari 8 MB atau 8 juta piksel dilewati. Paket hanya dibaca dari fold
 
 ## Ekspor pengaturan
 
-**Pengaturan › Dasar › Ekspor pengaturan** menulis berkas teks UTF-8 tanpa BOM, baris diakhiri CRLF:
+**Pengaturan › Umum › Cadangan dan setel ulang › Ekspor pengaturan** menulis berkas teks UTF-8 tanpa BOM, baris diakhiri CRLF:
 
 ```
 # Tepi 2.6.5

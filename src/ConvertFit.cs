@@ -62,7 +62,7 @@ namespace Tepi
             {
                 long limit = i == 0 ? 0 : Converter.Limits[i - 1];
                 var r = new RectangleF(ConvPad + i * (chipW + 6), ConvHead, chipW, ConvChipH);
-                Pill(r, "convLim_" + limit, limit == 0 ? Lang.T("Biasa") : Converter.LimitName(limit),
+                Pill(r, "convLim_" + limit, limit == 0 ? Lang.T("Bebas") : Converter.LimitName(limit),
                     limit == last ? PillKind.Primary : PillKind.Secondary, delegate { ChooseLimit(limit); });
             }
             float y = ConvHead + ConvChipH + 16;

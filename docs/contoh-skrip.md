@@ -4,7 +4,7 @@
 
 Plugin Tepi adalah skrip atau program biasa yang berjalan di prosesnya sendiri dan bicara ke Tepi lewat [protokol](protokol.md). Tepi tidak memuat kode orang lain dan tidak pernah menjalankan perintah dari skrip. Tombol di island hanya mengembalikan label yang dipilih, lalu skripnya sendiri yang memutuskan langkah berikutnya.
 
-Keempat contoh di bawah butuh **Pengaturan › Agen › Skrip dan MCP › Aktivitas dari skrip** menyala. Simpan sebagai berkas `.ps1` dan jalankan dari PowerShell. Kalau Tepi tidak sedang jalan, perintah utamanya tetap berjalan seperti biasa, hanya tanpa island.
+Keempat contoh di bawah butuh **Pengaturan › Agen coding › Skrip dan MCP › Aktivitas dari skrip** menyala. Simpan sebagai berkas `.ps1` dan jalankan dari PowerShell. Kalau Tepi tidak sedang jalan, perintah utamanya tetap berjalan seperti biasa, hanya tanpa island.
 
 Semua contoh memakai dua baris pembuka yang sama:
 
@@ -130,11 +130,11 @@ else { Tepi --activity $id --fail --detail "yt-dlp kode $LASTEXITCODE" }
 
 ## Agent lewat MCP
 
-Agent coding yang mendukung MCP tidak perlu skrip: daftarkan `Tepi.exe --mcp` sebagai server MCP di pengaturan agent itu, dengan isi dari tombol **Salin konfigurasi** di **Pengaturan › Agen › Skrip dan MCP** (nyalakan **Server MCP** dulu). Agent lalu bisa memanggil `progress` selama build, `ask` untuk keputusan singkat saat pengguna jauh dari terminal, dan `notify` saat selesai. Rinciannya di [Protokol](protokol.md#--mcp).
+Agent coding yang mendukung MCP tidak perlu skrip: daftarkan `Tepi.exe --mcp` sebagai server MCP di pengaturan agent itu, dengan isi dari tombol **Salin konfigurasi** di **Pengaturan › Agen coding › Skrip dan MCP** (nyalakan **Server MCP** dulu). Agent lalu bisa memanggil `progress` selama build, `ask` untuk keputusan singkat saat pengguna jauh dari terminal, dan `notify` saat selesai. Rinciannya di [Protokol](protokol.md#--mcp).
 
 ## Butir di bar atas
 
-Butir kecil di bar atas atau Dock butuh **Pengaturan › Agen › Skrip dan MCP › Butir dari skrip** menyala. Contoh: sisa baterai mouse dari skrip lain, diperbarui setiap 5 menit lewat Task Scheduler, dengan masa berlaku sedikit lebih lama dari jedanya supaya butirnya hilang sendiri kalau skripnya berhenti.
+Butir kecil di bar atas atau Dock butuh **Pengaturan › Agen coding › Skrip dan MCP › Butir dari skrip** menyala. Contoh: sisa baterai mouse dari skrip lain, diperbarui setiap 5 menit lewat Task Scheduler, dengan masa berlaku sedikit lebih lama dari jedanya supaya butirnya hilang sendiri kalau skripnya berhenti.
 
 ```powershell
 & $exe --item mouse --text "Mouse $persen%" --icon bell --where bar --ttl 360 | Out-Null

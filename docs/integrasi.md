@@ -14,7 +14,7 @@ Sesi login disimpan terenkripsi dengan DPAPI Windows dan hanya bisa dibuka oleh 
 
 ## Integrasi
 
-Buka **Pengaturan > Integrasi**. Tiap layanan yang belum tersambung punya tombol **Lihat langkah** yang membuka panduannya satu per satu, lengkap dengan tombol ke halaman yang dimaksud.
+Buka **Pengaturan › HP dan akun**. Tiap layanan yang belum tersambung punya tombol **Lihat langkah** yang membuka panduannya satu per satu, lengkap dengan tombol ke halaman yang dimaksud.
 
 - **Notion**: buat integrasi internal di [notion.so/my-integrations](https://www.notion.so/my-integrations) (tombol **Buat token Notion** di Tepi membukanya), salin tokennya, lalu bagikan database tugasmu ke integrasi itu (di Notion: **••• > Connections**). Pilih database, kolom tanggal, dan kolom selesai. Tugas bisa ditandai selesai dari Tepi kalau integrasinya diberi izin mengubah isi.
 - **Todoist**: tempel token API dari **Pengaturan > Integrasi > Developer** di Todoist (**Ambil token Todoist** di Tepi membuka halaman itu). Tugas aktif yang punya tenggat ikut tampil dan bisa ditutup dari Tepi.
@@ -34,7 +34,7 @@ Tanpa pengaturan apa pun, "putar Evaluasi dari Hindia" memutar hasil teratas di 
 1. Buka [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) dengan akun Spotify-mu, lalu **Create app**.
 2. Isi nama dan deskripsi bebas. Di **Redirect URIs**, isi `http://127.0.0.1:43897/callback` persis seperti itu (pakai `http` dan `127.0.0.1`, bukan `localhost`), lalu klik **Add**. Centang **Web API**, lalu simpan.
 3. Salin **Client ID** dari halaman app itu.
-4. Di Tepi, buka **Pengaturan > Integrasi > Spotify**, tempel Client ID, lalu **Masuk**. Browser terbuka; setujui izinnya.
+4. Di Tepi, buka **Pengaturan › HP dan akun › Spotify**, tempel Client ID, lalu **Masuk**. Browser terbuka; setujui izinnya.
 
 App developer Spotify dibatasi 5 pengguna, jadi tiap orang sebaiknya membuat app sendiri. Tepi meminta izin mengatur pemutaran, melihat perangkat yang sedang memutar, dan membaca jenis akunmu. Kalau aplikasi Spotify di laptop belum terbuka, Tepi membukanya lalu memutar di sana. Login disimpan terenkripsi dengan DPAPI Windows; **Lepas** menghapusnya.
 

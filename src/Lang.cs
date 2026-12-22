@@ -872,7 +872,7 @@ namespace Tepi
             { "Desktop", "Desktop" },
             { "Kembali ke tampilan biasa", "Back to the usual look" },
             { "Tampilan desktop", "Desktop look" },
-            { "Biasa", "Usual" },
+            { "Bebas", "Any size" },
             { "Disk di bar atas", "Disk in the top bar" },
             { "Kecepatan internet di bar atas", "Internet speed in the top bar" },
             { "Bar di tepi atas dengan menu, status, dan jam; island jadi notch di tengahnya", "A bar along the top with menu, status, and clock; the island becomes its notch" },

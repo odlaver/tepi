@@ -12,7 +12,7 @@ Teks Tepi ditulis dalam bahasa Indonesia, dan bahasa Inggris sudah ada di dalam 
 
 `<kode>` adalah kode bahasa dua atau tiga huruf kecil, boleh diikuti tanda hubung dan 2 sampai 8 huruf atau angka: `es.txt`, `ms.txt`, `pt-br.txt`, `zh-cn.txt`. `id` dan `en` tidak dipakai karena keduanya sudah ada di exe. Berkas dengan nama lain, misalnya `templat.txt`, tidak muncul di daftar bahasa.
 
-Daftar bahasa di **Pengaturan › Dasar › Bahasa** berisi Indonesia, English, lalu setiap berkas di folder `lang`. Folder dibaca saat halaman Dasar dibuka, bukan saat Tepi mulai. Berkas bahasa baru dibaca kalau bahasanya dipilih; dengan Indonesia atau English tidak ada berkas yang dibaca.
+Daftar bahasa di **Pengaturan › Umum › Bahasa** berisi Indonesia, English, lalu setiap berkas di folder `lang`. Folder dibaca saat halaman Umum dibuka, bukan saat Tepi mulai. Berkas bahasa baru dibaca kalau bahasanya dipilih; dengan Indonesia atau English tidak ada berkas yang dibaca.
 
 ## Format
 
@@ -59,7 +59,7 @@ Setiap entri terdiri atas `id` (teks Indonesia persis seperti di Tepi), `en` (ac
 
 ## Membuat terjemahan
 
-1. Buka **Pengaturan › Dasar**, lalu klik **Buat berkas terjemahan** di baris **Bahasa lain**. Tepi menulis `templat.txt` ke folder `lang` dan membuka foldernya. Templat berisi setiap teks yang sudah punya pasangan bahasa Inggris, dengan `tr` kosong.
+1. Buka **Pengaturan › Umum › Cadangan dan setel ulang**, lalu klik **Buat berkas terjemahan** di baris **Bahasa lain**. Tepi menulis `templat.txt` ke folder `lang` dan membuka foldernya. Templat berisi setiap teks yang sudah punya pasangan bahasa Inggris, dengan `tr` kosong.
 2. Salin `templat.txt` menjadi `<kode>.txt`, misalnya `es.txt`.
 3. Isi `name`, `translator`, dan setiap `tr`. Biarkan `id` apa adanya; satu huruf yang berubah membuat entri itu tidak pernah dipakai.
 4. Simpan sebagai UTF-8.
@@ -74,7 +74,7 @@ Format tanggal dan angka mengikuti bahasa cadangan: Inggris kalau `fallback = "e
 
 ## Menguji
 
-1. Pilih bahasanya di **Pengaturan › Dasar › Bahasa**. Teks berganti tanpa membuka ulang Tepi.
+1. Pilih bahasanya di **Pengaturan › Umum › Bahasa**. Teks berganti tanpa membuka ulang Tepi.
 2. Baris **Bahasa lain** menampilkan jumlah teks yang dimuat, jumlah baris rusak, dan jumlah placeholder yang salah.
 3. Detailnya ada di `%APPDATA%\Tepi\tepi.log`, satu baris per pemuatan: `lang es: 2480 entries, 2 bad lines, 1 placeholder mismatches`.
 4. Setelah berkas diubah, pilih bahasa lain lalu pilih lagi bahasanya untuk memuat ulang.
