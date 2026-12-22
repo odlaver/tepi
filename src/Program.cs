@@ -102,6 +102,7 @@ namespace Tepi
                 // Saved before the mutex goes
                 DiskQueue.Flush();
             }
+            if (!Environment.HasShutdownStarted) Taskbar.LastLook();
             return 0;
         }
     }

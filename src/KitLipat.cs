@@ -16,8 +16,6 @@ namespace Tepi
         // One open per page, Escape held
         public bool Guide;
         public string Id;
-        // Dim words before the arrow
-        string aside = "";
 
         public KitLipat()
         {
@@ -30,16 +28,6 @@ namespace Tepi
         protected override string Arrow { get { return Expanded ? "\uE70E" : "\uE70D"; } }
         protected override bool Leans { get { return false; } }
 
-        public void SetAside(string text, float s)
-        {
-            aside = text;
-            int w = 0;
-            if (text.Length > 0)
-                using (var f = new Font(Ink.MenuFamily, 12f * s, GraphicsUnit.Pixel))
-                    w = TextRenderer.MeasureText(text, f, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
-            Trail = 34 + (w > 0 ? w / s + 8 : 0);
-            Invalidate();
-        }
 
         public void Set(bool open)
         {
@@ -62,15 +50,6 @@ namespace Tepi
             return base.ProcessCmdKey(ref msg, keys);
         }
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            base.OnPaint(e);
-            if (aside.Length == 0) return;
-            var w = FindForm() as KitWindow;
-            float s = w != null ? w.Ui : 1;
-            using (var f = new Font(Ink.MenuFamily, 12f * s, GraphicsUnit.Pixel))
-                KitInk.Draw(e.Graphics, aside, f, KitInk.Sub, new RectangleF((56 * s), 0, Width - 96 * s, Height), ContentAlignment.MiddleRight);
-        }
 
         protected override AccessibleObject CreateAccessibilityInstance() { return new Access(this); }
 

@@ -14,7 +14,8 @@ namespace Tepi
 
             JelasCard jelas;
             KitRedup redup;
-            Timer jelasRest;
+            // Groups lit by this step
+            List<Sasaran> jelasSasaran;
             Control jelasWatch;
             List<NaskahGrup> jelasGrup;
             string jelasPage, jelasNext, jelasFold;
@@ -61,18 +62,23 @@ namespace Tepi
             int TombolJelas(PageHeader head, string page, int more)
             {
                 Lang.LoadPanduan();
-                var b = new TombolTeks { Text = Lang.T("Jelaskan halaman ini") };
+                // Chapter pages offer their tour instead
+                string bab = GuideStage && page != "panduan" && IsGuide(page) ? page.Substring(8) : null;
+                int stop = bab == null ? 0 : island.ChapterAt(bab);
+                var b = new TombolTeks { Text = bab == null ? Lang.T("Jelaskan halaman ini") : stop > 0 ? Lang.F("Lanjut dari langkah {0}", stop) : Lang.T("Mulai tur bagian ini") };
                 int bw, title, note, h = (int)(28 * Ui), gap = (int)(12 * Ui);
                 using (var f = UiFont(13f)) bw = TextRenderer.MeasureText(b.Text, f).Width + (int)(20 * Ui);
                 using (var f = UiFont(24f))
                     title = TextRenderer.MeasureText(head.Crumb != null ? head.Crumb + "    " + head.Title : head.Title, f).Width + (int)(68 * Ui);
                 using (var f = UiFont(13f)) note = TextRenderer.MeasureText(head.Note, f).Width + (int)(68 * Ui);
                 int extra = 0;
-                var at = new Point(head.Width - bw, (int)(4 * Ui));
+                // No note: the title sits lower
+                bool bare = head.Note.Length == 0;
+                var at = new Point(head.Width - bw, (int)((bare ? 16 : 4) * Ui));
                 if (title * 1.08f + gap > at.X)
                 {
                     at.Y = (int)(32 * Ui);
-                    if (note * 1.08f + gap > at.X)
+                    if (bare || note * 1.08f + gap > at.X)
                     {
                         at = new Point((int)(58 * Ui), (int)(60 * Ui) + more);
                         extra = h + (int)(4 * Ui);
@@ -80,9 +86,9 @@ namespace Tepi
                     }
                 }
                 b.SetBounds(at.X, at.Y, bw, h);
-                b.Fired += delegate { StartJelas(page); };
+                b.Fired += delegate { if (bab == null) StartJelas(page); else StartGuideChapter(bab); };
                 head.Controls.Add(b);
-                tabFocus["jelas"] = b;
+                tabFocus[bab == null ? "jelas" : "start"] = b;
                 return extra;
             }
 
@@ -195,8 +201,8 @@ namespace Tepi
                 BalikCoba(!closing);
                 if (!closing) TutupLipatan();
                 Awasi(null);
-                if (jelasRest != null) { jelasRest.Dispose(); jelasRest = null; }
-                if (redup != null) { redup.Dispose(); redup = null; }
+                jelasSasaran = null;
+                if (redup != null) { if (closing) redup.Dispose(); else redup.Redakan(true); redup = null; }
                 var card = jelas;
                 jelas = null;
                 bool keys = card.ContainsFocus && !KitInk.ByMouse;
@@ -359,7 +365,7 @@ namespace Tepi
                     }
                 }
                 TeksJelas();
-                if (targets.Count == 0) { if (redup != null) redup.Padam(); PlaceJelas(); return; }
+                if (targets.Count == 0) { if (redup != null) redup.Redakan(false); PlaceJelas(); return; }
                 jelasArea = Daerah(targets);
                 if (jelasScroll)
                 {
@@ -367,9 +373,10 @@ namespace Tepi
                     content.AutoScrollPosition = new Point(0, Math.Max(0, jelasArea.Top - content.AutoScrollPosition.Y - (int)(46 * Ui)));
                     jelasArea = Daerah(targets);
                 }
-                Awasi(targets[0].Group);
+                jelasSasaran = targets;
+                Awasi(targets[targets.Count - 1].Group);
                 PlaceJelas();
-                Redupkan();
+                Redupkan(false);
             }
 
             static Rectangle Daerah(List<Sasaran> targets)
@@ -385,45 +392,32 @@ namespace Tepi
                 return all;
             }
 
-            // Scrolling moves the lit group
+            // Last lit group: the others moved first
             void Awasi(Control c)
             {
                 if (jelasWatch != null) jelasWatch.LocationChanged -= Bergeser;
                 jelasWatch = c;
                 if (c != null) c.LocationChanged += Bergeser;
-                else if (jelasRest != null) jelasRest.Stop();
             }
 
+            // The hole scrolls with its rows
             void Bergeser(object sender, EventArgs e)
             {
                 if (redup == null) return;
-                redup.Padam();
-                if (jelasRest == null)
-                {
-                    jelasRest = new Timer { Interval = 150 };
-                    jelasRest.Tick += delegate
-                    {
-                        jelasRest.Stop();
-                        if (jelasWatch == null || jelasWatch.IsDisposed) return;
-                        if (jelas == null) { StageDim(); return; }
-                        var group = jelasWatch as KitGroup;
-                        jelasArea = Daerah(new List<Sasaran> { new Sasaran { Group = group } });
-                        Redupkan();
-                    };
-                }
-                jelasRest.Stop();
-                jelasRest.Start();
+                if (jelas == null) { StageDim(true); return; }
+                if (jelasSasaran == null) return;
+                jelasArea = Daerah(jelasSasaran);
+                Redupkan(true);
             }
 
             // Window dimmed around step and card
-            void Redupkan()
+            void Redupkan(bool follow)
             {
                 if (jelas == null || jelasArea.IsEmpty || !KitRedup.Aktif || SystemInformation.HighContrast || !Visible) { if (redup != null) redup.Padam(); return; }
-                if (redup == null) redup = new KitRedup();
                 var hole = jelasArea;
                 hole.Intersect(new Rectangle(Point.Empty, content.ClientSize));
                 hole.Offset(content.Location);
-                redup.Sorot(this, hole, jelas.Bounds, (int)(12 * Ui));
+                KitRedup.Sorot(ref redup, this, hole, jelas.Bounds, (int)(12 * Ui), follow);
             }
 
             // Bottom right, else top right
@@ -442,7 +436,7 @@ namespace Tepi
             {
                 base.OnMove(e);
                 if (redup == null || !redup.Visible) return;
-                if (jelas == null) StageDim(); else Redupkan();
+                if (jelas == null) StageDim(); else Redupkan(false);
             }
 
             protected override void OnFormClosing(FormClosingEventArgs e)

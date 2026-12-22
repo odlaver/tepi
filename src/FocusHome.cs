@@ -10,6 +10,9 @@ namespace Tepi
     {
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr GetActiveWindow();
+        [DllImport("user32.dll")] static extern bool PeekMessage(out Native.MSG msg, IntPtr h, uint min, uint max, uint remove);
+        [DllImport("user32.dll")] static extern IntPtr DispatchMessage(ref Native.MSG msg);
         [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
         [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, int flags);
         [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, int cmd);
@@ -27,7 +30,10 @@ namespace Tepi
         const int Owner = 4, Next = 2, RootOwner = 3, ToolOrNoActivate = 0x08000080, FreshMs = 3000;
 
         // Shell surfaces that come and go
-        static readonly string[] Shell = { "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Windows.UI.Core.CoreWindow", "XamlExplorerHostIslandWindow", "ForegroundStaging", "MultitaskingViewFrame" };
+        static readonly string[] Shell = { "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Windows.UI.Core.CoreWindow", "XamlExplorerHostIslandWindow", "XamlExplorerHostIslandWindow_WASDK", "ForegroundStaging", "MultitaskingViewFrame", TrayPopup, "NotifyIconOverflowWindow" };
+        // Explorer's popup for hidden tray icons
+        const string TrayPopup = "TopLevelWindowForOverflowXamlIsland";
+        public const string Label = "Xaml_WindowedPopupClass";
 
         // Last real window in front
         static volatile IntPtr last;
@@ -113,6 +119,38 @@ namespace Tepi
             if (theirs == 0 || theirs == mine || !AttachThreadInput(mine, theirs, true)) return;
             SetForegroundWindow(h);
             AttachThreadInput(mine, theirs, false);
+        }
+
+        // Destroyed while still active, Windows picks a stray window
+        public static void Drop(NativeWindow w)
+        {
+            Native.MSG m;
+            for (int i = 0; i < 15 && GetActiveWindow() == w.Handle; i++)
+            {
+                while (PeekMessage(out m, IntPtr.Zero, 0, 0, 1)) DispatchMessage(ref m);
+                System.Threading.Thread.Sleep(5);
+            }
+            w.DestroyHandle();
+        }
+
+        // Icons added again while the popup is closed focus it
+        public static bool Astray(IntPtr h)
+        {
+            if (h == IntPtr.Zero || IsWindowVisible(h)) return false;
+            string cls = ClassOf(h);
+            return cls == TrayPopup || cls == "NotifyIconOverflowWindow";
+        }
+
+        // Its icon label, left over an empty corner
+        public static bool StrayLabel(IntPtr h) { return ClassOf(h) == Label && Astray(GetWindow(h, Owner)); }
+
+        // Hidden popup in front: typing goes back
+        public static bool Reclaim()
+        {
+            IntPtr fg = GetForegroundWindow();
+            if (!Astray(fg)) return false;
+            Put(Pick(last != IntPtr.Zero ? last : Under(fg)), fg);
+            return true;
         }
 
         // First window behind h on this desktop

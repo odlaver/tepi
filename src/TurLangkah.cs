@@ -3,10 +3,10 @@ using System.Collections.Generic;
 
 namespace Tepi
 {
-    // Tour steps: main, Dock, per feature
+    // Steps of the short tour
     partial class Island
     {
-        enum TurKind { Rest, Open, Tabs, Song, Message, Shelf, Convert, Hide, Choose, Menu, Panel, Picture, DockBar, DockOpen, DockFirst, DockWidgets, DockNote, DockAsk,
+        enum TurKind { Rest, Open, Tabs, Song, Message, Shelf, Convert, Hide, Choose, Menu, Panel, DockBar, DockOpen, DockFirst, DockWidgets, DockNote, DockAsk,
                        Card, Mini, Prompter, Window, Sheet, BarLeft, BarRight, Row, Sketch }
 
         sealed class TurStep
@@ -15,9 +15,8 @@ namespace Tepi
             public string Title, Body;
             // Panel page held, or -1
             public int Page = -1;
-            // Settings page behind a button
-            public string Link, LinkRow;
-            public bool LyricWin;
+            // Last one: the guide holds the rest
+            public bool Guide;
 
             // Below: steps handed in by name
             public string Id = "", Arg = "", Ring, Alt = "", With = "";
@@ -36,27 +35,6 @@ namespace Tepi
 
         // Settings page offered after the tour
         const string TurQuickPage = "mulai";
-
-        public static readonly string[] TourChapters = { "musik", "pesan", "berkas", "dock", "suara", "agen" };
-
-        public static string TourChapterTitle(string id)
-        {
-            Lang.LoadTur();
-            switch (id)
-            {
-                case "musik": return Lang.T("Musik dan lirik");
-                case "pesan": return Lang.T("Pesan dan Senyap");
-                case "berkas": return Lang.T("Rak dan ubah format");
-                case "dock": return "Dock";
-                case "suara": return Lang.T("Dikte dan Suruh Tepi");
-                case "agen": return Lang.T("Agen coding");
-            }
-            return "";
-        }
-
-        public bool TourChapterDone(string id) { return Array.IndexOf(settings.Get("tour.bab", "").Split(','), id) >= 0; }
-
-        public int TourChapterSteps(string id) { Lang.LoadTur(); return ChapterList(id).Count; }
 
         // Last stopped step, 0 if none
         public int TourStoppedAt { get { return settings.GetInt("tour.step", 0); } }
@@ -84,8 +62,18 @@ namespace Tepi
             list.Add(Langkah(TurKind.Hide, Lang.T("Sembunyikan island"), key.Length > 0 && !HotkeyTaken(HideHotkey)
                 ? Lang.F("Tekan {0}. Tekan lagi untuk memunculkannya.", key) : Lang.T("Sembunyikan island dari menu klik kanan.")));
             if (settings.Fresh && OfferIslandChoice()) list.Add(Langkah(TurKind.Choose, Lang.T("Pilih yang ditampilkan"), Lang.T("Island menampilkan lagu dan pesan. Dock berisi aplikasi dan widget.")));
-            list.Add(Langkah(TurKind.Menu, Lang.T("Menu dan Pengaturan"), Lang.T("Klik kanan island untuk membuka menunya.")));
+            list.Add(LastStep(TurKind.Menu, Lang.T("Menu dan Pengaturan"), Lang.T("Klik kanan island untuk membuka menunya.")));
             return list;
+        }
+
+        // Says how much is left to see
+        TurStep LastStep(TurKind kind, string title, string body)
+        {
+            Lang.LoadPanduan();
+            int left = ChaptersLeft;
+            var s = Langkah(kind, title, left > 0 ? body + " " + Lang.F("Ada {0} bab lagi untuk bagian lain Tepi. Bisa dilihat sekarang atau nanti.", left) : body);
+            s.Guide = true;
+            return s;
         }
 
         // Skipped once tour done or chosen
@@ -108,74 +96,7 @@ namespace Tepi
             if (dockWin != null && dockWin.TourHasWidgets)
                 list.Add(Langkah(TurKind.DockWidgets, "Widget", Lang.T("Jam, cuaca, dan musik ada di samping ikon. Klik untuk membukanya.")));
             if (islandOff) list.Add(Langkah(TurKind.DockNote, Lang.T("Notifikasi"), Lang.T("Pesan tampil sebagai kartu di atas Dock.")));
-            list.Add(Langkah(TurKind.DockBar, Lang.T("Atur Dock"), Lang.T("Klik kanan bagian kosong Dock, lalu Pengaturan Dock.")));
-            return list;
-        }
-
-        List<TurStep> ChapterList(string id)
-        {
-            var list = new List<TurStep>();
-            string title = TourChapterTitle(id);
-            switch (id)
-            {
-                case "musik":
-                    list.Add(SongStep(title));
-                    if (TourHasTab(PageMusic))
-                    {
-                        var tab = Langkah(TurKind.Panel, title, Lang.T("Tombol putar, lompat, dan daftar pemutar ada di tab Musik."));
-                        tab.Page = PageMusic;
-                        list.Add(tab);
-                    }
-                    var win = Langkah(TurKind.Song, title, Lang.T("Lirik juga bisa tampil di jendela sendiri."));
-                    win.LyricWin = true;
-                    list.Add(win);
-                    break;
-                case "pesan":
-                    list.Add(Langkah(TurKind.Message, title, Lang.T("Pesan baru tampil sebentar, lalu tersimpan di tab Pesan.")));
-                    if (TourHasTab(PageMessages))
-                    {
-                        var tab = Langkah(TurKind.Panel, title, Lang.T("Pesan dikelompokkan per pengirim di tab Pesan."));
-                        tab.Page = PageMessages;
-                        list.Add(tab);
-                    }
-                    var quiet = Langkah(TurKind.Rest, title, Lang.T("Senyap menahan pesan biasa. Izin, tenggat, sholat, dan timer tetap tampil."));
-                    quiet.Link = "messages";
-                    quiet.LinkRow = Lang.T("Senyap");
-                    list.Add(quiet);
-                    break;
-                case "berkas":
-                    if (ShelfOn) list.Add(Langkah(TurKind.Shelf, title, Lang.T("Seret berkas ke island dan lepas di sini. Ambil lagi kapan saja dari tab Rak.")));
-                    if (ConvertSetting) list.Add(Langkah(TurKind.Convert, title, Lang.T("Lepas di sini untuk mengubah format berkasnya.")));
-                    if (ShelfOn && TourHasTab(PageShelf))
-                    {
-                        var tab = Langkah(TurKind.Panel, title, Lang.T("Berkas yang dititipkan ada di tab Rak. Seret keluar untuk memakainya."));
-                        tab.Page = PageShelf;
-                        list.Add(tab);
-                    }
-                    break;
-                case "dock":
-                    return DockList();
-                case "suara":
-                    string dictKey = settings.Get("dictate.key", "rctrl") == "ralt" ? Lang.T("Alt kanan") : Lang.T("Ctrl kanan");
-                    list.Add(Langkah(TurKind.Rest, title, Lang.F("Tahan {0}, bicara, lalu lepas. Teksnya ditempel di aplikasi yang aktif.", dictKey)));
-                    list.Add(Langkah(TurKind.Rest, title, Lang.T("Suruh Tepi menerima perintah seperti \"timer 25 menit\".")));
-                    var need = Langkah(TurKind.Rest, title, Lang.T("Dikte membutuhkan layanan atau model. Statusnya ada di halaman ini."));
-                    need.Link = "siap";
-                    list.Add(need);
-                    break;
-                case "agen":
-                    if (TourHasTab(PageAgents))
-                    {
-                        var tab = Langkah(TurKind.Panel, title, Lang.T("Agen yang sedang bekerja tampil di tab Agen."));
-                        tab.Page = PageAgents;
-                        list.Add(tab);
-                    }
-                    list.Add(Langkah(TurKind.Picture, title, Lang.T("Izin yang diminta agen dijawab di island.")));
-                    var link = Langkah(TurKind.Rest, title, Lang.T("Agen disambungkan dari halaman Agen di Pengaturan."));
-                    link.Link = "agents";
-                    list.Add(link);
-                    break;
-            }
+            list.Add(LastStep(TurKind.DockBar, Lang.T("Atur Dock"), Lang.T("Klik kanan bagian kosong Dock, lalu Pengaturan Dock.")));
             return list;
         }
     }

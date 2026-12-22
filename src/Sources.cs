@@ -992,10 +992,7 @@ namespace Tepi
         {
             expanded = false;
             Kick();
-            if (prefs == null || prefs.IsDisposed) prefs = new PrefsWindow(this);
-            prefs.ShowSection("integrasi");
-            if (!prefs.Visible) prefs.Show();
-            else DeskPlace.Bring(prefs);
+            OpenPrefs("integrasi");
         }
 
         void CloseExternal(KuliaTask task)

@@ -46,6 +46,7 @@ namespace Tepi
             // Indonesian titles of the hidden rows
             KitTurunan Turunan(params string[] titles)
             {
+                Lang.LoadJelas();
                 var names = Array.ConvertAll(titles, t => Lang.T(t));
                 string list = string.Join(", ", names);
                 var row = new KitTurunan

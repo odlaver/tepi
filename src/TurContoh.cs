@@ -143,9 +143,15 @@ namespace Tepi
                     SampleBattery();
                     return;
                 case "diam-ujian": SamplePick("idle.right", "countdown", ""); SampleExam(); return;
+                case "diam-tanggal": SamplePick("idle.right", "countdown", ""); SampleDate(); return;
                 case "diam-cahaya": SampleOn("edge.light", true); SampleTimer(); return;
                 case "kuliah-ingat": SampleClassSoon(st); return;
                 case "kontrol-fokus": st.Toast = SampleInfo('\0', Lang.T("Fokus selesai"), Lang.T("3 pesan selama fokus")); return;
+                case "kontrol-tidur": SampleSleep(st); return;
+                case "ingat-buatan":
+                    st.Toast = SampleToast(View.Pray, new IbadahItem { Name = Lang.T("Minum obat"), Minute = 480, General = true });
+                    st.Toast.Flag = true;
+                    return;
                 case "ingat-hujan": st.Toast = SampleInfo('\uE753', Lang.F("Hujan sekitar {0} menit lagi", 30), Lang.T("Contoh")); return;
                 case "ingat-sholat": SampleCity(); return;
                 case "musik-lirik": SampleSet("music.view", "lyrics"); return;
@@ -154,6 +160,8 @@ namespace Tepi
                 case "berkas-ubah":
                 case "berkas-teks": SampleConvert(step.Id == "berkas-teks" ? "jpg" : "png", 1); return;
                 case "berkas-kompres": SampleConvert("jpg", 3); return;
+                case "berkas-batas": SampleConvert("png", 1); SampleLimit(); return;
+                case "berkas-kirim-qr": SampleSend(); return;
             }
             if (step.Kind == TurKind.Card) SampleCard(st);
             else if (step.Kind == TurKind.Panel) SamplePage(st.Page, step.Seg);
@@ -312,6 +320,34 @@ namespace Tepi
             if (NextExam() != null) return;
             var day = DateTime.Today.AddDays(5).AddHours(9);
             Fake(new List<ClassSlot> { new ClassSlot { Title = "UTS", Exam = true, Start = day, End = day.AddHours(2) } }, () => classes, v => classes = v);
+        }
+
+        // Own date alone, no exam before it
+        void SampleDate()
+        {
+            Sample<List<KuliaTask>>(null, () => tasks, v => tasks = v);
+            Sample<List<ClassSlot>>(null, () => classes, v => classes = v);
+            if (HasOwnDate()) return;
+            Fake(new List<Tanggal> { new Tanggal { Name = Lang.T("Wisuda"), Date = HomeClock.Now.Date.AddDays(12) } }, () => tanggal, v => tanggal = v);
+        }
+
+        // Last minute, standing still
+        void SampleSleep(Stage st)
+        {
+            st.Toast = SampleToast(View.Pray, new SleepCard());
+            st.Toast.Flag = true;
+            Sample("pause", () => sleepDo, v => sleepDo = v);
+            SampleNow(() => DateTime.UtcNow.AddSeconds(59.9), () => timerEndUtc, v => timerEndUtc = v);
+        }
+
+        // Two files, no server behind the code
+        void SampleSend()
+        {
+            var card = new KirimCard { Dark = Qr.Encode(Lang.T("Kode contoh dari tur Tepi")), States = new OutState[2], Bytes = 3827302 };
+            card.Files.Add(new OutFile { Name = Lang.T("Foto contoh.png"), Size = 2516582 });
+            card.Files.Add(new OutFile { Name = Lang.T("Laporan contoh.pdf"), Size = 1310720 });
+            turOwned.Add(card);
+            Fake(card, () => kirim, v => kirim = v);
         }
 
         void SampleCity()
@@ -533,6 +569,14 @@ namespace Tepi
             Sample(kind, () => convKind, v => convKind = v);
             Sample("", () => convMissing, v => convMissing = v);
             Sample(count * 2516582L, () => convBytes, v => convBytes = v);
+            Sample(false, () => convAsk, v => convAsk = v);
+        }
+
+        // Upload limits, 1 MB picked
+        void SampleLimit()
+        {
+            SampleSet("convert.limit", "1000000");
+            Sample(true, () => convAsk, v => convAsk = v);
         }
 
         // Small landscape in place of a photo

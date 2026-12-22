@@ -10,12 +10,14 @@ namespace Tepi
         // False leaves the outline only
         public static readonly bool Aktif = true;
 
-        const float Out = 0.08f, In = 0.16f;
+        const float Span = 0.2f;
         readonly Func<float, bool> step;
+        // Layer with the last hole, dissolving
+        KitRedup lama;
         float t;
-        bool leaving;
-        Region next;
+        bool leaving, silang, ending;
         string shape = "";
+        Size made;
 
         public KitRedup()
         {
@@ -44,47 +46,90 @@ namespace Tepi
         double Full { get { return Ink.Light ? 0.30 : 0.45; } }
 
         // Hole and card in owner client coordinates
-        public void Sorot(Form owner, Rectangle hole, Rectangle card, int radius)
+        public static void Sorot(ref KitRedup now, Form owner, Rectangle hole, Rectangle card, int radius, bool follow)
+        {
+            if (now == null) now = new KitRedup();
+            now = now.Ke(owner, hole, card, radius, follow);
+        }
+
+        // Returns the layer now in charge
+        KitRedup Ke(Form owner, Rectangle hole, Rectangle card, int radius, bool follow)
         {
             var area = owner.RectangleToScreen(owner.ClientRectangle);
-            string now = area.Size + " " + hole + " " + card + " " + radius;
+            string want = area.Size + " " + hole + " " + card + " " + radius;
             if (Bounds != area) Bounds = area;
-            if (Visible && now == shape) { if (leaving && next == null) { leaving = false; Go(); } return; }
-            shape = now;
-            var cut = new Region(new Rectangle(Point.Empty, area.Size));
-            foreach (var r in new[] { hole, card })
-                using (var path = Ink.Round(r, radius)) cut.Exclude(path);
-            if (next != null) next.Dispose();
-            next = null;
-            if (!Visible)
+            if (lama != null && lama.Visible) lama.Bounds = area;
+            if (Visible && want == shape && !leaving) return this;
+            // New hole on the other layer
+            if (Visible && want != shape && made == area.Size && !follow && !leaving && !Anim.Reduced)
             {
-                Swap(cut);
-                t = 0;
-                leaving = false;
-                Opacity = 0;
-                Show(owner);
-                Bounds = area;
+                Settle();
+                var next = lama ?? new KitRedup();
+                lama = null;
+                next.lama = this;
+                next.Cut(area.Size, hole, card, radius, want);
+                next.silang = true;
+                next.Rise(owner, area);
+                return next;
             }
-            else if (Anim.Reduced) Swap(cut);
-            else { next = cut; leaving = true; }
+            if (want != shape) { Settle(); Cut(area.Size, hole, card, radius, want); }
+            leaving = false;
+            if (!Visible) Rise(owner, area);
+            else Go();
+            return this;
+        }
+
+        void Rise(Form owner, Rectangle area)
+        {
+            t = 0;
+            leaving = false;
+            Opacity = 0;
+            Bounds = area;
+            Show(owner);
+            Bounds = area;
             Go();
+        }
+
+        void Cut(Size size, Rectangle hole, Rectangle card, int radius, string want)
+        {
+            var cut = new Region(new Rectangle(Point.Empty, size));
+            foreach (var r in new[] { hole, card })
+                if (r.Width > 0 && r.Height > 0)
+                    using (var path = Ink.Round(r, radius)) cut.Exclude(path);
+            var old = Region;
+            Region = cut;
+            if (old != null) old.Dispose();
+            shape = want;
+            made = size;
+        }
+
+        // Ends a running dissolve
+        void Settle()
+        {
+            if (!silang) return;
+            silang = false;
+            t = 1;
+            Opacity = Full;
+            if (lama != null && lama.Visible) lama.Hide();
         }
 
         public void Padam()
         {
             shape = "";
-            if (next != null) next.Dispose();
-            next = null;
-            leaving = false;
+            leaving = silang = false;
             t = 0;
+            if (lama != null && lama.Visible) lama.Hide();
             if (Visible) Hide();
         }
 
-        void Swap(Region cut)
+        // Fades out; ends with disposal if asked
+        public void Redakan(bool buang)
         {
-            var old = Region;
-            Region = cut;
-            if (old != null) old.Dispose();
+            if (!Visible || Anim.Reduced) { if (buang) Dispose(); else Padam(); return; }
+            Settle();
+            leaving = true;
+            ending |= buang;
+            Go();
         }
 
         void Go()
@@ -96,21 +141,28 @@ namespace Tepi
         bool Step(float dt)
         {
             if (IsDisposed || !Visible) return false;
-            t = Math.Max(0, Math.Min(1, t + (leaving ? -dt / Out : dt / In)));
-            Opacity = Full * t;
-            if (leaving && t <= 0 && next != null)
+            t = Math.Max(0, Math.Min(1, t + (leaving ? -dt : dt) / Span));
+            double e = t * t * (3 - 2 * t);
+            if (silang)
             {
-                Swap(next);
-                next = null;
-                leaving = false;
-                return true;
+                // Both layers together stay at Full
+                double rest = Full * (1 - e);
+                lama.Opacity = rest;
+                Opacity = 1 - (1 - Full) / (1 - rest);
+                if (t >= 1) Settle();
+            }
+            else Opacity = Full * e;
+            if (leaving && t <= 0)
+            {
+                if (ending) Dispose(); else Padam();
+                return false;
             }
             return leaving || t < 1;
         }
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && next != null) next.Dispose();
+            if (disposing && lama != null) lama.Dispose();
             var cut = Region;
             base.Dispose(disposing);
             if (disposing && cut != null) cut.Dispose();

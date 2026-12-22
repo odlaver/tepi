@@ -165,7 +165,10 @@ namespace Tepi
             }
             int y = anchor.Bottom + gap;
             if (y + Height > area.Bottom) y = anchor.Top - gap - Height;
-            Location = new Point(Math.Max(area.Left + gap, Math.Min(anchor.Left, area.Right - gap - Width)), Math.Max(area.Top + gap, Math.Min(y, area.Bottom - gap - Height)));
+            // Past the window's edge it lines up on the right
+            var home = owner as Form;
+            int x = home != null && anchor.Left + Width > home.Bounds.Right ? anchor.Right - Width : anchor.Left;
+            Location = new Point(Math.Max(area.Left + gap, Math.Min(x, area.Right - gap - Width)), Math.Max(area.Top + gap, Math.Min(y, area.Bottom - gap - Height)));
             if (owner == null) Show(); else Show(owner);
             Activate();
             box.Focus();

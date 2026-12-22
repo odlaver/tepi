@@ -124,7 +124,7 @@ namespace Tepi
                 if (keeper != null)
                 {
                     FocusHome.Leave(keeper.Handle, desk);
-                    keeper.DestroyHandle();
+                    FocusHome.Drop(keeper);
                     keeper = null;
                 }
             }) { IsBackground = true, Name = "dikte desktop" };

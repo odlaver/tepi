@@ -40,6 +40,7 @@ namespace Tepi
             "Tur lengkap", "Full tour",
             "{0} bab, bisa berhenti kapan saja", "{0} chapters, stop at any time",
             "Bab tur", "Tour chapters",
+            "Tur singkat, tur lengkap, dan bab per bagian", "Short tour, full tour, and a chapter for each part",
             "{0} langkah", "{0} steps",
             "Lanjut dari langkah {0}", "Continue from step {0}",
             "Selesai", "Done",

@@ -162,7 +162,7 @@ namespace Tepi
                 watch = IntPtr.Zero;
                 // Leave the desktop as it was
                 if (keeper != null) FocusHome.Leave(keeper.Handle, desk);
-                if (keeper != null) keeper.DestroyHandle();
+                if (keeper != null) FocusHome.Drop(keeper);
             });
             hookThread = Loop("start key", delegate
             {

@@ -459,6 +459,25 @@ namespace Tepi
                 return list;
             }
 
+            static readonly Dictionary<string, float> wordW = new Dictionary<string, float>();
+
+            // Widest of these, so the bar never resizes
+            static float WordsW(params string[] words)
+            {
+                float most = 0;
+                foreach (var word in words)
+                {
+                    string t = Lang.T(word);
+                    float w;
+                    if (!wordW.TryGetValue(t, out w))
+                        using (var b = new Bitmap(1, 1))
+                        using (var g = Graphics.FromImage(b))
+                            wordW[t] = w = g.MeasureString(t, Ink.Small(11f), PointF.Empty, StringFormat.GenericTypographic).Width;
+                    most = Math.Max(most, w);
+                }
+                return (float)Math.Ceiling(most);
+            }
+
             static float WidgetW(string id)
             {
                 if (IsDockItem(id)) return DockItemW(id);
@@ -468,12 +487,12 @@ namespace Tepi
                     case "media": return 196;
                     case "ai": return 108;
                     case "timer": return 98;
-                    case "weather": return 92;
+                    case "weather": return Math.Max(92, 42 + WordsW("Cerah berawan", "Berawan", "Berkabut", "Gerimis", "Badai petir", "Hujan"));
                     case "system": return 106;
                     case "disk": return 92;
                     case "net": return 128;
                     case "calendar": return 164;
-                    case "battery": return 112;
+                    case "battery": return Math.Max(112, 51 + WordsW("mengisi daya", "penuh", "Baterai"));
                 }
                 return 80;
             }

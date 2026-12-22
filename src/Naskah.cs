@@ -144,7 +144,7 @@ namespace Tepi
         // Null keeps unknown markers
         string Penanda(string mark)
         {
-            if (mark.StartsWith("hal:", StringComparison.Ordinal)) return Lang.T("Pengaturan") + " \u203A " + JalanHalaman(mark.Substring(4));
+            if (mark.StartsWith("hal:", StringComparison.Ordinal)) return Lang.T("Pengaturan") + " \u203A " + PrefsWindow.PlaceName(mark.Substring(4));
             if (mark.StartsWith("key.", StringComparison.Ordinal))
             {
                 var d = PintasanDari(mark);
@@ -164,13 +164,6 @@ namespace Tepi
             return null;
         }
 
-        // Page names; guide pages may follow later
-        static string JalanHalaman(string id)
-        {
-            string name = PrefsWindow.PlaceName(id);
-            if (name.Length > 0) return name;
-            return PrefsWindow.PlaceName("bantuan") + " \u203A " + Lang.T(id == "tur" ? "Tur" : "Panduan");
-        }
 
         static HotkeyDef PintasanDari(string key)
         {

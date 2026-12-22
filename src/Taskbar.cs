@@ -19,6 +19,7 @@ namespace Tepi
         static IntPtr hook;
         static Native.WinEventProc onShow;
         static IntPtr monitor;
+        static bool gaveBack;
 
         static List<IntPtr> Bars()
         {
@@ -96,7 +97,9 @@ namespace Tepi
             var bars = Mine();
             onShow = delegate (IntPtr h, uint evt, IntPtr hwnd, int obj, int child, uint thread, uint time)
             {
-                if (obj == 0 && bars.Contains(hwnd)) Away(hwnd);
+                if (obj != 0) return;
+                if (bars.Contains(hwnd)) Away(hwnd);
+                else if (FocusHome.StrayLabel(hwnd)) Native.ShowWindow(hwnd, 0);
             };
             hook = Native.SetWinEventHook(0x8002, 0x8002, IntPtr.Zero, onShow, (uint)pid, 0, 0);
         }
@@ -121,6 +124,19 @@ namespace Tepi
             }
             s.Set("dockbar.taskbar.hidden", false);
             s.Save();
+            gaveBack = true;
+        }
+
+        // After Tepi's last window: Explorer still settles its tray
+        public static void LastLook()
+        {
+            if (!gaveBack) return;
+            for (int t0 = Environment.TickCount; Environment.TickCount - t0 < 1000; System.Threading.Thread.Sleep(20))
+            {
+                FocusHome.Reclaim();
+                for (IntPtr h = FindWindowEx(IntPtr.Zero, IntPtr.Zero, FocusHome.Label, null); h != IntPtr.Zero; h = FindWindowEx(IntPtr.Zero, h, FocusHome.Label, null))
+                    if (IsWindowVisible(h) && FocusHome.StrayLabel(h)) Native.ShowWindow(h, 0);
+            }
         }
 
         // Every bar visible, whatever Tepi remembered

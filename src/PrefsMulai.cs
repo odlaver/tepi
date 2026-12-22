@@ -11,8 +11,7 @@ namespace Tepi
             void MulaiRows(Action<string> cap, Action<KitRow> add)
             {
                 cap(Lang.T("Kenalan"));
-                int step = island.TourStoppedAt;
-                add(TepiTourRow(step > 0 ? Lang.F("Berhenti di langkah {0}", step) : Lang.F("{0} langkah", island.TourMainSteps), step > 0 ? "Lanjutkan" : "Mulai", Math.Max(1, step)));
+                add(TepiTourRow());
                 add(JelasRow());
 
                 cap(Lang.T("Tampilan"));
@@ -34,9 +33,11 @@ namespace Tepi
                 add(SubRow("profil"));
             }
 
-            KitRow TepiTourRow(string detail, string button, int from = 1)
+            KitRow TepiTourRow()
             {
-                return Row(Lang.T("Tur Tepi"), detail, Button(Lang.T(button), false, delegate { Close(); island.StartTour(from); }));
+                int step = island.TourStoppedAt;
+                return Row(Lang.T("Tur Tepi"), step > 0 ? Lang.F("Berhenti di langkah {0}", step) : Lang.F("{0} langkah", island.TourMainSteps),
+                    Button(Lang.T(step > 0 ? "Lanjutkan" : "Mulai"), false, delegate { Close(); island.StartTour(Math.Max(1, step)); }));
             }
 
             // Island, Dock, or both

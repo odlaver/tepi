@@ -100,6 +100,7 @@ namespace Tepi
                         break;
                     case "access": AccessRows(cap, add); break;
                     case "bantuan": HelpRows(cap, add); break;
+                    case "tur": TourRows(cap, add); break;
                     case "about": AboutRows(cap, add); break;
                     case "beban": LoadRows(add, cap); break;
                     case "sehat": HealthRows(add, cap); break;
@@ -789,8 +790,7 @@ namespace Tepi
             {
                 cap(Lang.T("Panduan dan tur"));
                 add(SubRow("panduan"));
-                add(TepiTourRow(Lang.T("Kenalan lagi dengan fitur utama Tepi"), "Mulai tur"));
-                add(JelasRow());
+                add(SubRow("tur"));
                 cap(Lang.T("Kalau ada masalah"));
                 add(SubRow("beban"));
                 add(SubRow("sehat"));

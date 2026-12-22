@@ -23,7 +23,7 @@ namespace Tepi
         const int KirimLife = 300, KirimQuiet = 30, KirimCovered = 20;
 
         // Files with a server, or plain text
-        class KirimCard
+        class KirimCard : IDisposable
         {
             public QrOutbox Box;
             public readonly List<OutFile> Files = new List<OutFile>();
@@ -37,6 +37,8 @@ namespace Tepi
             public float PictureScale;
             public readonly Stopwatch Age = Stopwatch.StartNew();
             public DateTime SeenUtc = DateTime.UtcNow;
+
+            public void Dispose() { if (Picture != null) Picture.Dispose(); }
 
             // Real local files only
             public void Look(IEnumerable<string> paths)
@@ -169,7 +171,7 @@ namespace Tepi
             kirimAsk++;
             WatchKirim(false, card.Box != null);
             if (card.Box != null) card.Box.Close();
-            if (card.Picture != null) card.Picture.Dispose();
+            card.Dispose();
             expanded = false;
             if (focusId == "kirimClose") ExitKeyboard();
             Kick();
@@ -346,7 +348,8 @@ namespace Tepi
             var card = kirim;
             if (card == null) return;
             var box = card.Box;
-            bool ending = box != null && !box.Accepting;
+            // The tour shows files without a server
+            bool files = card.States != null, ending = box != null && !box.Accepting;
             var tile = new RectangleF(16, 16, KirimTile, KirimTile);
             p.FillRound(tile, 18, Color.White);
             var qr = KirimPicture(card);
@@ -362,10 +365,10 @@ namespace Tepi
                 if (kirimRing == null) kirimRing = PaintKirimRing;
                 LiveRect(kirimRingAt, kirimRing);
             }
-            p.Text(box != null ? KirimAbout(card) : card.Link ? Lang.T("Tautan") : Lang.T("Teks"), Ink.Text(12f), p.T.Sub, x, cy + 20, right - x, StringAlignment.Near);
+            p.Text(files ? KirimAbout(card) : card.Link ? Lang.T("Tautan") : Lang.T("Teks"), Ink.Text(12f), p.T.Sub, x, cy + 20, right - x, StringAlignment.Near);
             string close = Lang.T("Tutup"), first, second;
             bool good = false;
-            if (box == null)
+            if (!files)
             {
                 p.TextBox(card.Text, Ink.Text(12.5f), p.T.Text, new RectangleF(x, 72, right - x, 104));
                 first = Lang.T("Pindai dengan kamera HP");
@@ -377,8 +380,8 @@ namespace Tepi
                 if (kirimRows == null) kirimRows = PaintKirimRows;
                 LiveRect(kirimRowsAt, kirimRows);
                 p.Text(KirimRest(card), Ink.Small(11.5f), p.T.Sub, x, 160, right - x, StringAlignment.Near);
-                int n = box.Downloads;
-                good = box.Seen;
+                int n = box != null ? box.Downloads : 0;
+                good = box != null && box.Seen;
                 first = ending ? Lang.T("QR tidak berlaku lagi") : n > 0 ? KirimCount(n) : good ? Lang.T("Halaman terbuka di HP") : Lang.T("Pindai dengan kamera HP");
                 second = ending ? Lang.T("Kartu tertutup setelah ini") : n > 0 ? (KirimAll(card) ? Lang.T("Semua sudah diunduh") : Lang.T("Sebagian belum diunduh")) : good ? Lang.T("Belum ada unduhan") : Lang.T("di Wi-Fi yang sama");
             }
@@ -419,8 +422,8 @@ namespace Tepi
         double PaintKirimRows(DateTime now)
         {
             var card = kirim;
-            if (card == null || card.Box == null) return 0;
-            card.Box.Snapshot(card.States);
+            if (card == null || card.States == null) return 0;
+            if (card.Box != null) card.Box.Snapshot(card.States);
             var r = kirimRowsAt;
             int n = card.Files.Count, room = Math.Min(3, n), busy = 0, row = 0;
             foreach (var s in card.States) if (s.Live > 0) busy++;

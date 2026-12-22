@@ -23,6 +23,10 @@ namespace Tepi
         public TurTombol Act { get; set; }
         // Behind "Atur", once the card closed
         public Action Do { get; set; }
+        // Why its feature is off, else null
+        public string Off { get; set; }
+        // Off by a switch, shown as if on
+        public bool Lent { get; set; }
         // Other words for Lanjut and Tutup
         public string Next { get; set; }
         public string Close { get; set; }
@@ -45,6 +49,12 @@ namespace Tepi
         public Action<int> Back { get; set; }
         // Last index; true when it ran out
         public Action<int, bool> Closed;
+        // Index at the end, Tepi quitting included
+        public Action<int> Left { get; set; }
+        // After the last step: true goes on
+        public Func<bool> More { get; set; }
+        // Ended by "Atur"
+        public bool SetUp { get; set; }
     }
 
     // Plays steps handed in by name
@@ -80,18 +90,29 @@ namespace Tepi
             if (steps == null || steps.Count == 0) return;
             Lang.LoadTur();
             Lang.LoadPanggung();
-            if (turPlay != null) EndPlay(false);
-            else if (stage != null) CloseTour();
-            var list = new List<TurStep>();
-            foreach (var s in steps) list.Add(new TurStep { Isi = s, Id = s.Id ?? "", Title = s.Title ?? "", Body = s.Body ?? "" });
+            CloseTour();
             turPlay = new TurMain { On = on, Solo = solo };
             SaveForTour();
-            turSteps = list;
-            turBab = null;
-            turAt = Math.Max(0, Math.Min(list.Count - 1, from));
+            PlayList(steps, from);
             stage = new Stage();
-            stage.Kind = SeatStep(list[turAt]).Kind;
+            stage.Kind = SeatStep(turSteps[turAt]).Kind;
             RaiseStage(true, quiet);
+        }
+
+        void PlayList(IList<TurIsi> steps, int from)
+        {
+            turSteps = new List<TurStep>();
+            foreach (var s in steps) turSteps.Add(new TurStep { Isi = s, Id = s.Id ?? "", Title = s.Title ?? "", Body = s.Body ?? "" });
+            turAt = Math.Max(0, Math.Min(turSteps.Count - 1, from));
+        }
+
+        // Other steps, same stage and card
+        void PlayOn(IList<TurIsi> steps, int from)
+        {
+            UnhideForNext();
+            TurLeave();
+            PlayList(steps, from);
+            EnterStep();
         }
 
         void EndPlay(bool ranOut)
@@ -99,8 +120,9 @@ namespace Tepi
             var play = turPlay;
             int at = turAt;
             turPlay = null;
+            if (play.On.Left != null) play.On.Left(at);
             EndStage();
-            CloseRowWin();
+            CloseRowWin(true);
             turStep = null;
             if (play.On.Closed != null) play.On.Closed(at, ranOut);
         }
@@ -108,7 +130,7 @@ namespace Tepi
         bool PlayedOut()
         {
             if (turPlay == null) return false;
-            EndPlay(true);
+            if (turPlay.On.More == null || !turPlay.On.More()) EndPlay(true);
             return true;
         }
 
@@ -124,6 +146,7 @@ namespace Tepi
         {
             if (turPlay == null || stage == null) return;
             var go = turStep.Isi.Do;
+            turPlay.On.SetUp = true;
             // Its row is already on screen
             if (turStep.Kind == TurKind.Row) KeepRowWin();
             EndPlay(false);
@@ -290,7 +313,7 @@ namespace Tepi
         {
             st.Ring = step.Ring;
             st.Wheel = false;
-            if (step.Kind != TurKind.Row) CloseRowWin();
+            if (step.Kind != TurKind.Row) CloseRowWin(false);
             if (dockWin != null && AtDock(step))
             {
                 if (!stageDock) { stageDock = true; dockWin.FollowHidden(); }

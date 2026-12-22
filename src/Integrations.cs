@@ -71,8 +71,6 @@ namespace Tepi
             readonly Dictionary<string, KitRow> statusRows = new Dictionary<string, KitRow>();
             bool sourcesHooked;
 
-            public void ShowSection(string id) { Go(id); }
-
             // Rebuild after the current event finishes
             void Later(Action a)
             {

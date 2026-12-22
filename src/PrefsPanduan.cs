@@ -157,6 +157,10 @@ namespace Tepi
 
             void ChapterList()
             {
+                // The same list, shown on screen
+                var tour = (NavRow)SubRow("tur");
+                guideRows.Add(tour);
+                Group(new List<KitRow> { tour });
                 foreach (var set in GuideGroups)
                 {
                     Caption(Lang.T(set[0]));
@@ -177,13 +181,7 @@ namespace Tepi
 
             void ChapterRows(string chapter)
             {
-                if (GuideStage)
-                {
-                    var start = Button(Lang.T("Mulai tur bagian ini"), false, delegate { StartGuideChapter(chapter); });
-                    start.Location = new Point((int)(28 * Ui) + rowW - start.Width, (int)y);
-                    content.Controls.Add(start);
-                    y += 42 * Ui;
-                }
+
                 var rows = new List<KitRow>();
                 foreach (var f in guideAll) if (f.Bab == chapter) rows.Add(FeatureRow(f, ""));
                 Group(rows);
@@ -322,7 +320,13 @@ namespace Tepi
                     }
                     body.State(state.Kalimat, sw);
                 }
-                if (GuideStage && CanShow(f)) body.Add(Button(Lang.T("Tunjukkan"), true, delegate { ShowFeature(f.Id); }));
+                if (GuideStage && CanShow(f))
+                {
+                    var show = Button(Lang.T("Tunjukkan"), true, delegate { ShowFeature(f.Id); });
+                    show.AccessibleDescription = row.Title;
+                    tabFocus["show"] = show;
+                    body.Add(show);
+                }
                 if (f.Page.Length > 0 || !state.Nyala)
                 {
                     var set = Button(Lang.T("Atur"), false, delegate { GuideSet(f); });
@@ -446,7 +450,7 @@ namespace Tepi
             }
 
             // Hidden row: light its parent instead
-            void LandNear(string title)
+            internal void LandNear(string title)
             {
                 if (spotRow != null && !spotRow.IsDisposed && spotRow.Title == title) return;
                 var rows = new List<KitRow>();
@@ -488,7 +492,8 @@ namespace Tepi
                     box.SelectAll();
                     return true;
                 }
-                if (!IsGuide(section) || search.Focused) return false;
+                bool tours = section == "tur";
+                if (!(tours || IsGuide(section)) || search.Focused) return false;
                 Control focus = ActiveControl;
                 while (focus is ContainerControl && ((ContainerControl)focus).ActiveControl != null) focus = ((ContainerControl)focus).ActiveControl;
                 bool typing = guideField != null && focus == guideField.Box;
@@ -520,7 +525,8 @@ namespace Tepi
                 if (keys == Keys.Up && at == 0)
                 {
                     Control head;
-                    if (guideField != null) guideField.Box.Focus();
+                    if (tours) SelectNextControl(guideRows[0], false, true, true, false);
+                    else if (guideField != null) guideField.Box.Focus();
                     else if (tabFocus.TryGetValue("head", out head)) head.Focus();
                     return true;
                 }

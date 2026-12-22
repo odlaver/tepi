@@ -72,7 +72,9 @@ namespace Tepi
                 new[] { "Agen coding", TepiPrefs + ":agents", "agen agent claude codex" },
                 new[] { "Umum", TepiPrefs + ":general", "umum general dasar bahasa language mulai startup" },
                 new[] { "Pintasan", TepiPrefs + ":keys", "pintasan shortcut hotkey tombol keys" },
-                new[] { "Bantuan", TepiPrefs + ":bantuan", "bantuan help tur tour tentang about" },
+                new[] { "Bantuan", TepiPrefs + ":bantuan", "bantuan help tentang about" },
+                new[] { "Panduan", TepiPrefs + ":panduan", "panduan guide cara fitur help" },
+                new[] { "Tur", TepiPrefs + ":tur", "tur tour bab panduan guide" },
             };
 
             static List<AppEntry> all;

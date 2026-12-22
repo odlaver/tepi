@@ -11,6 +11,8 @@ namespace Tepi
         // Light and chevron follow the pointer
         readonly Glide hot = new Glide(0.07f), held = new Glide(0.04f);
         readonly Func<float, bool> step;
+        // Dim words before the arrow
+        string aside = "";
 
         public NavRow()
         {
@@ -62,6 +64,17 @@ namespace Tepi
 
         public void Fire() { var h = Open; if (h != null) h(); }
 
+        public void SetAside(string text, float s)
+        {
+            aside = text;
+            int w = 0;
+            if (text.Length > 0)
+                using (var f = new Font(Ink.MenuFamily, 12f * s, GraphicsUnit.Pixel))
+                    w = TextRenderer.MeasureText(text, f, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+            Trail = 34 + (w > 0 ? w / s + 8 : 0);
+            Invalidate();
+        }
+
         protected virtual string Arrow { get { return "\uE76C"; } }
         protected virtual bool Leans { get { return true; } }
 
@@ -82,6 +95,9 @@ namespace Tepi
                 KitInk.Draw(g, Arrow, icons, Ink.Mix(KitInk.Sub, KitInk.Text, hot.Value), new RectangleF(Width - 40 * s + lean, 0, 24 * s, Height), ContentAlignment.MiddleCenter);
             if (Focused && ShowFocusCues && !KitInk.ByMouse)
                 using (var path = Ink.Round(box, 9 * s)) using (var pen = new Pen(KitInk.Text, 2f)) g.DrawPath(pen, path);
+            if (aside.Length > 0)
+                using (var f = new Font(Ink.MenuFamily, 12f * s, GraphicsUnit.Pixel))
+                    KitInk.Draw(g, aside, f, KitInk.Sub, new RectangleF(56 * s, 0, Width - 96 * s, Height), ContentAlignment.MiddleRight);
         }
     }
 }

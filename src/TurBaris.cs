@@ -54,12 +54,12 @@ namespace Tepi
             {
                 turRowOwn = prefs == null || prefs.IsDisposed;
                 if (turRowOwn) prefs = new PrefsWindow(this);
-                turRowHid = !turRowOwn && !prefs.Visible;
+                turRowHid = !turRowOwn && (!prefs.Visible || prefs.StageAway);
                 turRowWin = prefs;
                 turRowWin.FormClosed += RowWinClosed;
             }
             turRowWin.StageShow(section, title, step.Ring == "search");
-            if (!turRowWin.Visible) turRowWin.Show();
+            if (!turRowWin.Visible) { turRowWin.Show(); turRowWin.StageDim(); }
             // Under the card, over other windows
             SetWindowPos(turRowWin.Handle, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
             if (tourCard != null) tourCard.CheckNote();
@@ -74,7 +74,8 @@ namespace Tepi
             if (turPlay != null && stage != null && stage.Kind == TurKind.Row) BeginInvoke(new Action(CloseTour));
         }
 
-        void CloseRowWin()
+        // ending: Settings comes back by itself
+        void CloseRowWin(bool ending)
         {
             var w = turRowWin;
             HushRow(false);
@@ -85,7 +86,7 @@ namespace Tepi
             w.StageDone();
             // Hidden first: closing fades otherwise
             if (turRowOwn) { w.Hide(); w.Close(); }
-            else if (turRowHid) w.Hide();
+            else if (turRowHid && !(ending && w.StageAway)) w.Hide();
         }
 
         // "Atur" on a row: Settings stays
@@ -121,6 +122,7 @@ namespace Tepi
             public void StageShow(string id, string title, bool onSearch)
             {
                 staged = true;
+                Lang.LoadJelas();
                 stageTitle = Lang.T(title);
                 stageSearch = onSearch;
                 if (section != Resolve(id) || !IsHandleCreated) Go(id);
@@ -144,7 +146,7 @@ namespace Tepi
 
             KitRow StageRow()
             {
-                KitRow only = null;
+                KitRow only = null, owner = null;
                 int rows = 0;
                 foreach (Control g in content.Controls)
                     foreach (Control c in g.Controls)
@@ -152,11 +154,13 @@ namespace Tepi
                         var r = c as KitRow;
                         if (r == null) continue;
                         if (r.Title == stageTitle) return r;
+                        // Hidden rows are named under their switch
+                        var hidden = r as KitTurunan;
+                        if (hidden != null) { if (Array.IndexOf(hidden.Names, stageTitle) >= 0) owner = only; continue; }
                         only = r;
                         rows++;
                     }
-                // Part off: only its switch
-                return rows == 1 ? only : null;
+                return owner ?? (rows == 1 ? only : null);
             }
 
             public string StageSwitch
@@ -176,13 +180,7 @@ namespace Tepi
                 if (stageTitle.Length > 0) Unfold(stageTitle);
                 var row = StageRow();
                 int top = -content.AutoScrollPosition.Y;
-                if (row == null)
-                {
-                    // A page's foot: scroll to the end
-                    if (stageTitle.StartsWith("(", StringComparison.Ordinal)) content.AutoScrollPosition = new Point(0, content.DisplayRectangle.Height);
-                    StageDim();
-                    return;
-                }
+                if (row == null) { StageDim(); return; }
                 stageGroup = stageSearch ? null : row.Parent as KitGroup;
                 if (stageGroup != null) { stageGroup.Lit = true; stageGroup.Mark = row.Bounds; stageGroup.Invalidate(true); }
                 int at = row.Parent.Top + row.Top + top;
@@ -192,7 +190,7 @@ namespace Tepi
             }
 
             // Rest of the window dimmed around the row
-            void StageDim()
+            public void StageDim(bool follow = false)
             {
                 if (jelas != null) return;
                 var hole = Rectangle.Empty;
@@ -204,9 +202,8 @@ namespace Tepi
                     hole.Intersect(new Rectangle(Point.Empty, content.ClientSize));
                     hole.Offset(content.Location);
                 }
-                if (hole.Width < 1 || hole.Height < 1 || !KitRedup.Aktif || SystemInformation.HighContrast || !Visible) { if (redup != null) redup.Padam(); return; }
-                if (redup == null) redup = new KitRedup();
-                redup.Sorot(this, hole, hole, (int)(12 * Ui));
+                if (hole.Width < 1 || hole.Height < 1 || !KitRedup.Aktif || SystemInformation.HighContrast || !Visible) { if (redup != null) redup.Redakan(false); return; }
+                KitRedup.Sorot(ref redup, this, hole, hole, (int)(12 * Ui), follow);
             }
 
             // Lit row on screen, or empty

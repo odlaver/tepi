@@ -201,6 +201,7 @@ namespace Tepi
                 // Cursor and caret moves: only whole windows count
                 if (Prof.Counting) Prof.Count("island: WinEvent 0x" + evt.ToString("X"));
                 if (evt == 0x0B && (idObject != 0 || idChild != 0 || hwnd == IntPtr.Zero)) return;
+                if (evt == 3) FrontSeen(hwnd);
                 fsTimer.Stop(); fsTimer.Start(); NudgeDock();
             };
             winHook = Native.SetWinEventHook(3, 3, IntPtr.Zero, winProc, 0, 0, 0);
@@ -215,6 +216,21 @@ namespace Tepi
             SystemEvents.SessionSwitch += OnSessionSwitch;
             CaptureGuard.Restarted += OnDwmBack;
             GlassHost.Failed += OnGlassFailed;
+        }
+
+        System.Windows.Forms.Timer astray;
+
+        // An opening popup shows within 60 ms
+        void FrontSeen(IntPtr hwnd)
+        {
+            FocusHome.Note(hwnd);
+            if (!FocusHome.Astray(hwnd)) return;
+            if (astray == null)
+            {
+                astray = new System.Windows.Forms.Timer { Interval = 60 };
+                astray.Tick += delegate { astray.Stop(); if (FocusHome.Reclaim()) Log.Write("focus: taken back from the hidden tray popup"); };
+            }
+            astray.Start();
         }
 
         // ABM_NEW / ABM_REMOVE: fullscreen news from the shell
@@ -345,6 +361,7 @@ namespace Tepi
             StopHear();
             if (RapatOn) AbortRapat();
             if (tray != null) { tray.Visible = false; tray.Dispose(); }
+            if (astray != null) astray.Dispose();
             base.OnFormClosed(e);
             DiskQueue.Flush();
         }

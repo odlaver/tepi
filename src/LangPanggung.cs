@@ -62,6 +62,8 @@ namespace Tepi
             "Grup contoh", "Sample group",
             "Folder contoh", "Sample folder",
             "Catatan", "Notes",
+            "Wisuda", "Graduation",
+            "Kode contoh dari tur Tepi", "Sample code from the Tepi tour",
         };
 
         static bool panggungLoaded;

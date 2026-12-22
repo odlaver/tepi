@@ -71,6 +71,7 @@ namespace Tepi
                 new[] { "keys-win", "Tata jendela", "\uE7C4", "keys", "Separuh, sepertiga, seperempat, dan jendela berikutnya" },
                 new[] { "keys-prompter", "Teleprompter", "\uE8A7", "keys", "Hanya aktif selama teleprompter berjalan" },
                 new[] { "panduan", "Panduan", "\uE736", "bantuan", "Semua fitur Tepi dan cara memakainya" },
+                new[] { "tur", "Tur", "\uE7C1", "bantuan", "Tur singkat, tur lengkap, dan bab per bagian" },
                 new[] { "beban", "Pemakaian CPU dan memori", "\uE9D9", "bantuan", "CPU, memori, dan bagian Tepi yang memakainya" },
                 new[] { "sehat", "Cek kesehatan", "\uE95E", "bantuan", "Hook, bar, server, izin, dan crash terakhir" },
                 new[] { "about", "Tentang", "\uE946", "bantuan", "Versi dan pembuat Tepi" },

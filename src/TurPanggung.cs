@@ -62,7 +62,6 @@ namespace Tepi
         TourCard tourCard;
         List<TurStep> turSteps;
         int turAt;
-        string turBab;
         bool turBusy, turLyricWin, turDropping;
         // Read by the Dock's reveal
         bool stageDock;
@@ -82,35 +81,27 @@ namespace Tepi
         {
             if (!settings.Fresh || settings.GetBool("tour.done", false)) return;
             var wait = new System.Windows.Forms.Timer { Interval = 4500 };
-            wait.Tick += delegate { wait.Stop(); wait.Dispose(); if (stage == null) BeginTour(null, 1, true); };
+            wait.Tick += delegate { wait.Stop(); wait.Dispose(); if (stage == null) BeginTour(1, true); };
             wait.Start();
         }
 
         public void StartTour() { StartTour(1); }
 
-        public void StartTour(int step) { BeginTour(null, step, false); }
+        public void StartTour(int step) { BeginTour(step, false); }
 
-        public void StartChapter(string id)
-        {
-            if (Array.IndexOf(TourChapters, id) >= 0) BeginTour(id, 1, false);
-        }
-
-        void BeginTour(string bab, int step, bool quiet)
+        void BeginTour(int step, bool quiet)
         {
             Lang.LoadTur();
             if (turPlay != null) StopPlay();
             bool fresh = stage == null;
-            bool dock = bab == "dock" || (bab == null && islandOff);
-            var list = dock && dockWin == null ? new List<TurStep> { Langkah(TurKind.DockAsk, "Dock", Lang.T("Bab ini memakai Dock, dan Dock sedang mati.")) }
-                : bab != null ? ChapterList(bab) : dock ? DockList() : MainList();
-            if (list.Count == 0) return;
+            var list = islandOff && dockWin == null ? new List<TurStep> { Langkah(TurKind.DockAsk, "Dock", Lang.T("Island dan Dock sedang mati. Nyalakan Dock untuk memulai tur.")) }
+                : islandOff ? DockList() : MainList();
             if (fresh) SaveForTour();
             else TurLeave();
             turSteps = list;
-            turBab = bab;
             turAt = Math.Max(0, Math.Min(list.Count - 1, step - 1));
             if (fresh) stage = new Stage { Kind = list[turAt].Kind };
-            stage.Dock = dock && dockWin != null;
+            stage.Dock = islandOff && dockWin != null;
             RaiseStage(fresh, quiet);
         }
 
@@ -308,7 +299,7 @@ namespace Tepi
             {
                 Log.Write("tour: " + ex);
                 stage.Holding = false;
-                BeginInvoke(new Action(EndStage));
+                BeginInvoke(new Action(delegate { if (turPlay != null) EndPlay(false); else EndStage(); }));
             }
             finally { turBusy = false; }
         }
@@ -404,7 +395,7 @@ namespace Tepi
             return stage.View;
         }
 
-        bool PrefsShown() { return prefs != null && !prefs.IsDisposed && prefs.Visible; }
+        bool PrefsShown() { return prefs != null && !prefs.IsDisposed && prefs.Visible && !prefs.StageAway; }
 
         // Things the tour steps aside for
         bool StageMustYield()
@@ -498,14 +489,13 @@ namespace Tepi
             if (dockWin == null) { CloseTour(); return; }
             TurLeave();
             turSteps = DockList();
-            turBab = null;
             turAt = 0;
             stage.Dock = true;
             if (stage.Holding) EnterStep();
             else Kick();
         }
 
-        // Dock chapter with the Dock off
+        // Neither part is on yet
         void TourTurnDockOn()
         {
             if (stage == null) return;
@@ -544,25 +534,14 @@ namespace Tepi
             if (turPlay != null && TryNamed()) return;
             if (stage.Kind == TurKind.Open) Expand(TourHomePage);
             else if (stage.Kind == TurKind.Hide) ToggleHidden();
-            else if (turSteps[turAt].LyricWin)
-            {
-                turLyricWin = true;
-                SyncLyricWin();
-                Kick();
-                StepDone();
-            }
         }
 
         void FinishTour()
         {
             if (stage == null) return;
             if (turPlay != null) { EndPlay(true); return; }
-            if (turBab == null)
-            {
-                settings.Set("tour.done", true);
-                settings.Remove("tour.step");
-            }
-            else if (!TourChapterDone(turBab)) settings.Set("tour.bab", (settings.Get("tour.bab", "") + "," + turBab).Trim(','));
+            settings.Set("tour.done", true);
+            settings.Remove("tour.step");
             settings.Save();
             EndStage();
         }
@@ -578,18 +557,15 @@ namespace Tepi
 
         void KeepTourStep()
         {
-            if (turBab != null) return;
             settings.Set("tour.done", true);
             settings.Set("tour.step", turAt + 1);
             settings.Save();
         }
 
-        void TourFollow(string link, string row)
+        void TourFollow(string page)
         {
             FinishTour();
-            if (link == null) OpenPrefs(TurQuickPage);
-            else if (row != null) OpenPrefsRow(link, row);
-            else OpenPrefs(link);
+            OpenPrefs(page);
         }
 
         // Puts everything back as found
@@ -650,6 +626,7 @@ namespace Tepi
         {
             if (stage == null) return;
             if (turPlay == null) KeepTourStep();
+            else if (turPlay.On.Left != null) turPlay.On.Left(turAt);
             var card = tourCard;
             tourCard = null;
             StopTimer(ref turBack);

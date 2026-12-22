@@ -105,22 +105,44 @@ namespace Tepi
                 return chapter.Length > 0 ? chapter + " · " + n : n;
             }
 
-            // The one button a named step has
-            string OneAction()
+            // What a named step lets one do
+            string TryText()
             {
                 var isi = step.Isi;
-                if (step.Off || isi.Act == TurTombol.SetUp) return isi.Do != null && !Solo ? Lang.T("Atur") : "";
+                if (stepDone || step.Off || isi.Act == TurTombol.None || isi.Act == TurTombol.SetUp) return "";
                 if (isi.Act == TurTombol.Open) return Lang.T("Bukakan");
-                if (isi.Act != TurTombol.Try) return "";
                 bool lyric = step.With == "Window:lirik" || step.Arg == "lirik";
                 return lyric && isle.LyricWinWanted ? "" : Lang.T("Coba ini");
             }
 
+            // Asked for by the step, or its feature is off
+            bool CanSet
+            {
+                get { return !Solo && step.Isi.Do != null && (step.Off || step.Isi.Act == TurTombol.SetUp || (step.Isi.Off != null && step.Kind != TurKind.Row)); }
+            }
+
+            // One button at most
+            string OneAction()
+            {
+                string once = TryText();
+                return once.Length > 0 ? once : CanSet ? Lang.T("Atur") : "";
+            }
+
             string NoteFor(TurStep s)
             {
-                if (s.Off) return Lang.T("Bagian ini sedang mati. Gambarnya menunjukkan tampilannya kalau dinyalakan.");
+                string pictured = Lang.T("Bagian ini sedang mati. Gambarnya menunjukkan tampilannya kalau dinyalakan.");
+                if (s.Off) return pictured;
                 if (s.Kind == TurKind.Row && isle.RowSwitch.Length > 0) return Lang.F("Baris ini tampil setelah {0} dinyalakan.", isle.RowSwitch);
-                if (s.Named) return isle.StageFake ? Lang.T("Ini contoh. Tidak ada yang disimpan.") : "";
+                if (s.Named)
+                {
+                    bool fake = isle.StageFake;
+                    string sample = Lang.T("Ini contoh. Tidak ada yang disimpan."), off = s.Kind == TurKind.Row ? null : s.Isi.Off;
+                    if (off == null) return fake ? sample : "";
+                    // Shown only once tried
+                    bool later = s.Isi.Act == TurTombol.Try;
+                    if (s.Isi.Lent && !later && (fake || s.Kind == TurKind.Sketch)) return pictured;
+                    return fake ? off + " " + sample : off;
+                }
                 if (s.Kind == TurKind.Message || s.Kind == TurKind.DockNote) return Lang.T("Ini contoh, bukan pesan sungguhan.");
                 return s.Kind == TurKind.Song && isle.turSong != null ? Lang.T("Ini contoh, bukan lagu sungguhan.") : "";
             }
@@ -129,7 +151,7 @@ namespace Tepi
             {
                 var names = new List<string>();
                 if (step.Named) { if (OneAction().Length > 0) names.Add(OneAction()); }
-                else switch (step.Kind)
+                else if (!stepDone) switch (step.Kind)
                 {
                     case TurKind.Open: names.Add(Lang.T("Bukakan")); break;
                     case TurKind.Hide: names.Add(Lang.T("Coba ini")); break;
@@ -137,8 +159,7 @@ namespace Tepi
                     case TurKind.Menu: names.Add(Lang.T("Buka Mulai cepat")); names.Add(Lang.T("Pilih Profil")); break;
                     case TurKind.DockAsk: names.Add(Lang.T("Nyalakan Dock")); break;
                 }
-                if (step.LyricWin && !isle.LyricWinWanted) names.Add(Lang.T("Coba ini"));
-                if (step.Link != null) names.Add(Lang.T("Buka Pengaturan"));
+                if (step.Guide) names.Add(Lang.T("Lihat semua fitur"));
                 actCount = names.Count;
                 for (int i = 0; i < acts.Length; i++) acts[i].Text = i < actCount ? names[i] : "";
             }
@@ -147,21 +168,21 @@ namespace Tepi
             {
                 if (step.Named)
                 {
-                    if (step.Off || step.Isi.Act == TurTombol.SetUp) isle.TourSetUp();
-                    else isle.TourTry();
+                    if (TryText().Length > 0) isle.TourTry();
+                    else isle.TourSetUp();
                     return;
                 }
+                if (step.Guide && i == actCount - 1) { isle.TourFollow("panduan"); return; }
                 switch (step.Kind)
                 {
                     case TurKind.Choose: isle.TourChoose(i); return;
                     case TurKind.Menu:
-                        if (i == 0) isle.TourFollow(null, null);
+                        if (i == 0) isle.TourFollow(TurQuickPage);
                         else { isle.FinishTour(); isle.ShowProfileCard(); }
                         return;
                     case TurKind.DockAsk: isle.TourTurnDockOn(); return;
                 }
-                if (step.Link != null) isle.TourFollow(step.Link, step.LinkRow);
-                else isle.TourTry();
+                isle.TourTry();
             }
 
             public void Note(string text)
@@ -178,6 +199,7 @@ namespace Tepi
             public void Done()
             {
                 stepDone = true;
+                SetActions();
                 Arrange(wide);
                 isle.PlaceTour();
                 if (Form.ActiveForm == this) next.Focus();
@@ -189,7 +211,7 @@ namespace Tepi
             // The action outranks Lanjut until done
             bool ActFirst()
             {
-                if (step.Named) return actCount > 0 && !step.Off && step.Isi.Act != TurTombol.SetUp;
+                if (step.Named) return TryText().Length > 0;
                 return step.Kind == TurKind.Open || step.Kind == TurKind.Hide;
             }
 
@@ -213,7 +235,7 @@ namespace Tepi
                 float s = Ui;
                 Func<float, int> u = v => (int)Math.Round(v * s);
                 // Narrow column, or a low wide strip
-                bool narrow = widthDip < 300, slim = widthDip < 260, strip = widthDip > 500, drawn = step.Kind == TurKind.Picture, sketch = step.Kind == TurKind.Sketch;
+                bool narrow = widthDip < 300, slim = widthDip < 260, strip = widthDip > 500, sketch = step.Kind == TurKind.Sketch;
                 int w = u(widthDip), pad = u(widthDip < 170 ? 10 : slim ? 13 : narrow ? 16 : sketch ? 20 : 22), inner = w - pad * 2;
                 SuspendLayout();
                 BackColor = KitInk.Window;
@@ -223,8 +245,8 @@ namespace Tepi
                 body.Text = step.Body;
                 done.Text = Lang.T("Berhasil");
                 int y = u(strip ? 14 : 18), left = pad, column = inner, foot = 0;
-                picture.Visible = drawn || sketch;
-                picture.Ui = s;
+                picture.Visible = sketch;
+
                 picture.Step = sketch ? step : null;
                 if (sketch && strip)
                 {
@@ -256,12 +278,7 @@ namespace Tepi
                 if (note.Text.Length > 0) y = Put(note, slim ? 11.5f : 12.5f, KitInk.Sub, left, y + u(8), column);
                 else note.Visible = false;
                 y = Math.Max(y, foot);
-                if (drawn)
-                {
-                    picture.SetBounds(pad, y + u(10), inner, u(86));
-                    y = picture.Bottom;
-                }
-                if (drawn || sketch) picture.Invalidate();
+                if (sketch) picture.Invalidate();
                 // Finished action turns into a check
                 doneAt = Rectangle.Empty;
                 done.Visible = stepDone;
@@ -272,9 +289,9 @@ namespace Tepi
                     Put(done, 13f, KitInk.Text, pad + u(24), y + u(2), inner - u(24));
                     y = doneAt.Bottom;
                 }
-                int shown = stepDone ? 0 : actCount;
+                int shown = actCount;
                 for (int i = 0; i < acts.Length; i++) acts[i].Visible = i < shown;
-                for (int i = 0; i < shown; i++) acts[i].Primary = ActFirst() || step.Kind == TurKind.DockAsk;
+                for (int i = 0; i < shown; i++) acts[i].Primary = i == 0 && (ActFirst() || step.Kind == TurKind.DockAsk);
                 bool ask = step.Kind == TurKind.DockAsk, alone = ask || Solo;
                 skip.Text = step.Named && step.Isi.Close != null ? step.Isi.Close : Lang.T("Tutup");
                 back.Text = Lang.T("Kembali");
@@ -287,16 +304,17 @@ namespace Tepi
                 AcceptButton = Primary();
                 // Narrow column: two buttons a row
                 bool pairs = narrow && shown < 2 && Pairs(shown, pad, y + u(14), inner, hasBack, !alone, out y);
+                // Strip: actions share the footer row
+                bool shared = strip && shown > 0 && Span(acts, shown) + Wanted(skip) + (hasBack ? Wanted(back) : 0) + (alone ? 0 : Wanted(next)) + u(32) <= inner;
                 if (!pairs)
                 {
-                    if (shown > 0 && !strip) y = Row(acts, shown, pad, y + u(14), inner, step.Kind == TurKind.Choose);
+                    if (shown > 0 && !shared) y = Row(acts, shown, pad, y + u(strip ? 8 : 14), inner, step.Kind == TurKind.Choose);
                     y = Footer(pad, y + u(strip ? 8 : 16), inner, hasBack, !alone);
                 }
-                // Strip: actions share the footer row
-                if (strip && shown > 0) Row(acts, shown, skip.Right + u(8), skip.Top, inner - skip.Width - u(8), false);
+                if (shared) Row(acts, shown, skip.Right + u(8), skip.Top, inner - skip.Width - u(8), false);
                 if (strip && stepDone)
                 {
-                    doneAt = new Rectangle(skip.Right + u(12), skip.Top + u(4), u(20), u(22));
+                    doneAt = new Rectangle((shared ? acts[shown - 1] : skip).Right + u(12), skip.Top + u(4), u(20), u(22));
                     Put(done, 13f, KitInk.Text, doneAt.Right + u(4), doneAt.Top + u(2), u(160));
                 }
                 y += u(strip ? 8 : 14);
@@ -328,13 +346,25 @@ namespace Tepi
                 return TextRenderer.MeasureText(b.Text, b.Font).Width + (int)Math.Round(28 * Ui);
             }
 
-            // Side by side, else stacked
+            int Span(KitButton[] list, int n)
+            {
+                int sum = (int)Math.Round(8 * Ui) * (n - 1);
+                for (int i = 0; i < n; i++) sum += Wanted(list[i]);
+                return sum;
+            }
+
+            // Side by side, wrapped, else stacked
             int Row(KitButton[] list, int n, int x, int y, int width, bool equal)
             {
-                int h = (int)Math.Round(30 * Ui), gap = (int)Math.Round(8 * Ui), widest = 0, sum = gap * (n - 1);
-                for (int i = 0; i < n; i++) { int w = Wanted(list[i]); widest = Math.Max(widest, w); sum += w; }
-                if (equal) sum = widest * n + gap * (n - 1);
-                if (sum > width)
+                int h = (int)Math.Round(30 * Ui), gap = (int)Math.Round(8 * Ui), widest = 0, lines = 1, used = 0;
+                for (int i = 0; i < n; i++) widest = Math.Max(widest, Wanted(list[i]));
+                for (int i = 0; i < n; i++)
+                {
+                    int w = equal ? widest : Wanted(list[i]);
+                    if (used > 0 && used + w > width) { lines++; used = 0; }
+                    used += w + gap;
+                }
+                if (widest > width || lines == n && n > 1 || equal && lines > 1)
                 {
                     for (int i = 0; i < n; i++) list[i].SetBounds(x, y + i * (h + gap), width, h);
                     return y + n * (h + gap) - gap;
@@ -343,6 +373,7 @@ namespace Tepi
                 for (int i = 0; i < n; i++)
                 {
                     int w = equal ? widest : Wanted(list[i]);
+                    if (left > x && left + w > x + width) { left = x; y += h + gap; }
                     list[i].SetBounds(left, y, w, h);
                     left += w + gap;
                 }
@@ -505,7 +536,6 @@ namespace Tepi
         // Still drawing inside the card
         sealed class TurPicture : Control
         {
-            public float Ui = 1f;
             public Island Isle;
             // Sketch of this step, or null
             TurStep step;
@@ -516,7 +546,7 @@ namespace Tepi
                 set
                 {
                     step = value;
-                    AccessibleName = value != null ? Lang.F("Gambar contoh: {0}", value.Title) : Lang.T("Contoh kartu izin dengan tombol Tolak dan Izinkan");
+                    if (value != null) AccessibleName = Lang.F("Gambar contoh: {0}", value.Title);
                 }
             }
 
@@ -533,35 +563,10 @@ namespace Tepi
                 var g = e.Graphics;
                 KitInk.Smooth(g);
                 g.Clear(KitInk.Window);
-                if (step != null)
-                {
-                    float k = Width / SketchW;
-                    g.ScaleTransform(k, k);
-                    using (var p = new Painter { G = g, HalfPx = 0.5f / k }) Sketsa.Draw(step.Arg, step.Id, step.Ring, p, () => Isle.PaintOffView(g, k));
-                    return;
-                }
-                float s = Ui;
-                var box = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
-                using (var path = Ink.Round(box, 10 * s))
-                {
-                    using (var b = new SolidBrush(KitInk.Group)) g.FillPath(b, path);
-                    using (var pen = new Pen(KitInk.Line)) g.DrawPath(pen, path);
-                }
-                using (var bold = new Font(Ink.MenuFamily, 13f * s, FontStyle.Bold, GraphicsUnit.Pixel))
-                using (var small = new Font(Ink.MenuFamily, 12f * s, GraphicsUnit.Pixel))
-                {
-                    int pad = (int)(12 * s), line = (int)(18 * s);
-                    KitInk.Draw(g, "npm test", bold, KitInk.Text, new RectangleF(pad, 10 * s, Width - pad * 2, line), ContentAlignment.MiddleLeft);
-                    KitInk.Draw(g, Lang.T("Contoh"), small, KitInk.Sub, new RectangleF(pad, 28 * s, Width - pad * 2, line), ContentAlignment.MiddleLeft);
-                    float w = (Width - pad * 2 - 8 * s) / 2, y = Height - 36 * s, h = 26 * s;
-                    for (int i = 0; i < 2; i++)
-                    {
-                        var r = new RectangleF(pad + i * (w + 8 * s), y, w, h);
-                        using (var path = Ink.Round(r, h / 2))
-                        using (var b = new SolidBrush(i == 1 ? KitInk.Accent : KitInk.Hover)) g.FillPath(b, path);
-                        KitInk.Draw(g, Lang.T(i == 1 ? "Izinkan" : "Tolak"), small, i == 1 ? KitInk.OnAccent : KitInk.Text, r, ContentAlignment.MiddleCenter);
-                    }
-                }
+                if (step == null) return;
+                float k = Width / SketchW;
+                g.ScaleTransform(k, k);
+                using (var p = new Painter { G = g, HalfPx = 0.5f / k }) Sketsa.Draw(step.Arg, step.Id, step.Ring, p, () => Isle.PaintOffView(g, k));
             }
         }
     }
