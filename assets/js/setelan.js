@@ -97,7 +97,7 @@
     var b = el("button", "st-sb", gl(g) + "<span>" + esc(label) + "</span>");
     b.type = "button";
     b.dataset.to = to;
-    b.addEventListener("click", function () { q.value = ""; go(to); if (H.phone()) main.focus(); });
+    b.addEventListener("click", function () { q.value = ""; go(to); if (H.phone()) main.focus(); askWinLater(); });
     list.appendChild(b);
     return b;
   }
@@ -801,7 +801,6 @@
       prebuild();
       root.classList.remove("in");
     }
-    askWinLater();
   }
   H.ready({ go: function (id) { if (booted) go(id); else boot(id); }, tour: function () { boot(); explain(null); }, val: val, boot: function () { boot(); }, spot: function (k) { boot(); spot(k); } });
   boot();
