@@ -595,7 +595,7 @@ namespace Tepi
                     Switch("screenrec", false, on => { island.SetFlag("screenrec", on); Relayout(); }));
                 recRow.Glyph = (char)0xE714;
                 add(recRow);
-                if (!recOn && !listing) return;
+                if (!recOn && !listing) { add(Turunan("Format rekaman", "Frame per detik", "Rekam kursor")); return; }
                 var format = Seg(new[] { "MP4", "GIF" }, settings.Get("screenrec.format", "mp4") == "gif" ? 1 : 0, i => island.SetChoice("screenrec.format", i == 1 ? "gif" : "mp4"));
                 format.Enabled = recOn;
                 add(Row(Lang.T("Format rekaman"), Lang.T("MP4 paling lama 1 jam, GIF 1 menit dan selebar 960 px"), format));

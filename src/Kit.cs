@@ -675,6 +675,8 @@ namespace Tepi
     {
         // Accent ring, e.g. a tour step
         public bool Lit;
+        // Ring only these rows
+        public Rectangle Mark;
 
         public KitGroup()
         {
@@ -692,11 +694,16 @@ namespace Tepi
             using (var path = Ink.Round(new RectangleF(0, 0, Width - 1, Height - 1), 12 * s))
             using (var b = new SolidBrush(KitInk.Group)) g.FillPath(b, path);
             if (Lit)
-                using (var ring = Ink.Round(new RectangleF(s, s, Width - 1 - 2 * s, Height - 1 - 2 * s), 11 * s))
+            {
+                var at = Mark.IsEmpty ? new Rectangle(0, 0, Width, Height) : Mark;
+                using (var ring = Ink.Round(new RectangleF(at.X + s, at.Y + s, at.Width - 1 - 2 * s, at.Height - 1 - 2 * s), 11 * s))
                 using (var pen = new Pen(KitInk.Accent, 2f * s)) g.DrawPath(pen, ring);
+            }
             using (var pen = new Pen(KitInk.Line, 1f))
                 for (int i = 1; i < Controls.Count; i++)
                 {
+                    // An open body continues its row
+                    if (Controls[i] is Island.FiturIsi) continue;
                     int y = Controls[i].Top;
                     var row = Controls[i] as KitRow;
                     float from = row != null && row.Glyph != '\0' ? (56 + row.Lead) * s : 16 * s;
@@ -720,6 +727,11 @@ namespace Tepi
         // Room kept right of the text, e.g. a chevron
         public float Trail;
         public bool Divider;
+        // Title may take two lines
+        public bool Wraps;
+        // Text height when the control sits below
+        public float Band;
+        public int TitleLines = 1, DetailLines = 1;
 
         public KitRow()
         {
@@ -733,9 +745,10 @@ namespace Tepi
             var w = FindForm() as KitWindow;
             float s = w != null ? w.Ui : 1;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            float right = Field != null ? Field.Left - 12 * s : Width - (16 + Trail) * s;
+            float room = Band > 0 ? Band : Height;
+            float right = Field != null && Band <= 0 ? Field.Left - 12 * s : Width - (16 + Trail) * s;
             float x = (Glyph != '\0' ? 56 : 16) * s + Lead * s;
-            if (Glyph != '\0') DrawGlyph(g, s);
+            if (Glyph != '\0') DrawGlyph(g, s, room);
             // Hairline between grip and icon
             if (Divider)
                 using (var pen = new Pen(Ink.Mix(KitInk.Line, KitInk.Sub, 0.45f), Math.Max(1f, s)))
@@ -744,18 +757,34 @@ namespace Tepi
             using (var d = new Font(Ink.MenuFamily, 12f * s, GraphicsUnit.Pixel))
             {
                 bool two = Detail.Length > 0;
-                var tr = new RectangleF(x, two ? 7 * s : 0, right - x, two ? 22 * s : Height);
-                KitInk.Draw(g, Title, f, Enabled ? KitInk.Text : KitInk.Faint, tr, ContentAlignment.MiddleLeft);
+                var tr = new RectangleF(x, two ? 7 * s : 0, right - x, two ? 22 * s : room);
+                if (Wraps)
+                {
+                    const TextFormatFlags wrap = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
+                    var box = Rectangle.Round(tr);
+                    int h = TextRenderer.MeasureText(g, Title, f, new Size(box.Width, int.MaxValue), wrap).Height;
+                    box.Y += Math.Max(0, (box.Height - h) / 2);
+                    box.Height = h;
+                    TextRenderer.DrawText(g, Title, f, box, KitInk.Text, wrap);
+                }
+                else if (TitleLines > 1) Lines(g, Title, f, Enabled ? KitInk.Text : KitInk.Faint, x, two ? 8 * s : (room - 2 * f.Height) / 2, right - x, 2);
+                else KitInk.Draw(g, Title, f, Enabled ? KitInk.Text : KitInk.Faint, tr, ContentAlignment.MiddleLeft);
                 if (Suffix.Length > 0) DrawSuffix(g, f, tr, s);
-                if (two) KitInk.Draw(g, Detail, d, KitInk.Sub, new RectangleF(x, 28 * s, right - x, 20 * s), ContentAlignment.MiddleLeft);
+                if (two && DetailLines + TitleLines > 2) Lines(g, Detail, d, KitInk.Sub, x, 30 * s + (TitleLines - 1) * f.Height, right - x, DetailLines);
+                else if (two) KitInk.Draw(g, Detail, d, KitInk.Sub, new RectangleF(x, 28 * s, right - x, 20 * s), ContentAlignment.MiddleLeft);
             }
         }
 
-        void DrawGlyph(Graphics g, float s)
+        static void Lines(Graphics g, string t, Font f, Color c, float x, float y, float w, int n)
+        {
+            TextRenderer.DrawText(g, t, f, Rectangle.Round(new RectangleF(x, y, w, n * f.Height + f.Height / 4f)), c, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        }
+
+        void DrawGlyph(Graphics g, float s, float room)
         {
             KitInk.Smooth(g);
             // Tall rows keep the tile beside the title
-            var tile = new RectangleF((14 + Lead) * s, Height > 80 * s ? 16 * s : (Height - 30 * s) / 2, 30 * s, 30 * s);
+            var tile = new RectangleF((14 + Lead) * s, room > 80 * s ? 16 * s : (room - 30 * s) / 2, 30 * s, 30 * s);
             using (var path = Ink.Round(tile, 8 * s))
             using (var b = new SolidBrush(KitInk.Hover)) g.FillPath(b, path);
             // Mark glyph: Tepi's own pill

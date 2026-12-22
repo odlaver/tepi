@@ -71,6 +71,9 @@ namespace Tepi
         readonly KitButton send = new KitButton(), close = new KitButton();
         RectangleF textWell, contactWell;
 
+        // Words brought from a search
+        public string Draft { set { text.Text = value; } }
+
         public FeedbackWindow()
         {
             Text = Lang.T("Kirim saran");

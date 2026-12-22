@@ -22,7 +22,11 @@ namespace Tepi
                 var dock = Row(Lang.T("Dock"), Lang.T("Aplikasi, widget, dan jam di tepi bawah layar"), Switch("dockbar.on", false, v => { island.SetFlag("dockbar.on", v); Relayout(); }));
                 dock.Glyph = (char)0xE8A9;
                 add(dock);
-                if (!on && !listing) return;
+                if (!on && !listing)
+                {
+                    add(Turunan("Ganti taskbar Windows", "Ukuran ikon", "Sembunyikan dock", "Aplikasi dan folder", "Widget", "Tampilan", "Perilaku", "Pengganti taskbar"));
+                    return;
+                }
                 var replace = Switch("dockbar.replace", false, v => { island.SetFlag("dockbar.replace", v); Relayout(); });
                 replace.Enabled = on;
                 var replaceRow = Row(Lang.T("Ganti taskbar Windows"), Lang.T("Start, tray, dan jam pindah ke dock; taskbar kembali saat dimatikan"), replace);
@@ -270,6 +274,7 @@ namespace Tepi
                     desksRow.Glyph = (char)0xE7C4;
                     add(desksRow);
                 }
+                else add(Turunan("Sembunyikan bar atas otomatis", "Disk di bar atas", "Kecepatan internet di bar atas", "Desktop virtual di bar atas", "Menu asli aplikasi"));
                 cap(Lang.T("Sudut layar"));
                 var cornersRow = Row(Lang.T("Sudut layar membulat"), Lang.T("Pojok layar melengkung; tidak ikut screenshot"), Switch("screen.corners", false, v => island.SetFlag("screen.corners", v)));
                 cornersRow.Glyph = (char)0xE7F4;

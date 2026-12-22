@@ -263,7 +263,7 @@ namespace Tepi
                     Switch("corners.on", false, v => { settings.Set("corners.on", v); settings.Save(); island.ApplyHotCorners(); Relayout(); }));
                 row.Glyph = (char)0xE7F4;
                 add(row);
-                if (!on) return;
+                if (!on) { add(Turunan("Pojok kiri atas", "Pojok kanan atas", "Pojok kiri bawah", "Pojok kanan bawah", "Jeda sudut")); return; }
                 var names = Array.ConvertAll(CornerNames, n => Lang.T(n));
                 for (int i = 0; i < 4; i++)
                 {

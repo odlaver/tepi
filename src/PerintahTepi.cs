@@ -31,6 +31,7 @@ namespace Tepi
             new[] { "phone", "hp", "ponsel", "android", "phone" },
             new[] { "integrasi", "integrasi", "kulia", "notion", "todoist", "kalender", "ical", "integrations" },
             new[] { "akun", "akun", "accounts" },
+            new[] { "panduan", "panduan", "guide" },
             new[] { "bantuan", "bantuan", "help" },
             new[] { "mulai", "mulai cepat", "quick setup" },
             new[] { "remind", "pengingat", "sholat", "salat", "cuaca", "minum", "reminders" },
@@ -91,6 +92,9 @@ namespace Tepi
             if (Has(s, @"lirik(?:nya)?|lyrics?") && Has(s, @"island") && Has(s, @"kembalikan|balikin|pindahkan|pindahin|return|back|ke")) return "lyric:off";
 
             if ((named || Has(s, @"suruh")) && Has(s, @"chat|obrolan|ngobrol|kolom chat|suruh|percakapan|conversation|ai") && !close && !Has(s, @"pengaturan|setting|settings|setelan")) return "chat";
+
+            // "Tepi, buka panduan"
+            if (named && Regex.IsMatch(s, @"^(?:(?:" + TOpen + @")\s+)?(?:the\s+)?(?:panduan|guide)(?:\s*nya)?$")) return "prefs:panduan";
 
             if (Has(s, @"pengaturan|setting|settings|setelan|preferensi|preferences|opsi|options"))
             {
@@ -310,7 +314,7 @@ namespace Tepi
 
         // AI path: the same actions as one tool
         static readonly string[] TepiActions = { "open_settings", "open_chat", "lyric_window_open", "lyric_window_close", "top_bar_on", "top_bar_off", "top_bar_autohide_on", "top_bar_autohide_off", "dock_on", "dock_off", "dock_icons_smaller", "dock_icons_bigger", "dock_icons_small", "dock_icons_medium", "dock_icons_large", "dock_autohide_on", "dock_autohide_off", "dock_full_width", "dock_floating", "dock_zoom_on", "dock_zoom_off", "dock_replace_taskbar_on", "dock_replace_taskbar_off", "dock_left", "dock_right", "dock_bottom", "mini_on", "mini_off", "open_tab", "close_panel", "hide_island", "show_island", "island_off", "island_on", "open_teleprompter" };
-        static readonly string[] TepiSections = { "general", "siap", "ai", "phone", "integrasi", "look", "packs", "island", "behave", "idle", "home", "tabs", "dock", "music", "messages", "system", "files", "agents", "dikte", "remind", "access", "keys", "about", "mulai", "bar", "akun", "bantuan" };
+        static readonly string[] TepiSections = { "general", "siap", "ai", "phone", "integrasi", "look", "packs", "island", "behave", "idle", "home", "tabs", "dock", "music", "messages", "system", "files", "agents", "dikte", "remind", "access", "keys", "about", "mulai", "bar", "akun", "bantuan", "panduan" };
         static readonly string[] TepiTabs = { "home", "music", "agents", "class", "messages", "shelf", "control", "remind", "phone", "convert", "voice" };
 
         ChatAct DoTepiTool(string action, string section, string tab)

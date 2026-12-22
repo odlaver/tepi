@@ -96,7 +96,7 @@ namespace Tepi
                         var r = c as KitRow;
                         if (r != null && r.Title == title && row == null) row = r;
                     }
-                if (row == null) return;
+                if (row == null) { if (Unfold(title)) Spot(title); return; }
                 content.ScrollControlIntoView(row.Parent);
                 content.ScrollControlIntoView(row);
                 if (spotRow != null && !spotRow.IsDisposed) spotRow.BackColor = Color.Transparent;

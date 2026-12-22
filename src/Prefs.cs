@@ -228,6 +228,7 @@ namespace Tepi
                     building = true;
                     search.Text = "";
                     building = false;
+                    guideFrom = null;
                     Fill(Slide);
                 };
                 later.Tick += delegate { later.Stop(); if (!IsDisposed && IsHandleCreated) Fill(Soft); };
@@ -240,7 +241,8 @@ namespace Tepi
             protected override void OnShown(EventArgs e)
             {
                 base.OnShown(e);
-                BeginInvoke(new Action(delegate { island.OfferWhatsNew(this); MaybeTour(); MaybeSupport(); }));
+                if (settings.GetInt("prefs.visits", 0) < SupportVisit) settings.Set("prefs.visits", settings.GetInt("prefs.visits", 0) + 1);
+                BeginInvoke(new Action(delegate { island.OfferWhatsNew(this); MaybeSupport(); }));
             }
 
             // Back from Windows settings: recheck
@@ -254,6 +256,7 @@ namespace Tepi
             {
                 string spot;
                 section = Resolve(id, out spot);
+                if (id == "panduan") { guideQuery = ""; guideFeature = null; }
                 building = true;
                 search.Text = "";
                 building = false;
@@ -295,7 +298,7 @@ namespace Tepi
                 search.ForeColor = KitInk.Text;
                 // Hint stays while focused
                 search.Cue = Lang.T("Cari pengaturan");
-                TourText(false);
+                TeksJelas();
                 Place();
                 // A toggle's own motion plays out before the page is rebuilt
                 later.Stop();
@@ -315,7 +318,7 @@ namespace Tepi
                 content.SetBounds(sideW, 0, Math.Max(10, ClientSize.Width - sideW), ClientSize.Height);
                 content.BackColor = KitInk.Window;
                 side.Invalidate();
-                PlaceTour();
+                PlaceJelas();
             }
 
             RectangleF SearchWell() { return new RectangleF(12 * Ui, 16 * Ui, 220 * Ui - 24 * Ui, 32 * Ui); }
@@ -332,8 +335,6 @@ namespace Tepi
                 {
                     using (var b = new SolidBrush(KitInk.Line)) e.Graphics.FillPath(b, path);
                     if (search.Focused) using (var pen = new Pen(KitInk.Sub, 1.2f)) e.Graphics.DrawPath(pen, path);
-                    // Tour points at the search field
-                    if (TourOnSearch) using (var pen = new Pen(KitInk.Accent, 2f * Ui)) e.Graphics.DrawPath(pen, path);
                 }
                 // Magnifier leads the field
                 using (var icons = new Font(Ink.IconFamily, 13f * Ui, GraphicsUnit.Pixel))
@@ -362,6 +363,7 @@ namespace Tepi
                 foreach (var c in old) c.Dispose();
                 content.AutoScrollPosition = Point.Empty;
                 tabFocus.Clear();
+                if (section != foldPage) { openFolds.Clear(); foldPage = section; }
                 // Outer width: the old page's scrollbar must not narrow rows
                 rowW = content.Width - (int)(56 * Ui) - SystemInformation.VerticalScrollBarWidth;
                 y = 22 * Ui;
@@ -381,35 +383,42 @@ namespace Tepi
                         Caption(PlaceName(id));
                         Group(hits);
                     }
+                    found += GuideUnderSearch(q);
                     if (found == 0) Caption(Lang.T("Tidak ada yang cocok"));
                 }
+                else if (IsGuide(section)) GuidePage();
                 else
                 {
                     // Tour visits are not remembered
-                    if (tour == null) settings.Set("prefs.last", section);
+                    if (jelas == null) settings.Set("prefs.last", section);
                     side.Selected = SideId(section);
                     side.Invalidate();
                     Head(section);
                     Offer();
                     Build(section, new List<KitRow>(), true);
+                    Kaki();
                 }
                 // Room under the group, or tour card
-                int room = tour != null ? tour.Height + (int)(40 * Ui) : (int)(16 * Ui);
+                int room = jelas != null ? jelas.Height + (int)(40 * Ui) : (int)(16 * Ui);
                 var spacer = new Panel { Location = new Point(0, (int)y), Size = new Size(1, room), BackColor = KitInk.Window };
                 content.Controls.Add(spacer);
+                tail = spacer;
                 content.ResumeLayout();
+                if (IsGuide(section)) GuideShown();
                 if (mode == Soft) content.AutoScrollPosition = new Point(-keep.X, -keep.Y);
-                LightTour();
+                LightJelas();
                 building = false;
                 if (cover != null) cover.Play(mode == Slide ? 0.3f : 0.18f, mode == Slide ? 12 * Ui : 0);
             }
 
             SupportWindow support;
 
-            // Asked once, in its own window
+            const int SupportVisit = 5;
+
+            // Asked once, on the fifth visit
             void MaybeSupport()
             {
-                if (IsDisposed || !Visible || tour != null || OwnedForms.Length > 0 || settings.GetBool("support.asked", false)) return;
+                if (IsDisposed || !Visible || jelas != null || OwnedForms.Length > 0 || settings.GetBool("support.asked", false) || settings.GetInt("prefs.visits", 0) < SupportVisit) return;
                 settings.Set("support.asked", true);
                 settings.Save();
                 ShowSupport(false);
@@ -434,7 +443,7 @@ namespace Tepi
             // Row stays until answered from the row or accepted
             void Offer()
             {
-                if (tour != null || settings.GetBool("support.row", false)) return;
+                if (jelas != null || settings.GetBool("support.row", false)) return;
                 Action<bool> answer = yes =>
                 {
                     HideOffer();
@@ -489,10 +498,17 @@ namespace Tepi
                 head.AccessibleName = sub != null ? head.Crumb + ", " + head.Title : head.Title;
                 head.AccessibleDescription = head.Note;
                 head.Back += delegate { GoUp(); };
-                head.SetBounds((int)(28 * Ui), (int)y, rowW, (int)(60 * Ui));
+                int more;
+                using (var f = UiFont(13f))
+                {
+                    head.NoteLines = Math.Min(3, LinesIn(head.Note, f, (rowW - 68 * Ui) / 1.04f));
+                    more = (head.NoteLines - 1) * f.Height;
+                }
+                head.SetBounds((int)(28 * Ui), (int)y, rowW, (int)(60 * Ui) + more);
+                int extra = more + TombolJelas(head, page, more);
                 content.Controls.Add(head);
                 tabFocus["head"] = head;
-                y += 78 * Ui;
+                y += 78 * Ui + extra;
             }
 
             // Into a sub page; keyboard follows
@@ -533,7 +549,8 @@ namespace Tepi
 
             protected override bool ProcessCmdKey(ref Message msg, Keys keys)
             {
-                if (keys == (Keys.Alt | Keys.Left)) { GoUp(); return true; }
+                if (keys == (Keys.Alt | Keys.Left)) { if (!GuideBack()) GoUp(); return true; }
+                if (JelasEscape(keys) || GuideKey(keys)) return true;
                 return base.ProcessCmdKey(ref msg, keys);
             }
 
@@ -542,6 +559,7 @@ namespace Tepi
             {
                 public char Glyph;
                 public string Title = "", Note = "", Crumb;
+                public int NoteLines = 1;
                 public event Action Back;
                 RectangleF parentAt;
                 bool overParent;
@@ -604,6 +622,7 @@ namespace Tepi
                     using (var icons = new Font(Ink.IconFamily, 22f * s, GraphicsUnit.Pixel)) KitInk.Draw(g, Ink.Str(Glyph), icons, KitInk.Accent, tile, ContentAlignment.MiddleCenter);
                     float px = 24f;
                     // Long crumb and title: shrink to fit
+                    bool under = false;
                     if (Crumb != null)
                         using (var big = new Font(Ink.MenuFamily, 24f * s, GraphicsUnit.Pixel))
                         {
@@ -611,16 +630,36 @@ namespace Tepi
                             float words = TextRenderer.MeasureText(g, Crumb, big, Size.Empty, flags).Width + TextRenderer.MeasureText(g, Title, big, Size.Empty, flags).Width;
                             // GDI+ draws wider than GDI measures
                             float room = (Width - 68 * s - 40 * s) / 1.12f;
-                            if (words > room) px = Math.Max(16f, 24f * room / words);
+                            if (words > room) px = Math.Max(14f, 24f * room / words);
+                            // Too small: the parent goes below
+                            if (px < 19f && Note.Length == 0)
+                            {
+                                under = true;
+                                float own = TextRenderer.MeasureText(g, Title, big, Size.Empty, flags).Width;
+                                px = Math.Min(24f, Math.Max(16f, 24f * (Width - 68 * s) / 1.12f / own));
+                            }
                         }
                     using (var tf = new Font(Ink.MenuFamily, px * s, GraphicsUnit.Pixel))
                     {
                         float x = 68 * s;
-                        var line = new RectangleF(x, 2 * s, Width - x, 32 * s);
-                        if (Crumb != null)
+                        // Alone, the title centres on the tile
+                        var line = new RectangleF(x, (Note.Length > 0 || under ? 2 : 14) * s, Width - x, 32 * s);
+                        if (under)
+                            using (var cf = new Font(Ink.MenuFamily, 13f * s, GraphicsUnit.Pixel))
+                            {
+                                int pw = TextRenderer.MeasureText(g, Crumb, cf, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+                                parentAt = new RectangleF(x - 6 * s, 34 * s, pw + 10 * s, 22 * s);
+                                if (over.Value > 0.01f) Fill(g, parentAt, 6 * s, Ink.A(KitInk.Hover, over.Value));
+                                KitInk.Draw(g, Crumb, cf, Ink.Mix(KitInk.Sub, KitInk.Text, over.Value), new RectangleF(x - 2 * s, 34 * s, pw + 4 * s, 22 * s), ContentAlignment.MiddleLeft);
+                                Ring(g, parentAt, 6 * s);
+                            }
+                        else if (Crumb != null)
                         {
                             // Category in grey, then the page in full ink
                             int pw = TextRenderer.MeasureText(g, Crumb, tf, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+                            int own = TextRenderer.MeasureText(g, Title, tf, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+                            // The parent shortens before the page name
+                            pw = Math.Min(pw, (int)Math.Max(40 * s, Width - x - 36 * s - own));
                             parentAt = new RectangleF(x - 6 * s, line.Y, pw + 10 * s, line.Height);
                             if (over.Value > 0.01f) Fill(g, parentAt, 8 * s, Ink.A(KitInk.Hover, over.Value));
                             KitInk.Draw(g, Crumb, tf, Ink.Mix(KitInk.Sub, KitInk.Text, over.Value), new RectangleF(x - 2 * s, line.Y - 2 * s, pw + 4 * s, line.Height + 4 * s), ContentAlignment.MiddleLeft);
@@ -632,7 +671,9 @@ namespace Tepi
                         // Taller box keeps descenders whole
                         KitInk.Draw(g, Title, tf, KitInk.Text, new RectangleF(x - 2 * s, line.Y - 2 * s, Width - x, line.Height + 4 * s), ContentAlignment.MiddleLeft);
                     }
-                    using (var nf = new Font(Ink.MenuFamily, 13f * s, GraphicsUnit.Pixel)) KitInk.Draw(g, Note, nf, KitInk.Sub, new RectangleF(68 * s, 34 * s, Width - 68 * s, 22 * s), ContentAlignment.MiddleLeft);
+                    using (var nf = new Font(Ink.MenuFamily, 13f * s, GraphicsUnit.Pixel))
+                        if (NoteLines > 1) TextRenderer.DrawText(g, Note, nf, Rectangle.Round(new RectangleF(66 * s, 37 * s, Width - 66 * s, NoteLines * nf.Height + 4 * s)), KitInk.Sub, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                        else KitInk.Draw(g, Note, nf, KitInk.Sub, new RectangleF(68 * s, 34 * s, Width - 68 * s, 22 * s), ContentAlignment.MiddleLeft);
                 }
             }
 
@@ -665,6 +706,7 @@ namespace Tepi
                     r.Width = rowW;
                     r.Top = top;
                     r.Left = 0;
+                    Fit(r);
                     PlaceField(r);
                     g.Controls.Add(r);
                     top += r.Height;
@@ -674,11 +716,69 @@ namespace Tepi
                 y += top + 22 * Ui;
             }
 
+            float TextLeft(KitRow r) { return ((r.Glyph != '\0' ? 56 : 16) + r.Lead) * Ui; }
+
+            static int LinesIn(string t, Font f, float w)
+            {
+                if (TextRenderer.MeasureText(t, f, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width <= w) return 1;
+                var box = TextRenderer.MeasureText(t, f, new Size(Math.Max(1, (int)w), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                // A single word can be too wide
+                return box.Width > w ? 99 : (int)Math.Round(box.Height / (float)f.Height);
+            }
+
+            // Narrow window: text wraps, wide control goes below
+            void Fit(KitRow r)
+            {
+                bool two = r.Detail.Length > 0;
+                var kind = r.GetType();
+                if (kind != typeof(KitRow) && kind != typeof(NavRow) && kind != typeof(KitKaki) || r.Wraps) return;
+                bool tall = r.Height != (int)((two ? 62 : 52) * Ui);
+                float all = r.Width - TextLeft(r) - (16 + r.Trail) * Ui, beside = r.Field != null ? all - r.Field.Width + (r.Trail - 12) * Ui : all;
+                using (var f = UiFont(13.5f))
+                using (var d = UiFont(12f))
+                {
+                    int title = LinesIn(r.Title + r.Suffix, f, beside), detail = two ? LinesIn(r.Detail, d, beside) : 1;
+                    if (title == 1 && detail == 1) return;
+                    bool below = r.Field != null && r.Field.Width > 60 * Ui && (title > 1 || detail > 2);
+                    if (below) { title = LinesIn(r.Title + r.Suffix, f, all); detail = two ? LinesIn(r.Detail, d, all) : 1; }
+                    r.TitleLines = Math.Min(2, title);
+                    r.DetailLines = Math.Min(3, detail);
+                    if (tall && !below) return;
+                    float band = (two ? below ? 56 : 62 : below ? 44 : 52) * Ui + (r.TitleLines - 1) * f.Height + (r.DetailLines - 1) * d.Height;
+                    r.Height = (int)band;
+                    if (!below) return;
+                    r.Band = band;
+                    Shrink(r.Field, (int)all);
+                    r.Height = (int)(band + r.Field.Height + 12 * Ui);
+                }
+            }
+
+            // Its text box gives way first
+            void Shrink(Control f, int all)
+            {
+                int cut = f.Width - all;
+                if (cut <= 0) return;
+                if (f is KitSegmented || f is KitField || f is KitSlider) { f.Width = all; return; }
+                Control part = null;
+                foreach (Control c in f.Controls) if (part == null && (c is KitField || c is KitPopup)) part = c;
+                int n = f.Controls.Count, each = n == 0 ? 0 : (cut + n - 1) / n;
+                // Buttons only: each gives a little
+                if (part == null && n > 1 && each <= 16 * Ui)
+                {
+                    for (int i = 0; i < n; i++) { f.Controls[i].Width -= each; f.Controls[i].Left -= i * each; }
+                    f.Width -= n * each;
+                }
+                if (part == null || part.Width - cut < 60 * Ui) return;
+                part.Width -= cut;
+                foreach (Control c in f.Controls) if (c.Left > part.Left) c.Left -= cut;
+                f.Width = all;
+            }
+
             void PlaceField(KitRow r)
             {
                 if (r.Field == null) return;
-                r.Field.Left = r.Width - r.Field.Width - (int)(16 * Ui);
-                r.Field.Top = (r.Height - r.Field.Height) / 2;
+                r.Field.Left = r.Band > 0 ? (int)TextLeft(r) : r.Width - r.Field.Width - (int)(16 * Ui);
+                r.Field.Top = r.Band > 0 ? (int)r.Band : (r.Height - r.Field.Height) / 2;
                 if (!r.Controls.Contains(r.Field)) r.Controls.Add(r.Field);
             }
 

@@ -301,7 +301,7 @@ namespace Tepi
                 main.Glyph = IcoTerima;
                 add(main);
                 bool on2 = settings.GetBool("terima", false);
-                if (!on2 && !listing) return;
+                if (!on2 && !listing) { add(Turunan("Mulai terima", "Folder tujuan", "Batas per berkas", "Tetap buka sesudah kiriman selesai")); return; }
                 var open = Button(Lang.T("Tampilkan QR"), false, delegate { island.OpenTerima(); });
                 open.Enabled = on2;
                 var openRow = Row(Lang.T("Mulai terima"), Lang.T("Port terbuka selama QR tampil, paling lama 5 menit. Juga dari tray dan Rak"), open);

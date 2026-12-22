@@ -61,6 +61,7 @@ namespace Tepi
                     add(Row(Lang.T("Bahasa ucapan"), Lang.T("Istilah Inggris tetap dikenali"),
                         Seg(new[] { "Indonesia", "English", Lang.T("Otomatis") }, lang == "en" ? 1 : lang == "auto" ? 2 : 0, i => { settings.Set("dictate.lang", i == 1 ? "en" : i == 2 ? "auto" : "id"); settings.Save(); })));
                 }
+                else add(Turunan("Tombol dikte", "Bahasa ucapan", "Mesin dikte"));
 
                 var sp = Ai.Stt;
                 string engine = Ai.SttId == Ai.Offline ? Lang.T("Offline") : sp != null ? Ai.Label(sp) : "?";
@@ -118,6 +119,7 @@ namespace Tepi
                     add(Row(Lang.T("Perintah bebas setelah Tepi"), freeNote, Switch("listen.free", false, on => { settings.Set("listen.free", on); settings.Save(); island.ApplyHear(); })));
                     add(Row(Lang.T("Wajib sebut Tepi"), Lang.T("Hanya untuk musik dan volume. Perintah lain selalu butuh kata Tepi."), Switch("listen.wake", true, on => { settings.Set("listen.wake", on); settings.Save(); island.ApplyHear(); })));
                 }
+                else add(Turunan("Perintah bebas setelah Tepi", "Wajib sebut Tepi", "Peredam gema"));
 
                 int total = settings.GetInt("dictate.words", 0);
                 if (total > 0)

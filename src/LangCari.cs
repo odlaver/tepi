@@ -61,7 +61,6 @@ namespace Tepi
             "Pilih profil", "Choose a profile",
             "Bar atas menggantikan taskbar Windows, jadi hanya dipasang kalau dipilih.", "The top bar replaces the Windows taskbar, so it is only set up when chosen.",
             "Bar atas dipakai. Taskbar Windows kembali saat bar atas dimatikan di Pengaturan › Dock.", "Top bar on. The Windows taskbar comes back when the top bar is turned off in Settings › Dock.",
-            "Profil {0} dipakai. Bisa diganti atau diurungkan di Pengaturan › Dasar › Profil.", "{0} profile applied. Change or undo it in Settings › Basics › Profiles.",
             "Tab, kartu Ringkasan, dan tampilan diatur sekaligus. Akun, integrasi, dan pintasan tidak diubah.", "Sets tabs, Overview cards, and look in one step. Accounts, integrations, and shortcuts stay as they are.",
         };
     }

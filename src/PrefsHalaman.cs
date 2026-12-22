@@ -17,12 +17,26 @@ namespace Tepi
                 listing = !show;
                 var group = new List<KitRow>();
                 string head = null;
-                Action flush = delegate { if (show) Group(group); group = new List<KitRow>(); };
+                KitLipat fold = null;
+                Action flush = delegate
+                {
+                    if (fold != null) CloseLanjutan(fold, group);
+                    fold = null;
+                    if (show) Group(group);
+                    group = new List<KitRow>();
+                };
                 // Caption waits for its first row
                 Action<string> cap = c => { flush(); head = c; };
                 Action<KitRow> add = r =>
                 {
-                    rows.Add(r);
+                    if (!(r is KitTurunan)) rows.Add(r);
+                    // Advanced rows start folded
+                    if (show && head != null && head == Lang.T("Lanjutan"))
+                    {
+                        if (fold == null) group.Add(fold = NewLanjutan(id));
+                        fold.Body.Add(r);
+                        return;
+                    }
                     if (show && head != null) { Caption(head); head = null; }
                     group.Add(r);
                 };
@@ -293,6 +307,7 @@ namespace Tepi
                     add(Row(Lang.T("Tampilan saat diam"), face.Enabled ? Lang.T("Isi island ketika tidak ada aktivitas") : Lang.T("Nyalakan Mata dulu"), face));
                 }
                 add(ClockFontRow());
+                if (!eyesOn && !listing) add(Turunan("Tampilan saat diam", "Ikuti kursor", "Ikut irama"));
                 if (eyesOn || listing)
                 {
                     cap(Lang.T("Mata"));
@@ -313,6 +328,7 @@ namespace Tepi
                     idleAfter.Enabled = idleOn;
                     add(Row(Lang.T("Muncul setelah"), null, idleAfter));
                 }
+                else add(Turunan("Muncul setelah"));
                 cap(Lang.T("Isi samping"));
                 var slotNames = Array.ConvertAll(SlotNames, n => Lang.T(n));
                 foreach (var slot in new[] { new[] { "idle.left", "Isi kiri" }, new[] { "idle.right", "Isi kanan" } })
@@ -385,6 +401,7 @@ namespace Tepi
                     add(Row(Lang.T("Latar jendela lirik"), null, Popup(new[] { Lang.T("Sampul album"), Lang.T("Kaca"), Lang.T("Liquid glass"), Lang.T("Tembus") }, Math.Max(0, Array.IndexOf(looks, lk)), i => island.SetLyricLook(looks[i]))));
                     add(Row(Lang.T("Terjemahan lirik"), Lang.T("Lewat layanan AI pilihanmu, sekali per lagu"), Switch("lyrics.translate", false, null)));
                 }
+                else add(Turunan("Latar jendela lirik", "Terjemahan lirik"));
                 add(Row(Lang.T("Huruf latin"), Lang.T("Bacaan latin untuk lirik Korea dan Jepang; kanji tetap"), Switch("lyrics.latin", false, null)));
                 add(Row(Lang.T("Cari lirik online"), Lang.T("Judul, artis, dan durasi ke LRCLIB, cadangannya NetEase"), Switch("lyrics.online", true, null)));
                 cap(Lang.T("Gelombang"));
@@ -409,6 +426,7 @@ namespace Tepi
                     add(Row(Lang.T("Mode berbagi layar"), Lang.T("Isi pesan disamarkan saat berbagi layar"),
                         Seg(new[] { Lang.T("Otomatis"), Lang.T("Nyala"), Lang.T("Mati") }, share == "on" ? 1 : share == "off" ? 2 : 0, i => island.SetChoice("share.mode", i == 1 ? "on" : i == 2 ? "off" : "auto"))));
                 }
+                else add(Turunan("Tampilkan isi pesan", "Warna aplikasi", "Mode berbagi layar", "Banner pesan", "Cegah notifikasi ganda", "Aplikasi dan pengirim"));
                 cap(Lang.T("Kapan ditahan"));
                 add(Row(Lang.T("Mode rapat"), Lang.T("Mic dipakai lebih dari 20 detik: notifikasi biasa ditahan"), Switch("meeting", true, null)));
                 add(Row(Lang.T("Tahan notifikasi saat fokus"), Lang.T("Dirangkum saat fokus selesai; pengirim prioritas tetap muncul"), Switch("focus.hold", true, null)));
@@ -466,15 +484,18 @@ namespace Tepi
                     add(Row(Lang.T("Target harian"), null, Slider(4, 12, 1, island.DrinkGoal, v => v + Lang.T(" gelas"), v => { settings.Set("drink.goal", v); settings.Save(); })));
                     add(Row(Lang.T("Suara minum"), null, SoundSetting("sound.drink", Lang.T("Bawaan"))));
                 }
+                else add(Turunan("Selang minum", "Target harian", "Suara minum"));
                 add(Row(Lang.T("Istirahat mata 20-20-20"), Lang.T("Tiap 20 menit di layar, pandang jauh 20 detik"), ParentSwitch("eyes", false)));
                 if (settings.GetBool("eyes", false) || listing)
                     add(Row(Lang.T("Suara istirahat mata"), null, SoundSetting("sound.eyes", Lang.T("Bawaan"))));
+                else add(Turunan("Suara istirahat mata"));
                 add(Row(Lang.T("Peregangan"), null, ParentSwitch("stretch", false)));
                 if (settings.GetBool("stretch", false) || listing)
                 {
                     add(Row(Lang.T("Selang peregangan"), null, Slider(30, 120, 15, settings.GetInt("stretch.every", 60), v => v + Lang.T(" menit"), v => { settings.Set("stretch.every", v); settings.Save(); })));
                     add(Row(Lang.T("Suara peregangan"), null, SoundSetting("sound.stretch", Lang.T("Bawaan"))));
                 }
+                else add(Turunan("Selang peregangan", "Suara peregangan"));
             }
 
             void FileRows(Action<string> cap, Action<KitRow> add)
@@ -493,6 +514,7 @@ namespace Tepi
                     expire.Enabled = shelfOn;
                     add(Row(Lang.T("Kosongkan rak otomatis"), null, expire));
                 }
+                else add(Turunan("Simpan isi rak", "Kosongkan rak otomatis"));
                 add(Row(Lang.T("Ubah format"), Lang.T("Kotak di samping Rak saat berkas diseret ke island"), Switch("convert", true, null)));
                 cap(Lang.T("Clipboard"));
                 add(Row(Lang.T("Riwayat clipboard"), Lang.T("Teks, gambar, dan berkas; kata sandi dan token dilewati"), ParentSwitch("clipboard", false)));
@@ -503,6 +525,7 @@ namespace Tepi
                     clipKeep.Enabled = clipOn;
                     add(Row(Lang.T("Simpan riwayat"), Lang.T("Terenkripsi, tetap ada setelah Tepi dibuka lagi"), clipKeep));
                 }
+                else add(Turunan("Simpan riwayat"));
                 CaptureRows(cap, add);
                 cap(Lang.T("Lainnya"));
                 add(SubRow("files-terima"));
@@ -523,6 +546,7 @@ namespace Tepi
                     nudge.Enabled = tidyOn;
                     add(Row(Lang.T("Tawarkan saat"), Lang.T("Jumlah berkas lepas sebelum Tepi bertanya"), nudge));
                 }
+                else add(Turunan("Tawarkan saat"));
                 add(Row(Lang.T("Susunan folder"), Lang.T("Folder lama tidak diubah"), Seg(new[] { Lang.T("Per jenis"), Lang.T("Tahun, lalu jenis") }, settings.Get("tidy.layout", "type") == "year" ? 1 : 0, i => { settings.Set("tidy.layout", i == 1 ? "year" : "type"); settings.Save(); })));
                 add(Row(Lang.T("Rapikan sekarang"), Lang.T("Berkas yang masih diunduh atau dipakai dilewati"), Button(Lang.T("Rapikan"), false, delegate { island.RunTidy(); })));
                 int undoLeft = island.TidyUndoLeft();
@@ -577,7 +601,7 @@ namespace Tepi
                 }
                 // Meaningless until a phone is linked
                 bool linked = island.phone != null;
-                if (!linked && !listing) return;
+                if (!linked && !listing) { add(Turunan("Notifikasi HP", "Kode OTP")); return; }
                 cap(Lang.T("Dari HP"));
                 var fromNotifs = Switch("phone.notifs", true, null);
                 var fromOtp = Switch("phone.otp", true, null);
@@ -634,6 +658,7 @@ namespace Tepi
                     mcpCopy.Glyph = '\uE8C8';
                     add(mcpCopy);
                 }
+                else add(Turunan("Konfigurasi MCP"));
             }
 
             void HookRows(Action<string> cap, Action<KitRow> add)
@@ -762,9 +787,10 @@ namespace Tepi
 
             void HelpRows(Action<string> cap, Action<KitRow> add)
             {
-                cap(Lang.T("Tur"));
+                cap(Lang.T("Panduan dan tur"));
+                add(SubRow("panduan"));
                 add(TepiTourRow(Lang.T("Kenalan lagi dengan fitur utama Tepi"), "Mulai tur"));
-                add(Row(Lang.T("Tur Pengaturan"), Lang.T("Isi tiap bagian Pengaturan dan letaknya"), Button(Lang.T("Mulai tur"), false, StartPrefsTour)));
+                add(JelasRow());
                 cap(Lang.T("Kalau ada masalah"));
                 add(SubRow("beban"));
                 add(SubRow("sehat"));

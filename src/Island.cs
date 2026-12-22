@@ -312,6 +312,7 @@ namespace Tepi
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            if (prefs != null && !prefs.IsDisposed) prefs.JelasQuit();
             // Quitting is not undoing
             CommitPending();
             TourQuit();
@@ -2023,6 +2024,7 @@ namespace Tepi
             if (trayIcon != null) trayIcon.Dispose();
             menu = new ContextMenuStrip { ShowCheckMargin = true, ShowImageMargin = false };
             MenuLook.Apply(menu);
+            Lang.LoadPanduan();
             var title = new ToolStripMenuItem("Tepi") { Enabled = false };
             var kuliaItem = new ToolStripMenuItem("Kulia");
             var hookItem = new ToolStripMenuItem(Lang.T("Hubungkan agen"));
@@ -2048,9 +2050,10 @@ namespace Tepi
             var askItem = new ToolStripMenuItem(Lang.T("Tunjuk lalu tanya"), null, delegate { BeginInvoke(new Action(AskScreen)); });
             var exit = new ToolStripMenuItem(Lang.T("Keluar"), null, delegate { Close(); });
             var prefsItem = new ToolStripMenuItem(Lang.T("Pengaturan…"), null, delegate { OpenPrefs(); });
+            var guideItem = new ToolStripMenuItem(Lang.T("Panduan"), null, delegate { OpenPrefs("panduan"); });
             menu.Items.AddRange(new ToolStripItem[] { title, new ToolStripSeparator(), updateItem, miniItem, hideItem, keysItem, focusItem, noteItem, suruhItem, rapatItem, mirrorItem, TerimaTrayItem(), pickerItem, screenTextItem, askItem });
             menu.Items.AddRange(CaptureMenu());
-            menu.Items.AddRange(new ToolStripItem[] { prompterItem, lyricWinItem, islandItem, barItem, hookItem, kuliaItem, new ToolStripSeparator(), prefsItem, dataItem, exit });
+            menu.Items.AddRange(new ToolStripItem[] { prompterItem, lyricWinItem, islandItem, barItem, hookItem, kuliaItem, new ToolStripSeparator(), prefsItem, guideItem, dataItem, exit });
             menu.Opening += delegate
             {
                 // Style submenus after they're rebuilt

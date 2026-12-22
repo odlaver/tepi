@@ -863,7 +863,7 @@ namespace Tepi
                         break;
                     default:
                         add("Bantuan aplikasi", Press(target, 0x70), "F1", true);
-                        m.Items.Add(new ToolStripMenuItem(Lang.T("Panduan Tepi"), null, delegate { Open("https://github.com/odlaver/tepi/blob/main/docs/fitur.md"); }));
+                        m.Items.Add(new ToolStripMenuItem(Lang.T("Panduan Tepi"), null, delegate { isle.OpenPrefs("panduan"); }));
                         break;
                 }
                 isle.StyleMenu(m);

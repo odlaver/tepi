@@ -13,7 +13,7 @@ namespace Tepi
                 cap(Lang.T("Kenalan"));
                 int step = island.TourStoppedAt;
                 add(TepiTourRow(step > 0 ? Lang.F("Berhenti di langkah {0}", step) : Lang.F("{0} langkah", island.TourMainSteps), step > 0 ? "Lanjutkan" : "Mulai", Math.Max(1, step)));
-                add(Row(Lang.T("Tur Pengaturan"), Lang.F("{0} langkah", TourSteps.Length), Button(Lang.T("Mulai"), false, StartPrefsTour)));
+                add(JelasRow());
 
                 cap(Lang.T("Tampilan"));
                 bool isle = settings.GetBool("island.on", true), dock = settings.GetBool("dockbar.on", false);

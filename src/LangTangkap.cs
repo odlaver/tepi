@@ -7,7 +7,6 @@ namespace Tepi
         {
             "Rekam layar", "Record screen",
             "Rekam layar mati", "Screen recording is off",
-            "Nyalakan di Pengaturan › Rak dan berkas", "Turn it on in Settings › Shelf and files",
             "Kotaki area yang direkam", "Drag a box around the area to record",
             "Klik untuk satu layar penuh, Esc batal", "Click for a whole screen, Esc cancels",
             "Rekam layar perlu ffmpeg", "Screen recording needs ffmpeg",

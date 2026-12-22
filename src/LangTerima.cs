@@ -48,7 +48,6 @@ namespace Tepi
             "Mode gelap dan terang Windows berganti sendiri", "Windows switches between dark and light on its own",
             "Ganti manual bertahan sampai jadwal berikutnya", "A manual switch holds until the next scheduled one",
             "Hari ini di {0}: gelap {1}, terang {2}", "Today in {0}: dark at {1}, light at {2}",
-            "Butuh kota di Pengaturan › Pengingat", "Needs a city in Settings › Reminders",
             "Mulai gelap", "Dark from",
             "Mulai terang", "Light from",
 

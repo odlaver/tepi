@@ -60,7 +60,10 @@ namespace Tepi
             Fire();
         }
 
-        void Fire() { var h = Open; if (h != null) h(); }
+        public void Fire() { var h = Open; if (h != null) h(); }
+
+        protected virtual string Arrow { get { return "\uE76C"; } }
+        protected virtual bool Leans { get { return true; } }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -74,9 +77,9 @@ namespace Tepi
             base.OnPaint(e);
             KitInk.Smooth(g);
             // Chevron leans toward where the row goes
-            float lean = 3 * s * hot.Value + 2 * s * held.Value;
+            float lean = Leans ? 3 * s * hot.Value + 2 * s * held.Value : 0;
             using (var icons = new Font(Ink.IconFamily, 12f * s, GraphicsUnit.Pixel))
-                KitInk.Draw(g, "", icons, Ink.Mix(KitInk.Sub, KitInk.Text, hot.Value), new RectangleF(Width - 40 * s + lean, 0, 24 * s, Height), ContentAlignment.MiddleCenter);
+                KitInk.Draw(g, Arrow, icons, Ink.Mix(KitInk.Sub, KitInk.Text, hot.Value), new RectangleF(Width - 40 * s + lean, 0, 24 * s, Height), ContentAlignment.MiddleCenter);
             if (Focused && ShowFocusCues && !KitInk.ByMouse)
                 using (var path = Ink.Round(box, 9 * s)) using (var pen = new Pen(KitInk.Text, 2f)) g.DrawPath(pen, path);
         }

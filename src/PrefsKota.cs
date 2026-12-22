@@ -29,7 +29,7 @@ namespace Tepi
                     BeginInvoke(new Action(Relayout));
                 })));
                 bool on2 = settings.GetBool("pray", false);
-                if (!on2 && !listing) return;
+                if (!on2 && !listing) { add(Turunan("Metode waktu sholat", "Waktu Ashar", "Ingatkan sebelum", "Suara adzan", "Suara sebelum waktu")); return; }
                 add(MethodRow(city));
                 add(AsharRow());
                 var before = Slider(0, 30, 5, settings.GetInt("pray.before", 10), v => v == 0 ? Lang.T("tidak") : v + Lang.T(" menit"), v => { settings.Set("pray.before", v); settings.Save(); });

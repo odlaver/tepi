@@ -70,6 +70,7 @@ namespace Tepi
                 new[] { "general-data", "Cadangan dan setel ulang", "\uE74E", "general", "Cadangan, terjemahan, setel ulang" },
                 new[] { "keys-win", "Tata jendela", "\uE7C4", "keys", "Separuh, sepertiga, seperempat, dan jendela berikutnya" },
                 new[] { "keys-prompter", "Teleprompter", "\uE8A7", "keys", "Hanya aktif selama teleprompter berjalan" },
+                new[] { "panduan", "Panduan", "\uE736", "bantuan", "Semua fitur Tepi dan cara memakainya" },
                 new[] { "beban", "Pemakaian CPU dan memori", "\uE9D9", "bantuan", "CPU, memori, dan bagian Tepi yang memakainya" },
                 new[] { "sehat", "Cek kesehatan", "\uE95E", "bantuan", "Hook, bar, server, izin, dan crash terakhir" },
                 new[] { "about", "Tentang", "\uE946", "bantuan", "Versi dan pembuat Tepi" },
@@ -103,7 +104,7 @@ namespace Tepi
             static string[] SubPage(string id)
             {
                 foreach (var s in SubPages) if (s[0] == id) return s;
-                return null;
+                return GuideSubPage(id);
             }
 
             static string ParentOf(string id)
@@ -113,7 +114,11 @@ namespace Tepi
             }
 
             // Sidebar row lit for a page
-            static string SideId(string id) { return ParentOf(id) ?? id; }
+            static string SideId(string id)
+            {
+                while (ParentOf(id) != null) id = ParentOf(id);
+                return id;
+            }
 
             static string PageName(string id)
             {
@@ -131,7 +136,7 @@ namespace Tepi
             }
 
             // Live pages: never built for search
-            static bool Live(string id) { return id == "beban" || id == "sehat"; }
+            static bool Live(string id) { return id == "beban" || id == "sehat" || id == "panduan"; }
 
             // Quick setup repeats rows: not listed
             static List<string> SearchPages()

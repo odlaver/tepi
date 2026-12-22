@@ -11,7 +11,6 @@ namespace Tepi
             "Perintah Tepi.exe dengan argumen --mcp, dalam format JSON untuk pengaturan agent", "The Tepi.exe command with the --mcp argument, as JSON for agent settings",
             "Salin konfigurasi", "Copy configuration",
             "Konfigurasi MCP disalin", "MCP configuration copied",
-            "Server MCP Tepi mati. Nyalakan di Tepi: Pengaturan › Agen › Skrip dan MCP › Server MCP.", "Tepi's MCP server is off. Turn it on in Tepi: Settings › Agents › Scripts and MCP › MCP server.",
         };
     }
 }

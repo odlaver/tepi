@@ -37,16 +37,16 @@ namespace Tepi
                 Version = "2.6.5",
                 Items = new[]
                 {
-                    new[] { "Liquid glass yang bening", "Kaca bening dengan garis kilau tipis di tepinya, kini juga dipakai bar atas dan menu klik kanan. Pengaturan › Tampilan punya Tingkat bening (Pekat, Seimbang, Bening), serta Kilau ikut kursor, Bentuk cair, dan Ikuti Windows yang mati sampai dinyalakan. Jendela lirik punya lima latar di Pengaturan › Musik.", "\uE790" },
+                    new[] { "Liquid glass yang bening", "Kaca bening dengan garis kilau tipis di tepinya, kini juga dipakai bar atas dan menu klik kanan. Pengaturan › Tema dan warna punya Kejernihan kaca (Pekat, Seimbang, Bening), serta Kilau ikut kursor, Bentuk cair, dan Ikuti transparansi Windows yang mati sampai dinyalakan. Jendela lirik punya lima latar di Pengaturan › Musik dan lirik.", "\uE790" },
                     new[] { "Clipboard lengkap", "Riwayat clipboard kini mencatat gambar dan berkas, bisa dicari, dan klip penting bisa disematkan; angka 1 sampai 9 langsung menempel, dan kata sandi serta token tidak disimpan. Riwayat clipboard, Simpan riwayat, dan pintasan Tempel teks polos mati sampai dinyalakan di Pengaturan.", "\uE77F" },
-                    new[] { "Tangkapan layar lebih lengkap", "Rekam area layar ke MP4 atau GIF lewat ffmpeg yang terpasang, ambil screenshot dengan hitung mundur 3 atau 5 detik, dan sematkan screenshot di atas jendela lain. Nyalakan di Pengaturan › Rak dan berkas.", "\uE722" },
-                    new[] { "Terima berkas lewat QR", "HP di Wi-Fi yang sama memindai QR di island, lalu mengirim berkas lewat browser tanpa aplikasi. Port hanya terbuka selama QR tampil; nyalakan di Pengaturan › Rak dan berkas.", "\uE8EA" },
+                    new[] { "Tangkapan layar lebih lengkap", "Rekam area layar ke MP4 atau GIF lewat ffmpeg yang terpasang, ambil screenshot dengan hitung mundur 3 atau 5 detik, dan sematkan screenshot di atas jendela lain. Nyalakan di Pengaturan › Berkas dan layar.", "\uE722" },
+                    new[] { "Terima berkas lewat QR", "HP di Wi-Fi yang sama memindai QR di island, lalu mengirim berkas lewat browser tanpa aplikasi. Port hanya terbuka selama QR tampil; nyalakan di Pengaturan › Berkas dan layar.", "\uE8EA" },
                     new[] { "Jendela dan desktop", "Tata jendela menaruh jendela di separuh, sepertiga, atau seperempat layar dari menu Jendela di bar atas atau lewat pintasan, dan Akhiri tugas ada di klik kanan ikon Dock. Penanda desktop virtual di bar atas dan Jendela dari semua desktop di Dock mati sampai dinyalakan di Pengaturan › Dock.", "\uE7C4" },
                     new[] { "Folder, grup, dan sudut", "Sematkan folder ke Dock sebagai daftar atau kisi, atur ikon tray, kelompokkan ikon, ganti ikon aplikasi, dan taruh Dock di kiri atau kanan. Dock juga ikut posisi taskbar Windows, dan Sudut aktif (mati sampai dinyalakan di Pengaturan › Dock › Sudut layar) menjalankan aksi saat kursor didorong ke pojok layar.", "\uE8A9" },
-                    new[] { "Kapsul cari dan profil", "Kapsul cari mencari aplikasi, berkas, dan halaman Pengaturan. Hasil tambahan di kapsul cari (Pengaturan › Dock › Perilaku, mati sampai dinyalakan) menambah hitungan, konversi, perintah offline Suruh Tepi, jendela terbuka, baris Pengaturan, jalur seperti Win+R, dan clipboard. Empat profil siap pakai (Minimal, Kuliah, Coding, Lengkap) ada di Pengaturan › Dasar › Profil.", "\uE721" },
-                    new[] { "Agent, skrip, dan MCP", "Tepi memantau Cursor dan Factory Droid, serta agent di WSL dan di server lewat SSH, dan Tepi.exe --activity, --item, dan --mcp memasang progres, tombol, dan teks di island untuk skrip dan agent. Aktivitas, butir, MCP, dan riwayat agent 7 hari mati sampai dinyalakan di Pengaturan › Agen.", "\uE756" },
-                    new[] { "Pengaturan lebih ringkas", "Tiap halaman dimulai dari sakelar utama fiturnya, pilihan turunan baru muncul setelah sakelarnya nyala, dan pilihan yang jarang dipakai pindah ke halaman di dalamnya. Dock kini terbagi menjadi Tampilan, Perilaku, Aplikasi dan folder, Widget, Pengganti taskbar, Bar atas, dan Sudut layar. Tur Pengaturan 12 langkah mengenalkan pintasan utama dan bisa diulang dari Pengaturan › Tentang.", "\uE713" },
-                    new[] { "Pilihan kecil lainnya", "Bahasa lain lewat berkas terjemahan di folder data (Pengaturan › Dasar), hemat daya saat pakai baterai, mode gelap Windows otomatis (jadwal atau matahari), baris lirik dan menu aplikasi di bar atas, terjemahan lirik, mata yang ikut irama, layar santai, sudut layar membulat, dan jatuhkan berkas .lrc ke jendela lirik. Halaman Beban dan Cek kesehatan ada di Pengaturan › Tentang; sebagian besar lainnya mati sampai dinyalakan di Pengaturan.", "\uE712" },
+                    new[] { "Kapsul cari dan profil", "Kapsul cari mencari aplikasi, berkas, dan halaman Pengaturan. Hasil tambahan di kapsul cari (Pengaturan › Dock › Perilaku, mati sampai dinyalakan) menambah hitungan, konversi, perintah offline Suruh Tepi, jendela terbuka, baris Pengaturan, jalur seperti Win+R, dan clipboard. Empat profil siap pakai (Minimal, Kuliah, Coding, Lengkap) ada di Pengaturan › Mulai cepat › Profil.", "\uE721" },
+                    new[] { "Agent, skrip, dan MCP", "Tepi memantau Cursor dan Factory Droid, serta agent di WSL dan di server lewat SSH, dan Tepi.exe --activity, --item, dan --mcp memasang progres, tombol, dan teks di island untuk skrip dan agent. Aktivitas, butir, MCP, dan riwayat agent 7 hari mati sampai dinyalakan di Pengaturan › Agen coding.", "\uE756" },
+                    new[] { "Pengaturan lebih ringkas", "Tiap halaman dimulai dari sakelar utama fiturnya, pilihan turunan baru muncul setelah sakelarnya nyala, dan pilihan yang jarang dipakai pindah ke halaman di dalamnya. Dock kini terbagi menjadi Tampilan, Perilaku, Aplikasi dan folder, Widget, Pengganti taskbar, Bar atas, dan Sudut layar. Tur Pengaturan 12 langkah mengenalkan pintasan utama dan bisa diulang dari Pengaturan › Bantuan.", "\uE713" },
+                    new[] { "Pilihan kecil lainnya", "Bahasa lain lewat berkas terjemahan di folder data (Pengaturan › Umum), hemat daya saat pakai baterai, mode gelap Windows otomatis (jadwal atau matahari), baris lirik dan menu aplikasi di bar atas, terjemahan lirik, mata yang ikut irama, layar santai, sudut layar membulat, dan jatuhkan berkas .lrc ke jendela lirik. Halaman Beban dan Cek kesehatan ada di Pengaturan › Bantuan; sebagian besar lainnya mati sampai dinyalakan di Pengaturan.", "\uE712" },
                 },
             },
             new Note
@@ -88,7 +88,7 @@ namespace Tepi
                 Items = new[]
                 {
                     new[] { "Lagu di YouTube Music", "Minta lagu lewat Suruh Tepi atau suara, misalnya \"putar Hindia\", sekarang dibuka di YouTube Music, bukan YouTube biasa. Lagu favoritmu juga.", "\uE8D6" },
-                    new[] { "Langkah di Integrasi", "Kulia, Notion, Todoist, Spotify, dan kalender punya tombol Lihat langkah di Pengaturan › Integrasi. Untuk kalender, pilih Google, Outlook, iCloud, atau lainnya, lalu ikuti cara mengambil tautan iCal-nya.", "\uE897" },
+                    new[] { "Langkah di Integrasi", "Kulia, Notion, Todoist, Spotify, dan kalender punya tombol Lihat langkah di Pengaturan › HP dan akun. Untuk kalender, pilih Google, Outlook, iCloud, atau lainnya, lalu ikuti cara mengambil tautan iCal-nya.", "\uE897" },
                 },
             },
             new Note
@@ -97,9 +97,9 @@ namespace Tepi
                 Items = new[]
                 {
                     new[] { "Siapkan suara dan AI", "Halaman baru di Pengaturan yang mengecek mikrofon, mesin dikte, layanan teks, dan pengenal ucapan, lalu memandu yang kurang: key Groq gratis, model offline, Ollama, atau layanan lain.", "" },
-                    new[] { "Dengarkan terus", "Ucapkan \"Tepi, pause\", \"Tepi, open Spotify\", atau \"Tepi, turn on wifi\" tanpa menekan tombol. Dikenali offline, dalam bahasa Inggris. Nyalakan di Pengaturan › Dikte.", "" },
+                    new[] { "Dengarkan terus", "Ucapkan \"Tepi, pause\", \"Tepi, open Spotify\", atau \"Tepi, turn on wifi\" tanpa menekan tombol. Dikenali offline, dalam bahasa Inggris. Nyalakan di Pengaturan › Suara dan AI › Perintah suara.", "" },
                     new[] { "Perintah perangkat dan lagu", "Suruh Tepi menyalakan Wi-Fi dan Bluetooth, mengatur kecerahan, membuka aplikasi, dan memutar lagu dari judulnya, misalnya \"putar Evaluasi dari Hindia\".", "" },
-                    new[] { "Lagu favorit", "Tempel tautan YouTube di Pengaturan › Musik, lalu bilang \"putar lagu biasa\".", "" },
+                    new[] { "Lagu favorit", "Tempel tautan YouTube di Pengaturan › Suara dan AI › Perintah suara, lalu bilang \"putar lagu biasa\".", "" },
                     new[] { "Pesan yang menunjukkan jalan", "Saat dikte, rapat, atau Dengarkan terus belum bisa jalan, notifikasinya menyebut sebabnya. Klik untuk membuka tempat memperbaikinya, misalnya izin mikrofon Windows.", "" },
                     new[] { "Dock lebih lengkap", "Pengaturan cepat bergaya Windows 11, pencarian Start yang paham singkatan seperti \"wa\" untuk WhatsApp dan bisa mencari berkas, serta jendela yang mengecil masuk ke ikonnya saat diminimalkan.", "" },
                     new[] { "Dari laporan pengguna", "Kirim saran terkirim lagi, Dock tetap di atas jendela lain, menu tertutup saat diklik di luar, klik ikon aplikasi yang di depan untuk meminimalkannya, dan tile Wi-Fi menyebut nama jaringan.", "" },
@@ -142,7 +142,7 @@ namespace Tepi
                     new[] { "Pengaturan lebih lega", "Jendelanya terbuka lebih besar, daftar di samping bisa digulir, dan ada opsi menyisakan ruang di tepi atas untuk jendela.", "\uE713" },
                     new[] { "Perbaikan kecil untuk agent", "Antigravity tidak lagi terblokir saat terhubung ke Tepi, setiap sesi agent kini bertanda Claude, Codex, atau Antigravity, dan sesi Codex atau Antigravity yang sudah diam 30 menit hilang sendiri dari daftar.", "\uE756" },
                     new[] { "Kuota semua agent", "Tab Agen kini menampilkan kuota Claude, Codex, Antigravity, dan Copilot dalam satu daftar, dengan nama AI di depan tiap baris.", "\uEC4A" },
-                    new[] { "Copilot CLI", "Copilot CLI bisa dihubungkan dari Pengaturan › Agen: sesinya tampil di island, bertanda Copilot, dan ditutup rapi saat selesai.", "\uE756" },
+                    new[] { "Copilot CLI", "Copilot CLI bisa dihubungkan dari Pengaturan › Agen coding: sesinya tampil di island, bertanda Copilot, dan ditutup rapi saat selesai.", "\uE756" },
                 },
             },
             new Note
