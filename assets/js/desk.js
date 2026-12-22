@@ -1326,7 +1326,7 @@
   // Search data only, for the capsule
   var dLoad = null;
   function dataLoad(again) {
-    if (!dLoad) dLoad = stScript("assets/js/setelan-data.js?v=265" + (again ? "&r=1" : "")).catch(function (e) { dLoad = null; throw e; });
+    if (!dLoad) dLoad = stScript("assets/js/setelan-data.js?v=266" + (again ? "&r=1" : "")).catch(function (e) { dLoad = null; throw e; });
     return dLoad;
   }
   // Into the cache, run later
@@ -1334,12 +1334,12 @@
   function stPrefetch() {
     if (stFetched || stLoad || !window.fetch) return;
     stFetched = true;
-    ["assets/js/setelan-data.js?v=265", "assets/js/setelan.js?v=265"].forEach(function (u) { fetch(u, { priority: "low" }).catch(function () { }); });
+    ["assets/js/setelan-data.js?v=266", "assets/js/setelan.js?v=266"].forEach(function (u) { fetch(u, { priority: "low" }).catch(function () { }); });
   }
   function settingsLoad(again) {
     var st = $("#st");
     if (st && !st.firstChild) st.setAttribute("data-wait", t("st.wait"));
-    if (!stLoad) stLoad = dataLoad(again).then(function () { return stScript("assets/js/setelan.js?v=265" + (again ? "&r=1" : "")); }).catch(function () {
+    if (!stLoad) stLoad = dataLoad(again).then(function () { return stScript("assets/js/setelan.js?v=266" + (again ? "&r=1" : "")); }).catch(function () {
       stLoad = dLoad = null;
       // One retry while the window is open
       if (!again && WINS.pengaturan && WINS.pengaturan.open) setTimeout(function () { settingsLoad(true); }, 600);
@@ -1382,8 +1382,6 @@
     noGlyph: function () { return html.classList.contains("noglyph"); },
     title: function () { },
     reset: function () { try { localStorage.removeItem("tepi.desk"); } catch (e) { } },
-    firstVisit: function () { return !S.tourSeen; },
-    saw: function () { S.tourSeen = true; save(); },
     ready: function (api) { stApi = api; },
     settings: openSettings,
     tour: function () { openWin("pengaturan"); settingsLoad().then(function () { if (stApi) stApi.tour(0); }); }

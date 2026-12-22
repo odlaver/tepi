@@ -8,16 +8,18 @@
   var P = {};
   var cache = {};
   var cur = "", before = "", uid = 0;
-  var HELP = 5;
   var noGlyph = H.noGlyph();
 
   function L(p) { return p ? (H.lang() === "en" && p[1] ? p[1] : p[0]) : ""; }
-  function R(s) { return H.lang() === "en" && D.rs[s] ? D.rs[s] : s; }
   var T = {
     hint: ["Cari pengaturan", "Search settings"], res: ['Hasil untuk "{0}"', 'Results for "{0}"'], none: ["Tidak ada yang cocok", "No matches"],
     of: ["{0} dari {1}", "{0} of {1}"], skip: ["Lewati", "Skip"], back: ["Kembali", "Back"], next: ["Lanjut", "Next"], done: ["Selesai", "Done"],
     hide: ["Sembunyikan", "Hide"], off: ["Mati", "Off"], no: ["tidak", "off"], mid: ["tengah", "center"], left: ["kiri", "left"], right: ["kanan", "right"],
-    press: ["Tekan kombinasi", "Press the keys"], empty: ["Kosong", "None"], app: ["Jalan di aplikasi Tepi", "Runs in the Tepi app"],
+    press: ["Tekan kombinasi", "Press the keys"],
+    noset: ["Tidak ada pengaturan Tepi di berkas itu", "No Tepi settings in that file"],
+    jelas: ["Jelaskan halaman ini", "Explain this page"], adv: ["Lanjutan", "Advanced"], restore: ["Kembalikan halaman ini", "Restore this page"],
+    restored: ["Dikembalikan ke bawaan", "Back to defaults"], same: ["Sudah sesuai bawaan", "Already at default"], reset: ["Kembalikan", "Restore"], undo: ["Urungkan", "Undo"],
+    idle: ["Kalau dibiarkan: {0}", "If left alone: {0}"], how: ["Cara memakai", "How to use"], count: ["{0} fitur", "{0} features"], wait: ["Memuat…", "Loading…"], empty: ["Kosong", "None"], app: ["Jalan di aplikasi Tepi", "Runs in the Tepi app"],
     cats: ["Kategori", "Categories"], back2: ["Semua pengaturan", "All settings"], ask: ["Mau dukung pembuat Tepi?", "Want to support the creator of Tepi?"], askd: ["Tepi gratis. Dukungan lewat QRIS.", "Tepi is free. Support goes through QRIS."],
     later: ["Nanti saja", "Not now"], sure: ["Mau", "Sure"]
   };
@@ -45,6 +47,7 @@
     switch (c[0]) {
       case "on": return !!val(c[1]);
       case "off": return !val(c[1]);
+      case "not": return !ev(c[1]);
       case "eq": return c.slice(2).indexOf(val(c[1])) >= 0;
       case "ne": return val(c[1]) !== c[2];
       case "and": return c.slice(1).every(ev);
@@ -52,13 +55,12 @@
     }
     return true;
   }
-  function optL(r, v) { var o = (r.o || []).filter(function (x) { return x[0] === v; })[0]; return o ? L(o) : String(v); }
+  function OL(o) { return L(o.length > 2 ? o.slice(1) : o); }
+  function optL(r, v) { var o = (r.o || []).filter(function (x) { return x[0] === v; })[0]; return o ? OL(o) : String(v); }
   function sliderTxt(r, v) {
-    if (r.vf === "position") return v === 0 ? tr("mid") : (v < 0 ? tr("left") : tr("right")) + " " + Math.abs(v) + "%";
-    if (r.vf === "dockbar.mag" && v <= 100) return tr("off");
-    if (r.vf === "pray.before" && v === 0) return tr("no");
-    var u = r.u ? L(r.u) : "";
-    return v + (u && /^[a-z]/i.test(u) && !/^(px|ms)$/.test(u) ? " " : "") + u;
+    if (r.ex && r.ex[v]) return L(r.ex[v]);
+    var u = r.u ? r.u[H.lang() === "en" ? 1 : 0] : ["", ""];
+    return u[0] + v + u[1];
   }
 
   // Shell
@@ -82,11 +84,9 @@
   function sideFill() {
     $all(list, ".st-sb,.st-gh").forEach(function (n) { n.remove(); });
     sideBtns = [];
-    D.cats.forEach(function (c, i) {
-      if (i === HELP) {
-        list.appendChild(el("p", "st-gh", esc(L(c.t))));
-        c.p.forEach(function (id) { sideBtns.push(sideBtn(id, D.pages[id].g, L(D.pages[id].t))); });
-      } else sideBtns.push(sideBtn(c.p.length > 1 ? "cat:" + i : c.p[0], c.g, L(c.t)));
+    D.side.forEach(function (x) {
+      if (x.h) list.appendChild(el("p", "st-gh", esc(L(x.h))));
+      else sideBtns.push(sideBtn(x.p, D.pages[x.p].g, L(D.pages[x.p].t)));
     });
     q.placeholder = tr("hint");
     q.setAttribute("aria-label", tr("hint"));
@@ -104,11 +104,9 @@
   function $all(r, s) { return Array.prototype.slice.call(r.querySelectorAll(s)); }
   function sideId(to) {
     if (!to || to === "find") return null;
-    if (/^cat:/.test(to)) return to;
-    var p = D.pages[to];
-    if (p.up) p = D.pages[p.up];
-    if (p.c === HELP) return to === undefined ? null : (D.pages[to].up || to);
-    return D.cats[p.c].p.length > 1 ? "cat:" + p.c : D.cats[p.c].p[0];
+    var id = to.indexOf("panduan-") === 0 ? "panduan" : to;
+    while (D.pages[id] && D.pages[id].up) id = D.pages[id].up;
+    return id;
   }
   function markSide() {
     var id = sideId(cur);
@@ -119,55 +117,26 @@
     if (hit) { if (!hit._top) hit._top = hit.offsetTop; pill.style.transform = "translateY(" + hit._top + "px)"; }
   }
 
-  // Runtime values for {n}, as the app's Lang.F
-  var SPOTIFY_REDIRECT = "http://127.0.0.1:43897/callback";
-  function optOf(k, v) { var o = null; eachRow(function (x) { if (x.k === k && x.o) x.o.forEach(function (y) { if (y[0] === v) o = y; }); }); return o ? L(o) : v; }
-  function lumOf(hex) {
-    var n = parseInt(String(hex || "#000").slice(1), 16);
-    return [n >> 16, (n >> 8) & 255, n & 255].map(function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); })
-      .reduce(function (a, c, i) { return a + c * [0.2126, 0.7152, 0.0722][i]; }, 0);
-  }
+  // Runtime values the app fills in
   function hm() {
     var d = new Date(), h = d.getHours(), m = ("0" + d.getMinutes()).slice(-2);
     return /^14/.test(H.get("clock.24") || "14") ? ("0" + h).slice(-2) + "." + m : (h % 12 || 12) + "." + m + (h < 12 ? " am" : " pm");
   }
-  function args(s) {
-    switch (s) {
-      case "Offline, model {0}": return [String(optOf("dictate.model", val("dictate.model"))).split(" · ")[0]];
-      case "{0}, key tersimpan": case "Ditulis {0}, layanan teks di halaman AI": return [optOf("ai.text", val("ai.text"))];
-      case "{0} · diatur di halaman AI": return [val("ai.stt") === "Offline" ? "Offline" : optOf("ai.stt", val("ai.stt"))];
-      case "Key {0}": case "Buat key {0}": return ["Groq"];
-      case "2. Buat key {0}": case "3. Key {0} sudah tersimpan": return ["OpenAI"];
-      case "Buka Terminal, jalankan {0}. Sekitar 2 GB.": return ["ollama pull llama3.2"];
-      case "Skrip relay dan perintah ssh -R ke port {0}": return [val("agent.port") || 47821];
-      case "Tahan {0}, bicara, lepas. Teks ditempel di aplikasi yang sedang aktif.": return [optOf("dictate.key", val("dictate.key") || "Ctrl kanan")];
-      case "{0} istilah, {1} pengganti, {2} snippet": return [0, 0, 0];
-      case "Ringkasan Tepi {0}": return ["2.6.5"];
-      case "Tab Detail membagi dengan {0} prosesor logis": return [navigator.hardwareConcurrency || 8];
-      case "Diperiksa {0}": return [hm()];
-      case "Tempel {0}, centang Web API, lalu Save": return [SPOTIFY_REDIRECT];
-      case "Alamat {0}": return ["192.168.1.8:49217"];
-    }
-    return null;
-  }
   function fill(p) {
     if (!p) return "";
-    if (p[0] === "Kontras dengan latar {0}:1") {
-      var a = lumOf(val("look.text")), b = lumOf(val("look.bg")), c = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      var v = c.toFixed(1).replace(".", H.lang() === "en" ? "." : ",");
-      return f(L(c >= 4.5 ? p : ["Kontras {0}:1, teks sulit dibaca", "Contrast {0}:1, text is hard to read"]), v);
-    }
-    var x = args(p[0]);
-    return x ? f.apply(null, [L(p)].concat(x)) : L(p);
+    if (p[0] === "Diperiksa {0}") return f(L(p), hm());
+    if (p[0] === "Port {0}") return f(L(p), val("agent.port") || 47821);
+    return L(p);
   }
-  function filled(p) { return !!p && /\{\d\}/.test(p[0]); }
 
   // Rows
   function rowEl(r) {
     var id = "st" + (++uid);
     var tall = r.y === "pl";
+    if (r.y === "tn") { var line = el("p", "st-row st-tn-row noic", esc(L(r.t))); line._r = r; return line; }
     var row = el(r.y === "nv" ? "button" : "div", "st-row" + (r.d ? " det" : "") + (tall ? " tall" : "") + (r.y === "nv" ? " nav" : "") + (r.ro ? " ro" : ""));
     if (r.y === "nv") row.type = "button";
+    if (r.y === "in") row.tabIndex = -1;
     var icon = gl(r.g);
     var title = fill(r.t), ttl = r.sx ? esc(title.slice(0, title.length - r.sx.length)) + "<small>" + esc(r.sx) + "</small>" : esc(title);
     var h = (r.ro ? '<span class="st-grip" aria-hidden="true"></span>' : "") + (icon ? '<span class="st-ic">' + icon + "</span>" : "") +
@@ -181,7 +150,8 @@
     return row;
   }
   function control(r, id, row) {
-    var v = r.k ? val(r.k) : undefined, b;
+    var b;
+    if (!r.k && /^(sg|sd|pl|co|hk)$/.test(r.y)) { r.k = "ui." + id; P[r.k] = r.v; }
     switch (r.y) {
       case "sw":
         b = el("button", "st-sw");
@@ -189,8 +159,12 @@
         b.setAttribute("role", "switch");
         b.setAttribute("aria-labelledby", id);
         if (r.d) b.setAttribute("aria-describedby", id + "d");
-        b.addEventListener("click", function () { put(r.k || id, !(r.k ? val(r.k) : P[id])); });
-        if (!r.k) P[id] = false;
+        b.addEventListener("click", function () {
+          var k = r.k || id, now = b.getAttribute("aria-checked") === "true";
+          put(k, r.on ? (now ? r.off : r.on) : !now);
+        });
+        if (!r.k) P[id] = !!r.v;
+        b._on = r.on;
         b._k = r.k || id;
         return b;
       case "sg":
@@ -200,7 +174,7 @@
         b.style.setProperty("--n", r.o.length);
         b.appendChild(el("i", "st-seg-pill"));
         r.o.forEach(function (o, i) {
-          var x = el("button", "", esc(L(o)));
+          var x = el("button", "", esc(OL(o)));
           x.type = "button";
           x.setAttribute("role", "radio");
           x.dataset.v = o[0];
@@ -279,7 +253,7 @@
         hex.maxLength = 7;
         function paint() { var c = P[r.k] || (r.ps && r.ps[0][0]) || "#000000"; sw.style.background = c; hex.value = c.toUpperCase(); }
         hex.addEventListener("change", function () { if (/^#[0-9a-f]{6}$/i.test(hex.value)) put(r.k, hex.value); paint(); });
-        sw.addEventListener("click", function () { popup(sw, { k: r.k, o: r.ps.map(function (p) { return [p[0]].concat(p.slice(1)); }), color: 1 }, paint); });
+        sw.addEventListener("click", function () { popup(sw, { k: r.k, o: r.ps, color: 1 }, paint); });
         paint();
         cw.appendChild(sw);
         cw.appendChild(hex);
@@ -301,7 +275,7 @@
           var x = el("button", "st-spot s" + i);
           x.type = "button";
           x.setAttribute("role", "radio");
-          x.setAttribute("aria-label", L(o));
+          x.setAttribute("aria-label", OL(o));
           x.dataset.v = o[0];
           x.addEventListener("click", function () { put(r.k, o[0]); });
           b.appendChild(x);
@@ -316,16 +290,16 @@
     $all(scope, ".st-row").forEach(function (row) {
       var r = row._r;
       row.hidden = !row._find && !ev(r.c);
-      var off = !ev(r.e);
+      var off = !ev(r.e) || !!r.x;
       row.classList.toggle("dis", off);
       $all(row, "button,input,a").forEach(function (x) { if (x.tagName === "A") x.setAttribute("aria-disabled", off ? "true" : "false"); else x.disabled = off && !row.classList.contains("nav"); });
-      if (r.y === "pl" && r.k) { var d = row.querySelector(".st-d"); if (d) d.textContent = optL(r, val(r.k)); }
-      if (r.dt || r.ad) { var nd = row.querySelector(".st-d"); if (nd) nd.textContent = navDesc(r); }
-      // Filled text follows its source values
-      else if (filled(r.d)) { var fd = row.querySelector(".st-d"); if (fd) fd.textContent = fill(r.d); }
-      if (filled(r.t) && !r.sx) { var ft = row.querySelector(".st-t"); if (ft) ft.textContent = fill(r.t); }
+      var dn = row.querySelector(".st-d");
+      if (dn) {
+        var alt = r.da && r.da.filter(function (a) { return ev(a[0]); })[0];
+        dn.textContent = r.y === "pl" ? optL(r, val(r.k)) : fill(alt ? alt[1] : r.d);
+      }
     });
-    $all(scope, ".st-sw").forEach(function (b) { b.setAttribute("aria-checked", val(b._k) ? "true" : "false"); });
+    $all(scope, ".st-sw").forEach(function (b) { b.setAttribute("aria-checked", (b._on ? val(b._k) === b._on : val(b._k)) ? "true" : "false"); });
     $all(scope, ".st-seg,.st-place").forEach(function (g) {
       var v = val(g._k), i = 0, at = 0;
       $all(g, "[role=radio]").forEach(function (x) { var on = x.dataset.v === v; if (on) at = i; i++; x.setAttribute("aria-checked", on ? "true" : "false"); x.tabIndex = on ? 0 : -1; });
@@ -342,25 +316,13 @@
     $all(scope, ".st-key").forEach(function (b) { if (b !== grabbing) b.textContent = val(b._k) || tr("empty"); });
     $all(scope, ".st-btn").forEach(function (b) { if (b._tg) b.textContent = P[b._tg] ? tr("hide") : L(b.parentNode.parentNode.parentNode._r.b); });
     $all(scope, ".st-grp").forEach(function (g) {
-      var any = $all(g, ".st-row").some(function (r) { return !r.hidden; });
-      g.parentNode.hidden = !any;
+      var seen = $all(g, ".st-row").filter(function (r) { return !r.hidden && !r.classList.contains("st-fold"); });
+      var fold = g.querySelector(".st-fold");
+      if (fold) fold.querySelector(".st-d").textContent = seen.map(function (r) { var t = r.querySelector(".st-t"); return t ? t.textContent : ""; }).filter(Boolean).join(", ");
+      g.parentNode.hidden = !seen.length;
     });
   }
   function refresh() { if (main.firstChild) sync(main.firstChild); }
-  function rowsOf(id) { var o = []; D.pages[id].gr.forEach(function (g) { o = o.concat(g.r); }); return o; }
-  function navDesc(r) {
-    if (!D.pages[r.to]) return L(r.d);
-    var rows = rowsOf(r.to);
-    if (r.ad) {
-      var lead = rows.filter(function (x) { return x.y === "sw" && r.ad[0].indexOf(x.t[0]) === 0; })[0];
-      return lead && val(lead.k) ? L(r.ad) : L(r.d);
-    }
-    var keys = rows.filter(function (x) { return x.y === "hk"; });
-    if (keys.length) return f(L(r.dt), keys.filter(function (x) { return !!val(x.k); }).length, keys.length);
-    var sw = rows.filter(function (x) { return x.y === "sw" && x.k; })[0];
-    return f(L(r.dt), R(sw && val(sw.k) ? "Nyala" : "Mati"));
-  }
-
   // Buttons
   function act(r, b, row) {
     var lab = r.t[0];
@@ -370,14 +332,15 @@
     if (lab === "Ekspor pengaturan") { exportPrefs(); return; }
     if (lab === "Impor pengaturan") { importPrefs(); return; }
     if (lab === "Apa yang baru") { H.open("baru"); return; }
-    if (lab === "Tur Pengaturan") { tour(0); return; }
+    if (lab === "Tur Pengaturan") { explain(null); return; }
+    if (r.to) { go(r.to); return; }
     if (lab === "2. Isi Redirect URIs") { H.copy(SPOTIFY_REDIRECT); return; }
     if (lab === "2. Unduh satu model") { H.copy("ollama pull llama3.2"); return; }
     H.note(tr("app"));
   }
   function exportPrefs() {
     var out = {};
-    Object.keys(P).forEach(function (k) { if (!/^steps\./.test(k)) out[k] = val(k); });
+    Object.keys(P).forEach(function (k) { if (!/^(steps|ui)\./.test(k)) out[k] = val(k); });
     var a = el("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
     a.download = "tepi-pengaturan.json";
@@ -395,8 +358,8 @@
       fl.text().then(function (s) {
         var o = JSON.parse(s), n = 0;
         Object.keys(o).forEach(function (k) { if (k in P) { put(k, o[k]); n++; } });
-        if (!n) H.note(R("Tidak ada pengaturan Tepi di berkas itu"));
-      }).catch(function () { H.note(R("Tidak ada pengaturan Tepi di berkas itu")); });
+        if (!n) H.note(tr("noset"));
+      }).catch(function () { H.note(tr("noset")); });
     });
     inp.click();
   }
@@ -418,7 +381,7 @@
     m.setAttribute("role", "menu");
     var k = btn._k || r.k, v = val(k);
     r.o.forEach(function (o) {
-      var it = el("button", "", (r.color ? '<i class="st-dot" style="background:' + o[0] + '"></i>' : "") + "<span>" + esc(r.color ? L(o.slice(1)) : L(o)) + "</span>");
+      var it = el("button", "", (r.color ? '<i class="st-dot" style="background:' + o[0] + '"></i>' : "") + "<span>" + esc(r.color ? L(o.slice(1)) : OL(o)) + "</span>");
       it.type = "button";
       it.setAttribute("role", "menuitemradio");
       it.setAttribute("aria-checked", o[0] === v ? "true" : "false");
@@ -473,7 +436,7 @@
   }
 
   // Pages
-  function header(g, crumbTo, crumb, title, note) {
+  function header(g, crumbTo, crumb, title, note, id) {
     var h = el("header", "st-hd");
     var icon = gl(g);
     h.innerHTML = (icon ? '<span class="st-hd-ic">' + icon + "</span>" : "") + '<div class="st-hd-tx"><h3 class="st-h"></h3>' + (note ? '<p class="st-note">' + esc(note) + "</p>" : "") + "</div>";
@@ -486,29 +449,112 @@
       h3.insertAdjacentHTML("beforeend", '<span class="st-sep" aria-hidden="true">' + (gl("E76C") || "›") + "</span>");
     }
     h3.appendChild(document.createTextNode(title));
+    if (id) {
+      var ex = el("button", "st-btn st-ex", esc(tr("jelas")));
+      ex.type = "button";
+      ex.addEventListener("click", function () { explain(id); });
+      h.appendChild(ex);
+    }
     return h;
   }
-  function group(title, rows, gi) {
+  function group(title, rows, gi, fold) {
     var w = el("section", "st-gw");
     if (gi !== undefined) w.dataset.gi = gi;
-    if (title) w.appendChild(el("h4", "st-cap", esc(title)));
+    if (title && !fold) w.appendChild(el("h4", "st-cap", esc(title)));
     var g = el("div", "st-grp");
-    rows.forEach(function (r) { g.appendChild(rowEl(r)); });
+    if (fold) g.appendChild(foldRow(g));
+    rows.forEach(function (r) { var n = rowEl(r); if (fold) n.classList.add("st-folded"); g.appendChild(n); });
     w.appendChild(g);
     return w;
   }
+  // Rarely changed rows start closed
+  function foldRow(g) {
+    var b = el("button", "st-row det nav st-fold", '<span class="st-ic">' + gl("E712") + '</span><span class="st-tx"><span class="st-t">' + esc(tr("adv")) + '</span><span class="st-d"></span></span><span class="st-chev">' + (gl("E70D") || "›") + "</span>");
+    b.type = "button";
+    b._r = {};
+    b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", function () { unfold(g, b.getAttribute("aria-expanded") !== "true"); });
+    return b;
+  }
+  function unfold(g, open) {
+    var b = g.querySelector(".st-fold");
+    if (!b) return;
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    g.classList.toggle("open", open);
+  }
+  // Page defaults, with one undo
+  function footRow(p) {
+    var keys = [];
+    p.gr.forEach(function (g) { g.r.forEach(function (r) { if (r.k && /^(sw|sg|sl|sd|co|pl|hk)$/.test(r.y)) keys.push(r); }); });
+    var w = group("", [{ y: "bt", t: T.restore, g: "E7A7", b: T.reset }]), row = w.querySelector(".st-row"), b = row.querySelector(".st-btn"), undo = null;
+    var clone = b.cloneNode(true);
+    b.parentNode.replaceChild(clone, b);
+    clone.addEventListener("click", function () {
+      var d = row.querySelector(".st-t");
+      if (undo) { undo.forEach(function (u) { put(u[0], u[1]); }); undo = null; d.textContent = tr("restore"); clone.textContent = tr("reset"); return; }
+      var was = [];
+      keys.forEach(function (r) {
+        var to = D.site.hasOwnProperty(r.k) ? D.site[r.k] : r.v;
+        if (to !== undefined && val(r.k) !== to) { was.push([r.k, val(r.k)]); put(r.k, to); }
+      });
+      d.textContent = tr(was.length ? "restored" : "same");
+      if (was.length) { undo = was; clone.textContent = tr("undo"); }
+    });
+    return w;
+  }
   function build(to) {
-    var pg = el("div", "st-pg");
-    if (/^cat:/.test(to)) {
-      var c = D.cats[+to.slice(4)];
-      pg.appendChild(header(c.g, null, "", L(c.t), L(c.n)));
-      pg.appendChild(group("", c.p.map(function (id) { var p = D.pages[id]; return { y: "nv", t: p.t, d: p.n, g: p.g, to: id }; })));
-    } else {
-      var p = D.pages[to], cat = D.cats[p.c];
-      var crumbTo = p.up || (cat.p.length > 1 && p.c !== HELP ? "cat:" + p.c : "");
-      var crumb = p.up ? L(D.pages[p.up].t) : crumbTo ? L(cat.t) : "";
-      pg.appendChild(header(p.g, crumbTo, crumb, L(p.t), L(p.n)));
-      p.gr.forEach(function (g, gi) { pg.appendChild(group(L(g.t), g.r, gi)); });
+    if (to === "panduan" || to.indexOf("panduan-") === 0) return guidePage(to);
+    var pg = el("div", "st-pg"), p = D.pages[to];
+    pg.appendChild(header(p.g, p.up, p.up ? L(D.pages[p.up].t) : "", L(p.t), L(p.n), explainable(to) ? to : ""));
+    p.gr.forEach(function (g, gi) { pg.appendChild(group(L(g.t), g.r, gi, g.f)); });
+    if (p.rs) pg.appendChild(footRow(p));
+    return pg;
+  }
+  function explainable(id) { return !/^(beban|sehat|about|panduan)/.test(id); }
+
+  // Guide and explanations load on demand
+  var gLoad = null;
+  function guideData() {
+    if (window.TepiPanduan) return Promise.resolve(window.TepiPanduan);
+    if (!gLoad) gLoad = new Promise(function (res, rej) {
+      var s = document.createElement("script");
+      s.src = "assets/js/setelan-panduan.js?v=266";
+      s.onload = function () { res(window.TepiPanduan); };
+      s.onerror = function () { gLoad = null; s.remove(); rej(); };
+      document.body.appendChild(s);
+    });
+    return gLoad;
+  }
+  function guidePage(to) {
+    var pg = el("div", "st-pg"), p = D.pages.panduan;
+    function draw(G) {
+      pg.textContent = "";
+      var bab = G.bab.filter(function (b) { return "panduan-" + b.id === to; })[0];
+      if (!bab) {
+        pg.appendChild(header(p.g, p.up, L(D.pages[p.up].t), L(p.t), L(p.n)));
+        var kinds = [], by = {};
+        G.bab.forEach(function (b) { var k = b.k[0]; if (!by[k]) { by[k] = []; kinds.push(k); } by[k].push(b); });
+        kinds.forEach(function (k) {
+          pg.appendChild(group(L(by[k][0].k), by[k].map(function (b) { var n = String(b.f.length); return { y: "nv", t: b.t, d: [f(T.count[0], n), f(T.count[1], n)], to: "panduan-" + b.id }; })));
+        });
+      } else {
+        pg.appendChild(header(p.g, "panduan", L(p.t), L(bab.t), ""));
+        var w = el("section", "st-gw"), g = el("div", "st-grp");
+        bab.f.forEach(function (x) {
+          var d = el("details", "st-doc");
+          d.innerHTML = '<summary class="st-row noic"><span class="st-tx"><span class="st-t">' + esc(L(x[0])) + '</span></span><span class="st-chev">' + (gl("E70D") || "›") + '</span></summary><div class="st-doc-b"><p>' + esc(L(x[1])) + "</p><h5>" + esc(tr("how")) + "</h5><p>" + esc(L(x[2])) + "</p></div>";
+          g.appendChild(d);
+        });
+        w.appendChild(g);
+        pg.appendChild(w);
+      }
+      sync(pg);
+      requestAnimationFrame(function () { fitTitle(pg); });
+    }
+    if (window.TepiPanduan) draw(window.TepiPanduan);
+    else {
+      pg.appendChild(header(p.g, p.up, L(D.pages[p.up].t), L(p.t), tr("wait")));
+      guideData().then(draw, function () { delete cache[to]; });
     }
     return pg;
   }
@@ -518,9 +564,9 @@
     // Each hit says where it lives, such as "Dock dan taskbar › Perilaku"
     Object.keys(D.pages).forEach(function (id) {
       var p = D.pages[id];
-      if (id === "beban" || id === "sehat") return;
+      if (id === "beban" || id === "sehat" || id === "mulai") return;
       var hits = [];
-      p.gr.forEach(function (g) { g.r.forEach(function (r) { if (r.c === false) return; if ((L(r.t) + " " + L(r.d)).toLowerCase().indexOf(ql) >= 0) hits.push(r); }); });
+      p.gr.forEach(function (g) { g.r.forEach(function (r) { if (r.y === "tn" || !ev(r.c)) return; if ((L(r.t) + " " + L(r.d)).toLowerCase().indexOf(ql) >= 0) hits.push(r); }); });
       if (!hits.length) return;
       found += hits.length;
       var gw = group(p.up ? L(D.pages[p.up].t) + " › " + L(p.t) : L(p.t), hits);
@@ -622,18 +668,31 @@
     swap(pg, soft || to === "find");
     markSide();
     root.classList.toggle("in", true);
-    H.title(to === "find" ? "" : /^cat:/.test(to) ? L(D.cats[+to.slice(4)].t) : L(D.pages[to].t));
+    H.title(to === "find" || !D.pages[to] ? "" : L(D.pages[to].t));
   }
   var findT = 0;
   q.addEventListener("input", function () {
     clearTimeout(findT);
-    findT = setTimeout(function () { if (q.value.trim()) go("find"); else go(before || "general", true); }, 120);
+    findT = setTimeout(function () { if (q.value.trim()) go("find"); else go(before || "mulai", true); }, 120);
   });
-  q.addEventListener("keydown", function (e) { if (e.key === "Escape" && q.value) { e.stopPropagation(); q.value = ""; go(before || "general", true); } });
+  q.addEventListener("keydown", function (e) { if (e.key === "Escape" && q.value) { e.stopPropagation(); q.value = ""; go(before || "mulai", true); } });
   phoneBack.addEventListener("click", function () { root.classList.remove("in"); var b = list.querySelector("[aria-current]") || list.querySelector(".st-sb"); b.focus(); });
 
-  // Tour
-  var tc = null, tAt = 0;
+  // Explain one page, or all
+  var tc = null, tAt = 0, steps = [];
+  function explain(id) {
+    guideData().then(function (G) {
+      var ids = id ? [id] : [];
+      if (!id) D.side.forEach(function (x) {
+        if (!x.p) return;
+        ids.push(x.p);
+        Object.keys(D.pages).forEach(function (k) { if (D.pages[k].up === x.p) ids.push(k); });
+      });
+      steps = [];
+      ids.forEach(function (k) { if (k !== "beban" && k !== "sehat") (G.jelas[k] || []).forEach(function (s) { steps.push({ to: k, s: s }); }); });
+      if (steps.length) tour(0);
+    }, function () { H.note(tr("app")); });
+  }
   function tour(i) {
     if (!tc) {
       tc = el("div", "st-tour");
@@ -645,74 +704,58 @@
         if (!b) return;
         if (b.dataset.t === "skip") tourEnd();
         else if (b.dataset.t === "back") tour(tAt - 1);
-        else if (tAt + 1 >= D.tour.length) tourEnd();
+        else if (tAt + 1 >= steps.length) tourEnd();
         else tour(tAt + 1);
       });
-      tc.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); tourEnd(); } });
       root.appendChild(tc);
     }
     tAt = Math.max(0, i);
-    var s = D.tour[tAt];
-    find.classList.toggle("lit", s.to === "search");
-    if (s.to !== "search") { q.value = ""; go(s.to); }
+    var st = steps[tAt], s = st.s;
+    if (cur !== st.to) { q.value = ""; go(st.to); }
     litGroup(s);
-    tc.querySelector(".st-tn").textContent = f(tr("of"), tAt + 1, D.tour.length);
+    tc.querySelector(".st-tn").textContent = L(D.pages[st.to].t) + " · " + f(tr("of"), tAt + 1, steps.length);
     tc.querySelector(".st-tt").textContent = L(s.t);
-    tc.querySelector(".st-tb").textContent = tourText(s);
+    tc.querySelector(".st-tb").textContent = [L(s.a), L(s.b), s.c ? f(tr("idle"), L(s.c)) : ""].filter(Boolean).join(" ");
     tc.querySelector('[data-t="skip"]').textContent = tr("skip");
     var bk = tc.querySelector('[data-t="back"]');
     bk.textContent = tr("back");
     bk.disabled = tAt === 0;
     var nx = tc.querySelector('[data-t="next"]');
-    nx.textContent = tAt + 1 >= D.tour.length ? tr("done") : tr("next");
+    nx.textContent = tAt + 1 >= steps.length ? tr("done") : tr("next");
     tc.hidden = false;
     nx.focus();
-    H.saw();
-  }
-  function keyRow(k) { var o = null; eachRow(function (r) { if (r.k === k && !o) o = r; }); return o; }
-  function tourText(s) {
-    if (!s.xt) return L(s.x);
-    var unset = R("belum terpasang");
-    if (s.n === 7) return f(L(s.xt), val("key.nav") || unset, val("key.search") || unset);
-    if (s.n === 9) { var dk = keyRow("dictate.key"); return f(L(s.xt), dk ? optL(dk, val("dictate.key")) : ""); }
-    if (s.n === 8) {
-      var all = [], open = [];
-      eachRow(function (r) { if (r.y === "hk" && all.indexOf(r.k) < 0) { all.push(r.k); if (!val(r.k)) open.push(r); } });
-      if (!open.length) return L(s.fb);
-      var text = D.pages.keys.gr[1].r.filter(function (r) { return r.y === "hk" && !val(r.k); })[0] || open[0];
-      return f(L(s.xt), open.length, all.length, L(text.t));
-    }
-    return L(s.x);
   }
   // Open the page holding row k, row lit
   function spot(k) {
     var at = null;
-    eachRow(function (r, id) { if (!at && r.k === k) at = id; });
+    eachRow(function (r, id) { if (!at && r.k === k && id !== "mulai") at = id; });
     if (!at) return;
     go(at);
     var row = $all(main.firstChild, ".st-row").filter(function (n) { return n._r && n._r.k === k; })[0];
     if (!row) return;
     $all(root, ".st-spot-on").forEach(function (n) { n.classList.remove("st-spot-on"); });
+    if (row.classList.contains("st-folded")) unfold(row.parentNode, true);
     row.classList.add("st-spot-on");
     main.scrollTop = Math.max(0, row.offsetTop - main.clientHeight / 3);
     setTimeout(function () { row.classList.remove("st-spot-on"); }, 2400);
   }
-  // The step's group gets an accent ring and scrolls above the card
+  // The step's rows get an accent ring
   function litGroup(s) {
     $all(root, ".st-lit").forEach(function (n) { n.classList.remove("st-lit"); });
     root.classList.add("touring");
     if (ask) ask.remove();
-    if (s.lt === undefined || s.lt === null || s.to === "search") return;
-    var gi = s.lo && val(s.lo[0]) ? s.lo[1] : s.lt;
-    var g = main.firstChild && main.firstChild.querySelector('.st-gw[data-gi="' + gi + '"]');
-    if (!g) return;
-    g.classList.add("st-lit");
-    main.scrollTop = Math.max(0, g.offsetTop - 16);
+    var names = (s.rows || []).map(L), all = $all(main.firstChild, ".st-gw");
+    var hit = all.filter(function (w) {
+      return $all(w, ".st-row:not(.st-fold) .st-t").some(function (t) { return names.indexOf(t.textContent) >= 0; });
+    })[0] || all.filter(function (w) { var c = w.querySelector(".st-cap"); return s.g && c && c.textContent === L(s.g); })[0];
+    if (!hit) return;
+    hit.classList.add("st-lit");
+    if (hit.querySelector(".st-folded")) unfold(hit.querySelector(".st-grp"), true);
+    main.scrollTop = Math.max(0, hit.offsetTop - 16);
   }
   function tourEnd() {
     if (!tc) return;
     tc.hidden = true;
-    find.classList.remove("lit");
     root.classList.remove("touring");
     $all(root, ".st-lit").forEach(function (n) { n.classList.remove("st-lit"); });
     askPlace(main.firstChild);
@@ -738,7 +781,7 @@
   var idleQ = [];
   function prebuild() {
     if (H.warm) { var g = []; JSON.stringify(D).replace(/"g":"([0-9A-F]{4})"/g, function (m, c) { g.push(c); }); H.warm(g); }
-    idleQ = D.cats.map(function (c, i) { return "cat:" + i; }).concat(Object.keys(D.pages));
+    idleQ = Object.keys(D.pages).filter(function (k) { return k !== "panduan"; });
     idleStep();
   }
   function idleStep() {
@@ -748,22 +791,18 @@
       if (idleQ.length) idleStep();
     });
   }
-  // Build once; tour needs open window
+  // Build once on first open
   var booted = false;
-  var toured = false;
   function boot(first) {
     if (!booted) {
       booted = true;
       sideFill();
-      go(first || "general");
+      go(first || "mulai");
       prebuild();
       root.classList.remove("in");
     }
-    // Tour only in a window the user opened
-    var w = root.closest(".win");
-    if (!toured && H.firstVisit() && (!w || w.classList.contains("on"))) { toured = true; setTimeout(function () { tour(0); }, H.still() ? 0 : 350); }
-    else askWinLater();
+    askWinLater();
   }
-  H.ready({ go: function (id) { if (booted) go(id); else boot(id); }, tour: function (i) { toured = true; boot(); tour(i); }, val: val, boot: function () { boot(); }, spot: function (k) { boot(); spot(k); } });
+  H.ready({ go: function (id) { if (booted) go(id); else boot(id); }, tour: function () { boot(); explain(null); }, val: val, boot: function () { boot(); }, spot: function (k) { boot(); spot(k); } });
   boot();
 })();
