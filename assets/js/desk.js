@@ -172,6 +172,7 @@
     "news.a4": "On time while the phone sleeps", "news.a4.d": "Timers and prayer reminders ring on time, and verification codes appear in the island with a Copy button.",
     "news.a5": "Lite and Full", "news.a5.d": "Lite is under 1 MB for Android 8 or later on any processor. Full adds on-device translation. Also new: Ask Tepi, a power saving mode, and update checks.",
     "news.all.android": "Android release notes",
+    "shot.film": "Short film", "shot.film.alt": "A short film of Tepi 2.6.6",
     "shots.lead": "Tepi 2.6.5 on a real screen.",
     "set.nojs": "The settings on this page need JavaScript.", "set.dark": "Dark", "set.light": "Light",
     "bn.title": "Glass clarity", "bn.bening": "Clear", "bn.seimbang": "Balanced", "bn.pekat": "Dense",
@@ -1878,6 +1879,23 @@
   });
   on($('.dk[data-panel="rak"]'), "click", function () { if (I.panel && pIdx === 4) panelClose(); else rakShow(0); });
   badge();
+
+  // Film shows only once its file exists
+  var film = $("#film");
+  if (film && window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      seen.disconnect();
+      fetch("assets/img/film-266.mp4", { method: "HEAD" }).then(function (r) {
+        if (!r.ok) return;
+        var v = film.querySelector("video");
+        v.poster = "assets/img/film-266.webp";
+        v.src = "assets/img/film-266.mp4";
+        film.hidden = false;
+      }).catch(function () { });
+    });
+    seen.observe(film.parentNode);
+  }
 
   // ---------- Screenshots folder ----------
   var shotImgs = $$("#shots img");
