@@ -669,7 +669,7 @@ namespace Tepi
                 {
                     using (var d = new SaveFileDialog { FileName = "tepi-pengaturan.ini", Filter = "INI|*.ini", RestoreDirectory = true })
                     {
-                        if (d.ShowDialog(this) != DialogResult.OK) return;
+                        if (FocusHome.Ask(d, this) != DialogResult.OK) return;
                         try { io.Detail = Lang.F("{0} pengaturan disimpan", island.ExportSettings(d.FileName)); }
                         catch (Exception ex) { io.Detail = Lang.T("Gagal menyimpan"); Log.Write("export: " + ex.Message); }
                         io.Invalidate();
@@ -681,7 +681,7 @@ namespace Tepi
                 {
                     using (var d = new OpenFileDialog { Filter = "INI|*.ini|*.*|*.*", RestoreDirectory = true })
                     {
-                        if (d.ShowDialog(this) != DialogResult.OK) return;
+                        if (FocusHome.Ask(d, this) != DialogResult.OK) return;
                         int n = 0;
                         try { n = island.ImportSettings(d.FileName); }
                         catch (Exception ex) { Log.Write("import: " + ex.Message); }

@@ -123,7 +123,7 @@ namespace Tepi
                 // Leave the desktop as it was
                 if (keeper != null)
                 {
-                    if (GetForegroundWindow() == keeper.Handle && IsWindow(desk)) SetForegroundWindow(desk);
+                    FocusHome.Leave(keeper.Handle, desk);
                     keeper.DestroyHandle();
                     keeper = null;
                 }
@@ -172,6 +172,7 @@ namespace Tepi
                 return;
             }
             parked = false;
+            FocusHome.Note(hwnd);
             if (IsDesktop(hwnd))
             {
                 if (!handedBack) keeper.Later(ParkTimer, 350);
@@ -226,7 +227,7 @@ namespace Tepi
             parked = false;
             handedBack = true;
             if (!IsWindow(desk)) return false;
-            SetForegroundWindow(desk);
+            FocusHome.Leave(keeper.Handle, desk);
             keeper.Rest();
             // Left Ctrl/Alt alone: nothing to forward
             if (vk == 0x11 || vk == 0x12) return true;

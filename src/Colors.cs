@@ -186,7 +186,7 @@ namespace Tepi
             m.Items.Add(Lang.T("Warna lain…"), null, delegate
             {
                 using (var dlg = new ColorDialog { Color = color, FullOpen = true, AnyColor = true })
-                    if (dlg.ShowDialog(FindForm()) == DialogResult.OK) Choose(dlg.Color);
+                    if (FocusHome.Ask(dlg, FindForm()) == DialogResult.OK) Choose(dlg.Color);
             });
             MenuLook.Apply(m);
             m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };

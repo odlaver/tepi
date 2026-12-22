@@ -26,6 +26,7 @@ namespace Tepi
         const int NotifyName = 0x1, NotifyValue = 0x4;
 
         readonly Action<Action> post;
+        readonly int home = Thread.CurrentThread.ManagedThreadId;
         RegistryKey main, session, parent;
         AutoResetEvent signal;
         RegisteredWaitHandle wait;
@@ -33,8 +34,13 @@ namespace Tepi
         IVirtualDesktopManager vdm;
         Guid[] ids = new Guid[0];
         Guid current;
+        // Windows change desktop shortly after the switch
+        static readonly int[] SettleMs = { 150, 500 };
+        System.Windows.Forms.Timer settle;
+        int settleAt;
 
-        public event Action Changed;
+        public event Action Changed, Settled;
+        public bool Settling { get { return settle != null; } }
 
         // Posts back to the UI thread
         public DeskWatch(Action<Action> post) { this.post = post; }
@@ -48,6 +54,13 @@ namespace Tepi
             signal = new AutoResetEvent(false);
             OpenKeys();
             Arm();
+            Read();
+        }
+
+        // Read once, nothing watched
+        public void Look()
+        {
+            OpenKeys();
             Read();
         }
 
@@ -85,10 +98,33 @@ namespace Tepi
         {
             if (stopped) return;
             int was = Index, n = Count;
+            Guid id = current;
             OpenKeys();
             Arm();
             Read();
-            if ((Index != was || Count != n) && Changed != null) Changed();
+            if (Index == was && Count == n && current == id) return;
+            Settle();
+            if (Changed != null) Changed();
+        }
+
+        void Settle()
+        {
+            if (settle == null)
+            {
+                settle = new System.Windows.Forms.Timer();
+                settle.Tick += delegate { SettleTick(); };
+            }
+            settleAt = 0;
+            settle.Stop();
+            settle.Interval = SettleMs[0];
+            settle.Start();
+        }
+
+        void SettleTick()
+        {
+            if (++settleAt < SettleMs.Length) settle.Interval = SettleMs[settleAt];
+            else { settle.Dispose(); settle = null; }
+            if (Settled != null) Settled();
         }
 
         void Read()
@@ -120,13 +156,60 @@ namespace Tepi
             return one;
         }
 
-        // Cloaked window that lives on another known desktop
+        // Desktop ids matter only while switching
+        public WinAt Place(IntPtr h, int cloaked)
+        {
+            if (cloaked == 0 && !Settling) return WinAt.Here;
+            if (cloaked != 0 && cloaked != 2) return WinAt.None;
+            Guid id;
+            if ((ids.Length < 2 && !Settling) || current == Guid.Empty || !DesktopOf(h, out id) || Array.IndexOf(ids, id) < 0) return cloaked == 0 ? WinAt.Here : WinAt.None;
+            if (id != current) return WinAt.Away;
+            return cloaked == 0 || (Settling && !Parked(h)) ? WinAt.Here : WinAt.None;
+        }
+
+        // Suspended store app: frame without its content
+        static bool Parked(IntPtr h)
+        {
+            var c = new System.Text.StringBuilder(64);
+            Native.GetClassName(h, c, 64);
+            return c.ToString() == "ApplicationFrameWindow" && FindWindowEx(h, IntPtr.Zero, "Windows.UI.Core.CoreWindow", null) == IntPtr.Zero;
+        }
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string name);
+
+        // Desktop name, as in Task View
+        public string NameOf(IntPtr h)
+        {
+            Guid id;
+            if (!DesktopOf(h, out id)) return null;
+            int i = Array.IndexOf(ids, id);
+            if (i < 0) return null;
+            string name = null;
+            try
+            {
+                if (main != null) using (var k = main.OpenSubKey(@"Desktops\" + id.ToString("B").ToUpperInvariant())) if (k != null) name = k.GetValue("Name") as string;
+            }
+            catch (Exception) { }
+            if (string.IsNullOrWhiteSpace(name)) return Lang.F("Desktop {0}", i + 1);
+            name = name.Trim();
+            return name.Length > 24 ? name.Substring(0, 23) + "…" : name;
+        }
+
+        // Window that lives on another known desktop
         public bool Elsewhere(IntPtr h)
         {
             if (ids.Length < 2 || current == Guid.Empty) return false;
             Guid id;
             if (!DesktopOf(h, out id) || id == Guid.Empty || id == current) return false;
             return Array.IndexOf(ids, id) >= 0;
+        }
+
+        // Still in sight, desktop just left
+        public bool JustLeft(IntPtr h)
+        {
+            if (!Settling) return false;
+            // The manager answers only its own thread
+            return Thread.CurrentThread.ManagedThreadId != home || Elsewhere(h);
         }
 
         public bool DesktopOf(IntPtr h, out Guid id)
@@ -167,12 +250,13 @@ namespace Tepi
         {
             stopped = true;
             if (wait != null) { wait.Unregister(null); wait = null; }
+            if (settle != null) { settle.Dispose(); settle = null; }
             if (main != null) { main.Dispose(); main = null; }
             if (session != null) { session.Dispose(); session = null; }
             if (parent != null) { parent.Dispose(); parent = null; }
             if (signal != null) { signal.Dispose(); signal = null; }
             if (vdm != null) { Marshal.ReleaseComObject(vdm); vdm = null; }
-            Changed = null;
+            Changed = Settled = null;
         }
     }
 
@@ -180,10 +264,10 @@ namespace Tepi
     {
         DeskWatch desks;
 
-        // Bar marker or the Dock's all-desktops mode
+        // Bar marker, or any Dock
         bool DesksWanted
         {
-            get { return (topBar != null && settings.GetBool("bar.desktops", false)) || (dockWin != null && settings.GetBool("dockbar.alldesktops", false)); }
+            get { return (topBar != null && settings.GetBool("bar.desktops", false)) || dockWin != null; }
         }
 
         void ApplyDesktops()
@@ -193,6 +277,7 @@ namespace Tepi
             {
                 desks = new DeskWatch(Post);
                 desks.Changed += DesktopSwitched;
+                desks.Settled += delegate { if (dockWin != null) dockWin.DesktopSwitched(); };
                 desks.Start();
             }
             else if (!want && desks != null)
@@ -200,12 +285,14 @@ namespace Tepi
                 desks.Dispose();
                 desks = null;
             }
-            if (dockWin != null) dockWin.UseDesktops(desks != null && settings.GetBool("dockbar.alldesktops", false) ? desks : null);
+            DeskPlace.JustLeft = desks == null ? null : new Func<IntPtr, bool>(desks.JustLeft);
+            if (dockWin != null) dockWin.UseDesktops(desks, settings.GetBool("dockbar.alldesktops", false));
             if (topBar != null) topBar.DesksChanged(desks != null && settings.GetBool("bar.desktops", false) ? desks : null);
         }
 
         void DesktopSwitched()
         {
+            if (desks != null && desks.Elsewhere(FocusHome.Last)) FocusHome.Forget();
             if (topBar != null) topBar.DesksChanged(desks != null && settings.GetBool("bar.desktops", false) ? desks : null);
             if (dockWin != null) dockWin.DesktopSwitched();
         }
@@ -214,18 +301,22 @@ namespace Tepi
         {
             DeskWatch allDesks;
 
-            // All desktops: cloaked windows elsewhere count too
-            public void UseDesktops(DeskWatch d)
+            // All: windows of other desktops count too
+            public void UseDesktops(DeskWatch d, bool all)
             {
-                if (ReferenceEquals(d, allDesks)) return;
+                if (ReferenceEquals(d, allDesks) && watch.All == all) return;
                 allDesks = d;
-                watch.Elsewhere = d == null ? null : new Func<IntPtr, bool>(d.Elsewhere);
-                if (IsHandleCreated && !closing && watch.Rescan()) Refresh(false);
+                watch.All = all;
+                watch.Where = d == null ? null : new Func<IntPtr, int, WinAt>((h, cloak) => cloak != 0 && !watch.All && !d.Settling ? WinAt.None : d.Place(h, cloak));
+                watch.DeskName = d == null ? null : new Func<IntPtr, string>(d.NameOf);
+                DesktopSwitched();
             }
 
             public void DesktopSwitched()
             {
-                if (IsHandleCreated && !closing && watch.Rescan()) Refresh(false);
+                if (!IsHandleCreated || closing || !watch.Rescan()) return;
+                Refresh(false);
+                if (card != null && card.Kind == DockCard.WindowsKind) card.Refill();
             }
         }
 

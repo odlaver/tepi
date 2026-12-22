@@ -735,7 +735,7 @@ namespace Tepi
                 float w = 4 + 12 * focus, h = 3.6f;
                 // Faint dot off glass, guarded on glass
                 Color c = a.Attention ? (Glass || AppTint.Ratio(p.T.Accent, p.T.Bg) < 3 ? p.T.AccentText : p.T.Accent) : Ink.Mix(Ink.A(p.T.Text, Glass ? 0.8f : 0.62f), p.T.Text, focus);
-                p.FillRound(V2R(new RectangleF(cx - w / 2, cy - h / 2, w, h)), h / 2, Ink.A(c, Ease.Clamp01(v)));
+                MarkDot(a, V2R(new RectangleF(cx - w / 2, cy - h / 2, w, h)), h / 2, Ink.A(c, Ease.Clamp01(v)));
             }
 
             // White numbers on it reach 4.77:1

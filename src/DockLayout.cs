@@ -348,6 +348,7 @@ namespace Tepi
             float DotTarget(DockApp a)
             {
                 if (!a.Running) return 0;
+                if (a.AwayOnly && markClear) return AwayDot;
                 IntPtr fg = GetForegroundWindow();
                 return a.Wins.Exists(w => w.H == fg) ? 2 : 1;
             }

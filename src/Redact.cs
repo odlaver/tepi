@@ -418,7 +418,7 @@ namespace Tepi
         {
             using (var d = new SaveFileDialog { Filter = "PNG|*.png|JPEG|*.jpg", FileName = "gambar-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png", RestoreDirectory = true })
             {
-                if (d.ShowDialog(this) != DialogResult.OK) return;
+                if (FocusHome.Ask(d, this) != DialogResult.OK) return;
                 try { work.Save(d.FileName, d.FilterIndex == 2 ? ImageFormat.Jpeg : ImageFormat.Png); }
                 catch (Exception ex) { Log.Write("redact save: " + ex.Message); return; }
             }

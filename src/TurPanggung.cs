@@ -101,7 +101,10 @@ namespace Tepi
             if (!stage.Holding) { StageWait(); return; }
             EnterStep();
             tourCard.Reveal();
-            if (!quiet) { tourCard.Activate(); Native.SetForegroundWindow(tourCard.Handle); }
+            if (quiet) return;
+            if (fresh) tourCard.Activate();
+            else DeskPlace.Bring(tourCard);
+            Native.SetForegroundWindow(tourCard.Handle);
         }
 
         void SaveForTour()

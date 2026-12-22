@@ -805,6 +805,7 @@ namespace Tepi
             KeyPreview = true;
             ShowInTaskbar = true;
             if (AppIcon != null) Icon = AppIcon;
+            FocusHome.Guard(this);
         }
 
         // Tepi's mark on every window
@@ -885,6 +886,8 @@ namespace Tepi
                 Relayout();
                 return;
             }
+            // Focus stays on this desktop
+            if (m.Msg == 0x112 && ((int)m.WParam.ToInt64() & 0xFFF0) == 0xF020) FocusHome.Leave(Handle, FocusHome.Under(Handle));
             base.WndProc(ref m);
         }
 

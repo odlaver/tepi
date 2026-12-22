@@ -67,6 +67,7 @@ namespace Tepi
                 StartPosition = FormStartPosition.Manual;
                 AutoScaleMode = AutoScaleMode.None;
                 KeyPreview = true;
+                FocusHome.Guard(this);
                 Text = title;
                 SetBounds(-32000, -32000, 10, 10);
                 Tune(open, 420, 0.86f);

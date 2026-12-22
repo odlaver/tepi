@@ -271,20 +271,22 @@ namespace Tepi
             void OpenApp(DockApp a, bool fromCard)
             {
                 bool shift = (ModifierKeys & Keys.Shift) != 0, ctrl = (ModifierKeys & Keys.Control) != 0;
-                if (!a.Running || shift) { Launch(a, shift && ctrl); return; }
+                var wins = WinsHere(a);
+                if (wins.Count == 0 && a.Running) CloseCard();
+                if (wins.Count == 0 || shift) { Launch(a, shift && ctrl); return; }
                 IntPtr fg = GetForegroundWindow(), owner = GetAncestor(fg, 3);
                 // A dialog in front counts for its window
-                int at = a.Wins.FindIndex(w => w.H == fg || w.H == owner);
+                int at = wins.FindIndex(w => w.H == fg || w.H == owner);
                 // Already in front: minimize, as the taskbar does
                 bool fly = isle.settings.GetBool("dockbar.fly", true);
                 if (at >= 0 && !fromCard && isle.settings.GetBool("dockbar.clickmin", true))
                 {
-                    var h = a.Wins[at].H;
+                    var h = wins[at].H;
                     if (!fly || !WinFly.Minimize(h, IconScreenRect(a), delegate { ShellApp.Minimize(h); })) ShellApp.Minimize(h);
                     CloseCard();
                     return;
                 }
-                var next = at >= 0 && a.Wins.Count > 1 ? a.Wins[(at + 1) % a.Wins.Count] : at >= 0 ? a.Wins[at] : a.Recent();
+                var next = at >= 0 && wins.Count > 1 ? wins[(at + 1) % wins.Count] : at >= 0 ? wins[at] : DockApp.Recent(wins);
                 if (next != null)
                 {
                     var nh = next.H;
@@ -318,10 +320,11 @@ namespace Tepi
                         AppMenu(a);
                         break;
                     case "cycle":
-                        if (!a.Running) { Launch(a, false); break; }
+                        var wins = WinsHere(a);
+                        if (wins.Count == 0) { Launch(a, false); break; }
                         IntPtr fg = GetForegroundWindow();
-                        int at = a.Wins.FindIndex(w => w.H == fg);
-                        ShellApp.Activate(a.Wins[at < 0 ? 0 : (at + 1) % a.Wins.Count].H);
+                        int at = wins.FindIndex(w => w.H == fg);
+                        ShellApp.Activate(wins[at < 0 ? 0 : (at + 1) % wins.Count].H);
                         break;
                     default: OpenApp(a, false); break;
                 }
@@ -341,16 +344,7 @@ namespace Tepi
             {
                 var m = new ContextMenuStrip();
                 m.Items.Add(new ToolStripMenuItem(a.Name) { Enabled = false });
-                if (a.Wins.Count > 1)
-                {
-                    m.Items.Add(new ToolStripSeparator());
-                    foreach (var w in a.Wins)
-                    {
-                        var h = w.H;
-                        string title = watch.Title(h);
-                        m.Items.Add(title.Length > 60 ? title.Substring(0, 57) + "…" : title, null, delegate { ShellApp.Activate(h); });
-                    }
-                }
+                WindowItems(m, a);
                 JumpItems(m, a);
                 m.Items.Add(new ToolStripSeparator());
                 string target = a.Target.Length > 0 ? a.Target : a.Exe;
@@ -656,7 +650,7 @@ namespace Tepi
                 CloseCard();
                 if (sheet != null) SheetDone(sheet);
                 Reveal(true);
-                keyPrev = GetForegroundWindow();
+                keyPrev = FocusHome.Now();
                 // Starts on the first app, as the taskbar does
                 keySel = ids.Find(x => !x.StartsWith("sys:", StringComparison.Ordinal)) ?? ids[0];
                 keyMode = true;
@@ -685,7 +679,7 @@ namespace Tepi
                 labelShow.Target = 0;
                 if (keyHint != null) { keyHint.Close(); keyHint = null; }
                 SetWindowLong(Handle, -20, Native.GetWindowLong(Handle, -20) | Native.WS_EX_NOACTIVATE);
-                if (restore && keyPrev != IntPtr.Zero) ShellApp.Activate(keyPrev);
+                if (restore) FocusHome.Leave(Handle, keyPrev);
                 if (HideMode != "never" && !inside) { hideLater.Stop(); hideLater.Start(); }
                 Animate();
             }

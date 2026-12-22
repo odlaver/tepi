@@ -428,7 +428,7 @@ namespace Tepi
                     // The app's icon before the title, as the taskbar shows it
                     var mark = dock.IconOf(App);
                     if (mark != null) { p.Picture(mark, new RectangleF(tx, ty - 8, 16, 16)); tx += 22; }
-                    p.Text(t.Win.Title, Ink.Semi(11.5f), p.T.Text, tx, ty, t.Box.Right - tx - (on ? 32 : 8), StringAlignment.Near);
+                    p.Text(DockWindow.CardTitle(t.Win), Ink.Semi(11.5f), p.T.Text, tx, ty, t.Box.Right - tx - (on ? 32 : 8), StringAlignment.Near);
                     if (on)
                     {
                         hits.Add(new KeyValuePair<RectangleF, string>(t.Close, "x" + id));

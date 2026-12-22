@@ -146,7 +146,6 @@ namespace Tepi
             "Dock melebar", "Dock widens",
             "Saat ikon membesar", "When icons grow",
             "Dock tetap diam, atau melebar mengikuti ikon", "The Dock stays still or widens with the icons",
-            "Aplikasi di desktop virtual lain ikut tampil", "Apps on other virtual desktops show too",
             "Win+S, Win+A, Win+N, dan Win+angka ikut Dock", "Win+S, Win+A, Win+N, and Win+number follow the Dock",
             "Menu, status, dan jam di tepi atas; island jadi notch di tengahnya", "Menu, status, and clock at the top edge; the island becomes a notch in the middle",
             "Menu milik aplikasi, bila aplikasinya punya", "The app's own menu, when it has one",

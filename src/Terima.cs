@@ -314,7 +314,7 @@ namespace Tepi
                     {
                         using (var d = new FolderBrowserDialog { Description = Lang.T("Folder untuk berkas dari HP"), SelectedPath = island.TerimaDir() })
                         {
-                            if (d.ShowDialog(this) != DialogResult.OK || d.SelectedPath.StartsWith(@"\\")) return;
+                            if (FocusHome.Ask(d, this) != DialogResult.OK || d.SelectedPath.StartsWith(@"\\")) return;
                             settings.Set("terima.dir", d.SelectedPath);
                         }
                     }

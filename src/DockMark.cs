@@ -84,7 +84,7 @@ namespace Tepi
                 {
                     var m = new RectangleF(x, cy - h / 2, w, h);
                     if (rim) p.FillRound(V2R(Inset(m, -1.2f)), (h + 2.4f) / 2, rimC);
-                    p.FillRound(V2R(m), h / 2, c);
+                    MarkDot(a, V2R(m), h / 2, c);
                     x += w + gap;
                 }
             }
@@ -92,6 +92,7 @@ namespace Tepi
             // Name with open state
             string StateLabel(DockApp a)
             {
+                if (a.AwayOnly) return AwayLabel(a);
                 if (!markClear || (!a.Pinned && !a.Running)) return a.Name;
                 int n = a.Running ? a.Wins.Count : 0;
                 if (stateApp == a && stateCount == n && stateEn == Lang.English && stateName == a.Name) return stateText;

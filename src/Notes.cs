@@ -17,7 +17,7 @@ namespace Tepi
 
         void OpenNote()
         {
-            if (noteBox != null && !noteBox.IsDisposed) { noteBox.Activate(); return; }
+            if (noteBox != null && !noteBox.IsDisposed) { DeskPlace.Bring(noteBox); return; }
             var targets = new List<string> { "rak" };
             if (sources != null && sources.Find("todoist") != null) targets.Add("todoist");
             if (sources != null && sources.Find("notion") != null) targets.Add("notion");

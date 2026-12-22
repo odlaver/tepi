@@ -67,11 +67,11 @@ namespace Tepi
         string leftStr = "";
 
         [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hWnd, int id);
-        bool prompterSetupOpen;
+        PrompterSetup prompterSetup;
 
         void OpenPrompter()
         {
-            if (prompterSetupOpen) return;
+            if (prompterSetup != null) { DeskPlace.Bring(prompterSetup); return; }
             bool live = PrompterOn, wasPaused = prompterPaused;
             // Hold still while adjusting
             if (live) prompterPaused = true;
@@ -83,15 +83,15 @@ namespace Tepi
                 catch (Exception ex) { Log.Write("prompter read: " + ex.Message); }
             int wpm0 = PrompterWpm, px0 = (int)PrompterPx, bg0 = (int)Math.Round(PrompterBg * 100);
             bool mirror0 = PrompterMirror;
-            prompterSetupOpen = true;
             using (var f = new PrompterSetup(last, wpm0, px0, mirror0, bg0, live))
             {
+                prompterSetup = f;
                 if (tray != null) f.Icon = tray.Icon;
                 PrompterKeys(f);
                 // Live script previews every change
                 if (live) f.Changed += delegate { if (!PrompterOn) return; PrompterLook(f.Wpm, f.Px, f.Mirror, f.Bg); Kick(); };
                 bool ok = f.ShowDialog() == DialogResult.OK;
-                prompterSetupOpen = false;
+                prompterSetup = null;
                 if (!ok)
                 {
                     PrompterLook(wpm0, px0, mirror0, bg0);
@@ -953,7 +953,7 @@ namespace Tepi
         {
             using (var open = new OpenFileDialog { Filter = Lang.T("Teks atau Markdown") + " (*.txt;*.md)|*.txt;*.md", Title = Lang.T("Impor naskah") })
             {
-                if (open.ShowDialog(this) != DialogResult.OK) return;
+                if (FocusHome.Ask(open, this) != DialogResult.OK) return;
                 try
                 {
                     var info = new FileInfo(open.FileName);

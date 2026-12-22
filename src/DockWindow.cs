@@ -348,6 +348,7 @@ namespace Tepi
                         changed = watch.Track(h);
                         watch.Activated(h);
                         front = h;
+                        FocusHome.Note(h);
                         changed = true;
                         if (HideMode == "auto" && IsStartOrSearch(h)) Reveal(true);
                         // An app took over from the desktop: hide again
@@ -448,7 +449,7 @@ namespace Tepi
                 var sb = new StringBuilder();
                 IntPtr fg = GetForegroundWindow();
                 foreach (var a in apps)
-                    sb.Append(a.Key).Append(a.Pinned ? 'p' : 'r').Append(a.Wins.Count).Append(a.Attention ? '!' : '.').Append(a.Badge).Append(a.Leaving ? 'x' : 'o').Append(a.Wins.Exists(w => w.H == fg) ? 'f' : '-').Append('|');
+                    sb.Append(a.Key).Append(a.Pinned ? 'p' : 'r').Append(a.AwayOnly ? 'w' : 'h').Append(a.Wins.Count).Append(a.Attention ? '!' : '.').Append(a.Badge).Append(a.Leaving ? 'x' : 'o').Append(a.Wins.Exists(w => w.H == fg) ? 'f' : '-').Append('|');
                 return sb.ToString();
             }
 
@@ -591,6 +592,7 @@ namespace Tepi
                 if (want != shown)
                 {
                     shown = want;
+                    if (!want) GiveFocus();
                     Native.ShowWindow(Handle, want ? Native.SW_SHOWNOACTIVATE : Native.SW_HIDE);
                     if (want) { drawnSig = ""; Render(); }
                     else { CloseCard(); MenuGuard.CloseOpen(); }

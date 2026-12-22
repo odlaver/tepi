@@ -122,6 +122,7 @@ namespace Tepi
                 f.Controls.AddRange(new Control[] { box, ok, no });
                 f.AcceptButton = ok;
                 f.CancelButton = no;
+                FocusHome.Guard(f);
                 box.SelectAll();
                 return f.ShowDialog() == DialogResult.OK && box.Text.Trim().Length > 0 ? box.Text.Trim() : null;
             }

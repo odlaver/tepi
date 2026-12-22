@@ -72,7 +72,7 @@ namespace Tepi
                     if (System.IO.File.Exists(StartIconPath)) { try { System.IO.File.Delete(StartIconPath); } catch (Exception) { } }
                     else
                     {
-                        string f = AskIconFile();
+                        string f = AskIconFile(this);
                         if (f == null || !SaveCustomIcon(f, StartIconPath)) return;
                     }
                     var d = island.dockWin;
@@ -137,7 +137,7 @@ namespace Tepi
                 cap(Lang.T("Lanjutan"));
                 var allDesks = Switch("dockbar.alldesktops", false, null);
                 allDesks.Enabled = on;
-                var allDesksRow = Row(Lang.T("Jendela dari semua desktop"), Lang.T("Aplikasi di desktop virtual lain ikut tampil"), allDesks);
+                var allDesksRow = Row(Lang.T("Jendela dari semua desktop"), Lang.T("Klik hanya memilih jendela di desktop ini. Jendela di desktop lain lewat pratinjau atau klik kanan"), allDesks);
                 allDesksRow.Glyph = (char)0xE7C4;
                 add(allDesksRow);
                 var moreSw = Switch("search.more", false, v => { island.SetFlag("search.more", v); if (!v) StartCard.DropMore(); });
@@ -167,7 +167,7 @@ namespace Tepi
                 {
                     if (island.DockStacks().Count > 0) island.SetDockStacks(new List<FolderStack>());
                     else using (var d = new System.Windows.Forms.FolderBrowserDialog { Description = Lang.T("Folder untuk Dock"), ShowNewFolderButton = false })
-                        if (d.ShowDialog() == System.Windows.Forms.DialogResult.OK) island.AddDockStack(d.SelectedPath);
+                        if (FocusHome.Ask(d, this) == System.Windows.Forms.DialogResult.OK) island.AddDockStack(d.SelectedPath);
                     Relayout();
                 });
                 stackBtn.Enabled = on;

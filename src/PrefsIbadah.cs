@@ -60,7 +60,7 @@ namespace Tepi
                     else if (i == 2)
                     {
                         using (var d = new OpenFileDialog { Filter = Lang.T("Audio") + "|*.wav;*.mp3;*.wma;*.m4a|*.*|*.*", RestoreDirectory = true })
-                            if (d.ShowDialog(this) == DialogResult.OK && d.FileName.IndexOf('|') < 0) changed(d.FileName);
+                            if (FocusHome.Ask(d, this) == DialogResult.OK && d.FileName.IndexOf('|') < 0) changed(d.FileName);
                         BeginInvoke(new Action(Relayout));
                     }
                 });

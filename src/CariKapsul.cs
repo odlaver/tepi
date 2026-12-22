@@ -166,12 +166,12 @@ namespace Tepi
                 }
             }
 
-            // Where Enter pastes; Tepi's own windows only copy
+            // Paste target; desktop and own windows copy
             static IntPtr PasteTarget()
             {
                 IntPtr h = GetAncestor(GetForegroundWindow(), 3);
                 uint pid;
-                if (h == IntPtr.Zero || WindowPid(h, out pid) == 0 || pid == (uint)System.Diagnostics.Process.GetCurrentProcess().Id) return IntPtr.Zero;
+                if (h == IntPtr.Zero || WindowPid(h, out pid) == 0 || pid == (uint)System.Diagnostics.Process.GetCurrentProcess().Id || FocusHome.IsShell(h)) return IntPtr.Zero;
                 return h;
             }
 
@@ -334,10 +334,10 @@ namespace Tepi
                     {
                         if (w.Title.Length == 0 || !taken.Add(w.H)) continue;
                         AppEntry e;
-                        if (!winSeen.TryGetValue(w.H, out e) || e.Name != w.Title)
+                        if (!winSeen.TryGetValue(w.H, out e) || e.Name != w.Title || (string)e.Data != w.Desk)
                         {
                             string app = a.Name.Length > 0 ? a.Name : Path.GetFileNameWithoutExtension(w.Exe);
-                            e = new AppEntry { Name = w.Title, Sub = app, Target = a.Target.Length > 0 ? a.Target : w.Exe, Kind = KindWin, Win = w.H };
+                            e = new AppEntry { Name = w.Title, Sub = w.Desk != null ? app + " · " + w.Desk : app, Data = w.Desk, Target = a.Target.Length > 0 ? a.Target : w.Exe, Kind = KindWin, Win = w.H };
                             e.Asked = e.Target.Length == 0;
                             e.Glyph = '\uE737';
                             e.Key = AppMatch.Prepare(w.Title, app, false);
@@ -498,7 +498,7 @@ namespace Tepi
                     case KindClip:
                         var to = pasteTo;
                         var clip = (ClipItem)e.Data;
-                        if (isle.clips.Contains(clip)) isle.PasteClip(clip, to, delegate { if (to != IntPtr.Zero) ShellApp.Activate(to); });
+                        if (isle.clips.Contains(clip)) isle.PasteClip(clip, to, delegate { if (FocusHome.Usable(to)) ShellApp.Activate(to); });
                         break;
                 }
             }

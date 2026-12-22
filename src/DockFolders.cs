@@ -233,7 +233,7 @@ namespace Tepi
             void PickStack()
             {
                 using (var d = new FolderBrowserDialog { Description = Lang.T("Folder untuk Dock"), ShowNewFolderButton = false })
-                    if (d.ShowDialog() == DialogResult.OK && !isle.AddDockStack(d.SelectedPath)) Log.Write("dock stack: not added");
+                    if (FocusHome.Ask(d, this) == DialogResult.OK && !isle.AddDockStack(d.SelectedPath)) Log.Write("dock stack: not added");
             }
 
             static bool IsFolder(string f) { return !f.StartsWith(@"\\", StringComparison.Ordinal) && Directory.Exists(f); }

@@ -336,7 +336,7 @@ namespace Tepi
         {
             using (var d = new OpenFileDialog { Multiselect = true, Title = Lang.T("Pilih berkas untuk rak"), RestoreDirectory = true })
             {
-                if (d.ShowDialog(this) != DialogResult.OK || d.FileNames.Length == 0) return;
+                if (FocusHome.Ask(d, this) != DialogResult.OK || d.FileNames.Length == 0) return;
                 AddToShelf(d.FileNames);
                 SetSegment(PageShelf, 0, true);
                 Show(PageShelf);

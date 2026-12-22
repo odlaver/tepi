@@ -14,7 +14,7 @@ namespace Tepi
 
         void OpenPicker()
         {
-            if (picker != null && !picker.IsDisposed) return;
+            if (picker != null && !picker.IsDisposed) { DeskPlace.Bring(picker); return; }
             picker = new PickerOverlay();
             picker.Picked += c =>
             {
@@ -51,6 +51,7 @@ namespace Tepi
             Opacity = 0.01;
             Cursor = Cursors.Cross;
             KeyPreview = true;
+            FocusHome.Guard(this);
         }
 
         protected override void OnHandleCreated(EventArgs e)

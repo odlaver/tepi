@@ -31,7 +31,7 @@ namespace Tepi
                 if (holdTimer != null) holdTimer.Stop();
                 var app = AppById(holdId);
                 if (app == null || !app.Running || closing) return;
-                var w = app.Recent();
+                var w = DockApp.Recent(WinsHere(app));
                 if (w != null && GetForegroundWindow() != w.H) ShellApp.Activate(w.H);
             }
 

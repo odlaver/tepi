@@ -103,7 +103,7 @@ namespace Tepi
             if (!string.IsNullOrEmpty(title)) lock (openedTitles) { openedTitles.Remove(title); openedTitles.Insert(0, title); if (openedTitles.Count > 20) openedTitles.RemoveAt(20); }
             if (hwnd == IntPtr.Zero) return;
             // Focus back; the browser drops behind
-            if (back != IntPtr.Zero && back != hwnd && !before.ContainsKey(back)) TerminalFinder.Focus(back);
+            if (back != IntPtr.Zero && back != hwnd && !before.ContainsKey(back) && (before.ContainsKey(hwnd) || FocusHome.Usable(back))) TerminalFinder.Focus(back);
             bool wasHidden;
             if (!before.TryGetValue(hwnd, out wasHidden)) wasHidden = true;
             if (!wasHidden) return;
@@ -113,8 +113,13 @@ namespace Tepi
                 if (!WaitPlaying(title, 10000)) return;
                 // Restored session windows were hidden too
                 foreach (var w in BrowserWin.All())
-                    if (!w.Value && (w.Key == hwnd || !before.ContainsKey(w.Key))) BrowserWin.ShowWindow(w.Key, 7);
-                if (back != IntPtr.Zero && !before.ContainsKey(back) && BrowserWin.All().ContainsKey(BrowserWin.Front())) TerminalFinder.Focus(back);
+                {
+                    if (w.Value || (w.Key != hwnd && before.ContainsKey(w.Key))) continue;
+                    // Focus first, then minimize
+                    FocusHome.Leave(w.Key, FocusHome.Usable(back) ? back : FocusHome.Under(w.Key));
+                    BrowserWin.ShowWindow(w.Key, 7);
+                }
+                if (FocusHome.Usable(back) && !before.ContainsKey(back) && BrowserWin.All().ContainsKey(BrowserWin.Front())) TerminalFinder.Focus(back);
             });
         }
 
@@ -156,6 +161,8 @@ namespace Tepi
                 try
                 {
                     if (!pids.Contains(win.Current.ProcessId)) continue;
+                    // Tabs on other desktops stay put
+                    if (!DeskPlace.Shown(new IntPtr(win.Current.NativeWindowHandle))) continue;
                     foreach (AutomationElement tab in win.FindAll(TreeScope.Descendants, tabKind))
                     {
                         string name = UnreadCount.Replace(tab.Current.Name ?? "", "");

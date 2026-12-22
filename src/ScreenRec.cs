@@ -24,7 +24,7 @@ namespace Tepi
         void ToggleScreenRec()
         {
             if (screenRec != null) { StopScreenRec(); return; }
-            if (areaPick != null && !areaPick.IsDisposed) return;
+            if (areaPick != null && !areaPick.IsDisposed) { DeskPlace.Bring(areaPick); return; }
             if (shotCountdown > 0) return;
             if (!ScreenRecOn) { ShowWarn(Ink.IcoCam, Lang.T("Rekam layar mati"), Lang.T("Nyalakan di Pengaturan › Berkas dan layar"), true); return; }
             string exe = Converter.Tool("ffmpeg");

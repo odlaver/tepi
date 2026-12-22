@@ -78,10 +78,10 @@ namespace Tepi
             catch (Exception ex) { Log.Write("icon load: " + ex.Message); return null; }
         }
 
-        internal static string AskIconFile()
+        internal static string AskIconFile(Form owner)
         {
             using (var d = new OpenFileDialog { Title = Lang.T("Pilih ikon"), Filter = Lang.T(IconFilter), CheckFileExists = true, DereferenceLinks = false })
-                return d.ShowDialog() == DialogResult.OK ? d.FileName : null;
+                return FocusHome.Ask(d, owner) == DialogResult.OK ? d.FileName : null;
         }
 
         partial class DockWindow
@@ -107,7 +107,7 @@ namespace Tepi
 
             void PickIcon(DockApp a)
             {
-                string file = AskIconFile();
+                string file = AskIconFile(this);
                 if (file == null) return;
                 if (!SaveCustomIcon(file, CustomIconPath(a.Key))) { isle.ShowFail(IcoPicture, Lang.T("Ikon tidak bisa dipakai"), Path.GetFileName(file), true); return; }
                 ForgetIcon(a.Key);

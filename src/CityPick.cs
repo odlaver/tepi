@@ -94,6 +94,7 @@ namespace Tepi
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
+            FocusHome.Guard(this);
             TopMost = true;
             KeyPreview = true;
             BackColor = KitInk.Window;

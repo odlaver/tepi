@@ -170,7 +170,7 @@ namespace Tepi
         {
             if (!keyboardMode)
             {
-                keyboardReturn = GetForegroundWindow();
+                keyboardReturn = FocusHome.Now();
                 keyboardMode = true;
                 focusId = null;
                 if (!SetForegroundWindow(Handle)) ShellApp.Activate(Handle);
@@ -222,7 +222,8 @@ namespace Tepi
         {
             var shown = ClipShown();
             if (i < 0 || i >= shown.Count) return;
-            PasteClip(shown[i], GetAncestor(keyboardReturn, 3), delegate { clipQuery = ""; ExitKeyboard(); });
+            // The bare desktop takes no paste
+            PasteClip(shown[i], FocusHome.IsShell(keyboardReturn) ? IntPtr.Zero : GetAncestor(keyboardReturn, 3), delegate { clipQuery = ""; ExitKeyboard(); });
         }
 
         // Put back, hand focus back, Ctrl+V

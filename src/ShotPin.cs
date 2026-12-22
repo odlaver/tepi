@@ -76,6 +76,7 @@ namespace Tepi
             var size = FitSize(img.Size, area.Width * 2 / 5, area.Height * 2 / 5);
             int step = 28 * (index % Cascade);
             Bounds = new Rectangle(area.Right - size.Width - 24 - step, area.Top + 24 + step, size.Width, size.Height);
+            FocusHome.Guard(this);
         }
 
         const int Cascade = 5;

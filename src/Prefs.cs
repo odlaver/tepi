@@ -14,7 +14,7 @@ namespace Tepi
 
         void OpenPrefs()
         {
-            if (prefs != null && !prefs.IsDisposed) { prefs.Activate(); return; }
+            if (prefs != null && !prefs.IsDisposed) { DeskPlace.Bring(prefs); return; }
             prefs = new PrefsWindow(this);
             prefs.Show();
             if (stage != null) Kick();

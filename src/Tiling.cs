@@ -141,7 +141,6 @@ namespace Tepi
         [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
         [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, int cmd);
         [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
-        [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int v, int size);
         delegate bool EnumProc(IntPtr h, IntPtr l);
 
         public static IntPtr RootOwner(IntPtr h) { return GetAncestor(h, 3); }
@@ -169,11 +168,11 @@ namespace Tepi
             if (pid == 0 || ShellApp.ProcessPath(pid).EndsWith("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)) return list;
             EnumWindows(delegate (IntPtr h, IntPtr l)
             {
-                int p, cloaked;
+                int p;
                 GetWindowThreadProcessId(h, out p);
                 if (p != pid || !IsWindowVisible(h) || GetWindow(h, 4) != IntPtr.Zero || GetWindowTextLength(h) == 0) return true;
                 if ((Native.GetWindowLong(h, -20) & 0x80) != 0) return true;
-                if (DwmGetWindowAttribute(h, 14, out cloaked, 4) == 0 && cloaked != 0) return true;
+                if (!DeskPlace.Shown(h)) return true;
                 list.Add(h);
                 return true;
             }, IntPtr.Zero);
@@ -259,7 +258,7 @@ namespace Tepi
                 {
                     if (!a.Wins.Exists(w => w.H == h)) continue;
                     var list = new List<IntPtr>();
-                    foreach (var w in a.Wins) list.Add(w.H);
+                    foreach (var w in WinsHere(a)) list.Add(w.H);
                     return list;
                 }
                 return null;

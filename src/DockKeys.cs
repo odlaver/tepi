@@ -161,7 +161,7 @@ namespace Tepi
                 if (watch != IntPtr.Zero) UnhookWinEvent(watch);
                 watch = IntPtr.Zero;
                 // Leave the desktop as it was
-                if (keeper != null && GetForegroundWindow() == keeper.Handle && IsWindow(desk)) SetForegroundWindow(desk);
+                if (keeper != null) FocusHome.Leave(keeper.Handle, desk);
                 if (keeper != null) keeper.DestroyHandle();
             });
             hookThread = Loop("start key", delegate
@@ -320,7 +320,7 @@ namespace Tepi
             parked = false;
             handedBack = true;
             if (!IsWindow(desk)) return false;
-            SetForegroundWindow(desk);
+            FocusHome.Leave(keeper.Handle, desk);
             keeper.Rest();
             if (vk == VkShift || vk == VkCtrl || vk == VkAlt) return true;
             uint pid, tid = GetWindowThreadProcessId(desk, out pid);
@@ -420,6 +420,7 @@ namespace Tepi
                 return;
             }
             lastFront = hwnd;
+            FocusHome.Note(hwnd);
             parked = false;
             if (IsDesktop(hwnd))
             {
@@ -459,7 +460,7 @@ namespace Tepi
             if (GetForegroundWindow() != keeper.Handle) { if (!parked) keeper.Rest(); return; }
             // Focus unused: the desktop stays parked, anything else gets it back
             if (IsDesktop(desk)) { parked = true; return; }
-            if (IsWindow(desk)) SetForegroundWindow(desk);
+            FocusHome.Leave(keeper.Handle, desk);
             keeper.Rest();
         }
 

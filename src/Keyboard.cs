@@ -20,7 +20,7 @@ namespace Tepi
             // Island off: only waiting card takes keys
             if (islandOff && approvals.Count == 0 && !PrompterOn) return;
             if (hiddenByUser) ToggleHidden();
-            keyboardReturn = GetForegroundWindow();
+            keyboardReturn = FocusHome.Now();
             keyboardMode = true;
             focusId = null;
             if (!expanded && approvals.Count == 0 && !PrompterOn) Expand(DefaultPage(false));
@@ -42,7 +42,7 @@ namespace Tepi
             focusId = null;
             if (keyHint != null) { keyHint.Close(); keyHint = null; }
             if (expanded && !pointerOver) expanded = false;
-            if (keyboardReturn != IntPtr.Zero) SetForegroundWindow(keyboardReturn);
+            if (keyboardReturn != IntPtr.Zero) FocusHome.Leave(Handle, keyboardReturn);
             keyboardReturn = IntPtr.Zero;
             Kick();
         }

@@ -80,7 +80,7 @@ namespace Tepi
             var mine = Mine();
             // The dock moved screens: the bar it left comes back
             foreach (var h in Bars())
-                if (mine.Contains(h)) Native.ShowWindow(h, 0);
+                if (mine.Contains(h)) Away(h);
                 else if (!IsWindowVisible(h)) Native.ShowWindow(h, 8);
             // Bars change after an Explorer restart: watch the current ones
             Unwatch();
@@ -96,7 +96,7 @@ namespace Tepi
             var bars = Mine();
             onShow = delegate (IntPtr h, uint evt, IntPtr hwnd, int obj, int child, uint thread, uint time)
             {
-                if (obj == 0 && bars.Contains(hwnd)) Native.ShowWindow(hwnd, 0);
+                if (obj == 0 && bars.Contains(hwnd)) Away(hwnd);
             };
             hook = Native.SetWinEventHook(0x8002, 0x8002, IntPtr.Zero, onShow, (uint)pid, 0, 0);
         }
@@ -136,7 +136,14 @@ namespace Tepi
             return false;
         }
 
-        public static void Rehide() { foreach (var h in Mine()) Native.ShowWindow(h, 0); }
+        public static void Rehide() { foreach (var h in Mine()) Away(h); }
+
+        // A front bar hands focus on
+        static void Away(IntPtr h)
+        {
+            FocusHome.Leave(h, FocusHome.Last != IntPtr.Zero ? FocusHome.Last : FocusHome.Under(h));
+            Native.ShowWindow(h, 0);
+        }
 
         // Win, alone or with a key: Start, search, quick settings
         public static void Win(byte key)

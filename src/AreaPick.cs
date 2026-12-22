@@ -27,6 +27,7 @@ namespace Tepi
             Opacity = 0.3;
             Cursor = Cursors.Cross;
             KeyPreview = true;
+            FocusHome.Guard(this);
         }
 
         protected override CreateParams CreateParams

@@ -59,7 +59,7 @@ namespace Tepi
                 chatWin.FormClosed += delegate { chatWin = null; chatCleared = null; };
                 chatWin.Show();
             }
-            else if (chatWin.WindowState == FormWindowState.Minimized) chatWin.WindowState = FormWindowState.Normal;
+            else DeskPlace.Bring(chatWin);
             // Above the app in front, then focused
             chatWin.TopMost = true;
             chatWin.TopMost = false;

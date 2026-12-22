@@ -55,6 +55,7 @@ namespace Tepi
             else if (!DockBarOn && dockWin != null)
             {
                 WatchPins(false);
+                dockWin.GiveFocus();
                 dockWin.Shutdown();
                 dockWin = null;
             }

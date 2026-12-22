@@ -394,6 +394,7 @@ namespace Tepi
             CancelButton = cancel;
             Shown += delegate { Start(); };
             FormClosed += delegate { Stop(); };
+            FocusHome.Guard(this);
 
             Controls.AddRange(new Control[] { heading, hint, status, primary, cancel });
         }

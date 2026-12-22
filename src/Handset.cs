@@ -248,7 +248,7 @@ namespace Tepi
         {
             using (var d = new OpenFileDialog { Title = Lang.T("Kirim ke HP"), Multiselect = true })
             {
-                if (d.ShowDialog() != DialogResult.OK) return;
+                if (FocusHome.Ask(d, this) != DialogResult.OK) return;
                 foreach (var f in d.FileNames) SendToPhone(f);
             }
         }

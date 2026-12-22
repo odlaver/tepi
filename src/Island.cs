@@ -591,6 +591,9 @@ namespace Tepi
             onScreen = show;
             if (!show)
             {
+                // Focus first, then out of sight
+                if (keyboardMode) ExitKeyboard();
+                else FocusHome.Leave(Handle, FocusHome.Last);
                 Native.ShowWindow(Handle, Native.SW_HIDE);
                 if (pane != null) pane.Show(false);
                 return;
@@ -1780,6 +1783,7 @@ namespace Tepi
             if (islandOff) return;
             hiddenByUser = !hiddenByUser;
             if (hiddenByUser) expanded = false;
+            if (hiddenByUser && dockWin != null) dockWin.GiveFocus();
             if (dockWin != null) dockWin.FollowHidden();
             // Hidden island can't say how to return, so the tray does
             if (hiddenByUser && tray != null)

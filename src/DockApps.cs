@@ -17,6 +17,9 @@ namespace Tepi
         public int Pid;
         public string Exe = "", AppId = "", Title = "";
         public bool Packaged, Flash;
+        // On another desktop, and that desktop's name
+        public bool Away;
+        public string Desk;
         public long Seen, Used;
         public DateTime BornUtc;
     }
@@ -41,10 +44,13 @@ namespace Tepi
 
         public bool Running { get { return Wins.Count > 0; } }
 
-        public DockWin Recent()
+        // Open only on other desktops
+        public bool AwayOnly { get { return Wins.Count > 0 && Wins.TrueForAll(w => w.Away); } }
+
+        public static DockWin Recent(List<DockWin> wins)
         {
             DockWin best = null;
-            foreach (var w in Wins) if (best == null || w.Used > best.Used) best = w;
+            foreach (var w in wins) if (best == null || w.Used > best.Used) best = w;
             return best;
         }
     }
@@ -82,8 +88,13 @@ namespace Tepi
 
         public int Count { get { return wins.Count; } }
 
-        // Set when windows of other desktops count too
-        public Func<IntPtr, bool> Elsewhere;
+        // Window's desktop, from handle and cloak
+        public Func<IntPtr, int, WinAt> Where;
+        public Func<IntPtr, string> DeskName;
+        // Windows of other desktops count too
+        public bool All;
+        bool lastAway;
+        readonly HashSet<IntPtr> awaySet = new HashSet<IntPtr>();
 
         public DockWin Find(IntPtr h)
         {
@@ -103,13 +114,15 @@ namespace Tepi
             // Other virtual desktops and parked store apps are cloaked
             int cloaked;
             if (DwmGetWindowAttribute(h, 14, out cloaked, 4) != 0) cloaked = 0;
-            if (cloaked != 0 && (cloaked != 2 || Elsewhere == null)) return false;
+            if (cloaked != 0 && (cloaked != 2 || Where == null)) return false;
             if (GetWindowTextLength(h) == 0) return false;
             sb.Length = 0;
             Native.GetClassName(h, sb, 64);
             string c = sb.ToString();
             if (c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || c == "Shell_SecondaryTrayWnd") return false;
-            return cloaked == 0 || Elsewhere(h);
+            var at = Where == null ? WinAt.Here : Where(h, cloaked);
+            lastAway = at == WinAt.Away;
+            return at == WinAt.Here || (lastAway && All);
         }
 
         // Full pass; true when the window set changed
@@ -117,7 +130,8 @@ namespace Tepi
         {
             found.Clear();
             foundSet.Clear();
-            if (enumProc == null) enumProc = delegate (IntPtr h, IntPtr l) { if (Eligible(h)) { found.Add(h); foundSet.Add(h); } return true; };
+            awaySet.Clear();
+            if (enumProc == null) enumProc = delegate (IntPtr h, IntPtr l) { if (Eligible(h)) { found.Add(h); foundSet.Add(h); if (lastAway) awaySet.Add(h); } return true; };
             EnumWindows(enumProc, IntPtr.Zero);
             bool changed = false;
             var gone = new List<IntPtr>();
@@ -132,7 +146,7 @@ namespace Tepi
                 fresh.Sort((a, b) => born[a].CompareTo(born[b]));
             }
             foreach (var h in fresh) if (Add(h)) changed = true;
-            foreach (var w in wins.Values) if (Refresh(w)) changed = true;
+            foreach (var w in wins.Values) if (Refresh(w) | Settle(w, awaySet.Contains(w.H))) changed = true;
             if (exeOf.Count > 300) { exeOf.Clear(); packOf.Clear(); bornOf.Clear(); }
             return changed;
         }
@@ -142,8 +156,20 @@ namespace Tepi
         {
             bool known = wins.ContainsKey(h), ok = IsWindow(h) && Eligible(h);
             if (known && !ok) { wins.Remove(h); return true; }
-            if (!known && ok) return Add(h);
-            return known && Refresh(wins[h]);
+            if (!known && !ok) return false;
+            bool away = lastAway;
+            if (!known) { Add(h); Settle(wins[h], away); return true; }
+            return Refresh(wins[h]) | Settle(wins[h], away);
+        }
+
+        // True when the window changed desktop
+        bool Settle(DockWin w, bool away)
+        {
+            string desk = away && DeskName != null ? DeskName(w.H) : null;
+            if (w.Away == away && w.Desk == desk) return false;
+            w.Away = away;
+            w.Desk = desk;
+            return true;
         }
 
         public bool Drop(IntPtr h) { return wins.Remove(h); }
