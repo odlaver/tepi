@@ -1285,6 +1285,7 @@ html[data-theme="light"] .cap-f button[aria-checked="true"] { background: rgba(0
   .ip-grid { grid-template-columns: 1fr; grid-template-rows: none; overflow: auto; }
   .big { font-size: 44px; }
   .tbl th, .tbl td { padding: 8px 4px; font-size: 13px; }
+  .tbl td { white-space: normal; }
   .set-row input[type="range"] { width: 100%; }
 }
 @media (max-width: 719px) and (orientation: portrait) {
