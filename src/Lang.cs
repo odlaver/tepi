@@ -2179,7 +2179,6 @@ namespace Tepi
         static Lang()
         {
             Merge(enKaca);
-            Merge(enHidup);
             Merge(enPapan);
             Merge(enAktivitas);
             Merge(enTangkap);

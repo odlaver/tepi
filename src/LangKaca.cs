@@ -8,10 +8,10 @@ namespace Tepi
             "Tingkat bening", "Clarity",
             "Bening", "Clear",
             "Pekat", "Dense",
-            "Bening memberi pelat tipis di bawah teks agar tetap terbaca", "Clear adds a thin plate under text so it stays readable",
+            "Bening memperlihatkan lebih banyak latar, Pekat lebih sedikit; teks terbaca di ketiganya", "Clear shows more of what is behind, Dense shows less; text reads in all three",
             "Kilau ikut kursor", "Rim light follows the pointer",
-            "Tepi kaca menyala di dekat kursor; tiap gerak kursor di atas kaca menggambar ulang, sekitar 0,4 ms", "The glass edge lights up near the pointer; each pointer move over the glass redraws, about 0.4 ms",
-            "Hitam saat efek transparansi mati atau kontras tinggi; kaca diperbarui lebih jarang saat Penghemat baterai", "Black while transparency effects are off or high contrast is on; glass updates less often in Battery saver",
+            "Tepi kaca menyala di dekat kursor", "The glass edge lights up near the pointer",
+            "Hitam saat efek transparansi mati, kontras tinggi, atau Penghemat baterai menyala", "Black while transparency effects are off, or high contrast or Battery saver is on",
             "Windows meminta tanpa transparansi, Hitam dipakai", "Windows asks for no transparency, Black is used",
         };
     }

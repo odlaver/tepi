@@ -59,7 +59,6 @@ namespace Tepi
             }
             settings.Save();
             LoadPlace();
-            ResetFrost();
             ApplyDock();
             Kick();
         }
@@ -141,7 +140,7 @@ namespace Tepi
             int edgeHits, awayMs;
             readonly Stopwatch slideClock = new Stopwatch();
             readonly System.Windows.Forms.Timer edge = new System.Windows.Forms.Timer { Interval = 100 };
-            readonly System.Windows.Forms.Timer slider = new System.Windows.Forms.Timer { Interval = 15 };
+            readonly PacedTimer slider = new PacedTimer();
             Native.WinEventProc onMoved;
             IntPtr movedHook;
 
@@ -171,6 +170,7 @@ namespace Tepi
             {
                 this.isle = isle;
                 this.dock = dock;
+                bed = new GlassBed(this, 0.5f);
                 FormBorderStyle = FormBorderStyle.None;
                 ShowInTaskbar = false;
                 StartPosition = FormStartPosition.Manual;
@@ -204,6 +204,7 @@ namespace Tepi
                 int none = unchecked((int)0xFFFFFFFE), square = 1;
                 DwmSetWindowAttribute(Handle, 34, ref none, 4);
                 DwmSetWindowAttribute(Handle, 33, ref square, 4);
+                CaptureGuard.Exclude(Handle, isle.HideFromCapture);
                 onFront = delegate (IntPtr h, uint evt, IntPtr hwnd, int obj, int child, uint thread, uint time) { Front(hwnd); };
                 frontHook = Native.SetWinEventHook(3, 3, IntPtr.Zero, onFront, 0, 0, 0);
                 // A window dragged under the bar comes back down
@@ -228,7 +229,6 @@ namespace Tepi
                 lyricTick.Stop();
                 edge.Stop();
                 slider.Stop();
-                StopLiquid(true);
                 if (frontHook != IntPtr.Zero) Native.UnhookWinEvent(frontHook);
                 if (movedHook != IntPtr.Zero) Native.UnhookWinEvent(movedHook);
                 frontHook = movedHook = IntPtr.Zero;
@@ -245,7 +245,7 @@ namespace Tepi
                 slider.Dispose();
                 tip.Dispose();
                 if (wall != null) wall.Dispose();
-                StopLiquid(true);
+                bed.Dispose();
                 if (g != null) { g.Dispose(); canvas.Dispose(); surface.Dispose(); }
                 p.Dispose();
                 base.OnFormClosed(e);
@@ -269,7 +269,7 @@ namespace Tepi
                 var rc = new Rectangle(mon.Left, DockWindow.Dry ? -30000 : TopAt(h), mon.Width, h);
                 Bounds = rc;
                 if (rc.Width != cw || rc.Height != ch) MakeCanvas(rc.Width, rc.Height);
-                SyncLiquid();
+                ReadyBed();
                 RefreshWall(true);
                 drawnSig = "";
                 Render();
@@ -319,7 +319,6 @@ namespace Tepi
                 if (to == slideTo) return;
                 slideFrom = slide;
                 slideTo = to;
-                SyncLiquid();
                 if (to > 0 && slide == 0) { drawnSig = ""; Render(); }
                 if (Anim.Reduced) { slide = to; Slide(); return; }
                 slideClock.Restart();
@@ -331,8 +330,10 @@ namespace Tepi
                 if (closing) { slider.Stop(); return; }
                 float t = Anim.Reduced ? 1 : Math.Min(1, (float)slideClock.Elapsed.TotalSeconds / 0.18f);
                 slide = slideFrom + (slideTo - slideFrom) * t;
-                if (t >= 1) { slide = slideTo; slider.Stop(); SyncLiquid(); }
-                SetWindowPos(Handle, IntPtr.Zero, mon.Left, TopAt(ch), 0, 0, 0x0001 | 0x0004 | 0x0010);
+                if (t >= 1) { slide = slideTo; slider.Stop(); }
+                int top = TopAt(ch);
+                SetBed(top);
+                SetWindowPos(Handle, IntPtr.Zero, mon.Left, top, 0, 0, 0x0001 | 0x0004 | 0x0010);
                 SyncVisible();
             }
 
@@ -393,18 +394,17 @@ namespace Tepi
             protected override void WndProc(ref Message m)
             {
                 // Wallpaper or theme changed
-                if (m.Msg == 0x1A && !closing && cw > 0) { Wallpaper.Forget(); Nudge(); if (RefreshWall(true)) Render(); }
+                if (m.Msg == 0x1A && !closing && cw > 0) { Wallpaper.Forget(); if (RefreshWall(true)) Render(); }
                 if (m.Msg == AppBarMsg)
                 {
                     if (m.WParam.ToInt64() == 1 && !closing) Place();
                     return;
                 }
                 base.WndProc(ref m);
+                if (bed != null) bed.Follow(ref m);
             }
 
-            // Glass cut from the wallpaper behind the bar, lightly blurred; kept in screenshots.
-            // Always on: the island's material doesn't decide the bar's
-            bool GlassLook { get { return isle != null; } }
+            // Without live glass: the wallpaper behind the bar, lightly blurred
             Bitmap wall;
             string wallKey;
             float veil = 0.3f;
@@ -413,7 +413,7 @@ namespace Tepi
             // True when the picture behind changed
             bool RefreshWall(bool force)
             {
-                if (!GlassLook || cw <= 0 || (LiquidBar && barExcluded))
+                if (cw <= 0 || onGlass)
                 {
                     bool had = wall != null;
                     if (wall != null) wall.Dispose();
@@ -463,7 +463,6 @@ namespace Tepi
                     SyncVisible();
                     if (shown && AutoHide) edge.Start(); else edge.Stop();
                 }
-                SyncLiquid();
                 // Explorer can reset it later, e.g. when the taskbar is hidden again
                 if (++wallTick % 3 == 0 && !AutoHide) HoldWork(true);
                 if (!shown || slide == 0) return;
@@ -545,19 +544,19 @@ namespace Tepi
                 drawnSig = Signature();
                 hits.Clear();
                 acts.Clear();
-                p.T = !GlassLook ? Ink.Base : LiquidBar && barExcluded ? GlassInk.For(Ink.Base, liquidPlate != null ? barWorst : -1, inkHold) : wall != null ? GlassInk.For(Ink.Base, wallWorst, inkHold) : Ink.Base;
+                if (ReadyBed()) RefreshWall(true);
+                p.T = onGlass ? GlassInk.For(Ink.Base, isle.PaneLook.Worst, inkHold) : wall != null ? GlassInk.For(Ink.Base, wallWorst, inkHold) : Ink.Base;
                 p.HalfPx = 0.5f / scale;
                 p.Alpha = 1;
                 g.ResetTransform();
                 g.Clear(Color.Transparent);
-                // Clear glass: the wallpaper's colours, text with a soft shadow
-                bool lensed = DrawLiquid();
-                if (!lensed && wall != null)
+                // Wallpaper colours, text with a soft shadow
+                if (!onGlass && wall != null)
                 {
                     g.DrawImageUnscaledAndClipped(wall, new Rectangle(0, 0, cw, ch));
                     g.FillRectangle(p.B(Ink.A(Ink.Base.Bg, veil)), 0, 0, cw, ch);
                 }
-                else if (!lensed) g.FillRectangle(p.B(Ink.Base.Bg), 0, 0, cw, ch);
+                else if (!onGlass) g.FillRectangle(p.B(Ink.Base.Bg), 0, 0, cw, ch);
                 p.Shadow = wall != null && !Ink.Light;
                 g.ScaleTransform(scale, scale);
                 float W = cw / scale, H = ch / scale, cy = H / 2;
@@ -619,6 +618,7 @@ namespace Tepi
                 g.Flush(FlushIntention.Sync);
                 if (IsHandleCreated)
                 {
+                    SetBed(TopAt(ch));
                     IntPtr hdc = Native.GetDC(Handle);
                     BitBlt(hdc, 0, 0, cw, ch, surface.Dc, 0, 0, 0x00CC0020);
                     Native.ReleaseDC(Handle, hdc);

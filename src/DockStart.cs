@@ -186,7 +186,6 @@ namespace Tepi
                 W = capsule ? 600 : 640;
                 H = capsule ? CapsuleH : 720;
                 // Glass ready for every height
-                if (capsule) PlateReach = CapsuleTall;
                 motion = new[] { selX, selY, selW, selH, selVis, pill, fileH, searchK };
                 foreach (var s in new[] { selX, selY, selW, selH }) Springs.Tune(s, 0.16f, 1f);
                 Springs.Tune(selVis, 0.12f, 1f);

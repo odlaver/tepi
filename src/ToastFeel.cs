@@ -64,7 +64,7 @@ namespace Tepi
             if (toast == null || toast.View != v || toast.Hold || !Swipeable(v) || v == View.Track || toastSpanMs < 2500) return;
             if (!toastTimer.Enabled && toastLeftMs < 0) return;
             float inset = Math.Min(h / 2, 22), full = w - inset * 2;
-            var area = new RectangleF(inset, h - 4, full, 2);
+            var area = new RectangleF(inset, h - LineFoot(4), full, 2);
             var item = toast.Data as NotifItem;
             var brand = v == View.Notif ? BrandInk(item) : Color.Empty;
             var ink = brand.IsEmpty ? p.T.Faint : brand;

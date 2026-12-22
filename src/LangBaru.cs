@@ -87,7 +87,7 @@ namespace Tepi
             "Bacakan toast ke pembaca layar, kurangi gerak, mode Senyap, dan hemat daya saat pakai baterai.", "Read toasts to your screen reader, reduce motion, Quiet mode, and save power on battery.",
             "Versi, pembaruan, Beban, dan Cek kesehatan. Tur ini bisa diulang dari sini kapan saja.", "Version, updates, Load, and Health check. You can replay this tour from here at any time.",
             "Lupa letaknya? Ketik di kotak cari kiri atas; tiap hasil menyebut halaman tempat barisnya berada.", "Can't find something? Type in the search box at the top left; each result names the page it lives on.",
-            "Island, Dock, dan bar atas ikut screenshot dan screen share, tanpa efek kaca", "The island, Dock, and top bar show in screenshots and screen share, without glass",
+            "Mati: island, Dock, dan bar atas tidak ikut screenshot dan rekaman", "Off: the island, Dock, and top bar stay out of screenshots and recordings",
             "Port {0} sedang dipakai aplikasi lain", "Port {0} is used by another app",
             "Menyalakan…", "Turning on…",
             "Mematikan…", "Turning off…",

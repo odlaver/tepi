@@ -37,8 +37,6 @@ namespace Tepi
             readonly Stopwatch clock = Stopwatch.StartNew();
             double lastT;
             DockPacer pacer;
-            DockFrost frost;
-            DockPlate plate;
             TrayHost tray;
             List<TrayIcon> trayIcons = new List<TrayIcon>();
             int trayPosted;
@@ -84,6 +82,7 @@ namespace Tepi
             public DockWindow(Island isle)
             {
                 this.isle = isle;
+                bed = new GlassBed(this);
                 FormBorderStyle = FormBorderStyle.None;
                 ShowInTaskbar = false;
                 StartPosition = FormStartPosition.Manual;
@@ -119,7 +118,6 @@ namespace Tepi
             {
                 base.OnHandleCreated(e);
                 pacer = new DockPacer(Handle, FrameMsg);
-                frost = new DockFrost(pl => { try { BeginInvoke(new Action(() => TakePlate(pl))); } catch (Exception) { pl.Dispose(); } });
                 RegisterShellHookWindow(Handle);
                 watch.Rescan();
                 Changed();
@@ -158,7 +156,6 @@ namespace Tepi
                 EndHold();
                 DeregisterShellHookWindow(Handle);
                 if (pacer != null) pacer.Stop();
-                if (frost != null) frost.Stop();
                 CloseCard();
                 if (sheet != null) SheetDone(sheet);
                 StopKeys();
@@ -169,7 +166,7 @@ namespace Tepi
                 foreach (var b in icons.Values) if (b != null) b.Dispose();
                 icons.Clear();
                 FreeCaches();
-                if (plate != null) plate.Dispose();
+                bed.Dispose();
                 if (shadowTile != null) shadowTile.Dispose();
                 base.OnFormClosed(e);
             }
@@ -191,6 +188,7 @@ namespace Tepi
                 // Explorer restarted (not our own tray echo)
                 if (m.Msg == Taskbar.Created && Taskbar.Created != 0 && (tray == null || !tray.JustBroadcast)) BeginInvoke(new Action(ExplorerBack));
                 base.WndProc(ref m);
+                bed.Follow(ref m);
             }
 
             void ExplorerBack()
@@ -203,7 +201,6 @@ namespace Tepi
 
             bool Reserving { get { return HideMode == "never" && (Replacing || S.GetBool("dockbar.reserve", true)); } }
 
-            // Glass reads the screen behind, so it cannot also appear in captures
             public bool Glass { get { return isle.GlassOn; } }
 
             // Settings, pins or monitor changed
@@ -221,10 +218,8 @@ namespace Tepi
             {
                 if (!IsHandleCreated || closing) return;
                 scale = isle.scale;
-                // Capture margin follows the scale
-                frost.Pad = LiquidLook.Reach(scale);
                 mon = isle.monitorPx;
-                Native.SetWindowDisplayAffinity(Handle, Glass ? Native.WDA_EXCLUDEFROMCAPTURE : 0);
+                CaptureGuard.Exclude(Handle, isle.HideFromCapture);
                 // Taskbar first: it changes the strip the dock gets
                 if (Replacing && !Dry) Taskbar.Hide(S, isle.monitorHandle);
                 else if (!Dry) Taskbar.Restore(S);
@@ -234,7 +229,6 @@ namespace Tepi
                 else StopTray();
                 if (Replacing && !Dry && S.GetBool("dockbar.winkey", true)) StartKeys();
                 else StopKeys();
-                if (Glass) frost.Start(); else { frost.Stop(); if (plate != null) { plate.Dispose(); plate = null; } }
                 foreach (var a in apps) TuneApp(a);
                 // motion.feel may have changed
                 Tune(reveal, 170, 0.86f);
@@ -536,16 +530,6 @@ namespace Tepi
                 return 256;
             }
 
-            void TakePlate(DockPlate pl)
-            {
-                if (closing || !Glass) { pl.Dispose(); return; }
-                var old = plate;
-                plate = pl;
-                if (old != null) old.Dispose();
-                if (card != null) card.Invalidate();
-                Render();
-            }
-
             [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out int pid);
             static readonly int ownPid = System.Diagnostics.Process.GetCurrentProcess().Id;
             static readonly string[] ShellFlyouts = { "ShellExperienceHost", "StartMenuExperienceHost", "SearchHost", "ShellHost", "LockApp" };
@@ -586,11 +570,10 @@ namespace Tepi
             // Something drawn on the dock changed elsewhere, like the Rak count
             public void Redraw() { if (!IsDisposed && !closing) Render(); }
 
-            // Windows moved behind: the glass looks again
+            // Windows moved or took focus
             public void Nudge()
             {
                 KeepOnTop();
-                if (frost != null) frost.Nudge();
                 if (HideMode == "smart") SmartHide();
                 // Focus moved elsewhere: the tray grid has done its job
                 if (card != null && card.Kind == DockCard.TrayKind && !card.Bounds.Contains(Cursor.Position)) CloseCard();
@@ -672,7 +655,6 @@ namespace Tepi
                 try
                 {
                     more = Step(dt);
-                    if (more) LiquidLook.Busy();
                     Render();
                     // A widget set off during this render
                     more |= WidgetsMoving();

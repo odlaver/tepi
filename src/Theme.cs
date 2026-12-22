@@ -310,8 +310,7 @@ namespace Tepi
         void ApplyPack()
         {
             LoadPack();
-            ResetFrost();
-            Kick();
+            Repaint();
         }
 
         // Greetings

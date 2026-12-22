@@ -40,10 +40,11 @@ namespace Tepi
             DibCanvas surface;
             Bitmap canvas;
             int cw, ch, baseY;
-            DockFrost frost;
-            DockPlate plate;
-            bool allowClose, leaving, glowIn;
-            PointF glowAt;
+            readonly GlassBed bed;
+            bool onGlass, allowClose, leaving;
+            // Monitor and this frame's window spot
+            Rectangle screen;
+            Point spot;
             readonly PacedTimer frames = new PacedTimer();
             long lastStep;
 
@@ -60,6 +61,7 @@ namespace Tepi
                 Kind = kind;
                 this.isle = isle;
                 this.dock = dock;
+                bed = new GlassBed(this);
                 FormBorderStyle = FormBorderStyle.None;
                 ShowInTaskbar = false;
                 StartPosition = FormStartPosition.Manual;
@@ -94,7 +96,21 @@ namespace Tepi
                 int none = unchecked((int)0xFFFFFFFE), square = 1;
                 DwmSetWindowAttribute(Handle, 34, ref none, 4);
                 DwmSetWindowAttribute(Handle, 33, ref square, 4);
-                if (dock.Glass) Native.SetWindowDisplayAffinity(Handle, Native.WDA_EXCLUDEFROMCAPTURE);
+                Guard();
+            }
+
+            // Capture setting or screen sharing changed
+            public void Guard()
+            {
+                if (!IsHandleCreated || IsDisposed) return;
+                CaptureGuard.Exclude(Handle, isle.HideFromCapture);
+                if (Visible) Render();
+            }
+
+            protected override void WndProc(ref Message m)
+            {
+                base.WndProc(ref m);
+                bed.Follow(ref m);
             }
 
             // Sinks and fades, then closes
@@ -126,10 +142,9 @@ namespace Tepi
             {
                 frames.Stop();
                 tipWait.Dispose();
-                if (frost != null) frost.Stop();
                 Teardown();
                 Free();
-                if (plate != null) plate.Dispose();
+                bed.Dispose();
                 base.OnFormClosed(e);
             }
 
@@ -175,14 +190,10 @@ namespace Tepi
                 int left = Math.Max(mon.Left + (int)(8 * scale), Math.Min(mon.Right - (int)(8 * scale) - pw, want));
                 baseY = down ? anchor.Bottom + (int)(8 * scale) : Math.Min(barTop, anchor.Top) - (int)(10 * scale) - ph;
                 MakeCanvas(pw, ph);
-                Bounds = new Rectangle(left, baseY + Rise(), pw, ph);
-                plateMax = down ? mon.Bottom - baseY : ph;
-                if (dock.Glass)
-                {
-                    frost = new DockFrost(pl => { try { BeginInvoke(new Action(() => TakePlate(pl))); } catch (Exception) { pl.Dispose(); } }) { Pad = LiquidLook.Reach(scale), TextPlate = false, ImageVeil = 1.25f };
-                    frost.Start();
-                    frost.Request(PlateRect(left, pw, ph), Ink.Base.Bg, Ink.Light, isle.LiquidOn, GlassShape.Flat, scale);
-                }
+                screen = mon;
+                spot = new Point(left, baseY + Rise());
+                Bounds = new Rectangle(spot, new Size(pw, ph));
+                bed.Condense();
                 open.Snap(0);
                 open.Target = 1;
                 lastStep = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -198,16 +209,11 @@ namespace Tepi
 
             bool down;
 
-            // Plate height below the top, DIP
-            protected float PlateReach;
-            int plateMax;
-            bool reachOn;
-
-            // Downward cards: glass for the tallest height
-            Rectangle PlateRect(int left, int pw, int ph)
+            // Tallest height too: resizing never moves the glass
+            Rectangle Room()
             {
-                int reach = down && reachOn ? Math.Min(plateMax, (int)Math.Ceiling(PlateReach * scale)) : 0;
-                return new Rectangle(left, baseY, pw, Math.Max(ph, reach));
+                int m = (int)Math.Ceiling(12 * scale);
+                return Rectangle.FromLTRB(spot.X - m, down ? baseY - m : screen.Top, spot.X + cw + m, down ? screen.Bottom : baseY + ch + m);
             }
 
             // Height glide; window keeps larger size
@@ -246,10 +252,9 @@ namespace Tepi
             {
                 int pw = cw;
                 if (!down) baseY += ch - ph;
-                int left = Left;
                 MakeCanvas(pw, ph);
-                Bounds = new Rectangle(left, baseY + Rise(), pw, ph);
-                if (frost != null) frost.Request(PlateRect(left, pw, ph), Ink.Base.Bg, Ink.Light, isle.LiquidOn, GlassShape.Flat, scale);
+                spot = new Point(Left, baseY + Rise());
+                Bounds = new Rectangle(spot, new Size(pw, ph));
             }
 
             // True while the height glides
@@ -275,7 +280,7 @@ namespace Tepi
                 if (leaving && open.Value < 0.03f) { frames.Stop(); Finish(); return; }
                 bool fit = StepFit(dt);
                 bool more = !leaving && (Animating(dt) | StepHot(dt) | fit);
-                Location = new Point(Location.X, baseY + Rise());
+                spot = new Point(spot.X, baseY + Rise());
                 Render();
                 // Content moved under a still cursor
                 if (!leaving && more)
@@ -284,22 +289,7 @@ namespace Tepi
                     string id = ClientRectangle.Contains(at) ? HitAt(at) : null;
                     if (id != hotId) { hotId = id; HoverMoved(id); Render(); }
                 }
-                if (open.Settled && !more) frames.Stop();
-            }
-
-            void TakePlate(DockPlate pl)
-            {
-                if (IsDisposed) { pl.Dispose(); return; }
-                var old = plate;
-                plate = pl;
-                if (old != null) old.Dispose();
-                // First glass in: the tall one next
-                if (!reachOn && PlateReach > 0 && frost != null)
-                {
-                    reachOn = true;
-                    frost.Request(PlateRect(pl.Rect.X, pl.Rect.Width, ch), Ink.Base.Bg, Ink.Light, isle.LiquidOn, GlassShape.Flat, scale);
-                }
-                Render();
+                if (open.Settled && !more && !bed.Moving) frames.Stop();
             }
 
             void MakeCanvas(int w, int hh)
@@ -333,7 +323,8 @@ namespace Tepi
             {
                 if (g == null || IsDisposed) return;
                 hits.Clear();
-                p.T = dock.Glass ? GlassInk.For(Ink.Base, plate != null ? plate.Worst : -1, inkHold) : Ink.Base;
+                onGlass = bed.Ready(dock.Glass, Room(), isle.PaneLook, scale, isle.HideFromCapture);
+                p.T = onGlass ? GlassInk.For(Ink.Base, isle.PaneLook.Worst, inkHold) : Ink.Base;
                 p.HalfPx = 0.5f / scale;
                 float fade = Ease.Clamp01(open.Value);
                 p.Alpha = fade;
@@ -346,45 +337,20 @@ namespace Tepi
                 var r = new RectangleF(0.5f, 0.5f, cw / scale - 1, CardH - 1);
                 float radius = 20;
                 bool growing = GrowShape(ref r, ref radius) | gliding;
-                using (var path = Ink.Round(r, radius))
+                if (onGlass)
+                {
+                    bed.Round(r, radius, new PointF(spot.X, spot.Y + sub), fade);
+                    // Tinted shelves leave the clear edge alone
+                    var st = g.Save();
+                    using (var body = GlassBed.Body(r, radius)) g.SetClip(body, CombineMode.Intersect);
+                    Backdrop(r);
+                    g.Restore(st);
+                }
+                else using (var path = Ink.Round(r, radius))
                 {
                     var st = g.Save();
                     g.SetClip(path, CombineMode.Intersect);
-                    bool glass = plate != null && dock.Glass;
-                    if (glass)
-                    {
-                        var inner = g.Save();
-                        g.ResetTransform();
-                        if (sub != 0) g.TranslateTransform(0, sub);
-                        var o = Location;
-                        var dst = new Rectangle(plate.Rect.X - o.X, plate.Rect.Y - o.Y + Rise(), plate.Rect.Width, plate.Rect.Height);
-                        bool whole = dst.Width == plate.Text.Width && dst.Height == plate.Text.Height;
-                        // Taller plate: draw the visible part
-                        var vis = whole ? Rectangle.Intersect(dst, new Rectangle(0, 0, cw, ch)) : dst;
-                        var src = whole ? new Rectangle(vis.X - dst.X, vis.Y - dst.Y, vis.Width, vis.Height) : new Rectangle(0, 0, plate.Text.Width, plate.Text.Height);
-                        if (vis.Width > 0 && vis.Height > 0)
-                        {
-                            if (fade >= 0.999f && whole)
-                            {
-                                // Settled: plain copy, no matrix
-                                var im = g.InterpolationMode;
-                                var po = g.PixelOffsetMode;
-                                g.InterpolationMode = InterpolationMode.NearestNeighbor;
-                                g.PixelOffsetMode = PixelOffsetMode.Half;
-                                g.DrawImage(plate.Text, vis, src, GraphicsUnit.Pixel);
-                                g.InterpolationMode = im;
-                                g.PixelOffsetMode = po;
-                            }
-                            else
-                                using (var ia = new ImageAttributes())
-                                {
-                                    ia.SetColorMatrix(new ColorMatrix { Matrix33 = fade });
-                                    g.DrawImage(plate.Text, vis, src.X, src.Y, src.Width, src.Height, GraphicsUnit.Pixel, ia);
-                                }
-                        }
-                        g.Restore(inner);
-                    }
-                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, glass ? (isle.LiquidOn ? LiquidLook.Wash(0.34f) : 0.34f) : 0.95f)), path);
+                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, 0.95f)), path);
                     if (r.Width >= 1) using (var lg = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, 58), Color.FromArgb((int)(fade * (Ink.Light ? 80 : 22)), 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f))
                     {
                         // No wrap: a tiled gradient leaves a bright seam
@@ -392,7 +358,6 @@ namespace Tepi
                         g.FillRectangle(lg, r.X, r.Y, r.Width, 54);
                     }
                     Backdrop(r);
-                    if (glass && glowIn && LiquidLook.CursorOn && isle.LiquidOn) LiquidLook.CursorGlow(g, path, glowAt, 70, Ink.Light);
                     g.Restore(st);
                     g.DrawPath(p.P(Color.FromArgb(Ink.Light ? 70 : 40, 255, 255, 255), 1f), path);
                 }
@@ -406,6 +371,9 @@ namespace Tepi
                 p.Alpha = 1;
                 g.Flush(FlushIntention.Sync);
                 if (!IsHandleCreated) return;
+                // Glass, window and pixels in one go
+                if (onGlass) GlassHost.Push();
+                if (Location != spot) Location = spot;
                 using (var wg = CreateGraphics())
                 {
                     IntPtr hdc = wg.GetHdc();
@@ -449,11 +417,8 @@ namespace Tepi
                 if (pressId != null && e.Button == MouseButtons.Left && Drag(pressId, Local(e.Location))) { Render(); return; }
                 string id = HitAt(e.Location);
                 HoverMoved(id);
-                // Rim light: one frame per move
-                bool glowMoved = LiquidLook.CursorOn && isle.LiquidOn && plate != null;
-                glowAt = Local(e.Location);
-                glowIn = true;
-                if (id == hotId) { if (glowMoved) Render(); return; }
+                bed.Light(e.Location, spot);
+                if (id == hotId) return;
                 hotId = id;
                 Render();
                 Animate();
@@ -464,7 +429,7 @@ namespace Tepi
                 base.OnMouseLeave(e);
                 if (leaving) return;
                 hotId = null;
-                glowIn = false;
+                bed.Dim();
                 HoverMoved(null);
                 Render();
                 Animate();

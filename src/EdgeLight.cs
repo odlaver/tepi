@@ -10,6 +10,8 @@ namespace Tepi
     {
         PointF[] edgePts;
         float[] edgeLen;
+        // Distance from the middle to the screen edge
+        float edgeReach;
         int edgeStart;
         string edgeKey;
         int edgeSig = -1;
@@ -51,13 +53,13 @@ namespace Tepi
         }
 
         // Outline flattened once per shape
-        void EdgeShape(GraphicsPath path, RectangleF r)
+        void EdgeShape(RectangleF r, float radius, float inset)
         {
             int at = PlaceNow;
-            string key = r.Width.ToString("0") + "x" + r.Height.ToString("0") + (Docked ? "d" : "f") + at;
+            string key = r.Width.ToString("0") + "x" + r.Height.ToString("0") + (Docked ? "d" : "f") + at + inset;
             if (key == edgeKey) return;
             edgeKey = key;
-            using (var flat = (GraphicsPath)path.Clone())
+            using (var flat = ShellInner(r, radius, inset))
             {
                 flat.Flatten(null, 0.3f);
                 edgePts = flat.PathPoints;
@@ -90,6 +92,15 @@ namespace Tepi
                 var a = edgePts[(edgeStart + i - 1) % edgePts.Length];
                 var b = edgePts[(edgeStart + i) % edgePts.Length];
                 edgeLen[i] = edgeLen[i - 1] + (float)Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
+            }
+            edgeReach = edgeLen[edgePts.Length] / 2;
+            // Docked: light stops where the outline meets the screen edge
+            for (int i = 1; Docked && i <= edgePts.Length; i++)
+            {
+                var q = edgePts[(edgeStart + i) % edgePts.Length];
+                if (at == PlaceLeft ? q.X > r.X + 0.6f : at == PlaceRight ? q.X < r.Right - 0.6f : q.Y > r.Y + 0.6f) continue;
+                edgeReach = Math.Min(edgeReach, edgeLen[i]);
+                break;
             }
         }
 
@@ -133,35 +144,55 @@ namespace Tepi
                 g.DrawLines(pen, pts.ToArray());
         }
 
-        void Glow(List<PointF> a, List<PointF> b, float strength)
+        // Both ways from the middle
+        void Glow(float from, float to, Color c, float width)
         {
-            Color c = p.T.Accent;
-            foreach (var pts in new[] { a, b })
-            {
-                Stroke(pts, Ink.A(c, 0.16f * strength * p.Alpha), 9f);
-                Stroke(pts, Ink.A(c, 0.9f * strength * p.Alpha), 3.4f);
-            }
+            for (int way = 0; way < 2; way++) Stroke(EdgeRun(from, to, way == 0), Ink.A(c, p.Alpha), width);
         }
 
         // Inside the shell clip, after content
-        void DrawEdgeLight(DateTime now, GraphicsPath path, RectangleF r)
+        void DrawEdgeLight(DateTime now, RectangleF r, float radius)
         {
             if (!EdgeOn) return;
             float f = EdgeFraction(now);
-            double since = toast != null && toast.View == View.Notif ? (now - toast.ShownUtc).TotalSeconds : 9;
-            bool sweep = since < 0.9 && !Anim.Reduced;
-            if (f < 0 && !sweep) { DrawConfetti(now, r); return; }
-            EdgeShape(path, r);
-            if (edgePts == null) return;
-            float half = edgeLen[edgeLen.Length - 1] / 2;
-            if (f >= 0) Glow(EdgeRun(0, half * f, true), EdgeRun(0, half * f, false), 1);
-            // New message: light runs up both sides
-            if (sweep)
+            double since = toast != null && toast.View == View.Notif ? (now - toast.ShownUtc).TotalSeconds / 0.9 : 9;
+            bool sweep = since < 1 && !Anim.Reduced;
+            if (f >= 0 || sweep)
             {
-                float k = Ease.OutCubic((float)(since / 0.9)), head = half * k, tail = Math.Max(0, head - half * 0.35f);
-                Glow(EdgeRun(tail, head, true), EdgeRun(tail, head, false), 1 - k * 0.6f);
+                // Glass: along the body, where it reads on any backdrop.
+                // Solid: a little inside, clear of the hard clip
+                bool ring = paneFrame && PaneLook.Ring && shellInner != null;
+                EdgeShape(r, radius, ring ? RingInset(r.Width, r.Height) : 1.6f);
+                if (edgePts != null && f >= 0)
+                {
+                    float to = edgeReach * f;
+                    Glow(0, to, Ink.A(p.T.Accent, 0.16f), 7);
+                    Glow(0, to, Ink.A(p.T.Accent, 0.9f), 2.2f);
+                }
+                if (edgePts != null && sweep) DrawComet((float)since);
             }
+            if (!sweep && paneFrame) pane.Flare(PointF.Empty, PointF.Empty, Color.Empty, 0, System.Windows.Forms.Padding.Empty);
             DrawConfetti(now, r);
+        }
+
+        // New message: light in its app's colour runs up both sides
+        void DrawComet(float t)
+        {
+            var brand = BrandInk(toast.Data as NotifItem);
+            Color c = brand.IsEmpty ? p.T.Accent : brand;
+            float head = edgeReach * Ease.OutCubic(t), strength = Math.Min(1, t / 0.1f) * (1 - t * t * t);
+            if (paneFrame && GlassHost.CanLight)
+            {
+                float dx = frameLeft - pane.Bounds.X, dy = frameTop - pane.Bounds.Y;
+                PointF a = EdgeAt(head, true), b = EdgeAt(head, false);
+                int off = Docked ? (int)Math.Ceiling(5 * scale) : 0, at = PlaceNow;
+                var dark = new System.Windows.Forms.Padding(at == PlaceLeft ? off : 0, OnSide ? 0 : off, at == PlaceRight ? off : 0, 0);
+                pane.Flare(new PointF(a.X * scale + dx, a.Y * scale + dy), new PointF(b.X * scale + dx, b.Y * scale + dy), Color.FromArgb(c.R, c.G, c.B), strength, dark);
+                return;
+            }
+            // No live glass: stacked runs fade the tail
+            const int Steps = 12;
+            for (int i = 0; i < Steps; i++) Glow(Math.Max(0, head - edgeReach * 0.5f * (Steps - i) / Steps), head, Ink.A(c, 0.2f * strength), 2.4f);
         }
 
         bool EdgeMoving(DateTime now)

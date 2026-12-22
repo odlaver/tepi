@@ -78,7 +78,7 @@ namespace Tepi
                 float x = cx - (n * w + (n - 1) * gap) / 2;
                 Color c = Ink.A(a.Attention ? p.T.AccentText : p.T.Text, open);
                 // Dark rim on bright glass
-                bool rim = Glass && plate != null;
+                bool rim = onGlass;
                 Color rimC = Ink.A(Ink.Base.Bg, 0.45f * open);
                 for (int i = 0; i < n; i++)
                 {

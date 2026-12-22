@@ -9,11 +9,9 @@ namespace Tepi
     {
         // Weakest glass text: Sub alpha cap
         const int SubCap = 224;
-        // Weakest Dock mark: icons, dots, counts
-        const int MarkInk = 204;
-        const double TextRatio = 4.6, MarkRatio = 3.1;
+        const double TextRatio = 4.6;
 
-        sealed class Bounds { public Tone From; public float Text, Mark; public int TextEnc, MarkEnc; public bool Bright; }
+        sealed class Bounds { public Tone From; public int TextEnc; public bool Bright; }
         static volatile Bounds bounds;
 
         static Bounds Now()
@@ -23,15 +21,9 @@ namespace Tepi
             if (b != null && ReferenceEquals(b.From, t)) return b;
             b = new Bounds { From = t, Bright = AppTint.Lum(t.Text) > AppTint.Lum(t.Bg) };
             b.TextEnc = Furthest(t, b.Bright, Color.FromArgb(SubCap, t.Text), TextRatio);
-            b.MarkEnc = Furthest(t, b.Bright, Color.FromArgb(MarkInk, t.Text), MarkRatio);
-            b.Text = (float)AppTint.Lum(Gray(b.TextEnc));
-            b.Mark = (float)AppTint.Lum(Gray(b.MarkEnc));
             bounds = b;
             return b;
         }
-
-        // Linear luminance bound for the plate guard
-        public static float Limit(bool mark) { var b = Now(); return mark ? b.Mark : b.Text; }
 
         // Guard bound as a grey
         public static int Edge { get { return Now().TextEnc; } }
@@ -53,35 +45,6 @@ namespace Tepi
         {
             int bg = Enc(AppTint.Lum(Now().From.Bg));
             return Math.Max(0, Math.Min(255, (int)Math.Round(e + (bg - e) * Math.Max(0, Math.Min(1, v)))));
-        }
-
-        // Worst grey of a BGRA capture
-        public static int Extreme(byte[] px, int stride, int w, int h)
-        {
-            bool bright = Now().Bright;
-            int best = bright ? 0 : 255;
-            for (int y = 0; y < h; y++)
-                for (int x = 0, o = y * stride; x < w; x++, o += 4)
-                {
-                    int l = (19 * px[o] + 183 * px[o + 1] + 54 * px[o + 2]) >> 8;
-                    if (bright ? l > best : l < best) best = l;
-                }
-            return best;
-        }
-
-        // Worst grey per cell, long side
-        public static int[] ExtremeAlong(byte[] px, int stride, int w, int h)
-        {
-            bool bright = Now().Bright, rows = h > w;
-            var along = new int[rows ? h : w];
-            for (int k = 0; k < along.Length; k++) along[k] = bright ? 0 : 255;
-            for (int y = 0; y < h; y++)
-                for (int x = 0, o = y * stride; x < w; x++, o += 4)
-                {
-                    int l = (19 * px[o] + 183 * px[o + 1] + 54 * px[o + 2]) >> 8, k = rows ? y : x;
-                    if (bright ? l > along[k] : l < along[k]) along[k] = l;
-                }
-            return along;
         }
 
         // Linear luminance to sRGB grey

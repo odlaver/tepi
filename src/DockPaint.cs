@@ -33,6 +33,7 @@ namespace Tepi
                 int pp = Prof.Enter(Prof.PartDock);
                 Prof.Count("dock: render");
                 drawnSig = Signature();
+                ReadyBed();
                 hits.Clear();
                 acts.Clear();
                 menus.Clear();
@@ -45,19 +46,18 @@ namespace Tepi
                 g.ResetClip();
                 g.ScaleTransform(scale, scale);
                 Compose();
-                if (reveal.Value < 0.02f && reveal.Target == 0) DrawSensor();
+                if (Tucked) DrawSensor();
                 else
                 {
                     Hit(centerPill, "pill", null, null);
-                    // Text on the bar needs the guarded glass; icons alone get the vivid one
-                    bool text = !leftPill.IsEmpty || !rightPill.IsEmpty;
-                    var pl = plate;
-                    if (Glass) p.T = GlassInk.For(Ink.Base, pl == null ? -1 : Full ? pl.Worst : PillWorst(pl, text), inkHold);
-                    if (Full) DrawBar(V2R(new RectangleF(-1, barTop, AlongDip + 2, BarH + Edge + 2)), 0, true);
+                    if (onGlass) p.T = GlassInk.For(Ink.Base, isle.PaneLook.Worst, inkHold);
+                    if (Full) DrawBar(V2R(new RectangleF(-1, barTop, AlongDip + 2, BarH + Edge + 2)), 0);
                     else
                     {
+                        // Gap to the screen edge keeps the pointer
+                        if (HideMode != "never") g.FillRectangle(p.B(GlassHold), V2R(new RectangleF(centerPill.X, centerPill.Bottom - 1, centerPill.Width, Edge + 3)));
                         Shadow(V2R(centerPill));
-                        DrawBar(V2R(centerPill), Radius, text);
+                        DrawBar(V2R(centerPill), Radius);
                     }
                     if (!Vertical) Dividers();
                     DrawSpan(leftPill, true);
@@ -69,23 +69,17 @@ namespace Tepi
                 Prof.Leave(pp);
             }
 
-            // Worst grey under the pill only
-            int PillWorst(DockPlate pl, bool text)
-            {
-                if (centerPill.IsEmpty) return text ? pl.Worst : pl.ImageWorst;
-                var r = V2R(centerPill);
-                var at = WindowOrigin();
-                if (Vertical) return pl.WorstIn(at.Y + (int)Math.Floor(r.Top * scale), at.Y + (int)Math.Ceiling(r.Bottom * scale), text);
-                return pl.WorstIn(at.X + (int)Math.Floor(r.Left * scale), at.X + (int)Math.Ceiling(r.Right * scale), text);
-            }
-
             void Present()
             {
                 g.Flush(FlushIntention.Sync);
+                SetBed();
                 var at = WindowOrigin();
-                var dst = new Native.POINT(at.X, at.Y);
-                var size = new Native.SIZE(cw, ch);
-                var src = new Native.POINT(0, 0);
+                // Tucked away: no wide empty window over the desktop
+                var part = Tucked ? SensorPx() : new Rectangle(0, 0, cw, ch);
+                skip = part.Location;
+                var dst = new Native.POINT(at.X + part.X, at.Y + part.Y);
+                var size = new Native.SIZE(part.Width, part.Height);
+                var src = new Native.POINT(part.X, part.Y);
                 var blend = new Native.BLENDFUNCTION { SourceConstantAlpha = 255, AlphaFormat = 1 };
                 Native.UpdateLayeredWindow(Handle, IntPtr.Zero, ref dst, ref size, surface.Dc, ref src, 0, ref blend, Native.ULW_ALPHA);
                 if (dumpDir != null) DumpDock();
@@ -102,14 +96,28 @@ namespace Tepi
                 catch (Exception ex) { Log.Write("dock dump: " + ex.Message); }
             }
 
+            // Slid away for good, not on its way back
+            bool Tucked { get { return reveal.Value < 0.02f && reveal.Target == 0; } }
+
             // Hidden: a 2 px edge the pointer can still find
+            RectangleF Sensor { get { return new RectangleF(0, AcrossDip - 2 / scale, AlongDip, 2 / scale); } }
+
             void DrawSensor()
             {
-                float h = 2 / scale;
-                var strip = new RectangleF(0, AcrossDip - h, AlongDip, h);
-                g.FillRectangle(p.B(Color.FromArgb(1, 0, 0, 0)), V2R(strip));
-                Hit(strip, "sensor", null, null);
+                g.FillRectangle(p.B(Color.FromArgb(1, 0, 0, 0)), V2R(Sensor));
+                Hit(Sensor, "sensor", null, null);
             }
+
+            Rectangle SensorPx()
+            {
+                var r = V2R(Sensor);
+                var px = Rectangle.Intersect(new Rectangle(0, 0, cw, ch), Rectangle.FromLTRB((int)Math.Floor(r.Left * scale + 0.01f), (int)Math.Floor(r.Top * scale + 0.01f), (int)Math.Ceiling(r.Right * scale - 0.01f), (int)Math.Ceiling(r.Bottom * scale - 0.01f)));
+                return px.IsEmpty ? new Rectangle(0, 0, cw, ch) : px;
+            }
+
+            // Canvas spot of the window's corner; pointer input adds it
+            Point skip;
+            Point OnCanvas(Point at) { return new Point(at.X + skip.X, at.Y + skip.Y); }
 
             // Elevation from a cached nine-slice tile; the middle hides under glass
             Bitmap shadowTile;
@@ -119,8 +127,7 @@ namespace Tepi
             void Shadow(RectangleF r)
             {
                 if (r.IsEmpty) return;
-                float shade = DockShade();
-                if (shade <= 0) return;
+                float shade = onGlass ? isle.PaneLook.Shade : 1;
                 int key = ((int)(Radius * 100) * 1000 + (int)(scale * 100)) * 8 + (int)(shade * 4);
                 if (shadowTile == null || key != shadowKey) ShadowTile(key);
                 int c = shadowPad + shadowCore;
@@ -167,40 +174,20 @@ namespace Tepi
                 }
             }
 
-            void DrawBar(RectangleF r, float radius, bool text)
+            void DrawBar(RectangleF r, float radius)
             {
                 if (r.IsEmpty) return;
                 using (var path = radius > 0 ? Ink.Round(r, radius) : Box(r))
                 {
+                    if (onGlass) { HoldGlass(path); return; }
                     var st = g.Save();
                     g.SetClip(path, CombineMode.Intersect);
-                    bool glass = plate != null && Glass;
-                    var img = glass ? (text ? plate.Text : plate.Image) : null;
-                    if (glass) Backdrop(img, r, 1f);
-                    // Solid until glass arrives; over glass only a light veil
-                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, glass ? (isle.LiquidOn ? LiquidLook.Wash(0.1f) : 0.06f) : 0.9f)), path);
+                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, 0.9f)), path);
                     Sheen(r);
-                    if (glass && inside) DockGlow(path);
                     g.Restore(st);
                     RimLight(r, path);
                     Rim(r, radius);
                 }
-            }
-
-            // The plate under r, scaled about r's centre (1 = plain)
-            void Backdrop(Bitmap img, RectangleF r, float s)
-            {
-                var o = WindowOrigin();
-                var inner = g.Save();
-                g.ResetTransform();
-                g.InterpolationMode = s == 1f ? InterpolationMode.NearestNeighbor : InterpolationMode.Bilinear;
-                g.PixelOffsetMode = PixelOffsetMode.Half;
-                var dst = Rectangle.FromLTRB((int)Math.Floor(r.Left * scale), (int)Math.Floor(r.Top * scale), (int)Math.Ceiling(r.Right * scale), (int)Math.Ceiling(r.Bottom * scale));
-                float cx = (r.X + r.Width / 2) * scale + o.X, cy = (r.Y + r.Height / 2) * scale + o.Y;
-                var src = new RectangleF((dst.X + o.X - cx) / s + cx - plate.Rect.X, (dst.Y + o.Y - cy) / s + cy - plate.Rect.Y, dst.Width / s, dst.Height / s);
-                dst.Offset(-offX, -offY);
-                g.DrawImage(img, dst, src.X, src.Y, src.Width, src.Height, GraphicsUnit.Pixel);
-                g.Restore(inner);
             }
 
             // Glass catches light on its top edge, a little on the bottom

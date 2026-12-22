@@ -196,6 +196,6 @@ namespace Tepi
         }
 
         // Menus share the island's look
-        void StyleMenu(ToolStripDropDownMenu m) { MenuLook.Apply(m); }
+        void StyleMenu(ToolStripDropDownMenu m, bool recorded = false) { MenuLook.Apply(m, recorded); }
     }
 }

@@ -126,7 +126,7 @@ namespace Tepi
             return new Size(Math.Max(1, (int)Math.Round(s.Width * k)), Math.Max(1, (int)Math.Round(s.Height * k)));
         }
 
-        float Dpi { get { return DeviceDpi / 96f; } }
+        float Dpi { get { return Native.ScaleOf(Handle); } }
 
         Rectangle CloseRect
         {

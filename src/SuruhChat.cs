@@ -1222,7 +1222,7 @@ namespace Tepi
                     var act = a;
                     menu.Items.Add(Lang.T("Batalkan pengingat"), null, delegate { island.UndoAct(act); });
                 }
-                MenuLook.Apply(menu);
+                MenuLook.Apply(menu, true);
                 menu.Closed += delegate { BeginInvoke(new Action(menu.Dispose)); };
                 menu.Show(this, at);
             }

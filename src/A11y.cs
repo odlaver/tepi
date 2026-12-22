@@ -9,14 +9,16 @@ namespace Tepi
     {
         [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, ref bool value, uint ini);
 
-        bool ShowInCapture { get { return settings.GetBool("capture.show", false); } }
+        bool ShowInCapture { get { return settings.GetBool("capture.show", true); } }
 
-        // Old Dock switch joins the one switch
+        // Older installs stay hidden, new ones show
         void MigrateCapture()
         {
-            if (!settings.GetBool("dockbar.capture", false)) return;
-            settings.Set("capture.show", 1);
-            settings.Set("dockbar.capture", 0);
+            // Old Dock switch, now part of this one
+            bool dock = settings.GetBool("dockbar.capture", false);
+            if (!dock && settings.Has("capture.show")) return;
+            settings.Set("capture.show", dock || settings.Fresh ? 1 : 0);
+            settings.Remove("dockbar.capture");
             settings.Save();
         }
 

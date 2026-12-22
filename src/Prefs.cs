@@ -59,11 +59,10 @@ namespace Tepi
             bool light = ThemeLight();
             if (light == Ink.Light) return;
             Ink.Apply(light);
-            ResetFrost();
             if (prefs != null && !prefs.IsDisposed) prefs.Relayout();
             if (chatWin != null && !chatWin.IsDisposed) chatWin.Relayout();
             if (dockWin != null) dockWin.Changed();
-            Kick();
+            Repaint();
         }
 
         void SetAccentHex(string hex)
@@ -74,15 +73,14 @@ namespace Tepi
             albumAccentFor = null;
             albumTinted = false;
             AlbumAccent();
-            Kick();
+            Repaint();
         }
 
         void SetFlag(string key, bool on)
         {
             settings.Set(key, on);
             settings.Save();
-            if (key == "dock") ResetFrost();
-            else if (key == "notif") notifWatcher.Enabled = NotifOn;
+            if (key == "notif") notifWatcher.Enabled = NotifOn;
             else if (key == "lyrics.online") { lyrics = null; SyncLyrics(); }
             else if (key == "lyrics.win") { SyncLyricWin(); Kick(); }
             else if (key == "lyrics.latin") { if (lyricWin != null && !lyricWin.IsDisposed) lyricWin.Changed(); Kick(); }
@@ -108,8 +106,8 @@ namespace Tepi
         {
             settings.Set(key, value);
             settings.Save();
-            if (key == "material") { ApplyGlass(); ResetFrost(); if (dockWin != null) dockWin.Changed(); }
-            else if (key == "glass.clarity") { LiquidLook.SetClarity(value); GlassLookChanged(); }
+            if (key == "material") GlassCameOrWent();
+            else if (key == "glass.clarity") { LiquidLook.SetClarity(value); Repaint(); }
             else if (key == "motion.reduce" || key == "motion.feel") { Anim.Read(settings); Retune(); }
             else if (key == "notif.tint") { AppTint.Mode = value; Kick(); }
             else if (key == "tabs.style") tabSnap = true;
@@ -133,7 +131,6 @@ namespace Tepi
             settings.Set(key, value);
             settings.Save();
             LoadLayout();
-            ResetFrost();
             Kick();
         }
 
@@ -156,7 +153,6 @@ namespace Tepi
             settings.Set(key, v);
             settings.Save();
             LoadPlace();
-            if (GlassOn) NeedFrost(sh.Target);
             Kick();
         }
 
@@ -1252,7 +1248,7 @@ namespace Tepi
                                 }) { Enabled = !listed, ToolTipText = a.Exe });
                             }
                             if (m.Items.Count == 0) m.Items.Add(new ToolStripMenuItem(Lang.T("Tidak ada jendela aplikasi yang terbuka")) { Enabled = false });
-                            MenuLook.Apply(m);
+                            MenuLook.Apply(m, true);
                             m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };
                             m.Show(pick, new Point(0, pick.Height));
                         });
@@ -1361,8 +1357,8 @@ namespace Tepi
                         if (settings.GetBool("lyrics.win", false) || listing)
                         {
                             string lk = island.LyricLook;
-                            string[] looks = { "album", "kaca", "liquid", "live", "tembus" };
-                            add(Row(Lang.T("Latar jendela lirik"), null, Popup(new[] { Lang.T("Sampul album"), Lang.T("Kaca"), Lang.T("Liquid glass"), Lang.T("Liquid hidup"), Lang.T("Tembus") }, Math.Max(0, Array.IndexOf(looks, lk)), i => island.SetLyricLook(looks[i]))));
+                            string[] looks = { "album", "kaca", "live", "tembus" };
+                            add(Row(Lang.T("Latar jendela lirik"), null, Popup(new[] { Lang.T("Sampul album"), Lang.T("Kaca"), Lang.T("Liquid glass"), Lang.T("Tembus") }, Math.Max(0, Array.IndexOf(looks, lk)), i => island.SetLyricLook(looks[i]))));
                             add(Row(Lang.T("Terjemahan lirik"), Lang.T("Di bawah tiap baris jendela lirik, lewat layanan teks AI pilihanmu; sekali per lagu, lalu disimpan"), Switch("lyrics.translate", false, null)));
                         }
                         add(Row(Lang.T("Huruf latin"), Lang.T("Bacaan latin untuk lirik Korea dan Jepang; kanji tetap"), Switch("lyrics.latin", false, null)));
@@ -1609,7 +1605,7 @@ namespace Tepi
                         add(Row(Lang.T("Istirahat fokus"), null, Slider(1, 30, 1, settings.GetInt("focus.break", 5), v => v + Lang.T(" menit"), v => { settings.Set("focus.break", v); settings.Save(); })));
                         break;
                     case "access":
-                        add(Row(Lang.T("Tampil di rekaman layar"), Lang.T("Island, Dock, dan bar atas ikut screenshot dan screen share, tanpa efek kaca"), Switch("capture.show", false, null)));
+                        add(Row(Lang.T("Tampil di rekaman layar"), Lang.T("Mati: island, Dock, dan bar atas tidak ikut screenshot dan rekaman"), Switch("capture.show", true, null)));
                         add(Row(Lang.T("Umumkan ke pembaca layar"), null, Switch("a11y.announce", true, null)));
                         string motion = settings.Get("motion.reduce", "auto");
                         add(Row(Lang.T("Kurangi gerak"), Lang.T("Tanpa pantulan dan efek terbang"),

@@ -119,8 +119,9 @@ namespace Tepi
             protected override void OnMouseMove(MouseEventArgs e)
             {
                 base.OnMouseMove(e);
-                glowAt = new PointF(e.X / scale, e.Y / scale);
-                var pt = R2V(glowAt);
+                var at = OnCanvas(e.Location);
+                bed.Light(at, WindowOrigin());
+                var pt = R2V(new PointF(at.X / scale, at.Y / scale));
                 mouseX = pt.X;
                 mouseY = pt.Y;
                 if (!inside)
@@ -130,7 +131,7 @@ namespace Tepi
                     hideLater.Stop();
                     if (!wantShown) Reveal(true);
                 }
-                if (pressId != null && e.Button == MouseButtons.Left && dragApp == null && AppById(pressId) != null && Far(e.Location, downAt)) BeginDrag(AppById(pressId), pt);
+                if (pressId != null && e.Button == MouseButtons.Left && dragApp == null && AppById(pressId) != null && Far(at, downAt)) BeginDrag(AppById(pressId), pt);
                 if (dragApp != null) { DragMove(pt); Animate(); return; }
                 string id = HitAt(pt);
                 if (id != hoverKey) SetHover(id);
@@ -170,6 +171,7 @@ namespace Tepi
                 base.OnMouseLeave(e);
                 if (dragApp != null) return;
                 inside = false;
+                bed.Dim();
                 hover.Target = 0;
                 pressId = null;
                 dwell.Stop();
@@ -183,9 +185,10 @@ namespace Tepi
             protected override void OnMouseDown(MouseEventArgs e)
             {
                 base.OnMouseDown(e);
-                string id = HitAt(R2V(new PointF(e.X / scale, e.Y / scale)));
+                var at = OnCanvas(e.Location);
+                string id = HitAt(R2V(new PointF(at.X / scale, at.Y / scale)));
                 pressId = id;
-                downAt = e.Location;
+                downAt = at;
                 dwell.Stop();
                 if (id != null && id.StartsWith("tray:", StringComparison.Ordinal)) TrayDown(id, e.Button);
                 Render();
@@ -195,7 +198,8 @@ namespace Tepi
             protected override void OnMouseUp(MouseEventArgs e)
             {
                 base.OnMouseUp(e);
-                var pt = R2V(new PointF(e.X / scale, e.Y / scale));
+                var at = OnCanvas(e.Location);
+                var pt = R2V(new PointF(at.X / scale, at.Y / scale));
                 if (dragApp != null) { EndDrag(); pressId = null; Animate(); return; }
                 string id = HitAt(pt);
                 Action a;
@@ -1060,7 +1064,7 @@ namespace Tepi
             protected override void OnDragOver(DragEventArgs e)
             {
                 base.OnDragOver(e);
-                var c = PointToClient(new Point(e.X, e.Y));
+                var c = OnCanvas(PointToClient(new Point(e.X, e.Y)));
                 var vc = R2V(new PointF(c.X / scale, c.Y / scale));
                 mouseX = vc.X;
                 mouseY = vc.Y;

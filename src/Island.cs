@@ -198,10 +198,10 @@ namespace Tepi
                 // Cursor and caret moves: only whole windows count
                 if (Prof.Counting) Prof.Count("island: WinEvent 0x" + evt.ToString("X"));
                 if (evt == 0x0B && (idObject != 0 || idChild != 0 || hwnd == IntPtr.Zero)) return;
-                fsTimer.Stop(); fsTimer.Start(); NudgeFrost(); NudgeDock();
+                fsTimer.Stop(); fsTimer.Start(); NudgeDock();
             };
             winHook = Native.SetWinEventHook(3, 3, IntPtr.Zero, winProc, 0, 0, 0);
-            // Windows moving behind the glass
+            // Moved, resized or minimized: Dock and fullscreen look again
             moveHook = Native.SetWinEventHook(0x0B, 0x0B, IntPtr.Zero, winProc, 0, 0, 0);
             minHook = Native.SetWinEventHook(0x16, 0x17, IntPtr.Zero, winProc, 0, 0, 0);
             powerSrc = PowerNotice(AcDcGuid);
@@ -210,6 +210,8 @@ namespace Tepi
             FollowPower();
             SystemEvents.DisplaySettingsChanged += OnDisplaySettings;
             SystemEvents.SessionSwitch += OnSessionSwitch;
+            CaptureGuard.Restarted += OnDwmBack;
+            GlassHost.Failed += OnGlassFailed;
         }
 
         // ABM_NEW / ABM_REMOVE: fullscreen news from the shell
@@ -235,14 +237,13 @@ namespace Tepi
             if (now == dormant) return;
             dormant = now;
             EcoDormant();
-            if (!now) NudgeFrost();
             Kick();
         }
 
         void OnSessionSwitch(object sender, SessionSwitchEventArgs e)
         {
             if (e.Reason == SessionSwitchReason.SessionLock) Post(delegate { SetDormant(true, screenOff); });
-            else if (e.Reason == SessionSwitchReason.SessionUnlock) Post(delegate { SetDormant(false, screenOff); });
+            else if (e.Reason == SessionSwitchReason.SessionUnlock) Post(delegate { CaptureGuard.Relatch(); SetDormant(false, screenOff); });
         }
 
         protected override void OnLoad(EventArgs e)
@@ -313,6 +314,9 @@ namespace Tepi
             Application.Idle -= OnIdle;
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettings;
             SystemEvents.SessionSwitch -= OnSessionSwitch;
+            CaptureGuard.Restarted -= OnDwmBack;
+            GlassHost.Failed -= OnGlassFailed;
+            DropPane();
             AppBar(false);
             foreach (var hook in new[] { winHook, moveHook, minHook })
                 if (hook != IntPtr.Zero) Native.UnhookWinEvent(hook);
@@ -420,6 +424,8 @@ namespace Tepi
                     break;
             }
             base.WndProc(ref m);
+            // Raised or lowered: the glass goes along
+            if (pane != null && (GlassBed.Moved(ref m) & 0x4) == 0) pane.Restack();
         }
 
         // Later on UI thread, unless closed
@@ -450,7 +456,6 @@ namespace Tepi
             settings.Set("monitor", device);
             settings.Save();
             UpdateMonitor();
-            ResetFrost();
             if (dockWin != null) dockWin.Changed();
             CheckFullscreen();
             Kick();
@@ -476,6 +481,7 @@ namespace Tepi
             if (float.TryParse(Environment.GetEnvironmentVariable("TEPI_SCALE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out forced) && forced > 0.5f) s = forced;
             if (canvas != null && Math.Abs(s - scale) <= 0.001f) return;
             scale = s;
+            DropPane();
             // Island resting: canvas comes back when needed
             if (islandOff && g == null) return;
             CreateCanvas();
@@ -510,7 +516,7 @@ namespace Tepi
         bool NeedTall()
         {
             float dip = Docked ? Math.Max(0, topGap.Value - Gap) : 0;
-            return current == View.Panel || expanded || DateTime.UtcNow < prefetchUntilUtc || Math.Max(sh.Target, sh.Value) + dip > CompactH;
+            return current == View.Panel || expanded || DateTime.UtcNow < openSoonUtc || Math.Max(sh.Target, sh.Value) + dip > CompactH;
         }
 
         // Grow before drawing; old view kept
@@ -575,14 +581,19 @@ namespace Tepi
             if (!show)
             {
                 Native.ShowWindow(Handle, Native.SW_HIDE);
+                if (pane != null) pane.Show(false);
                 return;
             }
             Native.ShowWindow(Handle, Native.SW_SHOWNOACTIVATE);
             KeepOnTop();
-            NudgeFrost();
+            if (pane != null) pane.Show(true);
         }
 
-        void KeepOnTop() { Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE); }
+        void KeepOnTop()
+        {
+            Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+            if (pane != null) pane.Restack();
+        }
 
         // State
 
@@ -655,7 +666,11 @@ namespace Tepi
                 viewSinceUtc = DateTime.UtcNow;
                 // Old view leaves as a picture
                 snapWanted = true;
-                if (want == View.Panel) panelOpenedUtc = viewSinceUtc;
+                if (want == View.Panel)
+                {
+                    panelOpenedUtc = viewSinceUtc;
+                    if (pane != null) pane.Condense(320);
+                }
                 else if (previous == View.Panel || previous == View.Prompter) TrimSoon();
                 if (want == View.Mini) EyesShown();
             }
@@ -672,8 +687,6 @@ namespace Tepi
             sw.Target = size.Width;
             sh.Target = size.Height;
             GrowCanvas();
-            // Script backdrop is plain: no frost jobs
-            if (GlassOn && current != View.Prompter) NeedFrost(size.Height);
             if (current != View.Panel) { DropBackdrop(); DropCorner(); }
             sr.Target = ViewRadius(current, size);
             topGap.Target = current == View.Mini && !Docked ? 0 : Gap;
@@ -789,8 +802,7 @@ namespace Tepi
                 int pf = Prof.Enter(Prof.PartIsland);
                 int mode = Frame();
                 Prof.Leave(pf);
-                inMotion = mode == Motion;
-                if (mode == Motion) { lastMotionUtc = DateTime.UtcNow; LiquidLook.Busy(); }
+                if (mode == Motion) lastMotionUtc = DateTime.UtcNow;
                 if (mode != Motion && mode != Paced)
                 {
                     animating = false;
@@ -914,7 +926,7 @@ namespace Tepi
             return !sw.Settled || !sh.Settled || !sr.Settled || !bubble.Settled || !opacity.Settled || !topGap.Settled || PlaceMoving() ||
                    (flipLinear != 0 && flipLinear != 1) || (now - viewSinceUtc).TotalSeconds < 0.5 || snapshot != null ||
                    (toast != null && (now - toast.ShownUtc).TotalSeconds < 1.2) || PanelMoving() || ViewsMoving(now) || (current == View.Idle && clockRoller.Moving(now)) || ApproveArming(now) ||
-                   ThemeMoving(now) || GlassFading(now) ||
+                   ThemeMoving(now) ||
                    FlyersMoving(now) || SwitchesMoving() || prompterSizeMoved || !collapse.Settled || !tabNudge.Settled || brightRoller.Moving(now) || !brightBar.Settled || EdgeMoving(now);
         }
 
@@ -956,7 +968,8 @@ namespace Tepi
             p.HalfPx = 0.5f / scale;
             p.Alpha = 1f;
             p.T = Ink.Base;
-            backdropInSurface = false;
+            paneFrame = EnsurePane();
+            dropOn = false;
 
             shell = new RectangleF(cx - W / 2, gap, W, H);
             float rowCy = gap + Math.Min(H, 38f) / 2f;
@@ -965,10 +978,8 @@ namespace Tepi
             bubbleRect = pb > 0.02f ? new RectangleF(bx - br, rowCy - br, br * 2, br * 2) : RectangleF.Empty;
 
             double t0 = Prof.T();
-            // Glass pills skip the drop shadow
-            // Liquid: shadow follows the backdrop's brightness
-            float shade = LiquidOn ? IslandShade(H) : 1f;
-            if ((!GlassOn || H > 60) && current != View.Prompter && shade > 0)
+            float shade = paneFrame ? PaneLook.Shade : 1f;
+            if (current != View.Prompter && shade > 0)
             {
                 // Target radius while morphing: one bake
                 DrawShadow(shell, sr.Settled ? R : Math.Min(sr.Target, Math.Min(W, H) / 2), shade);
@@ -988,18 +999,19 @@ namespace Tepi
                     DrawBubbleShape(rowCy, bx, br, pxW);
                     g.Restore(sb);
                 }
+                if (paneFrame) SetPane(path, R);
                 if (flip < 0.999f)
                 {
                     t0 = Prof.T();
                     if (current == View.Prompter) FillPrompterBg(path);
-                    else FillSurface(path, shell, Ink.Base, current == View.Panel ? 0.55f : 0.42f, pxW);
+                    else FillSurface(path, shell, Ink.Base);
                     Prof.Add("surface", t0);
                     t0 = Prof.T();
                     var st = g.Save();
                     g.SetClip(path, CombineMode.Intersect);
                     liveInShell = true;
                     DrawContent(now, IsleTone(), flip < 0.5f);
-                    DrawEdgeLight(now, path, shell);
+                    DrawEdgeLight(now, shell, R);
                     liveInShell = false;
                     DrawWater(now);
                     g.Restore(st);
@@ -1018,7 +1030,7 @@ namespace Tepi
                         circle.AddEllipse(ox - rad, oy - rad, rad * 2, rad * 2);
                         g.SetClip(circle, CombineMode.Intersect);
                     }
-                    FillSurface(path, shell, Ink.Flip, 0.8f, pxW);
+                    FillSurface(path, shell, Ink.Flip);
                     DrawContent(now, Ink.Flip, flip >= 0.5f);
                     g.Restore(st);
                 }
@@ -1035,9 +1047,9 @@ namespace Tepi
 
             t0 = Prof.T();
             g.Flush(FlushIntention.Sync);
+            // Glass and content land in the same composed frame
+            if (paneFrame) GlassHost.Push();
             Present(frameLeft, frameTop, pxW, pxH);
-            lastPresentTick = Environment.TickCount;
-            presented.Set();
             Prof.Add("present", t0);
             dumpAt = new Rectangle(frameLeft, frameTop, pxW, pxH);
             lastShellPx = Rectangle.Round(new RectangleF(shell.X * scale, shell.Y * scale, shell.Width * scale, shell.Height * scale));
@@ -1097,7 +1109,7 @@ namespace Tepi
             if (snapshot == null) return;
             bool kin = Kin(previous, current);
             double secs = (now - snapUtc).TotalSeconds;
-            if (secs >= (kin ? KinSeconds : SnapSeconds)) { FreeSnapshot(); return; }
+            if (secs < 0 || secs >= (kin ? KinSeconds : SnapSeconds)) { FreeSnapshot(); return; }
             float k = Ease.OutCubic((float)(secs / SnapSeconds)), sc = Anim.Reduced || kin ? 1 : 1 - 0.08f * Springs.Progress((float)secs, 0.24f, 1f);
             float w = snapScreen.Width * sc, h = snapScreen.Height * sc;
             float cx = snapScreen.X - frameLeft + snapScreen.Width / 2f;
@@ -1167,7 +1179,7 @@ namespace Tepi
             float E = Ink.CornerExtent(R);
             if (r.Width < 2 * E + ShadowCore || r.Height < 2 * E + ShadowCore) { ShadowLayers(p, r, radius, strength); return; }
             // Small cards: whole bitmap, stretched mid-morph
-            if (r.Height <= 90 && strength >= 1f)
+            if (r.Height <= 90 && (paneFrame || strength >= 1f))
             {
                 if (sw.Settled && sh.Settled && sr.Settled) WholeShadow(r, R, strength);
                 else if (wholeShadow != null) StretchShadow(r);
@@ -1325,9 +1337,13 @@ namespace Tepi
             bridge.Reset();
             bridgeOn = false;
             RectangleF morphed;
-            if (MorphBubble(cy, bx, br, out morphed)) { FillSurface(bridge, morphed, Ink.Base, 0.42f, pxW); return; }
+            dropOn = true;
+            dropAlpha = 1;
+            if (MorphBubble(cy, bx, br, out morphed)) { FillSurface(bridge, morphed, Ink.Base); return; }
             bool lefty = RightHanded;
             float capR = CapR, capX = lefty ? shell.Left + capR : shell.Right - capR;
+            // Swallowed whole: no outline of its own
+            if (lefty ? bx - br >= shell.Left : bx + br <= shell.Right) { dropOn = false; return; }
             float gapNow = lefty ? shell.Left - (bx + br) : bx - br - shell.Right;
             if (!Anim.Reduced && gapNow < BridgeSnap)
             {
@@ -1335,19 +1351,30 @@ namespace Tepi
                 bridgeOn = v > 0.02f && Metaball(bridge, capX, cy, capR, bx, cy, br, v);
             }
             if (!bridgeOn) { bridge.Reset(); bridge.AddEllipse(bx - br, cy - br, br * 2, br * 2); }
+            if (paneFrame)
+            {
+                float d = RingInset(br * 2, br * 2), q = br - d;
+                dropIn.Reset();
+                if (!bridgeOn || !Metaball(dropIn, capX, cy, Math.Max(1, capR - d), bx, cy, q, 0.5f * (float)Math.Pow(Ease.Clamp01(1 - gapNow / BridgeSnap), 0.6)))
+                {
+                    dropIn.Reset();
+                    dropIn.AddEllipse(bx - q, cy - q, q * 2, q * 2);
+                }
+            }
             float near = bridgeOn ? capX : lefty ? bx + br : bx - br, outer = lefty ? bx - br : bx + br, half = bridgeOn ? Math.Max(br, capR) : br;
             var bounds = new RectangleF(Math.Min(near, outer), cy - half, Math.Abs(outer - near), half * 2);
             // Reduced motion: a plain fade in place
             if (Anim.Reduced && bubble.Value < 0.98f)
             {
                 float a = Ease.Clamp01(bubble.Value);
-                g.FillPath(p.B(Ink.A(Ink.Base.Bg, 0.82f * a)), bridge);
+                if (paneFrame) { dropAlpha = a; HoldGlass(bridge); return; }
+                g.FillPath(p.B(Ink.A(Ink.Base.Bg, a)), bridge);
                 p.Alpha = a;
-                DrawRim(bridge, bounds, !Ink.Base.IsDark, !GlassOn);
+                DrawRim(bridge, bounds, !Ink.Base.IsDark, true);
                 p.Alpha = 1f;
                 return;
             }
-            FillSurface(bridge, bounds, Ink.Base, 0.42f, pxW);
+            FillSurface(bridge, bounds, Ink.Base);
         }
 
         static PointF On(double x, double y, double a, double r) { return new PointF((float)(x + r * Math.Cos(a)), (float)(y + r * Math.Sin(a))); }
@@ -1388,9 +1415,9 @@ namespace Tepi
         void DrawContent(DateTime now, Tone tone, bool registerHits)
         {
             p.T = tone;
-            // Text shadow on the pill only
-            p.Shadow = GlassOn && !LiquidOn && tone.Bg.R < 128 && current != View.Panel;
             TrackPress();
+            // Clock set back: fade in now, not hours later
+            if (viewSinceUtc > now) viewSinceUtc = now;
             float t = (float)(now - viewSinceUtc).TotalSeconds;
             // New view follows 50 ms later
             if (!ReferenceEquals(tone, Ink.Flip)) DrawSnapshot(now);
@@ -1568,13 +1595,13 @@ namespace Tepi
                         hoverTimer.Interval = Math.Max(150, Math.Min(800, settings.GetInt("panel.delay", 330)));
                         hoverTimer.Start();
                     }
-                    PrefetchFrost();
+                    ReadyPanel();
                 }
             }
             string id = inside ? HitAt(mouse) : null;
             // Redraw only when the hovered control changes
             if (id != hoverKey) { hoverKey = id; Kick(); if (expanded) TabHoverCheck(id); PointerShape(id); }
-            else if (inside) GlowMoved();
+            if (inside) PaneLight();
         }
 
         // Hand over what acts; prompter edges set their own
@@ -1593,6 +1620,7 @@ namespace Tepi
             if (prompterSizing != 0) return;
             pointerOver = false;
             shellDown = false;
+            if (pane != null) pane.Dim();
             ResumeToast();
             PointerShape(null);
             hoverTimer.Stop();
@@ -1893,7 +1921,6 @@ namespace Tepi
             RemindSoundTick();
             ThemeTick(nowUtc);
             MemoryWatch();
-            DropSpareGlass();
             ProfTick();
             MiniClock();
             // Panel texts change by the minute

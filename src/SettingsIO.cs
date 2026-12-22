@@ -87,6 +87,8 @@ namespace Tepi
         {
             foreach (var k in settings.Keys())
                 if (Array.IndexOf(KeepOnReset, k) < 0) settings.Remove(k);
+            // Missing would read as an old install
+            settings.Set("capture.show", 1);
             settings.Save();
         }
 

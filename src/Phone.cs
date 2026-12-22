@@ -277,6 +277,8 @@ namespace Tepi
         {
             lock (sync)
             {
+                // Same view: phones keep waiting
+                if (json == state) return;
                 version++;
                 state = json;
                 Monitor.PulseAll(sync);

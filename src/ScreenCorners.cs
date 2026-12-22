@@ -46,7 +46,6 @@ namespace Tepi
         {
             readonly int r, which;
 
-            [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr h, uint affinity);
             [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc);
             [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc, IntPtr obj);
             [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
@@ -83,7 +82,7 @@ namespace Tepi
             {
                 base.OnHandleCreated(e);
                 // Screenshots show the real corner
-                SetWindowDisplayAffinity(Handle, 0x11);
+                CaptureGuard.Exclude(Handle, true);
                 Push();
             }
 

@@ -28,7 +28,7 @@ namespace Tepi
             "Salin angka", "Copy numbers",
             "{0} dari satu core", "{0} of one core",
             "{0} kali per detik", "{0} per second",
-            "{0}, menangkap layar di belakang kaca", "{0}, captures the screen behind the glass",
+            "Digambar langsung oleh Windows", "Drawn directly by Windows",
             "{0}, termasuk halaman ini (sekitar {1})", "{0}, including this page (about {1})",
             "Rata-rata {0} detik, {1} prosesor logis", "Average of {0} seconds, {1} logical processors",
             "Diperiksa {0}", "Checked {0}",

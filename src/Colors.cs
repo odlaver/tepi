@@ -60,8 +60,7 @@ namespace Tepi
         {
             Ink.SetPack(MergedColors());
             Ink.Apply(Ink.Light);
-            ResetFrost();
-            Kick();
+            Repaint();
         }
 
         // Same maths as derive() in pack.js

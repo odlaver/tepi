@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 
 namespace Tepi
 {
@@ -33,6 +34,24 @@ namespace Tepi
             mK = gap < MorphSnap ? Math.Max(MorphK * ramp, 2.2f * gap) : 2.2f * MorphSnap * Ease.Clamp01((BubbleGap - gap) / (BubbleGap - MorphSnap));
             mK = Math.Max(0.01f, mK);
             float end = Math.Max(capR, mUb + br) + mK / 2 + 1;
+            float maxT, maxU;
+            if (!Trace(bridge, capX, dir, cy, end, out maxT, out maxU)) { bridge.Reset(); return false; }
+            float x0 = capX, x1 = capX + dir * maxU;
+            bounds = new RectangleF(Math.Min(x0, x1), cy - maxT, Math.Abs(x1 - x0), maxT * 2);
+            bridgeOn = true;
+            if (!paneFrame) return true;
+            // Same field, both circles smaller: an even inset
+            float d = RingInset(br * 2, br * 2), t, u;
+            mCapR = capR - d;
+            mBr = br - d;
+            dropIn.Reset();
+            if (!Trace(dropIn, capX, dir, cy, end, out t, out u)) dropIn.AddEllipse(bx - mBr, cy - mBr, mBr * 2, mBr * 2);
+            return true;
+        }
+
+        // Union outline as mirrored half thicknesses
+        bool Trace(GraphicsPath into, float capX, float dir, float cy, float end, out float maxT, out float maxU)
+        {
             // Axis samples, refined where steep
             var us = mUs;
             var ts = mTs;
@@ -52,7 +71,7 @@ namespace Tepi
                 if (cu >= end) break;
             }
             // Each inside run is one figure
-            float maxT = 0, maxU = 0;
+            maxT = maxU = 0;
             int i = 0, n = us.Count;
             while (i < n)
             {
@@ -65,15 +84,11 @@ namespace Tepi
                 for (int k = i; k <= j; k++) mPts.Add(new PointF(capX + dir * us[k], cy - ts[k]));
                 if (j + 1 < n) mPts.Add(new PointF(capX + dir * (us[j] + us[j + 1]) / 2, cy));
                 for (int k = j; k >= i; k--) mPts.Add(new PointF(capX + dir * us[k], cy + ts[k]));
-                bridge.AddPolygon(mPts.ToArray());
+                into.AddPolygon(mPts.ToArray());
                 for (int k = i; k <= j; k++) { maxT = Math.Max(maxT, ts[k]); maxU = Math.Max(maxU, us[k]); }
                 i = j + 1;
             }
-            if (maxT <= 0) { bridge.Reset(); return false; }
-            float x0 = capX, x1 = capX + dir * maxU;
-            bounds = new RectangleF(Math.Min(x0, x1), cy - maxT, Math.Abs(x1 - x0), maxT * 2);
-            bridgeOn = true;
-            return true;
+            return maxT > 0;
         }
 
         // Adds midpoints between two samples

@@ -139,7 +139,7 @@ namespace Tepi
         // Blurred cover behind the whole panel
         void DrawBackdrop(float alpha)
         {
-            if (alpha <= 0.01f || current != View.Panel || backdropInSurface) return;
+            if (alpha <= 0.01f || current != View.Panel) return;
             var baked = BackdropFor();
             if (baked == null) return;
             int pw = baked.Width, ph = baked.Height;
@@ -151,6 +151,28 @@ namespace Tepi
             g.PixelOffsetMode = PixelOffsetMode.Half;
             var dst = new Rectangle((int)Math.Round(pts[0].X), (int)Math.Round(pts[0].Y), pw, ph);
             float a = p.Alpha * alpha;
+            // Glass keeps its clear edge: colour stays on the body
+            if (paneFrame && shellInner != null)
+            {
+                g.ScaleTransform(scale, scale);
+                if (a < 0.99f) g.SetClip(shellInner, CombineMode.Intersect);
+                else
+                {
+                    if (washBrush == null || !ReferenceEquals(washFor, baked))
+                    {
+                        if (washBrush != null) washBrush.Dispose();
+                        washBrush = new TextureBrush(baked, WrapMode.Clamp);
+                        washFor = baked;
+                    }
+                    washBrush.ResetTransform();
+                    washBrush.TranslateTransform(dst.X / scale, dst.Y / scale);
+                    washBrush.ScaleTransform(1 / scale, 1 / scale);
+                    g.FillPath(washBrush, shellInner);
+                    g.Restore(st);
+                    return;
+                }
+                g.ResetTransform();
+            }
             if (a >= 0.99f) g.DrawImage(baked, dst, 0, 0, pw, ph, GraphicsUnit.Pixel);
             else
                 using (var attr = new ImageAttributes())
@@ -161,6 +183,8 @@ namespace Tepi
             g.Restore(st);
         }
 
+        TextureBrush washBrush;
+        Bitmap washFor;
         bool backdropBaking;
         string backdropWant;
 
@@ -170,7 +194,8 @@ namespace Tepi
             var src = mediaInfo.Cover;
             if (src == null) return null;
             int pw = (int)Math.Ceiling(PanelW * scale), ph = (int)Math.Ceiling(MusicHeight() * scale);
-            string key = pw + "x" + ph + Ink.Light;
+            var look = PaneOn ? PaneLook : null;
+            string key = pw + "x" + ph + Ink.Light + (look == null ? "" : "|" + look.Worst + "|" + look.Veil.ToArgb());
             if (ReferenceEquals(src, blurSource) && key == blurKey) return blurCache;
             string want = key + "|" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(src);
             if (!backdropBaking && want != backdropWant)
@@ -181,31 +206,46 @@ namespace Tepi
                 Color tone = p.T.Bg, wash = Ink.ToneOf(src);
                 System.Threading.ThreadPool.QueueUserWorkItem(delegate
                 {
-                    Bitmap baked = null, forFrost = null;
+                    Bitmap baked = null;
                     try
                     {
-                        baked = BakeBackdrop(copy, pw, ph, tone, wash);
-                        // The frost thread gets its own pixels
-                        forFrost = DeepCopy(baked);
+                        baked = look != null ? BakeWash(copy, pw, ph, look) : BakeBackdrop(copy, pw, ph, tone, wash);
                     }
                     catch (Exception ex) { Log.Write("backdrop: " + ex.Message); }
                     finally { copy.Dispose(); }
                     Post(() =>
                     {
                         backdropBaking = false;
-                        if (baked == null) { if (forFrost != null) forFrost.Dispose(); return; }
-                        if (current != View.Panel || !ReferenceEquals(mediaInfo.Cover, src)) { baked.Dispose(); if (forFrost != null) forFrost.Dispose(); return; }
+                        if (baked == null) return;
+                        if (current != View.Panel || !ReferenceEquals(mediaInfo.Cover, src)) { baked.Dispose(); return; }
                         if (blurCache != null) blurCache.Dispose();
                         else if (!Anim.Reduced) backdropUtc = DateTime.UtcNow;
                         blurCache = baked;
                         blurSource = src;
                         blurKey = key;
-                        PublishBackdrop(forFrost);
                         Kick();
                     });
                 });
             }
             return null;
+        }
+
+        // Cover colours through the glass recipe: same contrast bound
+        static Bitmap BakeWash(Bitmap src, int pw, int ph, GlassLook look)
+        {
+            var baked = new Bitmap(pw, ph, PixelFormat.Format32bppPArgb);
+            using (var bg = Graphics.FromImage(baked))
+            using (var soft = Blur(src, Math.Max(8, pw / 8), Math.Max(8, ph / 8)))
+            using (var attr = new ImageAttributes())
+            {
+                attr.SetColorMatrix(look.Wash(0.82f));
+                attr.SetWrapMode(WrapMode.TileFlipXY);
+                bg.CompositingMode = CompositingMode.SourceCopy;
+                bg.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                bg.PixelOffsetMode = PixelOffsetMode.Half;
+                bg.DrawImage(soft, new Rectangle(0, 0, pw, ph), 0, 0, soft.Width, soft.Height, GraphicsUnit.Pixel, attr);
+            }
+            return baked;
         }
 
         static Bitmap BakeBackdrop(Bitmap src, int pw, int ph, Color tone, Color wash)
@@ -219,7 +259,7 @@ namespace Tepi
                 bg.InterpolationMode = InterpolationMode.HighQualityBilinear;
                 bg.PixelOffsetMode = PixelOffsetMode.Half;
                 bg.DrawImage(soft, new Rectangle(0, 0, pw, ph), 0, 0, soft.Width, soft.Height, GraphicsUnit.Pixel, attr);
-                // Cover wash; frost plate inherits it
+                // Cover wash
                 if (wash.A > 0)
                     using (var wb = new SolidBrush(Color.FromArgb(56, wash))) bg.FillRectangle(wb, 0, 0, pw, ph);
                 using (var lg = new LinearGradientBrush(new RectangleF(0, -1, pw, ph + 2), Ink.A(tone, 0.2f), Ink.A(tone, 0.92f), 90f))
@@ -232,31 +272,11 @@ namespace Tepi
         void DropBackdrop()
         {
             if (blurCache == null) return;
+            if (washBrush != null) { washBrush.Dispose(); washBrush = null; washFor = null; }
             blurCache.Dispose();
             blurCache = null;
             blurKey = null;
             backdropWant = null;
-            PublishBackdrop(null);
-        }
-
-        // Deep pixel copy, nothing shared
-        static Bitmap DeepCopy(Bitmap src)
-        {
-            var copy = new Bitmap(src.Width, src.Height, PixelFormat.Format32bppPArgb);
-            var r = new Rectangle(0, 0, src.Width, src.Height);
-            var a = src.LockBits(r, ImageLockMode.ReadOnly, PixelFormat.Format32bppPArgb);
-            var b = copy.LockBits(r, ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
-            try
-            {
-                var row = new byte[a.Stride];
-                for (int y = 0; y < r.Height; y++)
-                {
-                    System.Runtime.InteropServices.Marshal.Copy(new IntPtr(a.Scan0.ToInt64() + (long)y * a.Stride), row, 0, a.Stride);
-                    System.Runtime.InteropServices.Marshal.Copy(row, 0, new IntPtr(b.Scan0.ToInt64() + (long)y * b.Stride), Math.Min(a.Stride, b.Stride));
-                }
-            }
-            finally { src.UnlockBits(a); copy.UnlockBits(b); }
-            return copy;
         }
 
         // Cheap blur: shrink, then upscale

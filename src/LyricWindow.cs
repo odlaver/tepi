@@ -18,18 +18,27 @@ namespace Tepi
         // Pill gives lyrics up while the window shows them
         bool LyricWinShown { get { return lyricWin != null && !lyricWin.IsDisposed && lyricWin.Visible; } }
 
-        // Background of the lyric window: album, kaca, tembus, liquid or live
-        string LyricLook { get { string v = settings.Get("lyrics.win.look", "album"); return v == "kaca" || v == "tembus" || v == "liquid" || v == "live" ? v : "album"; } }
+        // Background of the lyric window: album, kaca, tembus or live
+        string LyricLook { get { string v = settings.Get("lyrics.win.look", "album"); return v == "liquid" ? "live" : v == "kaca" || v == "tembus" || v == "live" ? v : "album"; } }
 
         // The window style differs per look: rebuilt
         void SetLyricLook(string look)
         {
             settings.Set("lyrics.win.look", look);
             settings.Save();
-            if (lyricWin != null && !lyricWin.IsDisposed) lyricWin.Close();
+            RemakeLyricWin();
+        }
+
+        void RemakeLyricWin()
+        {
+            if (lyricWin == null) return;
+            if (!lyricWin.IsDisposed) lyricWin.Close();
             lyricWin = null;
             SyncLyricWin();
         }
+
+        // Windows can draw glass and is allowed to
+        bool LiveGlass { get { return !winPlainGlass && GlassHost.Unusable() == null; } }
 
         void ToggleLyricWin()
         {
@@ -129,21 +138,15 @@ namespace Tepi
             // Backdrop: the cover, blurred once per song
             Bitmap blur, blurFor;
             float veil = 0.5f;
-            // Liquid: what is behind, read on the GPU
-            DockFrost liquid;
-            int[] liquidPx;
-            int liquidW, liquidH;
-            int liquidStamp;
-            // Live: glass window blurred by DWM itself
-            LiveGlass live;
-            static bool liveBroke;
+            // Live: glass window composited by DWM itself
+            GlassPane live;
             // Pointer in px, for rim light
             PointF glowAt;
             Color songTint = Color.Empty;
             Bitmap songTintFor;
             Tone tone;
             // Worst grey under the lines, per look
-            int liquidWorst = -1, kacaWorst = -1, albumWorst = -1;
+            int kacaWorst = -1, albumWorst = -1;
             // Wrapped lines, drawn once, then only moved
             readonly Dictionary<int, DibCanvas> lineArt = new Dictionary<int, DibCanvas>();
             readonly HashSet<int> lineUsed = new HashSet<int>();
@@ -170,11 +173,7 @@ namespace Tepi
             {
                 this.isle = isle;
                 look = isle.LyricLook;
-                if (look == "live")
-                {
-                    string why = liveBroke ? "failed before" : LiveGlass.Unusable();
-                    if (why != null) { Log.Write("live glass off: " + why); look = "liquid"; }
-                }
+                if (look == "live" && !isle.LiveGlass) look = "kaca";
                 FormBorderStyle = FormBorderStyle.None;
                 ShowInTaskbar = false;
                 StartPosition = FormStartPosition.Manual;
@@ -263,7 +262,6 @@ namespace Tepi
 
             bool Glass { get { return look == "kaca"; } }
             bool Clear { get { return look == "tembus"; } }
-            bool Liquid { get { return look == "liquid"; } }
             bool Live { get { return look == "live"; } }
 
             protected override bool ShowWithoutActivation { get { return true; } }
@@ -278,43 +276,47 @@ namespace Tepi
                 DwmSetWindowAttribute(Handle, 34, ref none, 4);
                 DwmSetWindowAttribute(Handle, 33, ref square, 4);
                 if (Live) StartLive();
-                if (Liquid) StartLiquid();
             }
 
-            // Liquid takes over if the glass cannot be made
+            // Wallpaper glass takes over if it cannot be made
             void StartLive()
             {
                 try
                 {
-                    live = new LiveGlass(Bounds, Radius * scale);
-                    LiveTone();
+                    live = new GlassPane(Handle, Bounds, LiveLook, scale);
+                    LiveShape(Bounds.Size);
                 }
                 catch (Exception ex)
                 {
-                    Log.Write("live glass: " + ex.Message);
                     if (live != null) live.Dispose();
                     live = null;
-                    liveBroke = true;
-                    look = "liquid";
+                    look = "kaca";
+                    GlassHost.Fail(ex);
                 }
             }
 
-            // Fixed veil: nothing behind is read
-            void LiveTone()
-            {
-                if (live != null) live.SetLook(5 * scale, 1.4f, Ink.A(Ink.Base.Bg, LiveVeil()));
-            }
+            GlassLook LiveLook { get { return GlassLook.For(Ink.Base, LiquidLook.Clarity, true); } }
 
-            // Unread backdrop: assume white or black
-            static float LiveVeil() { return Math.Max(Ink.Light ? 0.5f : 0.45f, GlassInk.Veil(GlassInk.BrightInk ? 255 : 0)); }
+            // Outline follows the window's size
+            void LiveShape(Size px)
+            {
+                if (live == null) return;
+                live.Relook(LiveLook);
+                var r = new RectangleF(0.5f, 0.5f, px.Width / scale - 1, px.Height / scale - 1);
+                live.Begin();
+                using (var path = Ink.Round(r, Radius))
+                using (var inner = Ink.Round(RectangleF.Inflate(r, -4, -4), Radius - 4))
+                    live.Add(path, inner, null, null, scale, 0, 0, 1, Ease.Clamp01((Math.Min(r.Width, r.Height) - 64) / 180));
+                live.End();
+                GlassHost.Push();
+            }
 
             readonly GlassInk.Hold inkHold = new GlassInk.Hold();
 
             // Ink for the look's worst backdrop
             Tone LyricTone()
             {
-                if (Liquid) return GlassInk.For(Ink.Base, liquidWorst, inkHold);
-                if (Live) return GlassInk.For(Ink.Base, GlassInk.After(GlassInk.BrightInk ? 255 : 0, LiveVeil()), inkHold);
+                if (Live) return GlassInk.For(Ink.Base, LiveLook.Worst, inkHold);
                 if (Glass) return GlassInk.For(Ink.Base, kacaWorst, inkHold);
                 if (Clear) return GlassInk.For(Ink.Base, -1, inkHold);
                 return blur != null ? GlassInk.For(Ink.Base, albumWorst, inkHold) : Ink.Base;
@@ -329,59 +331,21 @@ namespace Tepi
                 var at = Bounds;
                 if ((wp.Flags & 0x2) == 0) at.Location = new Point(wp.X, wp.Y);
                 if ((wp.Flags & 0x1) == 0) at.Size = new Size(wp.Cx, wp.Cy);
-                live.Move(at, Radius * scale);
+                bool sized = at.Size != live.Bounds.Size;
+                live.Place(at);
+                if (sized) LiveShape(at.Size);
                 if (m.Msg != 0x47) return;
-                if ((wp.Flags & 0x80) != 0) live.Hide();
-                else if ((wp.Flags & 0x40) != 0) live.Show(Handle, OnTop);
-                else if ((wp.Flags & 0x4) == 0 && Visible) live.Stack(Handle, OnTop);
+                if ((wp.Flags & 0x80) != 0) live.Show(false);
+                else if ((wp.Flags & 0x40) != 0) live.Show(true);
+                else if ((wp.Flags & 0x4) == 0 && Visible) live.Restack();
             }
 
-            // Hidden from capture, or it would read itself
-            void StartLiquid()
+            // Look or colours changed
+            public void Reglass()
             {
-                Native.SetWindowDisplayAffinity(Handle, 0x11);
-                liquid = new DockFrost(pl =>
-                {
-                    if (IsDisposed || !IsHandleCreated) { pl.Dispose(); return; }
-                    try { BeginInvoke(new Action(delegate { TakeLiquid(pl); })); }
-                    catch (Exception) { pl.Dispose(); }
-                }) { ImageVeil = 1f, TextPlate = false, Cut = true, Pad = LiquidLook.Reach(scale) };
-                liquid.Start();
-                LiquidTone();
-            }
-
-            // Look changed: ask for fresh glass
-            public void Reglass() { LiquidTone(); }
-
-            // Veil colour follows the theme
-            void LiquidTone()
-            {
-                if (liquid != null && IsHandleCreated) liquid.Request(Bounds, Ink.Base.Bg, Ink.Light, true, GlassShape.Round(new RectangleF(0.5f * scale, 0.5f * scale, Width - scale, Height - scale), Radius * scale), scale);
-            }
-
-            void TakeLiquid(DockPlate pl)
-            {
-                try
-                {
-                    if (IsDisposed || pl.Image == null) return;
-                    int w = pl.Image.Width, h = pl.Image.Height;
-                    if (liquidPx == null || liquidPx.Length != w * h) liquidPx = new int[w * h];
-                    var data = pl.Image.LockBits(new Rectangle(0, 0, w, h), System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
-                    for (int y = 0; y < h; y++) Marshal.Copy(data.Scan0 + y * data.Stride, liquidPx, y * w, w);
-                    pl.Image.UnlockBits(data);
-                    liquidW = w;
-                    liquidH = h;
-                    liquidWorst = pl.Worst;
-                    liquidStamp++;
-                    Render();
-                }
-                finally { pl.Dispose(); }
-            }
-
-            protected override void OnLocationChanged(EventArgs e)
-            {
-                base.OnLocationChanged(e);
-                LiquidTone();
+                if (IsDisposed) return;
+                LiveShape(Size);
+                Render();
             }
 
             // Saved spot if still on a screen, else bottom right of the island's monitor
@@ -422,7 +386,6 @@ namespace Tepi
             {
                 base.OnSizeChanged(e);
                 if (Width <= 0 || Height <= 0 || IsDisposed) return;
-                LiquidTone();
                 MakeCanvas(Width, Height);
                 Relayout();
                 Render();
@@ -441,8 +404,6 @@ namespace Tepi
             {
                 wake.Dispose();
                 resume.Dispose();
-                if (liquid != null) { liquid.Stop(); liquid = null; }
-                liquidPx = null;
                 if (live != null) { live.Dispose(); live = null; }
                 if (overlay != null) { overlay.Dispose(); overlay = null; }
                 frames.Stop();
@@ -684,9 +645,6 @@ namespace Tepi
                 g.Flush(FlushIntention.Sync);
                 BitBlt(surface.Dc, 0, 0, cw, ch, frameDib.Dc, 0, 0, 0x00CC0020);
                 g.ResetTransform();
-                if (Liquid && hover && LiquidLook.CursorOn)
-                    using (var rim = Ink.Round(new RectangleF(0.5f * scale, 0.5f * scale, cw - scale, ch - scale), Radius * scale))
-                        LiquidLook.CursorGlow(g, rim, glowAt, 70 * scale, Ink.Light);
                 var area = new RectangleF(0, Top0, W, H - Top0 - 4);
                 var l = Current;
                 if (Listed) DrawLines(area, l);
@@ -712,13 +670,12 @@ namespace Tepi
             }
 
             // Background, edge, cover and titles; redrawn only when they change
-            // Blurred cover under a glass veil, sheen and rim; drawn once per song, size and hover
             void DrawFrame()
             {
                 var m = isle.mediaInfo;
                 // Glass follows the spot on screen and the wallpaper
-                string glassKey = Glass ? Location + Wallpaper.Key(Mon()) : Liquid ? "L" + liquidStamp : "";
-                string want = look + glassKey + "|" + cw + "|" + ch + "|" + Header + "|" + hover + "|" + m.Title + "|" + m.Artist + "|" + (m.Cover == null ? 0 : m.Cover.GetHashCode()) + "|" + Ink.Light;
+                string glassKey = Glass ? Location + Wallpaper.Key(Mon()) : "";
+                string want = look + glassKey + "|" + cw + "|" + ch + "|" + Header + "|" + hover + "|" + m.Title + "|" + m.Artist + "|" + (m.Cover == null ? 0 : m.Cover.GetHashCode()) + "|" + Ink.Epoch;
                 if (want == frameFor && frameDib != null) return;
                 frameFor = want;
                 SongTint(m.Cover);
@@ -728,7 +685,6 @@ namespace Tepi
                     if (frameDib != null) frameDib.Dispose();
                     frameDib = new DibCanvas(cw, ch);
                 }
-                if (Liquid) { LiquidFrame(m); return; }
                 if (Live) { LiveFrame(m); return; }
                 using (var fb = frameDib.Wrap())
                 using (var fg = Graphics.FromImage(fb))
@@ -811,35 +767,10 @@ namespace Tepi
             DibCanvas overlay;
             string overlayFor;
 
-            // Liquid: backdrop pixels, corners cut, then the cached sheen, rim and header on top
-            void LiquidFrame(MediaInfo m)
-            {
-                LiquidTone();
-                Overlay(m);
-                var px = liquidPx;
-                using (var fb = frameDib.Wrap())
-                using (var fg = Graphics.FromImage(fb))
-                {
-                    // Glass arrives cut, edge smoothed
-                    if (px != null && liquidW == cw && liquidH == ch) Marshal.Copy(px, 0, frameDib.Bits, cw * ch);
-                    else
-                    {
-                        fg.Clear(Ink.Base.Bg);
-                        fg.ScaleTransform(scale, scale);
-                        using (var path = Ink.Round(new RectangleF(0.5f, 0.5f, W - 1, H - 1), Radius))
-                        {
-                            fg.SetClip(path, CombineMode.Exclude);
-                            fg.Clear(Color.Transparent);
-                        }
-                    }
-                }
-                AlphaBlend(frameDib.Dc, 0, 0, cw, ch, overlay.Dc, 0, 0, cw, ch, (255 << 16) | (1 << 24));
-            }
-
-            // Sheen, rims and header, cached per size and song
+            // Header over live glass, cached per size and song
             void Overlay(MediaInfo m)
             {
-                string key = cw + "|" + ch + "|" + p.T.Sub.ToArgb() + "|" + Header + "|" + hover + "|" + m.Title + "|" + m.Artist + "|" + (m.Cover == null ? 0 : m.Cover.GetHashCode()) + "|" + Ink.Light;
+                string key = cw + "|" + ch + "|" + p.T.Sub.ToArgb() + "|" + Header + "|" + hover + "|" + m.Title + "|" + m.Artist + "|" + (m.Cover == null ? 0 : m.Cover.GetHashCode()) + "|" + Ink.Epoch;
                 if (overlay == null || overlay.Width != cw || overlay.Height != ch || key != overlayFor)
                 {
                     if (overlay == null || overlay.Width != cw || overlay.Height != ch)
@@ -859,21 +790,6 @@ namespace Tepi
                         og.ScaleTransform(scale, scale);
                         var keep = p.G;
                         p.G = og;
-                        var r = new RectangleF(0.5f, 0.5f, W - 1, H - 1);
-                        using (var path = Ink.Round(r, Radius))
-                        {
-                            var st = og.Save();
-                            og.SetClip(path, CombineMode.Intersect);
-                            using (var lg = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, 62), Color.FromArgb(Ink.Light ? 90 : 40, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f))
-                            {
-                                lg.WrapMode = WrapMode.TileFlipXY;
-                                og.FillRectangle(lg, r.X, r.Y, r.Width, 58);
-                            }
-                            og.Restore(st);
-                            using (var inner = Ink.Round(new RectangleF(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2), Radius - 1))
-                                og.DrawPath(p.P(Color.FromArgb(Ink.Light ? 120 : 70, 255, 255, 255), 1f), inner);
-                            og.DrawPath(p.P(Color.FromArgb(Ink.Light ? 60 : 90, 0, 0, 0), 1f), path);
-                        }
                         HeaderArt(og, m);
                         p.G = keep;
                     }
@@ -883,7 +799,7 @@ namespace Tepi
             // Live: only the overlay; the glass window shows through
             void LiveFrame(MediaInfo m)
             {
-                LiveTone();
+                LiveShape(Size);
                 Overlay(m);
                 BitBlt(frameDib.Dc, 0, 0, cw, ch, overlay.Dc, 0, 0, 0x00CC0020);
             }
@@ -891,9 +807,9 @@ namespace Tepi
             // Wallpaper behind the window, then veil, sheen and rim
             void GlassEdge(Graphics fg, RectangleF r)
             {
-                float lo, hi;
+                float lo = 0, hi = 0;
                 using (var path = Ink.Round(r, Radius))
-                using (var behind = Wallpaper.Cut(Mon(), Bounds, cw, ch, out lo, out hi))
+                using (var behind = isle.winPlainGlass ? null : Wallpaper.Cut(Mon(), Bounds, cw, ch, out lo, out hi))
                 {
                     if (behind != null)
                         using (var tb = new TextureBrush(behind, WrapMode.Clamp))
@@ -1153,7 +1069,8 @@ namespace Tepi
                 bool was = hover;
                 hover = true;
                 glowAt = e.Location;
-                if (id == hotId && was) { if (Liquid && LiquidLook.CursorOn) Render(); return; }
+                if (live != null && LiquidLook.CursorOn && !Anim.Reduced) live.Light(glowAt);
+                if (id == hotId && was) return;
                 hotId = id;
                 hotLine = IsLine(id) ? int.Parse(id.Substring(1)) : -1;
                 Cursor = id != null ? Cursors.Hand : Cursors.Default;
@@ -1163,6 +1080,7 @@ namespace Tepi
             protected override void OnMouseLeave(EventArgs e)
             {
                 base.OnMouseLeave(e);
+                if (live != null) live.Dim();
                 hover = false;
                 hotId = null;
                 hotLine = -1;
@@ -1232,7 +1150,7 @@ namespace Tepi
                 }
                 m.Items.Add(VersionMenu());
                 var bg2 = new ToolStripMenuItem(Lang.T("Latar"));
-                foreach (var opt in new[] { new[] { "album", "Sampul album" }, new[] { "kaca", "Kaca" }, new[] { "liquid", "Liquid glass" }, new[] { "live", "Liquid hidup" }, new[] { "tembus", "Tembus" } })
+                foreach (var opt in new[] { new[] { "album", "Sampul album" }, new[] { "kaca", "Kaca" }, new[] { "live", "Liquid glass" }, new[] { "tembus", "Tembus" } })
                 {
                     string v = opt[0];
                     bg2.DropDownItems.Add(new ToolStripMenuItem(Lang.T(opt[1]), null, delegate { isle.SetLyricLook(v); }) { Checked = look == v });
@@ -1247,7 +1165,7 @@ namespace Tepi
                 smaller.Enabled = TextK > 0.8f;
                 m.Items.Add(new ToolStripSeparator());
                 m.Items.Add(Lang.T("Kembalikan lirik ke island"), null, delegate { isle.ToggleLyricWin(); });
-                isle.StyleMenu(m);
+                isle.StyleMenu(m, true);
                 m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };
                 m.Show(Cursor.Position);
             }
@@ -1313,9 +1231,9 @@ namespace Tepi
                     Glue(ref m);
                     return;
                 }
-                // Transparency switched: rebuilt, live or Liquid
-                if (m.Msg == SettingChange && !liveBroke && isle.LyricLook == "live" && (live != null) != (LiveGlass.Unusable() == null))
-                    BeginInvoke(new Action(delegate { if (!IsDisposed) isle.SetLyricLook("live"); }));
+                // Contrast mode switched: glass comes or goes
+                if (m.Msg == SettingChange && isle.LyricLook == "live" && (live != null) != isle.LiveGlass)
+                    BeginInvoke(new Action(delegate { if (!IsDisposed) isle.RemakeLyricWin(); }));
                 if (m.Msg == NcHitTest)
                 {
                     base.WndProc(ref m);

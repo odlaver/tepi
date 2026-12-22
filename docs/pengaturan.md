@@ -18,7 +18,7 @@ Saat Pengaturan pertama kali dibuka, tur 12 langkah membuka tiap kategori dan ha
 
 ### Tampilan
 
-- **Tema dan warna**: tema (gelap, terang, atau otomatis mengikuti mode aplikasi Windows), material (Liquid, Frost, Hitam), tingkat bening (Bening, Seimbang, Pekat) dan kilau ikut kursor untuk Liquid, bentuk cair, ikuti Windows (Hitam saat efek transparansi mati atau kontras tinggi; kaca diperbarui lebih jarang saat Penghemat baterai), mode gelap Windows otomatis (Mati, Jadwal, atau Matahari), aksen (termasuk dari sampul album: warna paling mencolok di sampul lagu yang diputar, diterangkan atau digelapkan sampai terbaca di island), dan warna sendiri (pilih latar, teks, dan aksen dari preset, ambil dari layar, atau warna bebas; warna lain diturunkan dari ketiganya seperti di pembuat paket, kontras teks ditampilkan, dan hasilnya bisa disimpan jadi paket tema).
+- **Tema dan warna**: tema (gelap, terang, atau otomatis mengikuti mode aplikasi Windows), material (Liquid, Frost, Hitam), tingkat bening (Bening, Seimbang, Pekat) dan kilau ikut kursor untuk Liquid dan Frost, bentuk cair, ikuti Windows (Hitam saat efek transparansi mati, kontras tinggi, atau Penghemat baterai menyala), mode gelap Windows otomatis (Mati, Jadwal, atau Matahari), aksen (termasuk dari sampul album: warna paling mencolok di sampul lagu yang diputar, diterangkan atau digelapkan sampai terbaca di island), dan warna sendiri (pilih latar, teks, dan aksen dari preset, ambil dari layar, atau warna bebas; warna lain diturunkan dari ketiganya seperti di pembuat paket, kontras teks ditampilkan, dan hasilnya bisa disimpan jadi paket tema).
 - **Paket tema**: paket, suara sapaan paket, folder paket, dan pembuat paket.
 
 ### Dynamic Island
@@ -42,7 +42,7 @@ Saat Pengaturan pertama kali dibuka, tur 12 langkah membuka tiap kategori dan ha
 
 ### Fitur
 
-- **Musik**: lirik di island, jendela lirik, latar jendela lirik (Sampul album, Kaca, Liquid glass, Liquid hidup, atau Tembus), terjemahan lirik, lirik online, visualizer, dan lagu favorit (tautan YouTube yang diputar saat kamu bilang "putar lagu biasa").
+- **Musik**: lirik di island, jendela lirik, latar jendela lirik (Sampul album, Kaca, Liquid glass, atau Tembus), terjemahan lirik, lirik online, visualizer, dan lagu favorit (tautan YouTube yang diputar saat kamu bilang "putar lagu biasa").
 - **Pesan**: notifikasi pesan dan isinya, aplikasi chat tambahan, pengirim prioritas (nama atau kata yang tetap muncul saat Senyap dan rapat). Banner pesan (Otomatis atau Tepi) dan mode berbagi layar (Otomatis, Nyala, Mati). **Tepi penerima utama** mematikan banner Windows untuk aplikasi chat, panggilan, dan Snipping Tool sekali klik (notifikasinya tetap di pusat notifikasi untuk dibaca Tepi), dan **Kembalikan banner Windows** membatalkannya.
 - **Sistem**: HUD Caps Lock, Num Lock dan Scroll Lock, bahasa input; pengingat cabut charger di 80, 85, atau 90%, flashdisk; kelas yang berlangsung, progres unduhan, mode rapat.
 - **Rak dan berkas**: rak berkas, simpan isi rak, kosongkan rak otomatis, ubah format; riwayat clipboard, simpan riwayat; preview screenshot, screenshot tertunda, sematkan screenshot. Halaman di dalamnya: **Rekam layar** (format, frame per detik, kursor), **Terima berkas lewat QR** (tampilkan QR, folder tujuan, batas per berkas, tetap buka), dan **Rapikan Downloads** (tawarkan saat, susunan folder, rapikan sekarang, urungkan).
@@ -56,7 +56,7 @@ Saat Pengaturan pertama kali dibuka, tur 12 langkah membuka tiap kategori dan ha
 - **Pintasan**: ganti atau kosongkan setiap pintasan, termasuk pintasan teleprompter. Klik pintasannya lalu tekan kombinasi baru (Backspace mengosongkan, Esc batal). Pintasan dibagi jadi **Pintasan utama** (kapsul cari, navigasi keyboard, Suruh Tepi, catatan kilat, mikrofon, sembunyikan island), **Teks**, dan **Lainnya**; pintasan tata jendela dan jendela berikutnya ada di halaman **Tata jendela**, pintasan teleprompter di halaman **Teleprompter**. Rekam layar dan Tempel teks polos kosong sampai dipasang. Kombinasi yang sudah dipakai aplikasi lain ditolak saat itu juga, dan saat Tepi dibuka island memberi tahu kalau ada pintasan yang direbut aplikasi lain. **Kembalikan** memasang lagi semua pintasan bawaan. Di keyboard yang punya AltGr (misalnya Jerman atau Polandia), AltGr tetap mengetik karakternya walau kombinasinya sama dengan pintasan Ctrl+Alt Tepi.
 - **Tentang**: versi, cek pembaruan, **Apa yang baru**, ulangi **Tur Tepi**, **Kirim saran** (ide fitur atau laporan masalah, langsung dari Tepi tanpa login), info pembuat, serta dua halaman di bawahnya: **Beban** (CPU, memori, thread, pembagian per bagian Tepi, diukur hanya selama halaman terbuka, dan **PC menyala**: waktu sejak restart terakhir, yang tidak diatur ulang saat mematikan PC bila Mulai Cepat Windows nyala) dan **Cek kesehatan** (status hook, bar atas, taskbar, penjaga Start, server agent, mikrofon, HP, pembaruan, dan crash terakhir, dengan **Salin laporan**), lalu **Info diagnostik › Salin info diagnostik**: teks berbahasa Inggris untuk issue GitHub berisi versi, Windows, status Dock, ikon tray yang diterima, yang tampil, dan yang tidak tampil beserta alasannya. Tanpa path, nama pengguna, atau tooltip.
 
-Island yang ikut terekam tidak bisa memakai efek kaca, karena kaca membaca layar di belakangnya dan akan ikut membaca dirinya sendiri. Selama opsi itu menyala, latarnya polos.
+**Tampil di rekaman layar** menyala di pemasangan baru. Kaca digambar Windows, jadi island, Dock, dan bar atas ikut terekam bersama kacanya.
 
 ## Pengaturan lanjutan
 
@@ -65,9 +65,9 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | Kunci | Bawaan | Fungsi |
 |---|---|---|
 | `material` | `liquid` | `liquid`, `frost`, atau `solid` (hitam pekat). Kunci lama `glass=0` dibaca sebagai `solid` |
-| `glass.clarity` | `seimbang` | Liquid: `pekat` (tampil seperti Frost, buram dan berwarna), `seimbang` (badan bening dengan blur ringan), atau `bening` (paling jernih). Peredup hanya dipasang tepat di bawah teks, sesedikit mungkin agar teks tetap terbaca |
-| `glass.cursor` | `0` | Tepi kaca Liquid menyala di dekat kursor; tiap gerak kursor di atas kaca menggambar ulang island |
-| `glass.followwin` | `0` | Material jadi Hitam saat efek transparansi Windows mati atau kontras tinggi menyala; saat Penghemat baterai, kaca membaca layar lebih jarang |
+| `glass.clarity` | `seimbang` | Liquid dan Frost: `bening` (paling banyak latar terlihat), `seimbang`, atau `pekat` (paling buram). Teks terbaca di ketiganya |
+| `glass.cursor` | `1` | Tepi kaca menyala di dekat kursor |
+| `glass.followwin` | `0` | Material jadi Hitam saat efek transparansi Windows mati, kontras tinggi menyala, atau Penghemat baterai aktif |
 | `glass.morph` | `0` | Bentuk cair: gelembung samping menyatu dan lepas dari island seperti tetesan, kartu tumbuh dari tombol yang membukanya. Hanya bergerak saat transisi; mati saat Kurangi gerak aktif |
 | `theme` | `gelap` | `gelap`, `terang`, atau `otomatis` (mengikuti mode aplikasi Windows) |
 | `theme.auto`, `theme.auto.dark`, `theme.auto.light` | `off`, `18:00`, `06:00` | Mode gelap Windows otomatis: `off`, `jam`, atau `matahari`; jam mulai gelap dan terang untuk `jam` |
@@ -77,7 +77,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `lyrics.translate` | `0` | Terjemahan di bawah tiap baris jendela lirik, lewat layanan teks AI; sekali per lagu, disimpan di `lyrics\terjemahan` |
 | `lyrics.win` | `0` | Jendela lirik terpisah; selama terbuka, island tidak menampilkan lirik |
 | `lyrics.win.top` | `1` | Jendela lirik selalu di atas jendela lain |
-| `lyrics.win.look` | `album` | Latar jendela lirik: `album`, `kaca` (wallpaper di belakangnya, blur tipis), `liquid` (tangkapan kecil yang diburamkan Tepi), `live` (diburamkan Windows tiap frame, tanpa tangkapan), atau `tembus`. Pengaturan › Musik › **Latar jendela lirik** memuat kelimanya |
+| `lyrics.win.look` | `album` | Latar jendela lirik: `album`, `kaca` (wallpaper di belakangnya, blur tipis), `live` (kaca yang sama dengan island), atau `tembus`. Nilai lama `liquid` dibaca sebagai `live` |
 | `lyrics.win.text` | `100` | Ukuran huruf jendela lirik, persen, `80` sampai `160` |
 | `lyrics.win.at` | kosong | Posisi dan ukuran jendela lirik dalam piksel: `x,y,lebar,tinggi` |
 | `visualizer` | `1` | Visualizer musik |
@@ -166,7 +166,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `prompter.width`, `prompter.height`, `prompter.bg` | `560`, `150`, `55` | Ukuran teleprompter dalam px (diubah dengan menyeret tepinya) dan kepekatan latar dalam persen |
 | `lang` | `id` | `id`, `en`, atau kode berkas di folder `lang` (misalnya `es`); kode yang berkasnya hilang atau kosong memakai bahasa Inggris |
 | `clock.24` | `1` | `1` jam 24 (14.30), `0` jam 12 (2.30 pm) |
-| `capture.show` | `0` | Island, Dock, dan bar atas ikut terekam saat screenshot dan rekam layar (tanpa efek kaca) |
+| `capture.show` | `1` | Island, Dock, dan bar atas ikut screenshot dan rekaman layar. Pemasangan yang lebih lama dari 2.6.6 tetap `0` sampai diubah |
 | `a11y.announce` | `1` | Bacakan toast ke pembaca layar yang sedang aktif |
 | `notif.banner` | `auto` | `auto`: Tepi muncul hanya untuk aplikasi yang banner Windows-nya mati; `tepi`: selalu |
 | `share.mode` | `auto` | Mode berbagi layar: `auto`, `on`, atau `off` |
@@ -245,7 +245,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 Variabel lingkungan untuk pengembangan:
 
 - `TEPI_FPS=1` mencatat fps, biaya tiap bagian frame, dan frame yang lambat ke `tepi.log`.
-- `TEPI_DUMP=<folder>` menyimpan frame yang dirender, karena efek kaca tidak terlihat di screenshot.
+- `TEPI_DUMP=<folder>` menyimpan frame island yang dirender, tanpa kaca di bawahnya.
 - `TEPI_SCALE=<angka>` memaksa skala tampilan.
 - `TEPI_HOME=<folder>` memasang dan melepas hook di folder home lain, untuk menguji tanpa menyentuh konfigurasi agent yang asli.
 - `TEPI_DIR=<folder>` menjalankan salinan uji dengan data sendiri, berdampingan dengan Tepi yang sedang dipakai. Salinan uji tidak menulis registry autostart, tidak mengecek pembaruan, dan memasang hook di `<folder>\home`.

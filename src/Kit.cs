@@ -664,7 +664,7 @@ namespace Tepi
                     if (h != null) h(at);
                 }) { Checked = i == selected });
             }
-            MenuLook.Apply(m);
+            MenuLook.Apply(m, true);
             m.Closed += delegate { BeginInvoke(new Action(m.Dispose)); };
             m.Show(this, new Point(0, Height));
         }

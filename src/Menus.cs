@@ -119,7 +119,7 @@ namespace Tepi
 
         protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
         {
-            if (!DrawGlass(e)) e.Graphics.Clear(Bg);
+            e.Graphics.Clear(OnGlass(e.ToolStrip) ? Color.Transparent : Bg);
         }
 
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
@@ -133,17 +133,22 @@ namespace Tepi
         protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
         {
             if (!e.Item.Selected || !e.Item.Enabled) return;
-            var r = new RectangleF(4, 1, e.Item.Width - 8, e.Item.Height - 2);
+            var menu = e.Item.Owner;
+            bool glass = OnGlass(menu);
+            float gap = glass ? 3 + GlassBed.Ring * Native.ScaleOf(menu.Handle) : 4;
+            // Rows can be wider than their menu
+            var r = new RectangleF(gap - e.Item.Bounds.X, 1, menu.Width - gap * 2, e.Item.Height - 2);
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             using (var path = Ink.Round(r, 6))
-            using (var b = new SolidBrush(OnGlass(e.Item.Owner) ? GlassHover : Hover)) e.Graphics.FillPath(b, path);
+            using (var b = new SolidBrush(glass ? GlassHover : Hover)) e.Graphics.FillPath(b, path);
         }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = e.Item.Enabled ? Text : OnGlass(e.Item.Owner) ? GlassSub(e.Item.Owner) : Sub;
+            bool glass = OnGlass(e.Item.Owner);
+            e.TextColor = e.Item.Enabled ? Text : glass ? GlassSub() : Sub;
             e.TextFont = MenuFont;
-            base.OnRenderItemText(e);
+            if (glass) GlassText(e); else base.OnRenderItemText(e);
         }
 
         protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
@@ -181,24 +186,32 @@ namespace Tepi
         }
 
         // Same look down every submenu
-        public static void Apply(ToolStripDropDownMenu menu)
+        public static void Apply(ToolStripDropDownMenu menu, bool recorded = false)
         {
             menu.Renderer = new MenuLook();
-            Watch(menu);
             menu.Font = MenuFont;
-            menu.Padding = new Padding(2, 6, 2, 6);
-            menu.HandleCreated += delegate { Native.RoundCorners(menu.Handle); };
+            Watch(menu, recorded);
+            Space(menu);
             foreach (ToolStripItem item in menu.Items)
             {
                 var sub = item as ToolStripMenuItem;
-                if (sub == null) continue;
-                item.Padding = new Padding(4, 3, 4, 3);
-                if (sub.HasDropDownItems || sub.DropDown != null)
-                {
-                    var dd = sub.DropDown as ToolStripDropDownMenu;
-                    if (dd != null && !(dd.Renderer is MenuLook)) Apply(dd);
-                }
+                if (sub != null && sub.HasDropDownItems) Apply((ToolStripDropDownMenu)sub.DropDown, recorded);
             }
+        }
+
+        // Dropdowns reset their padding, so the end rows carry it
+        static void Space(ToolStripDropDown menu)
+        {
+            ToolStripItem first = null, last = null;
+            foreach (ToolStripItem item in menu.Items)
+            {
+                if (item is ToolStripMenuItem) { item.Padding = new Padding(4, 3, 4, 3); item.Margin = Padding.Empty; }
+                if (!item.Available) continue;
+                if (first == null) first = item;
+                last = item;
+            }
+            if (first is ToolStripMenuItem) first.Margin = new Padding(0, 4, 0, first == last ? 4 : 0);
+            if (last is ToolStripMenuItem && last != first) last.Margin = new Padding(0, 0, 0, 4);
         }
     }
 }

@@ -51,8 +51,10 @@ namespace Tepi
         // Centred on the anchor, above or below it
         public void ShowAt(Rectangle anchor, bool above)
         {
+            // On the anchor's screen before it is measured
+            Location = anchor.Location;
             CreateHandle();
-            s = DeviceDpi / 96f;
+            s = Native.ScaleOf(Handle);
             int w = (int)(W * s), h = (int)(H * s), gap = (int)(10 * s);
             var work = Screen.FromRectangle(anchor).Bounds;
             int x = Math.Max(work.Left + gap, Math.Min(work.Right - w - gap, anchor.Left + anchor.Width / 2 - w / 2));

@@ -1,0 +1,163 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+
+namespace Tepi
+{
+    // Island glass: outlines go to the compositor, content stays here
+    partial class Island
+    {
+        // Alpha 1 keeps clicks and hides the shadow beneath
+        static readonly Color GlassHold = Color.FromArgb(1, 0, 0, 0);
+        GlassPane pane;
+        // Why Windows can't draw glass; null when it can
+        string paneWhy = "not checked";
+        // This frame's surfaces sit on live glass
+        bool paneFrame;
+        // Bubble outline inset, for the edge ring
+        readonly GraphicsPath dropIn = new GraphicsPath();
+        bool dropOn;
+        float dropAlpha;
+        // Body outline of this frame
+        GraphicsPath shellInner;
+
+        public bool PaneOn { get { return paneWhy == null && !GlassHost.Broke && MaterialName != "solid"; } }
+        public GlassLook PaneLook { get { return GlassLook.For(Ink.Base, LiquidLook.Clarity, MaterialName == "liquid"); } }
+
+        void CheckPane()
+        {
+            string why = GlassHost.Unusable();
+            if (why == paneWhy) return;
+            if (why != null) Log.Write("glass off: " + why);
+            paneWhy = why;
+        }
+
+        bool EnsurePane()
+        {
+            if (!PaneOn || islandOff) { DropPane(); return false; }
+            if (pane != null && !pane.Stale) return true;
+            DropPane();
+            try
+            {
+                pane = new GlassPane(Handle, PaneBox(), PaneLook, scale);
+                CaptureGuard.Exclude(pane.Handle, excluded);
+                pane.Show(onScreen);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                DropPane();
+                GlassHost.Fail(ex);
+                return false;
+            }
+        }
+
+        void DropPane()
+        {
+            if (pane == null) return;
+            pane.Dispose();
+            pane = null;
+        }
+
+        // One fixed box per place: a moving window would trail its glass
+        Rectangle PaneBox()
+        {
+            var mon = monitorPx;
+            int w = (int)Math.Ceiling(2 * (Math.Max(canvasHalf, BaseHalf) + Pad) * scale) + 4, h = TallPx();
+            Rectangle r;
+            if (!placeGlide.Settled) r = new Rectangle(mon.Left, mon.Top, mon.Width, h);
+            else
+                switch (PlaceNow)
+                {
+                    case PlaceTopLeft: r = new Rectangle(mon.Left, mon.Top, w + (int)(placeInset * scale), h); break;
+                    case PlaceTopRight: r = new Rectangle(mon.Right - w - (int)(placeInset * scale), mon.Top, w + (int)(placeInset * scale), h); break;
+                    case PlaceLeft: r = new Rectangle(mon.Left, mon.Top, w, mon.Height); break;
+                    case PlaceRight: r = new Rectangle(mon.Right - w, mon.Top, w, mon.Height); break;
+                    default: r = new Rectangle(WindowLeft(w), mon.Top, w, h); break;
+                }
+            return Rectangle.Intersect(r, mon);
+        }
+
+        // Ring width; thinner on slivers
+        static float RingInset(float w, float h) { return Math.Min(4, Math.Min(w, h) * 0.2f); }
+
+        // Thin bottom lines stay off the clear edge
+        float LineFoot(float solid) { return paneFrame && PaneLook.Ring ? 7.5f : solid; }
+
+        // Shell outline moved inward; screen edges stay put
+        GraphicsPath ShellInner(RectangleF r, float radius, float d)
+        {
+            float q = Math.Max(0, radius - d);
+            if (!Docked) return Ink.Round(RectangleF.Inflate(r, -d, -d), q);
+            int at = PlaceNow;
+            if (at == PlaceLeft || at == PlaceRight) return Ink.SideNotch(new RectangleF(at == PlaceLeft ? r.X : r.X + d, r.Y + d, r.Width - d, r.Height - 2 * d), q, 10 + d, at == PlaceRight);
+            return Ink.Notch(new RectangleF(r.X + d, r.Y, r.Width - 2 * d, r.Height - d), q, 10 + d);
+        }
+
+        // This frame's outlines, one commit with the content
+        void SetPane(GraphicsPath path, float R)
+        {
+            pane.Place(PaneBox());
+            pane.Relook(PaneLook);
+            float dx = frameLeft - pane.Bounds.X, dy = frameTop - pane.Bounds.Y, a = Ease.Clamp01(opacity.Value);
+            if (shellInner != null) { shellInner.Dispose(); shellInner = null; }
+            pane.Begin();
+            if (current != View.Prompter)
+            {
+                float depth = Ease.Clamp01((Math.Min(shell.Width, shell.Height) - 64) / 180);
+                bool joined = dropOn && bridgeOn;
+                shellInner = ShellInner(shell, R, MaterialName == "liquid" ? RingInset(shell.Width, shell.Height) : 0);
+                pane.Add(path, shellInner, joined ? bridge : null, joined ? dropIn : null, scale, dx, dy, a, depth);
+                if (dropOn && !joined) pane.Add(bridge, dropIn, null, null, scale, dx, dy, a * dropAlpha, 0);
+            }
+            pane.End();
+        }
+
+        // Clear hole over the glass, still clickable
+        void HoldGlass(GraphicsPath path)
+        {
+            var was = g.CompositingMode;
+            g.CompositingMode = CompositingMode.SourceCopy;
+            g.FillPath(p.B(GlassHold), path);
+            g.CompositingMode = was;
+        }
+
+        // Inverted card: nearly solid paint over the glass
+        void FillOver(GraphicsPath path, RectangleF bounds, Tone tone)
+        {
+            bool light = tone.Bg.R > 128;
+            g.FillPath(p.B(Ink.A(tone.Bg, 0.92f)), path);
+            InnerLight(bounds, light);
+            DrawRim(path, bounds, light, false);
+        }
+
+        // Pointer light, drawn without a frame of ours
+        void PaneLight()
+        {
+            if (pane == null || !LiquidLook.CursorOn || Anim.Reduced) return;
+            pane.Light(new PointF(frameLeft + mouse.X * scale - pane.Bounds.X, frameTop + mouse.Y * scale - pane.Bounds.Y));
+        }
+
+        // DWM restarted: visuals from before are gone
+        void OnDwmBack()
+        {
+            GlassHost.Renew();
+            GlassCameOrWent();
+        }
+
+        // Raised mid-frame, so answered after it
+        void OnGlassFailed()
+        {
+            if (IsHandleCreated) BeginInvoke(new Action(GlassCameOrWent));
+        }
+
+        // Every surface picks its look again
+        void GlassCameOrWent()
+        {
+            if (IsDisposed) return;
+            ApplyGlass();
+            if (dockWin != null) dockWin.Changed();
+            if (LyricLook == "live" || LyricLook == "kaca") RemakeLyricWin();
+        }
+    }
+}

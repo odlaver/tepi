@@ -81,21 +81,7 @@ namespace Tepi
                 int deep = (int)Math.Ceiling((Lift + BarH + Edge + (Vertical ? SideLabelRoom : 0)) * scale);
                 int wantW = Vertical ? deep : Math.Max(64, Span.Width) & ~1;
                 int wantH = Vertical ? Math.Max(64, area.Height) & ~1 : deep;
-                var at = WindowOrigin();
                 if (wantW != cw || wantH != ch) MakeCanvas(wantW, wantH);
-                at = WindowOrigin();
-                // Glass reads the strip under the bar
-                if (frost != null && Glass)
-                {
-                    int band = (int)Math.Ceiling((BarH + Edge) * scale);
-                    Rectangle rect;
-                    if (Pos == "left") rect = new Rectangle(area.Left, at.Y, band, ch);
-                    else if (Pos == "right") rect = new Rectangle(area.Right - band, at.Y, band, ch);
-                    else rect = new Rectangle(at.X, area.Bottom - band, cw, band);
-                    // Hidden: no captures
-                    if (reveal.Value < 0.02f && reveal.Target == 0) rect = Rectangle.Empty;
-                    frost.Request(rect, Ink.Base.Bg, Ink.Light, isle.LiquidOn, isle.LiquidOn ? GlassShape.Flat : null, scale);
-                }
                 if (tray != null) tray.SetArea(TrayArea());
             }
 

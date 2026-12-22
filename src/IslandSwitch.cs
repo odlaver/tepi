@@ -48,6 +48,7 @@ namespace Tepi
                 pointerOver = false;
                 hoverKey = null;
                 if (keyboardMode) ExitKeyboard();
+                DropPane();
             }
             else
             {

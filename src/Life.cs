@@ -177,6 +177,7 @@ namespace Tepi
             if (phone != null) phone.Sweep();
             if (TickMeeting()) { Kick(); redraw = true; }
             TickShare(now);
+            CaptureGuard.Tick();
             if (AwakeTick(now, minute)) redraw = true;
             if (minute && ShelfExpireTick()) redraw = true;
             if (mediaInfo.Present) SyncLyrics();

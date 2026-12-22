@@ -415,7 +415,7 @@ namespace Tepi
         void Hairline(float w, float h, float cap)
         {
             if (mediaInfo.DurationMs <= 0) return;
-            var line = new RectangleF(cap, h - 5, w - 2 * cap, 2);
+            var line = new RectangleF(cap, h - LineFoot(5), w - 2 * cap, 2);
             LiveRect(line, ProgressFps(line.Width), t =>
             {
                 float f = Ease.Clamp01((float)(mediaInfo.Position(t) / mediaInfo.DurationMs));
@@ -458,7 +458,7 @@ namespace Tepi
             Hairline(w, h, cap);
             if (!LyricsReady) return;
             // Line roll redraws alone, above the hairline
-            LiveRect(new RectangleF(2 * cap, 0, w - 4 * cap - 4, h - 6), t => PaintLyric(w, h, t));
+            LiveRect(new RectangleF(2 * cap, 0, w - 4 * cap - 4, h - LineFoot(5) - 1), t => PaintLyric(w, h, t));
         }
 
         double PaintLyric(float w, float h, DateTime now)

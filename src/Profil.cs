@@ -163,7 +163,6 @@ namespace Tepi
             albumTinted = false;
             AlbumAccent();
             ApplyGlass();
-            ResetFrost();
             ApplyClips();
             miniForce = 0;
             miniPeek = false;

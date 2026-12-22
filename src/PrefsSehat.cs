@@ -17,7 +17,7 @@ namespace Tepi
 
         public sealed class Sample
         {
-            public long At, Cpu, Glass, DockThread, Switches, PrivateWs;
+            public long At, Cpu, DockThread, Switches, PrivateWs;
             public int Threads;
             public readonly long[] Parts = new long[Prof.PartCount];
         }
@@ -25,7 +25,7 @@ namespace Tepi
         // Shares of one core over the window
         public sealed class View
         {
-            public double Seconds, Cpu, Island, Dock, Bar, Glass, Lyric, Other, Wakes;
+            public double Seconds, Cpu, Island, Dock, Bar, Lyric, Other, Wakes;
             public long PrivateWs;
             public int Threads;
         }
@@ -63,12 +63,11 @@ namespace Tepi
                 Dock = pct((b.Parts[Prof.PartDock] - a.Parts[Prof.PartDock]) * 10.0 + (b.DockThread - a.DockThread)),
                 Bar = pct((b.Parts[Prof.PartBar] - a.Parts[Prof.PartBar]) * 10.0),
                 Lyric = pct((b.Parts[Prof.PartLyric] - a.Parts[Prof.PartLyric]) * 10.0),
-                Glass = pct(b.Glass - a.Glass),
                 Wakes = Math.Max(0, b.Switches - a.Switches) / (span / 1e7),
                 PrivateWs = b.PrivateWs,
                 Threads = b.Threads,
             };
-            v.Other = Math.Max(0, v.Cpu - v.Island - v.Dock - v.Bar - v.Lyric - v.Glass);
+            v.Other = Math.Max(0, v.Cpu - v.Island - v.Dock - v.Bar - v.Lyric);
             return v;
         }
 
@@ -95,8 +94,7 @@ namespace Tepi
                         s.Switches += (uint)Marshal.ReadInt32(t, 0x40);
                         string name;
                         if (!Prof.Threads.TryGetValue((int)Marshal.ReadIntPtr(t, 0x30).ToInt64(), out name)) continue;
-                        if (name == "frost" || name == "dock frost") s.Glass += cpu;
-                        else if (name == "dock frames") s.DockThread += cpu;
+                        if (name == "dock frames") s.DockThread += cpu;
                     }
                     return s;
                 }
@@ -328,7 +326,7 @@ namespace Tepi
                     Say(isl, Pct(v.Island));
                     Say(dock, island.dockWin != null ? Pct(v.Dock) : Lang.T("Mati"));
                     Say(bar, island.topBar != null ? Pct(v.Bar) : Lang.T("Mati"));
-                    Say(glass, island.GlassOn ? Lang.F("{0}, menangkap layar di belakang kaca", Pct(v.Glass)) : Lang.T("Mati"));
+                    Say(glass, Lang.T(island.GlassOn ? "Digambar langsung oleh Windows" : "Mati"));
                     Say(lyric, island.lyricWin != null ? Pct(v.Lyric) : Lang.T("Tertutup"));
                     Say(other, Lang.F("{0}, termasuk halaman ini (sekitar {1})", Pct(v.Other), Pct(0.3)));
                 };

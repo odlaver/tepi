@@ -27,8 +27,10 @@ namespace Tepi
             int cw, ch;
             Rectangle anchor, mon;
             int barTop, baseY;
-            DockFrost frost;
-            DockPlate plate;
+            readonly GlassBed bed;
+            bool onGlass;
+            // Where this frame puts the window
+            Point spot;
             readonly Timer closeSoon = new Timer { Interval = 320 };
             readonly PacedTimer frames = new PacedTimer();
             readonly Spring open = new Spring(0, 1, 1, 0.003f);
@@ -84,6 +86,7 @@ namespace Tepi
             {
                 this.isle = isle;
                 this.dock = dock;
+                bed = new GlassBed(this);
                 Kind = kind;
                 FormBorderStyle = FormBorderStyle.None;
                 ShowInTaskbar = false;
@@ -119,24 +122,22 @@ namespace Tepi
                 int none = unchecked((int)0xFFFFFFFE), square = 1;
                 DwmSetWindowAttribute(Handle, 34, ref none, 4);
                 DwmSetWindowAttribute(Handle, 33, ref square, 4);
-                if (Kind == NoteKind) ShareGuard();
-                else if (dock.Glass) Native.SetWindowDisplayAffinity(Handle, Native.WDA_EXCLUDEFROMCAPTURE);
+                Guard();
             }
 
-            // Notes stay out of shared screens
-            bool shareHidden;
-            public void ShareGuard()
+            // Capture setting or screen sharing changed
+            public void Guard()
             {
-                if (Kind != NoteKind || !IsHandleCreated || IsDisposed) return;
-                bool hide = dock.Glass || isle.Sharing;
-                if (hide == shareHidden) return;
-                if (Native.SetWindowDisplayAffinity(Handle, hide ? Native.WDA_EXCLUDEFROMCAPTURE : 0)) shareHidden = hide;
+                if (!IsHandleCreated || IsDisposed) return;
+                CaptureGuard.Exclude(Handle, isle.HideFromCapture);
+                if (Visible) Render();
             }
 
             protected override void WndProc(ref Message m)
             {
                 if (m.Msg == Native.WM_MOUSEACTIVATE) { m.Result = (IntPtr)Native.MA_NOACTIVATE; return; }
                 base.WndProc(ref m);
+                bed.Follow(ref m);
             }
 
             protected override void OnFormClosed(FormClosedEventArgs e)
@@ -144,10 +145,9 @@ namespace Tepi
                 closeSoon.Stop();
                 frames.Stop();
                 NoteClosed();
-                if (frost != null) frost.Stop();
                 DropThumbs();
                 Free();
-                if (plate != null) plate.Dispose();
+                bed.Dispose();
                 base.OnFormClosed(e);
             }
 
@@ -225,6 +225,7 @@ namespace Tepi
                 open.Snap(0);
                 open.Target = 1;
                 lastStep = System.Diagnostics.Stopwatch.GetTimestamp();
+                bed.Condense();
                 Show();
                 frames.Start();
             }
@@ -301,42 +302,30 @@ namespace Tepi
                 baseY = top;
                 if (pw2 != cw || ph2 != ch) MakeCanvas(pw2, ph2);
                 // Already up: glide from where it stands
-                var glass = new Rectangle(left, top, pw2, ph2);
                 if (Visible && !leaving && !Anim.Reduced && Math.Abs(Location.X - left) > 2)
                 {
                     if (!slid || slideX.Settled) slideX.Snap(Location.X);
                     Springs.Tune(slideX, 0.22f, 1f);
                     slideX.Target = left;
                     slid = true;
-                    glass = Rectangle.Union(glass, new Rectangle((int)slideX.Value, top, pw2, ph2));
                     frames.Start();
                 }
                 else { slideX.Snap(left); slid = true; }
-                Bounds = new Rectangle((int)Math.Round(slideX.Value), top + Rise(), pw2, ph2);
-                if (dock.Glass)
-                {
-                    if (frost == null)
-                    {
-                        frost = new DockFrost(pl => { try { BeginInvoke(new Action(() => TakePlate(pl))); } catch (Exception) { pl.Dispose(); } }) { Pad = LiquidLook.Reach(scale), TextPlate = false, ImageVeil = 1.25f };
-                        frost.Start();
-                    }
-                    frost.Request(glass, Ink.Base.Bg, Ink.Light, isle.LiquidOn, GlassShape.Flat, scale);
-                }
+                spot = new Point((int)Math.Round(slideX.Value), top + Rise());
+                Bounds = new Rectangle(spot, new Size(pw2, ph2));
                 Render();
+            }
+
+            // Every spot this card slides or rises through
+            Rectangle Room()
+            {
+                int m = (int)Math.Ceiling(12 * scale);
+                return new Rectangle(mon.Left, baseY - m, mon.Width, ch + 2 * m);
             }
 
             bool down;
 
             int Rise() { return Anim.Reduced ? 0 : (int)Math.Round((1 - open.Value) * 8 * scale) * (down ? -1 : 1); }
-
-            void TakePlate(DockPlate pl)
-            {
-                if (IsDisposed) { pl.Dispose(); return; }
-                var old = plate;
-                plate = pl;
-                if (old != null) old.Dispose();
-                Render();
-            }
 
             void Step()
             {
@@ -344,9 +333,9 @@ namespace Tepi
                 open.Step(dt);
                 if (leaving && open.Value < 0.03f) { frames.Stop(); Finish(); return; }
                 slideX.Step(dt);
-                Location = new Point((int)Math.Round(slideX.Value), baseY + Rise());
+                spot = new Point((int)Math.Round(slideX.Value), baseY + Rise());
                 Render();
-                if (open.Settled && slideX.Settled && !ThumbsArriving()) frames.Stop();
+                if (open.Settled && slideX.Settled && !ThumbsArriving() && !bed.Moving) frames.Stop();
             }
 
             void MakeCanvas(int w, int h)
@@ -379,7 +368,8 @@ namespace Tepi
             {
                 if (g == null || IsDisposed) return;
                 hits.Clear();
-                p.T = dock.Glass ? GlassInk.For(Ink.Base, plate != null ? plate.Worst : -1, inkHold) : Ink.Base;
+                onGlass = bed.Ready(dock.Glass, Room(), isle.PaneLook, scale, isle.HideFromCapture);
+                p.T = onGlass ? GlassInk.For(Ink.Base, isle.PaneLook.Worst, inkHold) : Ink.Base;
                 p.HalfPx = 0.5f / scale;
                 float fade = Ease.Clamp01(open.Value);
                 p.Alpha = fade;
@@ -388,36 +378,12 @@ namespace Tepi
                 g.ScaleTransform(scale, scale);
                 var r = new RectangleF(0.5f, 0.5f, cw / scale - 1, ch / scale - 1);
                 float radius = 16;
-                using (var path = Ink.Round(r, radius))
+                if (onGlass) bed.Round(r, radius, spot, fade);
+                else using (var path = Ink.Round(r, radius))
                 {
                     var st = g.Save();
                     g.SetClip(path, CombineMode.Intersect);
-                    if (plate != null && dock.Glass)
-                    {
-                        var inner = g.Save();
-                        g.ResetTransform();
-                        var o = Location;
-                        var dst = new Rectangle(plate.Rect.X - o.X, plate.Rect.Y - o.Y + Rise(), plate.Rect.Width, plate.Rect.Height);
-                        if (fade >= 0.999f && dst.Width == plate.Text.Width && dst.Height == plate.Text.Height)
-                        {
-                            // Settled: plain copy, no matrix
-                            var im = g.InterpolationMode;
-                            var po = g.PixelOffsetMode;
-                            g.InterpolationMode = InterpolationMode.NearestNeighbor;
-                            g.PixelOffsetMode = PixelOffsetMode.Half;
-                            g.DrawImage(plate.Text, dst);
-                            g.InterpolationMode = im;
-                            g.PixelOffsetMode = po;
-                        }
-                        else
-                            using (var ia = new ImageAttributes())
-                            {
-                                ia.SetColorMatrix(new ColorMatrix { Matrix33 = fade });
-                                g.DrawImage(plate.Text, dst, 0, 0, plate.Text.Width, plate.Text.Height, GraphicsUnit.Pixel, ia);
-                            }
-                        g.Restore(inner);
-                    }
-                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, plate != null && dock.Glass ? (isle.LiquidOn ? LiquidLook.Wash(0.3f) : 0.3f) : 0.94f)), path);
+                    g.FillPath(p.B(Ink.A(Ink.Base.Bg, 0.94f)), path);
                     using (var lg = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, 40), Color.FromArgb((int)(fade * (Ink.Light ? 80 : 22)), 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f))
                         g.FillRectangle(lg, r.X, r.Y, r.Width, 39);
                     g.Restore(st);
@@ -430,6 +396,9 @@ namespace Tepi
                 g.Flush(FlushIntention.Sync);
                 if (IsHandleCreated)
                 {
+                    // Glass, window and pixels in one go
+                    if (onGlass) GlassHost.Push();
+                    if (Location != spot) Location = spot;
                     using (var wg = CreateGraphics())
                     {
                         IntPtr hdc = wg.GetHdc();
@@ -550,6 +519,7 @@ namespace Tepi
                 over = false;
                 hot = null;
                 press = null;
+                bed.Dim();
                 dock.HoldOpen(false);
                 CloseSoon();
                 Render();
@@ -559,6 +529,7 @@ namespace Tepi
             {
                 base.OnMouseMove(e);
                 if (leaving) return;
+                bed.Light(e.Location, spot);
                 if (arranging && ArrangeMove(e)) return;
                 string id = HitAt(e.Location);
                 if (id == hot) return;

@@ -66,13 +66,6 @@ namespace Tepi
                     cx = centerPill.IsEmpty ? area.Left + area.Width / 2 : c.X + c.Width / 2;
                 }
                 card.ShowNote(n, new Rectangle(cx, top, 0, 0), mon, top, scale);
-                card.ShareGuard();
-            }
-
-            // Sharing or glass changed
-            public void NoteShare()
-            {
-                if (card != null && card.Kind == DockCard.NoteKind) card.ShareGuard();
             }
 
             // Each second: waiting note's turn

@@ -67,7 +67,6 @@ namespace Tepi
         void NudgeDock()
         {
             if (dockWin != null) dockWin.Nudge();
-            if (topBar != null) topBar.Nudge();
         }
 
         // Dock click opens the island on a tab; closes if never visited
