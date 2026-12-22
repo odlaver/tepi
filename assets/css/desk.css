@@ -463,12 +463,12 @@ html.noglyph .dk-g .gl-alt { display: block; }
 html[data-theme="light"] .dk-sep::after { background: rgba(0, 0, 0, 0.15); }
 .dock[data-pos="left"] .dk-sep, .dock[data-pos="right"] .dk-sep { width: auto; height: 13px; margin: -4px 0; }
 .dock[data-pos="left"] .dk-sep::after, .dock[data-pos="right"] .dk-sep::after { left: 5px; right: 3px; top: 6px; bottom: auto; width: auto; height: 1px; }
-.dk .run { position: absolute; left: 50%; bottom: -6.4px; width: 4px; height: 3.6px; margin-left: -2px; border-radius: 2px; background: var(--ink); opacity: 0; transition: opacity 0.2s linear, transform calc(0.3s * var(--k)) var(--out); }
+.dk .run { position: absolute; left: 50%; bottom: -7px; width: 4.6px; height: 4.6px; margin-left: -2.3px; border-radius: 2.3px; background: var(--ink); opacity: 0; transition: opacity 0.2s linear, transform calc(0.3s * var(--k)) var(--out); }
 .dk.running .run { opacity: 0.62; }
-.dk.running.front .run { opacity: 1; transform: scaleX(4); }
-.dock[data-pos="left"] .dk .run { left: -5px; bottom: 50%; margin: 0 0 -2px; width: 3.6px; height: 4px; }
-.dock[data-pos="right"] .dk .run { left: auto; right: -5px; bottom: 50%; margin: 0 0 -2px; width: 3.6px; height: 4px; }
-.dock[data-pos="left"] .dk.running.front .run, .dock[data-pos="right"] .dk.running.front .run { transform: scaleY(4); }
+.dk.running.front .run { opacity: 1; transform: scale(3, 0.8); }
+.dock[data-pos="left"] .dk .run { left: -6px; bottom: 50%; margin: 0 0 -2.3px; width: 4.6px; height: 4.6px; }
+.dock[data-pos="right"] .dk .run { left: auto; right: -6px; bottom: 50%; margin: 0 0 -2.3px; width: 4.6px; height: 4.6px; }
+.dock[data-pos="left"] .dk.running.front .run, .dock[data-pos="right"] .dk.running.front .run { transform: scale(0.8, 3); }
 .badge { position: absolute; z-index: 2; top: -4.8px; right: -6px; min-width: 17px; height: 17px; padding: 0 4.5px; border-radius: 8.5px; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 600; line-height: 17px; text-align: center; box-shadow: 0 0 0 1.2px rgba(var(--glass-rgb), 0.55); }
 .dk-label {
   position: absolute; left: 0; bottom: calc(var(--dock-ic) + 18px); height: 26px; padding: 0 11px; border-radius: 9px; font-size: 12px; font-weight: 600; line-height: 26px; white-space: nowrap; pointer-events: none;

@@ -205,7 +205,7 @@
     "a.rem": "Have some water", "a.rem.d": "Glass 4 of 8", "a.copied": "Copied", "a.ask": "situs-tepi asks for permission",
     "cap.app": "Apps", "cap.set": "Settings", "cap.file": "Files", "cap.clip": "Clipboard", "cap.cmd": "Command", "cap.enter2": "Enter copies the result", "cap.shots": "Screenshots", "cap.filter": "Filter", "cap.f0": "All", "cap.f1": "Apps", "cap.f2": "Files", "cap.f3": "Settings", "cap.tab": "Tab to switch filter",
     "cap.enter": "Enter copies", "cap.open.w": "Open window", "cap.none": "No results for \"{0}\"", "cap.copied": "Copied to the clipboard",
-    "cmd.dark": "Switch to dark theme", "cmd.light": "Switch to light theme", "cmd.bening": "Clarity: Clear", "cmd.seimbang": "Clarity: Balanced", "cmd.pekat": "Clarity: Dense",
+    "cmd.dark": "Switch to dark theme", "cmd.light": "Switch to light theme", "cmd.bening": "Glass clarity: Clear", "cmd.seimbang": "Glass clarity: Balanced", "cmd.pekat": "Glass clarity: Dense",
     "cmd.en": "Switch to Indonesian", "cmd.tile": "Arrange all windows", "cmd.clip": "Open clipboard history",
     "i.copied": "Copied", "i.paste": "Paste with Ctrl+V", "i.focus.n": "Focus {0} min", "i.timer.n": "Timer {0}", "u.sec": "{0} sec", "u.min": "{0} min", "i.done.at": "done {0}",
     "i.focus.end": "Focus done", "i.break": "break {0} min", "i.timer.end": "Timer done", "t.stop": "Stop",
@@ -940,7 +940,9 @@
     if (!DK.cache) dockMeasure();
     var dt = Math.min(1 / 30, DK.last ? (now - DK.last) / 1000 : 1 / 60);
     DK.last = now;
-    var ic = +X("dockbar.icon"), mag = Math.max(1, Math.min(2, X("dockbar.mag") / 100)), sig = 1.35 * ic;
+    var ic = +X("dockbar.icon"), mag = Math.max(1, Math.min(2, X("dockbar.mag") / 100));
+    // Fixed dock: narrower wave, nothing shifts
+    var fixed = X("dockbar.magmode") !== "Dock melebar", sig = (fixed ? 0.95 : 1.35) * ic, top = null;
     var live = DK.on && mag > 1 && !still(), busy = false, total = 0, L = 0;
     DK.cache.forEach(function (it) {
       var tgt = 1;
@@ -951,7 +953,8 @@
         it.vs += a * dt; it.s += it.vs * dt;
         if (Math.abs(it.s - tgt) > 0.0005 || Math.abs(it.vs) > 0.005) busy = true; else { it.s = tgt; it.vs = 0; }
       }
-      it.ext = it.sep ? 0 : ic * (it.s - 1);
+      it.ext = it.sep || fixed ? 0 : ic * (it.s - 1);
+      if (!it.sep && it.s > 1.001 && (!top || it.s > top.s)) top = it;
       var lo = it.c - it.w / 2;
       L += it.ext * Math.max(0, Math.min(1, (DK.x - lo) / it.w));
       total += it.ext;
@@ -962,14 +965,14 @@
       var sh = acc + it.ext / 2 - L;
       acc += it.ext;
       it.sh = sh;
-      var moved = Math.abs(sh) > 0.05 || it.s !== 1;
+      var moved = Math.abs(sh) > 0.05 || (!fixed && it.s !== 1);
+      it.li.style.zIndex = fixed && it === top ? "2" : "";
       if (it.sep) it.li.style.transform = moved ? ax + sh.toFixed(2) + "px)" : "";
       else {
         it.el.style.transform = moved ? ax + sh.toFixed(2) + "px)" : "";
         var g = it.el.firstElementChild, p = it.el.children[1];
-        var lift = v ? "" : "";
         g.style.transform = it.s !== 1 ? "scale(" + it.s.toFixed(4) + ")" : "";
-        p.style.transform = it.s !== 1 ? (v ? "scale(" + Math.min(it.s, 1.165).toFixed(4) + "," + it.s.toFixed(4) + ")" : "scale(" + it.s.toFixed(4) + "," + Math.min(it.s, 1.165).toFixed(4) + ")") : "";
+        p.style.transform = it.s !== 1 ? fixed ? g.style.transform : (v ? "scale(" + Math.min(it.s, 1.165).toFixed(4) + "," + it.s.toFixed(4) + ")" : "scale(" + it.s.toFixed(4) + "," + Math.min(it.s, 1.165).toFixed(4) + ")") : "";
       }
     });
     var gs = (DK.len + total) / DK.len;
@@ -1186,7 +1189,7 @@
   // App settings this desktop mirrors, by settings.ini key
   var XDEF = {
     theme: "Gelap", material: "Liquid", "glass.clarity": "Seimbang", "glass.cursor": false, lang: "Indonesia", "clock.24": "14.30",
-    "dockbar.on": true, "dockbar.style": "Mengambang", "dockbar.pos": "Bawah", "dockbar.icon": 42, "dockbar.mag": 150,
+    "dockbar.on": true, "dockbar.style": "Mengambang", "dockbar.pos": "Bawah", "dockbar.icon": 42, "dockbar.mag": 150, "dockbar.magmode": "Dock tetap",
     "dockbar.hide": "Selalu tampil", "dockbar.desktop": true, "dockbar.shelf": true, "dockbar.search": true,
     desk: "Bar atas", "bar.hide": false, "bar.desktops": true,
     place: "Atas tengah", position: 0, "place.inset": 16, "place.y": 22, dock: true,
