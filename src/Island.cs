@@ -1741,6 +1741,7 @@ namespace Tepi
                 var pt = new PointF(e.X / scale, e.Y / scale);
                 if (current == View.Prompter && PrompterGrab(pt, Control.MousePosition)) return;
                 pressKey = HitAt(pt);
+                if (pressKey != null) hoverTimer.Stop();
                 SwipeDown(pt);
                 var h = HitById(pressKey);
                 if (h != null && h.Drag != null) { dragId = pressKey; Capture = true; h.Drag(Fraction(h, pt)); }
@@ -1794,6 +1795,8 @@ namespace Tepi
                 else if (onBubble && BubbleKind() == View.Timer) Expand(PageControl);
                 else Expand(onBubble && BubbleKind() == View.Agent ? PageAgents : ToastPage(false));
             }
+            // Let go elsewhere: hovering counts again
+            else if (pressKey != null && pointerOver && !expanded && settings.Get("panel.open", "hover") != "click") Rearm(hoverTimer);
             pressKey = null;
             Kick();
         }

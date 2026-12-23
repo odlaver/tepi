@@ -531,12 +531,7 @@ namespace Tepi
         {
             if (phone != null) return;
             phone = new PhoneLink();
-            phone.Decided += (id, d) => Post(() =>
-            {
-                var a = approvals.Find(x => x.Id == id);
-                // Cut requests are never allowed remotely
-                if (a != null && !(d == "allow" && PhoneCut(a))) Decide(a, d);
-            });
+            phone.Decided += (id, d, whole) => Post(() => PhoneAnswer(id, d, whole));
             phone.Paired += () => Post(() => { ShowOk(IcoPhone, Lang.T("HP tersambung"), phone.Device, true); PublishPhone(); });
             WirePhone();
             phone.Start(settings.GetInt("phone.port", 0));
@@ -558,10 +553,41 @@ namespace Tepi
             }
         }
 
-        const int PhoneDetail = 1500;
+        // Cut requests are never allowed remotely
+        void PhoneAnswer(int id, string decision, bool whole)
+        {
+            var a = approvals.Find(x => x.Id == id);
+            if (a != null && !(decision == "allow" && PhoneCut(a, whole))) Decide(a, decision);
+        }
 
-        // The phone gets less than all of it
-        static bool PhoneCut(Approval a) { return a.Truncated || a.Detail.Length > PhoneDetail; }
+        // Its confirmation prints 120 characters
+        const int PhoneDetail = 1500, PhoneShown = 120, PhoneRows = 4, PhoneCols = 36;
+
+        // The phone shows less than all of it
+        static bool PhoneCut(Approval a, bool whole = false) { return a.Truncated || a.Detail.Length > PhoneDetail || (!whole && (a.Line.Length > PhoneShown || PhoneWrap(a.Line) > PhoneRows)); }
+
+        // Rows on its narrowest card
+        static int PhoneWrap(string line)
+        {
+            int rows = 1, at = 0;
+            foreach (var word in line.Split(' '))
+            {
+                if (at > 0 && at + 1 + word.Length > PhoneCols) { rows++; at = 0; }
+                at += word.Length + (at > 0 ? 1 : 0);
+                for (; at > PhoneCols; at -= PhoneCols) rows++;
+            }
+            return rows;
+        }
+
+        // File changes: place and size; others: everything
+        static string PhoneLine(string tool, Dictionary<string, object> input, string detail)
+        {
+            if (tool == "Edit" || tool == "Write" || tool == "MultiEdit" || tool == "NotebookEdit") return Fmt.OneLine(detail.Split('\n')[0], 300);
+            // A new line stays visible
+            string all = Fmt.OneLine(detail.Trim().Replace("\n", " ¶ "), 300), key = AgentHub.Describe(tool, input);
+            if (tool.StartsWith("mcp__")) return all == "{}" ? key : key + " " + all;
+            return all.Length == 0 || (input != null && input.Count == 1 && input.ContainsValue(key)) ? Fmt.Visible(key) : all;
+        }
 
         // Approvals and sessions for the phone, JSON
         void PublishPhone()
@@ -570,9 +596,9 @@ namespace Tepi
             var list = new List<object>();
             foreach (var a in approvals)
                 list.Add(new Dictionary<string, object> {
-                    { "id", a.Id }, { "agent", a.Agent }, { "project", a.Project }, { "tool", a.Tool }, { "key", Fmt.OneLine(a.Key, 300) },
+                    { "id", a.Id }, { "agent", a.Agent }, { "project", a.Project }, { "tool", a.Tool }, { "key", Fmt.OneLine(a.Line.Length > 0 ? a.Line : a.Key, 300) },
                     { "note", a.Note }, { "detail", a.Detail.Length > PhoneDetail ? a.Detail.Substring(0, PhoneDetail) + "…" : a.Detail },
-                    { "flags", new List<object>(a.Flags) }, { "truncated", PhoneCut(a) }, { "risk", a.Risk ?? "" } });
+                    { "flags", new List<object>(a.Flags) }, { "truncated", PhoneCut(a) }, { "cut", PhoneCut(a, true) }, { "risk", a.Risk ?? "" } });
             var ss = new List<object>();
             foreach (var s in sessions.Values)
                 if (s.State != AgentState.Ended)
@@ -873,6 +899,7 @@ namespace Tepi
             // Long plain text: terminal shows it whole
             a.Truncated = d.Length > 8000 && a.Diff == null;
             a.Detail = Fmt.Visible(a.Truncated ? d.Substring(0, 8000) + "…" : d);
+            a.Line = PhoneLine(tool, input, a.Detail);
         }
 
         static string Detail(string tool, Dictionary<string, object> input)

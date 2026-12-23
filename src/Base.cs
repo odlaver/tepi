@@ -208,9 +208,13 @@ namespace Tepi
         }
 
         // Bools stored as 1/0, numbers invariant
+        static readonly char[] Breaks = { '\r', '\n' };
+
         public void Set(string key, object value)
         {
             string text = value is bool ? ((bool)value ? "1" : "0") : Convert.ToString(value, CultureInfo.InvariantCulture);
+            // One value never becomes two lines
+            if (text.IndexOfAny(Breaks) >= 0) text = string.Join(" ", text.Split(Breaks, StringSplitOptions.RemoveEmptyEntries));
             lock (entries) entries[key] = text;
         }
 

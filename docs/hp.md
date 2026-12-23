@@ -9,7 +9,7 @@ Setelah tersambung ke Tepi di laptop:
 - Kode OTP dari SMS, email, aplikasi bank, dan aplikasi lain muncul di island dengan hanya dua angka terakhir terlihat. **Salin** menyalin kode utuh, lalu kode itu dihapus dari clipboard semenit kemudian.
 - Notifikasi pesan dari HP masuk ke Pesan di laptop.
 - Berkas dari HP (menu Bagikan › **Kirim ke laptop**, tombol **Pilih berkas** di Integrasi › Laptop, atau aksi **Kirim ke laptop** di Rak) masuk ke `Downloads\Tepi` dan Rak. Berkas di laptop dikirim ke HP lewat **Kirim berkas** di tab HP atau klik kanan berkas di Rak.
-- Permintaan izin agen bisa dijawab dari HP selama HP dan laptop di Wi-Fi yang sama. HP hanya menerima 1.500 karakter pertama, jadi permintaan yang lebih panjang dari itu hanya bisa ditolak dari HP dan diizinkan di laptop.
+- Permintaan izin agen bisa dijawab dari HP selama HP dan laptop di Wi-Fi yang sama. Izinkan dari HP hanya bisa kalau seluruh isinya (perintah, tautan, atau isian alat) muat di empat baris kartu HP, paling banyak 120 karakter. Yang tidak muat hanya bisa ditolak dari HP dan diizinkan di laptop. Untuk perubahan berkas, yang tampil di HP adalah lokasi berkas dan jumlah barisnya; isi perubahannya hanya terlihat di laptop.
 - Tab HP menampilkan nama HP, status, dan baterainya.
 
 ## Menyambungkan

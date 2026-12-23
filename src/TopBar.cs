@@ -43,7 +43,7 @@ namespace Tepi
                 try
                 {
                     string saved = Encoding.UTF8.GetString(Convert.FromBase64String(settings.Get("desk.prev", "")));
-                    foreach (var line in saved.Split('\n'))
+                    foreach (var line in saved.Split('\n', '\r'))
                     {
                         int eq = line.IndexOf('=');
                         if (eq <= 0) continue;

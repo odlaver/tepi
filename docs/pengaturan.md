@@ -127,7 +127,7 @@ Hubungkan atau lepas tiap agen, satu sakelar **Kuota agen**, suara agen, dan **R
 - **Bahasa dan jam**: bahasa (Indonesia, English, dan setiap berkas terjemahan di folder `lang`) dan format jam (14.30 atau 2.30 pm).
 - **Tepi berjalan**: mulai bersama Windows, cek versi baru, dan pembaruan.
 - **Baterai**: ingatkan cabut charger di 80, 85, atau 90%, dan hemat saat pakai baterai.
-- **Cadangan dan setel ulang**: ekspor dan impor pengaturan. Sematan dan grup Dock, urutan ikon tray, dan sematan Tepi Start ikut, tanpa nama pengguna Windows; saat diimpor, aplikasi yang tidak ada di PC itu dilewati. Akun, key, alamat server AI, sambungan HP, token dan port agen, distro WSL, lokasi folder simpanan, dan daftar banner yang dimatikan tidak pernah ikut, dan impor hanya menerima kunci yang dikenal Tepi. Di bagian yang sama ada setel ulang (integrasi, agen, dan HP tetap tersambung), **Bahasa lain** dengan tombol **Buat berkas terjemahan** (lihat [Terjemahan](terjemahan.md)), dan folder data.
+- **Cadangan dan setel ulang**: ekspor dan impor pengaturan. Sematan dan grup Dock, urutan ikon tray, dan sematan Tepi Start ikut, tanpa folder pengguna Windows; saat diimpor, pintasan yang tempatnya berbeda dicari di menu Start, dan aplikasi yang tidak ada di PC itu dilewati. Akun, key, alamat server AI, sambungan HP, token dan port agen, distro WSL, lokasi folder simpanan, dan daftar banner yang dimatikan tidak pernah ikut, dan impor hanya menerima kunci yang dikenal Tepi. Di bagian yang sama ada setel ulang (integrasi, agen, dan HP tetap tersambung), **Bahasa lain** dengan tombol **Buat berkas terjemahan** (lihat [Terjemahan](terjemahan.md)), dan folder data.
 - **Lanjutan**: mode efisiensi saat terkunci.
 
 ### Pintasan

@@ -90,7 +90,7 @@ namespace Tepi
             if (pr == null) return;
             var touched = ProfileTouches();
             // Snapshot: export plus non-portable keys
-            ExportSettings(ProfilePath);
+            ExportSettings(ProfilePath, false);
             var sb = new StringBuilder();
             var absent = new List<string>();
             foreach (var k in touched)

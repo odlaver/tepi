@@ -34,6 +34,8 @@ namespace Tepi
     class Approval
     {
         public string SessionId = "", Project = "", Profile = "", Tool = "", Detail = "", Note = "", Key = "", Agent = "Claude";
+        // Whole request in one line, for the phone
+        public string Line = "";
         // Hash of the full request, for "Always"
         public string Trust = "";
         public int Lines, Scroll;

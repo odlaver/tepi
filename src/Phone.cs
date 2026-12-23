@@ -28,7 +28,8 @@ namespace Tepi
         public int Port;
         public string Device = "", Error, Inbox;
         public DateTime SeenUtc;
-        public event Action<int, string> Decided;
+        // Last: the phone showed all of the detail
+        public event Action<int, string, bool> Decided;
         public event Action Paired;
         public event Action<Dictionary<string, object>> Pushed;
         // Name, bytes so far, total, incoming
@@ -508,7 +509,7 @@ namespace Tepi
                     {
                         string d = Json.Str(req, "decision");
                         var ev = Decided;
-                        if ((d == "allow" || d == "deny") && ev != null) ev((int)Json.Num(req, "id", 0), d);
+                        if ((d == "allow" || d == "deny") && ev != null) ev((int)Json.Num(req, "id", 0), d, Json.Str(req, "seen") == "all");
                         reply = "{\"ok\":true}";
                     }
                     else { AgentHub.Reply(stream, 404, ""); return; }

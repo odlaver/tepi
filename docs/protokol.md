@@ -349,7 +349,7 @@ theme=gelap
 
 - Baris pertama `# Tepi <versi>`, lalu `kunci=nilai` urut abjad. Nilai boolean ditulis `1` atau `0`.
 - Hanya kunci preferensi yang ikut. Token, port, pasangan HP, distro WSL, sesi integrasi, key dan alamat server AI, lokasi folder simpanan, dan daftar banner yang dimatikan tidak pernah ikut.
-- `dockbar.pins`, `dockbar.groups`, `dockbar.trayicons`, dan `start.pins` memuat lokasi aplikasi. Foldernya ditulis menurut perannya (`%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%PROGRAMDATA%`, `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, atau `%WINDIR%`), jadi nama pengguna Windows tidak ikut. Saat impor, yang diterima hanya aplikasi Store dan berkas yang ada di PC itu; jalur jaringan ditolak, dan kunci yang isinya habis dilewati.
+- `dockbar.pins`, `dockbar.groups`, `dockbar.trayicons`, dan `start.pins` memuat lokasi aplikasi. Foldernya, dan folder berkas suara pengingat, ditulis menurut perannya (`%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%PROGRAMDATA%`, `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, atau `%WINDIR%`), jadi folder pengguna Windows tidak ikut. Saat impor, yang diterima hanya aplikasi Store dan berkas yang ada di PC itu; pintasan (`.lnk`) yang tempatnya berbeda dicari dengan nama yang sama di menu Start. Jalur jaringan ditolak, dan kunci yang isinya habis dilewati.
 - Saat impor: berkas paling besar 64 KB; baris kosong dan baris berawalan `#` dilewati; spasi di tepi kunci dan nilai dibuang; kunci yang tidak dikenal dilewati; nilai lebih dari 2.000 karakter dilewati (16.000 untuk keempat kunci di atas); karakter kendali di nilai dibuang. Tepi dibuka ulang sesudahnya.
 
 Daftar kunci dan artinya ada di [Pengaturan](pengaturan.md#pengaturan-lanjutan).

@@ -81,10 +81,16 @@ namespace Tepi
             return value;
         }
 
+        static string UnpackRoots(string value)
+        {
+            foreach (var r in Roots()) value = Swap(value, r.Key, r.Value);
+            return value;
+        }
+
         // Null when none of its apps are here
         static string UnpackPaths(string key, string value)
         {
-            foreach (var r in Roots()) value = Swap(value, r.Key, r.Value);
+            value = UnpackRoots(value);
             if (key == "dockbar.trayicons") return value.ToLowerInvariant();
             bool groups = key == "dockbar.groups";
             var keep = new List<string>();
@@ -92,22 +98,48 @@ namespace Tepi
             {
                 int gt = groups ? part.IndexOf('>') : -1;
                 if (groups && gt <= 0) continue;
-                var apps = new List<string>(groups ? part.Substring(gt + 1).Split(';') : new[] { part.Trim() }).FindAll(AppHere);
+                var apps = new List<string>();
+                foreach (var raw in groups ? part.Substring(gt + 1).Split(';') : new[] { part.Trim() })
+                {
+                    string app = AppHere(raw);
+                    if (app != null) apps.Add(app);
+                }
                 if (apps.Count > 0) keep.Add(part.Substring(0, gt + 1) + string.Join(";", apps.ToArray()));
             }
             return keep.Count > 0 ? string.Join("|", keep.ToArray()) : null;
         }
 
-        // Network paths are refused before any access
-        static bool AppHere(string path)
+        // Null when missing; network paths are never touched
+        static string AppHere(string path)
         {
-            if (ShellApp.IsAppsFolder(path)) return true;
-            if (path.Length < 4 || path[1] != ':' || path[2] != '\\') return false;
-            try { return new DriveInfo(path.Substring(0, 1)).DriveType != DriveType.Network && File.Exists(path); }
-            catch (Exception) { return false; }
+            if (ShellApp.IsAppsFolder(path)) return ShellApp.DisplayName(path).Length > 0 ? path : null;
+            if (path.Length < 4 || path[1] != ':' || path[2] != '\\') return null;
+            try
+            {
+                if (new DriveInfo(path.Substring(0, 1)).DriveType == DriveType.Network) return null;
+                return File.Exists(path) ? path : path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? InStart(Path.GetFileName(path)) : null;
+            }
+            catch (Exception) { return null; }
         }
 
-        public int ExportSettings(string path)
+        // Same shortcut in this PC's Start menu
+        static string InStart(string name)
+        {
+            if (name.IndexOfAny(new[] { '*', '?' }) >= 0) return null;
+            foreach (var root in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms })
+            {
+                try
+                {
+                    var found = Directory.GetFiles(Environment.GetFolderPath(root), name, SearchOption.AllDirectories);
+                    if (found.Length > 0) return found[0];
+                }
+                catch (Exception ex) { Log.Write("import: " + ex.Message); }
+            }
+            return null;
+        }
+
+        // The undo copy keeps folders as they are
+        public int ExportSettings(string path, bool pack = true)
         {
             var keys = settings.Keys();
             keys.Sort(StringComparer.OrdinalIgnoreCase);
@@ -117,7 +149,7 @@ namespace Tepi
             {
                 if (!IsPortable(k)) continue;
                 string v = settings.Get(k, "");
-                if (Array.IndexOf(PathLists, k) >= 0) v = PackPaths(v);
+                if (pack) v = PackPaths(v);
                 sb.Append(k).Append('=').Append(v).Append("\r\n");
                 n++;
             }
@@ -143,9 +175,11 @@ namespace Tepi
                 var clean = new StringBuilder();
                 foreach (char c in value) if (!char.IsControl(c)) clean.Append(c);
                 string put = clean.ToString();
-                if (paths && put.Length > 0) put = UnpackPaths(key.ToLowerInvariant(), put);
+                if (put.Length > 0) put = paths ? UnpackPaths(key.ToLowerInvariant(), put) : UnpackRoots(put);
                 if (put == null) continue;
                 settings.Set(key, put);
+                // This PC's taskbar pins stay out
+                if (paths && put.Length > 0 && (key.Equals("dockbar.pins", StringComparison.OrdinalIgnoreCase) || key.Equals("dockbar.groups", StringComparison.OrdinalIgnoreCase))) settings.Set("dockbar.imported", true);
                 n++;
             }
             // Older export: zoom mode decided again
