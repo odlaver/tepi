@@ -70,18 +70,20 @@ namespace Tepi
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.ScaleTransform(s, s);
             p.G = g;
+            p.HalfPx = 0.5f / s;
             p.T = Ink.Base;
             g.Clear(p.T.Bg);
             g.DrawRectangle(p.P(p.T.Line, 1f), 0.5f, 0.5f, W - 1, H - 1);
-            p.Icon((char)0xE765, 18f, p.T.Text, 30, H / 2);
+            p.Icon((char)0xE765, 18f, p.T.Text, 17 + Ink.IconHalf((char)0xE765, 18f), H / 2);
             var bf = Ink.Semi(12f);
             float bw = p.Measure(action, bf) + 28;
-            button = new RectangleF(W - 14 - bw, H / 2 - 15, bw, 30);
-            float tw = button.X - 56 - 10;
-            p.Text(title, Ink.Semi(13f), p.T.Text, 56, H / 2 - 10, tw, StringAlignment.Near);
-            p.Text(keys, Ink.Small(11.5f), p.T.Sub, 56, H / 2 + 10, tw, StringAlignment.Near);
+            button = new RectangleF(W - 17 - bw, H / 2 - 15, bw, 30);
+            float tw = button.X - 52 - 10;
+            p.Text(title, Ink.Semi(13f), p.T.Text, 52, H / 2 - 10, tw, StringAlignment.Near);
+            p.Text(keys, Ink.Small(11.5f), p.T.Sub, 52, H / 2 + 10, tw, StringAlignment.Near);
             p.FillRound(button, 8, hot ? p.T.FillHover : p.T.Fill);
             p.TextCenter(action, bf, p.T.Text, button.X + bw / 2, H / 2);
         }

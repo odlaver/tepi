@@ -63,13 +63,13 @@ namespace Tepi
 
             float TileW { get { return (W - Pad * 2 - Gap * 2) / 3; } }
             const int Rows = 5;
-            float SlidersTop { get { return Pad + TileH * Rows + Gap * (Rows - 1) + Ink.Sp16; } }
+            float SlidersTop { get { return Pad + TileH * Rows + Gap * (Rows - 1) + 15; } }
             // The app in front before this card took focus
             readonly IntPtr front = Native.GetForegroundWindow();
 
             protected override void Opening(Rectangle mon, int barTop)
             {
-                H = SlidersTop + (HasBright ? SliderH + 4 : 0) + SliderH + 14 + Foot;
+                H = SlidersTop + (HasBright ? SliderH + 4 : 0) + SliderH + 15 + Foot;
                 isle.volume.RefreshDevices();
                 isle.ReadHotspot();
                 refresh.Start();
@@ -224,10 +224,10 @@ namespace Tepi
                     p.Symbol(Sym.ChevronRight, segX + SegW / 2, r.Y + r.Height / 2, 10f, Ink.Mix(Ink.Mix(p.T.Sub, p.T.Text, sk), p.T.OnAccent, ok));
                 }
                 float room = main.Width - 12 - 6;
-                p.Icon(glyph, 16f, ink, r.X + 20, r.Y + 22);
-                if (wait) p.Orbit(main.Right - 16, r.Y + 22, 6, Phase, ink);
-                p.Text(label, Ink.Semi(12.5f), available ? ink : p.T.Faint, r.X + 12, r.Bottom - 31, room, StringAlignment.Near);
-                p.Text(state, Ink.Caption, wait ? ink : available ? Ink.Mix(p.T.Sub, Ink.A(p.T.OnAccent, 0.8f), ok) : p.T.Hint, r.X + 12, r.Bottom - 15, room, StringAlignment.Near);
+                p.Icon(glyph, 16f, ink, r.X + 20, r.Y + 21);
+                if (wait) p.Orbit(main.Right - 16, r.Y + 21, 6, Phase, ink);
+                p.Text(label, Ink.Semi(12.5f), available ? ink : p.T.Faint, r.X + 12, r.Bottom - 33, room, StringAlignment.Near);
+                p.Text(state, Ink.Caption, wait ? ink : available ? Ink.Mix(p.T.Sub, Ink.A(p.T.OnAccent, 0.8f), ok) : p.T.Hint, r.X + 12, r.Bottom - 17, room, StringAlignment.Near);
                 Unsquish(r, s);
             }
 
@@ -252,7 +252,7 @@ namespace Tepi
                 var icon = new RectangleF(Pad - 2, cy - 18, 36, 36);
                 if (iconId != null) Button(icon, iconId, glyph, iconTip, 16f);
                 else p.Icon(glyph, 16f, p.T.Text, icon.X + icon.Width / 2, cy);
-                var chev = new RectangleF(W - Pad - 32, cy - 16, 32, 32);
+                var chev = new RectangleF(W - Pad - 26, cy - 16, 32, 32);
                 float tailRight = chev.X - 4, x0 = icon.Right + 10, x1 = tailRight - 36 - 12;
                 var track = new RectangleF(x0, cy - 2, x1 - x0, 4);
                 Hit(RectangleF.FromLTRB(x0 - 10, y, x1 + 10, y + SliderH), id);
@@ -285,11 +285,11 @@ namespace Tepi
                 {
                     bool low = isle.battery <= 20 && !isle.onAc;
                     Color c = low ? p.T.Negative : p.T.Text;
-                    p.Battery(Pad + 2, cy, isle.battery / 100f, c, isle.onAc);
-                    p.Text(Ink.Percent(isle.battery), Ink.Semi(12.5f), c, Pad + 40, cy, 60, StringAlignment.Near);
+                    p.Battery(Pad + 9, cy, isle.battery / 100f, c, isle.onAc);
+                    p.Text(Ink.Percent(isle.battery), Ink.Semi(12.5f), c, Pad + 47, cy, 60, StringAlignment.Near);
                 }
-                Button(new RectangleF(W - Pad - 34, cy - 17, 36, 36), "gear", (char)0xE713, Lang.T("Pengaturan Windows"));
-                Button(new RectangleF(W - Pad - 74, cy - 17, 36, 36), "tepi", (char)0xE8A9, Lang.T("Pengaturan Tepi"));
+                Button(new RectangleF(W - Pad - 34, cy - 18, 36, 36), "gear", (char)0xE713, Lang.T("Pengaturan Windows"));
+                Button(new RectangleF(W - Pad - 74, cy - 18, 36, 36), "tepi", (char)0xE8A9, Lang.T("Pengaturan Tepi"));
             }
 
             // Two-tone ring: reads on accent and on glass
@@ -309,15 +309,15 @@ namespace Tepi
             // Networks nearby; saved ones join on a click, new ones ask a password
             void DrawWifi()
             {
-                Button(new RectangleF(Pad - 6, 14, 36, 36), "back", (char)0xE72B, Lang.T("Kembali"));
+                Button(new RectangleF(Pad - 2, 14, 36, 36), "back", (char)0xE72B, Lang.T("Kembali"));
                 p.Text(Lang.T("Wi-Fi"), Ink.Headline, p.T.Text, Pad + 38, 32, 120, StringAlignment.Near);
                 if (scanning)
                 {
                     string find = Lang.T("Mencari…");
-                    p.Text(find, Ink.Caption, p.T.Text, W - Pad - 40, 32, 100, StringAlignment.Far);
-                    p.Orbit(W - Pad - 40 - p.Measure(find, Ink.Caption) - 12, 32, 5, Phase, p.T.Text);
+                    p.Text(find, Ink.Caption, p.T.Text, W - Pad - 44, 32, 100, StringAlignment.Far);
+                    p.Orbit(W - Pad - 44 - p.Measure(find, Ink.Caption) - 12, 32, 5, Phase, p.T.Text);
                 }
-                Button(new RectangleF(W - Pad - 30, 14, 36, 36), "rescan", (char)0xE72C, Lang.T("Cari ulang"));
+                Button(new RectangleF(W - Pad - 34, 14, 36, 36), "rescan", (char)0xE72C, Lang.T("Cari ulang"));
                 float bottom = H - Foot - 6;
                 if (!isle.radios.WifiOn) Note(Lang.T("Wi-Fi mati"));
                 else if (nets.Count == 0) Note(scanning ? Lang.T("Mencari jaringan…") : Lang.T("Tidak ada jaringan"));
@@ -329,7 +329,7 @@ namespace Tepi
                 {
                     var n = nets[i];
                     bool open = asking == n;
-                    var row = new RectangleF(Pad - 8, y, W - Pad * 2 + 16, open ? RowH + 50 : RowH);
+                    var row = new RectangleF(Pad - 8, y, W - Pad * 2 + 16, open ? RowH + 46 : RowH);
                     var head = new RectangleF(row.X, row.Y, row.Width, RowH);
                     string id = "w" + i, offId = "off" + i;
                     bool mine = joinState != 0 && n.Ssid == joinSsid, turning = mine && JoinBusy;
@@ -375,24 +375,27 @@ namespace Tepi
                     y += row.Height + 2;
                 }
                 g.Restore(st);
+                // Text ends at the sheet's inner edge
+                string more = Lang.T("Pengaturan Wi-Fi");
+                float mw = p.Measure(more, Ink.Small(11.5f)), mx = W - Pad - 8 - mw;
                 if (status != null)
                 {
                     float fy = H - Foot / 2;
                     bool bad = joinState == Failed;
-                    if (JoinBusy) p.Orbit(Pad + 10, fy, 6, Phase, p.T.Text);
-                    else if (bad) p.Icon((char)0xE7BA, 14f, p.T.Negative, Pad + 10, fy);
-                    else if (joinState == Linked) p.Check(Pad + 10, fy, 14, p.T.AccentText, JoinAge / 0.4f);
-                    p.Text(status, Ink.Semi(12f), bad ? p.T.Negative : p.T.Text, Pad + 26, fy, W - Pad * 2 - 146, StringAlignment.Near);
+                    if (JoinBusy) p.Orbit(Pad + 16, fy, 6, Phase, p.T.Text);
+                    else if (bad) p.Icon((char)0xE7BA, 14f, p.T.Negative, Pad + 16, fy);
+                    else if (joinState == Linked) p.Check(Pad + 16, fy, 14, p.T.AccentText, JoinAge / 0.4f);
+                    p.Text(status, Ink.Semi(12f), bad ? p.T.Negative : p.T.Text, Pad + 38, fy, mx - 5 - Pad - 38, StringAlignment.Near);
                 }
-                var link = new RectangleF(W - Pad - 120, H - Foot / 2 - 15, 124, 30);
-                Hit(link, "wifiSettings");
+                var link = new RectangleF(mx - 14, H - Foot / 2 - 15, mw + 28, 30);
+                Hit(RectangleF.FromLTRB(Math.Min(link.X, link.Right - 124), link.Y, link.Right, link.Bottom), "wifiSettings");
                 float lk = HotK("wifiSettings"), ls = Squish("wifiSettings", link, 0.94f);
                 if (lk > 0 || pressId == "wifiSettings") p.FillRound(link, 15, pressId == "wifiSettings" ? p.T.FillPressed : Ink.A(p.T.FillHover, lk));
-                p.TextCenter(Lang.T("Pengaturan Wi-Fi"), Ink.Small(11.5f), p.T.Text, link.X + link.Width / 2, link.Y + 15);
+                p.TextCenter(more, Ink.Small(11.5f), p.T.Text, link.X + link.Width / 2, link.Y + 15);
                 Unsquish(link, ls);
             }
 
-            void Note(string text) { p.Text(text, Ink.Small(12f), p.T.Sub, Pad + 4, ListTop + 24, W - Pad * 2, StringAlignment.Near); }
+            void Note(string text) { p.TextCenter(text, Ink.Small(12f), p.T.Sub, W / 2, (ListTop + H - Foot - 6) / 2); }
 
             void DrawPassword(RectangleF r)
             {
@@ -500,7 +503,7 @@ namespace Tepi
             // Password field opens inside the list
             void ShowRow(int i)
             {
-                float room = H - Foot - 6 - ListTop - (RowH + 50);
+                float room = H - Foot - 6 - ListTop - (RowH + 46);
                 first = Math.Max(first, i - Math.Max(0, (int)Math.Floor(room / (RowH + 2))));
             }
 

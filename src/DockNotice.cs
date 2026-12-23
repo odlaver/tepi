@@ -102,7 +102,7 @@ namespace Tepi
         sealed partial class DockCard
         {
             public DockNote Note;
-            const float NoteW = 340, NoteWAsk = 420, NoteH = 64;
+            const float NoteW = 340, NoteWAsk = 424, NoteH = 64;
 
             public void ShowNote(DockNote n, Rectangle at, Rectangle monitor, int top, float sc)
             {
@@ -141,10 +141,10 @@ namespace Tepi
                 if (hot == "note" && n.Click != null) p.FillRound(new RectangleF(4, 4, w - 8, h - 8), 12, press == "note" ? p.T.FillPressed : p.T.FillHover);
                 // Meaning in colour, like island toasts
                 Color tint = n.Kind == 1 ? p.T.Positive : n.Kind == 2 ? p.T.Warning : n.Kind == 3 ? p.T.Negative : Color.Empty;
-                float lx = Pad + 20;
+                float lx = cy;
                 p.Circle(lx, cy, 17, tint.IsEmpty ? p.T.Fill : Ink.A(tint, 0.2f));
                 if (n.Glyph != '\0') p.Icon(n.Glyph, 14f, tint.IsEmpty ? p.T.Text : tint, lx, cy);
-                float right = w - Pad - 4;
+                float right = w - 15;
                 if (n.Asks)
                 {
                     var f = Ink.Semi(12.5f);
@@ -163,7 +163,7 @@ namespace Tepi
                         right = r.X - 8;
                     }
                 }
-                float tx = lx + 29, room = Math.Max(20, right - 6 - tx);
+                float tx = lx + 29, room = Math.Max(20, (n.Asks ? right - 6 : w - 16) - tx);
                 if (n.Detail.Length == 0) p.Text(n.Title, Ink.Semi(13.5f), p.T.Text, tx, cy, room, StringAlignment.Near);
                 else
                 {

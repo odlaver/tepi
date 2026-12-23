@@ -335,7 +335,7 @@ namespace Tepi
             var at = new RectangleF(w - PillEnd - 60, cy - 10, 62, 20);
             LiveRect(at, TickFps, t => TextEnd(Clock((t - rapatStartUtc).TotalSeconds), Ink.Semi(12f), p.T.Sub, w - PillEnd, cy, 2000));
             // The dot stops it
-            AddHit(new RectangleF(0, 0, DotText, h), "rapatStop", StopRapat);
+            AddHit(new RectangleF(0, 0, 38, h), "rapatStop", StopRapat);
         }
     }
 }

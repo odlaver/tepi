@@ -148,6 +148,11 @@ namespace Tepi
             bool glass = OnGlass(e.Item.Owner);
             e.TextColor = e.Item.Enabled ? Text : glass ? GlassSub() : Sub;
             e.TextFont = MenuFont;
+            // Capitals centred on the row
+            float px = MenuFont.SizeInPoints * e.Graphics.DpiY / 72;
+            int lift = (int)Math.Round(Ink.CapShift(MenuFont) / MenuFont.Size * px);
+            e.TextRectangle = new Rectangle(e.TextRectangle.X, lift, e.TextRectangle.Width, e.Item.Height);
+            e.TextFormat = e.TextFormat & ~TextFormatFlags.Bottom | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
             if (glass) GlassText(e); else base.OnRenderItemText(e);
         }
 
@@ -160,7 +165,7 @@ namespace Tepi
         protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
         {
             var r = e.ImageRectangle;
-            float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Math.Min(r.Width, r.Height) * 0.7f;
+            float cx = r.X + r.Width / 2f, cy = e.Item.Height / 2f, s = Math.Min(r.Width, r.Height) * 0.7f;
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             using (var pen = new Pen(Text, 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
                 e.Graphics.DrawLines(pen, new[] { new PointF(cx - s * 0.42f, cy), new PointF(cx - s * 0.12f, cy + s * 0.3f), new PointF(cx + s * 0.45f, cy - s * 0.32f) });

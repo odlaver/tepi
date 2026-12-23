@@ -261,7 +261,7 @@ namespace Tepi
                 float fy = ch / scale - Pad - 13;
                 var done = FootButton(cw / scale - Pad - 26, fy, "done", (char)0xE73E);
                 var reset = FootButton(done.X - 26, fy, "reset", (char)0xE72C);
-                p.Text(tip.Length > 0 ? tip : Lang.T("Atur ikon tray"), Ink.Small(11f), p.T.Sub, Pad + 2, fy, reset.X - Pad - 6, StringAlignment.Near);
+                p.Text(tip.Length > 0 ? tip : Lang.T("Atur ikon tray"), Ink.Small(11f), p.T.Sub, Pad + 6, fy, reset.X - Pad - 6, StringAlignment.Near);
             }
 
             void DrawArrangeIcon(TrayIcon ic, RectangleF cell, float alpha)
@@ -271,11 +271,11 @@ namespace Tepi
                 var bmp = dock.TrayPicture(ic);
                 float keep = p.Alpha;
                 p.Alpha = keep * alpha * (f == 'h' ? 0.38f : 1);
-                var pic = new RectangleF(cell.X + (Cell - 16) / 2, cell.Y + (Cell - 16) / 2 - 2, 16, 16);
+                var pic = new RectangleF(cell.X + (Cell - 16) / 2, cell.Y + (Cell - 16) / 2 - 2.5f, 16, 16);
                 if (bmp != null) p.Picture(bmp, pic);
                 else p.FillRound(pic, 4, p.T.Quaternary);
                 p.Alpha = keep * alpha;
-                if (bar) p.FillRound(new RectangleF(cell.X + Cell / 2 - 2, cell.Bottom - 8, 4, 3), 1.5f, Ink.A(p.T.Text, 0.7f));
+                if (bar) p.FillRound(new RectangleF(cell.X + Cell / 2 - 2, cell.Bottom - 9.5f, 4, 3), 1.5f, Ink.A(p.T.Text, 0.7f));
                 if (f == 'p') p.Icon((char)0xE718, 8f, p.T.Accent, cell.Right - 8, cell.Y + 8);
                 p.Alpha = keep;
             }

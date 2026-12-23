@@ -587,12 +587,12 @@ namespace Tepi
                 }
                 // Left: Tepi's eyes, the app in bold, then its menus
                 float islandLeft = W / 2 - 110;
-                var eyes = new RectangleF(Pad - 2, 4, 32, H - 8);
+                var eyes = new RectangleF(Pad, 4, 32, H - 8);
                 Spot(eyes, "menu", ShowMenu);
                 float ex = eyes.X + eyes.Width / 2;
                 p.FillRound(new RectangleF(ex - 6.4f, cy - 4f, 3.8f, 8f), 1.9f, p.T.Text);
                 p.FillRound(new RectangleF(ex + 2.6f, cy - 4f, 3.8f, 8f), 1.9f, p.T.Text);
-                float lx = eyes.Right + 4;
+                float lx = eyes.Right;
                 var bold = Ink.Semi(13f);
                 string app = appName.Length > 0 ? appName : Lang.T("Desktop");
                 float aw = Math.Min(220, p.Measure(app, bold)) + 18;
@@ -684,9 +684,9 @@ namespace Tepi
 
             float DrawBattery(float right, float cy, float H)
             {
-                var r = new RectangleF(right - 38, 4, 38, H - 8);
+                var r = new RectangleF(right - 49, 4, 49, H - 8);
                 Spot(r, "battery", delegate { dock.OpenSheetFrom("quick", spots["battery"]); });
-                p.Battery(r.X + 8, cy, isle.battery / 100f, isle.battery <= 20 && !isle.onAc ? p.T.Negative : p.T.Text, isle.onAc);
+                p.Battery(r.X + 9, cy, isle.battery / 100f, isle.battery <= 20 && !isle.onAc ? p.T.Negative : p.T.Text, isle.onAc);
                 return r.X;
             }
 
@@ -712,10 +712,10 @@ namespace Tepi
             {
                 var f = Ink.SmallSemi(9.5f);
                 string up = NetText(dock.NetUp), down = NetText(dock.NetDown);
-                float tw = Math.Max(p.Measure(up, f), p.Measure(down, f)), w = tw + 26;
+                float tw = Math.Max(p.Measure(up, f), p.Measure(down, f)), w = tw + 28;
                 var r = new RectangleF(right - w, 4, w, H - 8);
                 Spot(r, "net", delegate { Open("ms-settings:network-status"); });
-                float ax = r.X + 9;
+                float ax = r.X + 11;
                 g.FillPolygon(p.B(p.T.Sub), new[] { new PointF(ax - 2.6f, cy - 3.2f), new PointF(ax + 2.6f, cy - 3.2f), new PointF(ax, cy - 7.2f) });
                 g.FillPolygon(p.B(p.T.Text), new[] { new PointF(ax - 2.6f, cy + 3.2f), new PointF(ax + 2.6f, cy + 3.2f), new PointF(ax, cy + 7.2f) });
                 p.TextRight(up, f, p.T.Sub, r.Right - 8, cy - 5.2f);
@@ -732,6 +732,8 @@ namespace Tepi
                 var r = new RectangleF(right - 34, 4, 34, H - 8);
                 Spot(r, "disk", delegate { Open("shell:MyComputerFolder"); });
                 int n = disks.Length;
+                // Glyph and lines centred as one
+                cy -= 0.85f + 0.6f * (n - 1);
                 p.Icon((char)0xEDA2, 12f, p.T.Text, r.X + 17, cy - 3.5f);
                 float w = 16, x0 = r.X + 9, top = cy + 6 - (n - 1);
                 for (int i = 0; i < n; i++)

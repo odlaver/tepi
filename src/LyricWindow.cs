@@ -775,8 +775,8 @@ namespace Tepi
                     p.Icon((char)0xE8D6, 15f, p.T.Sub, box.X + 20, box.Y + 20);
                 }
                 float x = box.Right + 12, tw = W - x - (hover ? 44 : Pad);
-                p.Text(m.Title, Ink.Semi(14f), p.T.Text, x, 27, tw, StringAlignment.Near);
-                p.Text(m.Artist, Ink.Text(12.5f), p.T.Sub, x, 44, tw, StringAlignment.Near);
+                p.Text(m.Title, Ink.Semi(14f), p.T.Text, x, 25.8f, tw, StringAlignment.Near);
+                p.Text(m.Artist, Ink.Text(12.5f), p.T.Sub, x, 42.8f, tw, StringAlignment.Near);
             }
 
             Rectangle Mon() { return Screen.FromRectangle(Bounds).Bounds; }
@@ -921,8 +921,8 @@ namespace Tepi
                 string text = l == null || l.State == LyricState.Loading ? Lang.T("Mencari lirik…")
                     : l.State == LyricState.Failed ? Lang.T("Server lirik tidak terjangkau · dicoba lagi otomatis")
                     : Lang.T("Lirik tidak ditemukan di LRCLIB maupun NetEase");
-                if (!Header) p.Text(isle.mediaInfo.Title, Ink.Semi(13.5f), p.T.Text, Pad, area.Y + area.Height / 2 - 11, W - 2 * Pad, StringAlignment.Near);
-                p.Text(text, Ink.Text(12.5f), p.T.Sub, Pad, Header ? area.Y + 18 : area.Y + area.Height / 2 + 10, W - 2 * Pad, StringAlignment.Near);
+                if (!Header) p.Text(isle.mediaInfo.Title, Ink.Semi(13.5f), p.T.Text, Pad, H / 2 - 10.4f, W - 2 * Pad, StringAlignment.Near);
+                p.Text(text, Ink.Text(12.5f), p.T.Sub, Pad, Header ? area.Y + 18 : H / 2 + 10.6f, W - 2 * Pad, StringAlignment.Near);
             }
 
             // How lit line i is: the sung one grows in, the last one leaves faster

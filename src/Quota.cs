@@ -1012,7 +1012,11 @@ namespace Tepi
             var lf = Ink.Caption;
             var pf = Ink.SmallSemi(11.5f);
             TextLead(q.Who, pf, p.T.Text, x, cy, quotaWhoW + 2);
-            x += quotaWhoW + 12;
+            // Gaps give way on narrow panels
+            float over = x + quotaWhoW - 8 - right, give = -4;
+            foreach (float col in quotaCols) if (col > 0) { over += col + 20; give += 13; }
+            float slim = give > 0 ? Ease.Clamp01(over / give) : 0;
+            x += quotaWhoW + 12 - 6 * slim;
             for (int i = 0; i < 3; i++)
             {
                 var w = q.W[i];
@@ -1027,7 +1031,7 @@ namespace Tepi
                     slot++;
                 }
                 else Ring(rx, cy, 6.5f, w.Stale ? 0 : w.Pct / 100f, p.T.Accent, 2f);
-                float tx = x + 20;
+                float tx = x + 20 - 3 * slim;
                 p.Text(w.Label, lf, hot ? p.T.Text : p.T.Sub, tx, cy, 200, StringAlignment.Near);
                 tx += p.Measure(w.Label, lf) + 5;
                 if (!w.Stale)
@@ -1036,7 +1040,7 @@ namespace Tepi
                     tx += p.Measure(w.PctText, pf) + 7;
                 }
                 p.Text(w.ResetText, lf, p.T.Hint, tx, cy, 200, StringAlignment.Near);
-                x += Math.Max(quotaCols[i], tx + p.Measure(w.ResetText, lf) - x) + 20;
+                x += Math.Max(quotaCols[i] - 3 * slim, tx + p.Measure(w.ResetText, lf) - x) + 20 - 10 * slim;
             }
             if (right - x > p.Measure(tail, lf) + 3) TextEnd(tail, lf, p.T.Hint, right, cy, 2000);
         }

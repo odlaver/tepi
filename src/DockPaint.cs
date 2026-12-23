@@ -309,8 +309,8 @@ namespace Tepi
                 Color ink = Ink.Mix(Ink.Mix(p.T.Sub, p.T.Text, 0.55f), p.T.Text, hk);
                 if (grpAt >= 0)
                 {
-                    DrawGroupTile(r, grpAt);
                     float sk = StackK(s.Id);
+                    DrawGroupTile(r, grpAt, sk);
                     if (sk > 0) { var gs = isle.DockGroups(); StackCue(V2R(s.Icon), grpAt < gs.Count ? gs[grpAt].Items.Count : 4, sk); }
                     return;
                 }
@@ -349,6 +349,7 @@ namespace Tepi
             // The island's Rak glyph: a tray with a lip
             void DrawTray(float cx, float cy, float k, Color c)
             {
+                cy -= 0.5f * k;
                 var pen = p.P(c, 1.5f * k);
                 using (var tray = Ink.Round(new RectangleF(cx - 8 * k, cy - 5.5f * k, 16 * k, 12 * k), 3.5f * k)) g.DrawPath(pen, tray);
                 g.DrawLines(pen, new[]
@@ -397,7 +398,7 @@ namespace Tepi
                 if (sk > 0)
                 {
                     StackCue(V2R(icon), 1, sk);
-                    r = Toward(r, GroupCell(V2R(icon), 0), sk);
+                    r = Toward(r, GroupCell(V2R(icon), 0, 2), sk);
                 }
                 DrawIconImage(a, r, s.Show, DimOf(a, hk));
                 Indicator(a, icon);
@@ -733,7 +734,7 @@ namespace Tepi
                 float v = a.Dot.Value;
                 if (v < 0.02f) return;
                 if (markClear) { IndicatorClear(a, r, v); return; }
-                float focus = Ease.Clamp01(v - 1), cx = r.X + r.Width / 2, cy = barBottom - 4.6f;
+                float focus = Ease.Clamp01(v - 1), cx = r.X + r.Width / 2, cy = barBottom - MarkUp;
                 float w = 4 + 12 * focus, h = 3.6f;
                 // Faint dot off glass, guarded on glass
                 Color c = a.Attention ? (Glass || AppTint.Ratio(p.T.Accent, p.T.Bg) < 3 ? p.T.AccentText : p.T.Accent) : Ink.Mix(Ink.A(p.T.Text, Glass ? 0.8f : 0.62f), p.T.Text, focus);
@@ -907,7 +908,8 @@ namespace Tepi
                 var desk = new RectangleF(r.Right - 10, r.Y, 10 + PadX, r.Height);
                 Hit(desk, "desk", ShowDesktop, null);
                 float dk = HotK("desk");
-                if (dk > 0) g.DrawLine(p.P(Ink.A(p.T.Sub, dk), 1.2f), desk.X + 4.5f, r.Y + 13, desk.X + 4.5f, r.Bottom - 13);
+                float dx = r.Right + (PadX - PlateIn) / 2;
+                if (dk > 0) g.DrawLine(p.P(Ink.A(p.T.Sub, dk), 1.2f), dx, r.Y + 13, dx, r.Bottom - 13);
             }
 
             // Hover plate faded by weight, press solid
@@ -935,7 +937,7 @@ namespace Tepi
                 Hit(r, "status", delegate { ToggleSheet("quick"); }, null);
                 SpanPlate(r, "status", HotK("status"));
                 // The icon group, centred: Wi-Fi to the battery's cap
-                float span = isle.hasBattery ? 66 : 36.5f;
+                float span = isle.hasBattery ? 76 : 33.8f;
                 float cx = r.X + (r.Width - span) / 2 + 7.25f, cy = r.Y + r.Height / 2;
                 var net = isle.net.Current;
                 char netGlyph = !net.Any ? Ink.IcoNoNet : net.Wifi ? Ink.IcoWifi : '\uE839';
@@ -952,12 +954,12 @@ namespace Tepi
 
             void DrawClock(RectangleF r)
             {
-                Hit(r, "clock", delegate { ToggleSheet("cal"); }, ClockMenu);
+                Hit(RectangleF.FromLTRB(r.X - 4, r.Y, r.Right, r.Bottom), "clock", delegate { ToggleSheet("cal"); }, ClockMenu);
                 SpanPlate(r, "clock", HotK("clock"));
                 var now = DateTime.Now;
                 float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2;
-                p.TextCenter(Fmt.Clock(now), Ink.Semi(12.5f), p.T.Text, cx, cy - 7);
-                p.TextCenter(now.ToString("d MMM yyyy", Fmt.Id), Ink.Small(11f), p.T.Sub, cx, cy + 8);
+                p.TextCenter(Fmt.Clock(now), Ink.Semi(12.5f), p.T.Text, cx, cy - 7.25f);
+                p.TextCenter(now.ToString("d MMM yyyy", Fmt.Id), Ink.Small(11f), p.T.Sub, cx, cy + 7.75f);
                 // Messages waiting: a count, like the app badges
                 if (isle.unread > 0) Badge(r, isle.unread, 1);
             }
@@ -1076,33 +1078,37 @@ namespace Tepi
                 Hit(r, hid, open, null);
                 if (open != null && pressId == hid && hoverKey == hid) p.FillRound(r, 12, p.T.FillPressed);
                 else if (open != null && hk > 0) p.FillRound(r, 12, Ink.A(p.T.Fill, hk));
-                float cy = r.Y + r.Height / 2;
+                float cy = r.Y + r.Height / 2, x;
                 switch (id)
                 {
                     case "clock":
-                        p.Text(Fmt.Clock(DateTime.Now), Ink.Display(18f), p.T.Text, r.X + 10, cy - 7, r.Width - 14, StringAlignment.Near);
-                        p.Text(DateTime.Now.ToString("ddd, d MMM", Fmt.Id), Ink.Small(11f), p.T.Sub, r.X + 10, cy + 11, r.Width - 14, StringAlignment.Near);
+                        string hm = Fmt.Clock(DateTime.Now), day = DateTime.Now.ToString("ddd, d MMM", Fmt.Id);
+                        x = Lead(r, 0, hm, Ink.Display(18f), day);
+                        p.Text(hm, Ink.Display(18f), p.T.Text, x, cy - 7.75f, r.Right - 4 - x, StringAlignment.Near);
+                        p.Text(day, Ink.Small(11f), p.T.Sub, x, cy + 10.25f, r.Right - 4 - x, StringAlignment.Near);
                         break;
                     case "media": DrawMedia(r, cy); break;
                     case "ai": DrawAi(r, cy); break;
                     case "timer":
-                        Ring(r.X + 20, cy, 11, isle.TimerFraction(), isle.timerPaused);
-                        p.Text(isle.TimerClock(), Ink.Semi(13.5f), isle.timerPaused ? p.T.Sub : p.T.Text, r.X + 38, cy - 6, r.Width - 42, StringAlignment.Near);
-                        p.Text(isle.TimerLabel(), Ink.Small(11f), p.T.Sub, r.X + 38, cy + 10, r.Width - 42, StringAlignment.Near);
+                        x = Lead(r, 24.4f, Zeros(isle.TimerClock()), Ink.Semi(13.5f), isle.TimerLabel());
+                        Ring(x - 19.2f, cy, 11, isle.TimerFraction(), isle.timerPaused);
+                        TwoLines(r, x, cy, isle.TimerClock(), Ink.Semi(13.5f), isle.timerPaused ? p.T.Sub : p.T.Text, isle.TimerLabel());
                         break;
                     case "weather":
-                        WeatherIcon(p, isle.weather.Code, r.X + 19, cy, 17f, p.T.Text);
-                        p.Text(isle.weather.Temp + "°", Ink.Semi(14f), p.T.Text, r.X + 35, cy - 6, r.Width - 37, StringAlignment.Near);
-                        p.Text(WeatherWord(isle.weather.Code), Ink.Small(11f), p.T.Sub, r.X + 35, cy + 10, r.Width - 37, StringAlignment.Near);
+                        x = Lead(r, 17, isle.weather.Temp + "°", Ink.Semi(14f), WeatherWord(isle.weather.Code));
+                        WeatherIcon(p, isle.weather.Code, x - 15.5f, cy, 17f, p.T.Text);
+                        TwoLines(r, x, cy, isle.weather.Temp + "°", Ink.Semi(14f), p.T.Text, WeatherWord(isle.weather.Code));
                         break;
                     case "battery":
-                        p.Battery(r.X + 9, cy, isle.battery / 100f, isle.battery <= 20 && !isle.onAc ? p.T.Negative : p.T.Text, isle.onAc);
-                        p.Text(Ink.Percent(isle.battery), Ink.Semi(14f), isle.battery <= 20 && !isle.onAc ? p.T.Negative : p.T.Text, r.X + 44, cy - 6, r.Width - 46, StringAlignment.Near);
-                        p.Text(isle.onAc ? Lang.T(isle.battery >= 100 ? "penuh" : "mengisi daya") : Lang.T("Baterai"), Ink.Small(11f), p.T.Sub, r.X + 44, cy + 10, r.Width - 46, StringAlignment.Near);
+                        string state = isle.onAc ? Lang.T(isle.battery >= 100 ? "penuh" : "mengisi daya") : Lang.T("Baterai");
+                        Color tone = isle.battery <= 20 && !isle.onAc ? p.T.Negative : p.T.Text;
+                        x = Lead(r, 32.5f, Ink.Percent(isle.battery), Ink.Semi(14f), state);
+                        p.Battery(x - 38.8f, cy, isle.battery / 100f, tone, isle.onAc);
+                        TwoLines(r, x, cy, Ink.Percent(isle.battery), Ink.Semi(14f), tone, state);
                         break;
                     case "system":
-                        Meter(r.X + 10, cy - 8, r.Width - 18, "CPU", cpuPct);
-                        Meter(r.X + 10, cy + 10, r.Width - 18, "RAM", ramPct);
+                        Meter(r.X + 9, cy - 9, r.Width - 18, "CPU", cpuPct);
+                        Meter(r.X + 9, cy + 9, r.Width - 18, "RAM", ramPct);
                         break;
                     case "disk": DrawDisks(r, cy); break;
                     case "net": DrawNet(r, cy); break;
@@ -1111,26 +1117,43 @@ namespace Tepi
                 }
             }
 
+            // Running digits at one width: nothing shifts
+            static string Zeros(string s)
+            {
+                var q = s.ToCharArray();
+                for (int i = 0; i < q.Length; i++) if (q[i] >= '0' && q[i] <= '9') q[i] = '0';
+                return new string(q);
+            }
+
+            // Centred mark and two lines
+            float Lead(RectangleF r, float mark, string top, Font f, string under)
+            {
+                float text = Math.Max(p.Measure(top, f), p.Measure(under, Ink.Small(11f)));
+                if (mark > 0) mark += 7;
+                return r.X + mark + Math.Max(7, (r.Width - mark - text) / 2);
+            }
+
+            void TwoLines(RectangleF r, float x, float cy, string top, Font f, Color c, string under)
+            {
+                p.Text(top, f, c, x, cy - 7.5f, r.Right - 4 - x, StringAlignment.Near);
+                p.Text(under, Ink.Small(11f), p.T.Sub, x, cy + 8.5f, r.Right - 4 - x, StringAlignment.Near);
+            }
+
             // Date tile, then the next event today
             void DrawCalendar(RectangleF r, float cy)
             {
                 var now = DateTime.Now;
                 float th = Math.Min(34f, r.Height);
-                var tile = new RectangleF(r.X + 6, cy - th / 2, th, th);
+                var ev = isle.AgendaNow();
+                string top = ev == null ? now.ToString("MMMM", Fmt.Id) : ev.Title;
+                string under = ev == null ? now.Year.ToString(Fmt.Id) : now >= ev.Start ? Lang.F("sampai {0}", Fmt.Hm(ev.End)) : Fmt.Hm(ev.Start);
+                float x = Lead(r, th, top, Ink.Semi(12.5f), under);
+                var tile = new RectangleF(x - 7 - th, cy - th / 2, th, th);
                 p.FillRound(tile, 9, p.T.Fill);
                 float tx = tile.X + th / 2;
                 p.TextCenter(now.ToString("ddd", Fmt.Id), Ink.SmallSemi(11f), p.T.Sub, tx, tile.Y + th * 0.3f);
                 p.TextCenter(now.Day.ToString(Fmt.Id), Ink.Semi(13.5f), p.T.Text, tx, tile.Y + th * 0.69f);
-                float x = tile.Right + 8, w = r.Right - 6 - x;
-                var ev = isle.AgendaNow();
-                if (ev == null)
-                {
-                    p.Text(now.ToString("MMMM", Fmt.Id), Ink.Semi(12.5f), p.T.Text, x, cy - 6, w, StringAlignment.Near);
-                    p.Text(now.Year.ToString(Fmt.Id), Ink.Small(11f), p.T.Sub, x, cy + 10, w, StringAlignment.Near);
-                    return;
-                }
-                p.Text(ev.Title, Ink.Semi(12.5f), p.T.Text, x, cy - 6, w, StringAlignment.Near);
-                p.Text(now >= ev.Start ? Lang.F("sampai {0}", Fmt.Hm(ev.End)) : Fmt.Hm(ev.Start), Ink.Small(11f), p.T.Sub, x, cy + 10, w, StringAlignment.Near);
+                TwoLines(r, x, cy, top, Ink.Semi(12.5f), p.T.Text, under);
             }
 
             // Font has sun and cloud only
@@ -1170,12 +1193,12 @@ namespace Tepi
             void DrawMedia(RectangleF r, float cy)
             {
                 var mi = isle.mediaInfo;
-                var cover = new RectangleF(r.X + 6, cy - 18, 36, 36);
+                var cover = new RectangleF(r.X + 5, cy - 18, 36, 36);
                 if (mi.Cover != null) p.Image(mi.Cover, cover, 9);
                 else p.FillRound(cover, 9, p.T.FillHover);
                 float tx = cover.Right + 9, play = r.Right - 18;
-                p.Text(mi.Title, Ink.Semi(12.5f), p.T.Text, tx, cy - 7, play - 18 - tx, StringAlignment.Near);
-                p.Text(mi.Artist.Length > 0 ? mi.Artist : mi.App, Ink.Small(11f), p.T.Sub, tx, cy + 9, play - 18 - tx, StringAlignment.Near);
+                p.Text(mi.Title, Ink.Semi(12.5f), p.T.Text, tx, cy - 7.75f, play - 18 - tx, StringAlignment.Near);
+                p.Text(mi.Artist.Length > 0 ? mi.Artist : mi.App, Ink.Small(11f), p.T.Sub, tx, cy + 8.25f, play - 18 - tx, StringAlignment.Near);
                 var btn = new RectangleF(play - 14, cy - 14, 28, 28);
                 Hit(btn, "w_play", delegate { isle.media.TogglePlay(); }, null);
                 p.Circle(play, cy, 13 + HotK("w_play"), p.T.Text);
@@ -1195,12 +1218,12 @@ namespace Tepi
                         if (q.W[i].Has && q.W[i].Pct >= top) { top = q.W[i].Pct; label = WindowLabel(q.W[i], i); }
                 }
                 int busy = isle.BusyCount();
-                Ring(r.X + 20, cy, 12, top / 100f, false);
-                if (busy > 0) p.Circle(r.X + 20, cy, 4f, p.T.Accent);
                 string big = label.Length > 0 ? Ink.Percent((int)Math.Floor(top)) : Lang.F("{0} agen", busy);
-                p.Text(big, Ink.Semi(13.5f), p.T.Text, r.X + 40, cy - 6, r.Width - 44, StringAlignment.Near);
                 string small = busy > 0 ? Lang.F("{0} bekerja", busy) : label;
-                p.Text(small, Ink.Small(11f), p.T.Sub, r.X + 40, cy + 10, r.Width - 44, StringAlignment.Near);
+                float x = Lead(r, 26.4f, big, Ink.Semi(13.5f), small), at = x - 20.2f;
+                Ring(at, cy, 12, top / 100f, false);
+                if (busy > 0) p.Circle(at, cy, 4f, p.T.Accent);
+                TwoLines(r, x, cy, big, Ink.Semi(13.5f), p.T.Text, small);
             }
 
             void Ring(float cx, float cy, float rad, float f, bool quiet)
@@ -1215,7 +1238,7 @@ namespace Tepi
             void DrawDisks(RectangleF r, float cy)
             {
                 int n = disks.Length;
-                float x = r.X + 12, w = r.Width - 22;
+                float x = r.X + 11, w = r.Width - 22;
                 float pitch = n <= 2 ? 16 : n == 3 ? 11 : 9, thick = n == 1 ? 5 : n <= 2 ? 4 : 3;
                 var f = Ink.SmallSemi(n <= 2 ? 11f : 9.5f);
                 float top = cy - pitch * (n - 1) / 2;
@@ -1244,7 +1267,9 @@ namespace Tepi
             // Sparkline of the last minute, then down and up as number and small unit
             void DrawNet(RectangleF r, float cy)
             {
-                var box = new RectangleF(r.X + 10, cy - 11, 34, 22);
+                // Room for three digits, whatever the speed
+                float need = 56 + p.Measure("000", Ink.Semi(12.5f)) + p.Measure("MB/s", Ink.Small(10f));
+                var box = new RectangleF(r.X + Math.Max(8, (r.Width - need) / 2), cy - 11, 34, 22);
                 float peak = 1024 * 64;
                 foreach (var v in netHist) if (v > peak) peak = v;
                 int n = netHist.Length;
@@ -1261,8 +1286,8 @@ namespace Tepi
                 Array.Copy(pts, line, n);
                 g.DrawLines(p.P(p.T.Progress, 1.3f), line);
                 float tx = box.Right + 10;
-                Speed(tx, cy - 8, r.Right - 8, true, netDown);
-                Speed(tx, cy + 9, r.Right - 8, false, netUp);
+                Speed(tx, cy - 8.5f, r.Right - 6, true, netDown);
+                Speed(tx, cy + 8.5f, r.Right - 6, false, netUp);
             }
 
             void Speed(float x, float cy, float right, bool down, double perSec)

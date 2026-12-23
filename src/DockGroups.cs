@@ -165,10 +165,12 @@ namespace Tepi
             }
 
             // Member spot inside a group tile, as DrawGroupTile lays them out
-            static RectangleF GroupCell(RectangleF r, int i)
+            static RectangleF GroupCell(RectangleF r, int i, int of)
             {
                 float pad = r.Width * 0.2f, cell = (r.Width - pad * 2) / 2, gap = cell * 0.12f;
-                return new RectangleF(r.X + pad + (i % 2) * cell + gap / 2, r.Y + pad + (i / 2) * cell + gap / 2, cell - gap, cell - gap);
+                // One or two members sit centred
+                float dx = of == 1 ? cell / 2 : 0, dy = of <= 2 ? cell / 2 : 0;
+                return new RectangleF(r.X + pad + dx + (i % 2) * cell + gap / 2, r.Y + pad + dy + (i / 2) * cell + gap / 2, cell - gap, cell - gap);
             }
 
             static RectangleF Toward(RectangleF a, RectangleF b, float k)
@@ -182,7 +184,7 @@ namespace Tepi
                 var plate = Inset(tile, tile.Width * 0.07f);
                 p.StrokeRound(plate, Math.Min(plate.Width, plate.Height) * 0.3f, Ink.A(p.T.Accent, k), 1.6f);
                 if (next > 3) return;
-                var cell = GroupCell(tile, next);
+                var cell = GroupCell(tile, next, next + 1);
                 float grow = 0.6f + 0.4f * k;
                 var spot = new RectangleF(cell.X + cell.Width * (1 - grow) / 2, cell.Y + cell.Height * (1 - grow) / 2, cell.Width * grow, cell.Height * grow);
                 p.FillRound(spot, spot.Width * 0.25f, Ink.A(p.T.Text, 0.16f * k));
@@ -206,18 +208,19 @@ namespace Tepi
             }
 
             // Up to four members, two by two
-            void DrawGroupTile(RectangleF r, int index)
+            void DrawGroupTile(RectangleF r, int index, float k)
             {
                 var groups = isle.DockGroups();
                 if (index < 0 || index >= groups.Count) return;
                 var items = groups[index].Items;
-                float pad = r.Width * 0.2f, cell = (r.Width - pad * 2) / 2, gap = cell * 0.12f;
+                int n = items.Count;
                 var keep = g.InterpolationMode;
                 g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
                 for (int i = 0; i < Math.Min(4, items.Count); i++)
                 {
                     var ic = GroupIcon(items[i]);
-                    var cr = new RectangleF(r.X + pad + (i % 2) * cell + gap / 2, r.Y + pad + (i / 2) * cell + gap / 2, cell - gap, cell - gap);
+                    // Makes room while another app hovers
+                    var cr = Toward(GroupCell(r, i, n), GroupCell(r, i, n + 1), k);
                     if (ic != null) g.DrawImage(ic, cr);
                     else p.FillRound(cr, cr.Width * 0.25f, p.T.Quaternary);
                 }

@@ -69,7 +69,7 @@ namespace Tepi
             void IndicatorClear(DockApp a, RectangleF r, float v)
             {
                 float open = Ease.Clamp01(v), focus = Ease.Clamp01(v - 1);
-                float cx = r.X + r.Width / 2, cy = barBottom - 4.6f;
+                float cx = r.X + r.Width / 2, cy = barBottom - MarkUp;
                 int n = iconSize < 36 ? 1 : Math.Min(3, Math.Max(1, a.Wins.Count));
                 const float dot = 5.4f;
                 // Front segments stay clearly longer

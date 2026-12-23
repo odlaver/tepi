@@ -352,14 +352,14 @@ namespace Tepi
 
             protected override void Draw()
             {
-                p.Icon((char)0xE8B7, 14f, p.T.Sub, Pad + 9, 26);
-                p.Text(downloads ? Lang.T("Unduhan") : StackName(dir), Ink.Semi(14f), p.T.Text, Pad + 26, 26, W - Pad * 2 - 70, StringAlignment.Near);
-                Button(new RectangleF(W - Pad - 34, 10, 34, 32), "view", grid ? (char)0xE8FD : (char)0xF0E2, grid ? Lang.T("Tampilkan sebagai daftar") : Lang.T("Tampilkan sebagai kisi"), 14f);
+                p.Icon((char)0xE8B7, 14f, p.T.Sub, Pad + 12, 26);
+                p.Text(downloads ? Lang.T("Unduhan") : StackName(dir), Ink.Semi(14f), p.T.Text, Pad + 30, 26, W - Pad * 2 - 70, StringAlignment.Near);
+                Button(new RectangleF(W - Pad - 29, 10, 34, 32), "view", grid ? (char)0xE8FD : (char)0xF0E2, grid ? Lang.T("Tampilkan sebagai daftar") : Lang.T("Tampilkan sebagai kisi"), 14f);
                 int n = Count;
                 if (n == 0)
                 {
                     string empty = readList == null ? Lang.T("Membaca folder…") : error != null ? Lang.T("Folder tidak bisa dibaca") : downloads ? Lang.T("Belum ada unduhan") : Lang.T("Folder kosong");
-                    p.Text(empty, Ink.Small(12.5f), p.T.Sub, Pad + 4, Head + 30, W - Pad * 2, StringAlignment.Near);
+                    p.TextCenter(empty, Ink.Small(12.5f), p.T.Sub, W / 2, Head + 32);
                 }
                 else if (grid) DrawGrid(n);
                 else DrawList(n);
@@ -368,7 +368,7 @@ namespace Tepi
                 float hk = HotK("open");
                 if (hk > 0) p.FillRound(open, 10, Ink.A(p.T.FillHover, hk));
                 p.Icon((char)0xE838, 13f, Ink.Mix(p.T.Sub, p.T.Text, hk), open.X + 18, open.Y + open.Height / 2);
-                p.Text(downloads ? Lang.T("Buka folder Unduhan") : Lang.T("Buka folder"), Ink.Small(12.5f), Ink.Mix(p.T.Sub, p.T.Text, hk), open.X + 34, open.Y + open.Height / 2, open.Width - 44, StringAlignment.Near);
+                p.Text(downloads ? Lang.T("Buka folder Unduhan") : Lang.T("Buka folder"), Ink.Small(12.5f), Ink.Mix(p.T.Sub, p.T.Text, hk), open.X + 36, open.Y + open.Height / 2, open.Width - 46, StringAlignment.Near);
             }
 
             void DrawList(int n)
@@ -400,8 +400,8 @@ namespace Tepi
                     Hit(r, id);
                     float hk = HotK(id);
                     if (hk > 0 || pressId == id) p.FillRound(r, 12, pressId == id ? p.T.FillPressed : Ink.A(p.T.FillHover, hk));
-                    DrawPic(it, new RectangleF(r.X + (CellW - PicPx) / 2, r.Y + 8, PicPx, PicPx), 9);
-                    p.Text(it.Name, Ink.Small(11f), p.T.Text, r.X + CellW / 2, r.Bottom - 16, CellW - 10, StringAlignment.Center);
+                    DrawPic(it, new RectangleF(r.X + (CellW - PicPx) / 2, r.Y + 10, PicPx, PicPx), 9);
+                    p.Text(it.Name, Ink.Small(11f), p.T.Text, r.X + CellW / 2, r.Bottom - 14, CellW - 10, StringAlignment.Center);
                 }
             }
 

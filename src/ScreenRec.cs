@@ -216,7 +216,7 @@ namespace Tepi
             var start = rec.StartUtc;
             LiveRect(at, TickFps, t => p.TextRight(Clock(Math.Max(0, (t - start).TotalSeconds)), Ink.Semi(12f), p.T.Sub, at.Right, cy));
             IconButton(stop, cy, 26, "recStop", '\uE71A', StopScreenRec, false);
-            AddHit(new RectangleF(0, 0, DotText, h), "recDot", StopScreenRec);
+            AddHit(new RectangleF(0, 0, 38, h), "recDot", StopScreenRec);
         }
 
         // Upright capsule: dot and minutes, or the count

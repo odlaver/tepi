@@ -39,13 +39,19 @@ namespace Tepi
             // Fixed: icons float, bar keeps width
             bool MagFixed { get { return S.Get("dockbar.magmode", "tetap") != "geser"; } }
 
-            const float PadTop = 7, PadBottom = 9, GapX = 8, PadX = 12, Side = 8, SegGap = 21, Hop = 18, HopSecs = 0.42f;
+            const float PadTop = 8, PadBottom = 8, GapX = 8, PadX = 12, Side = 8, Hop = 18, HopSecs = 0.42f;
             float BarH { get { return IconRest + PadTop + PadBottom; } }
             // Every tile and hover plate shares this size and centre line
             const float GlyphK = 0.62f;
             float PlateH { get { return IconRest * 0.86f; } }
             float PlateR { get { return PlateH * 0.3f; } }
             float PlateCy(RectangleF pill) { return pill.Y + PadTop + IconRest / 2; }
+            // Plate's inset in its slot
+            float PlateIn { get { return iconSize * 0.07f; } }
+            // Shrunk icons stay on the centre line
+            float Slack { get { return (IconRest - iconSize) / 2; } }
+            // Open mark: between plate and edge
+            float MarkUp { get { return (PadBottom + Slack + PlateIn) / 2; } }
             float Edge { get { return Full ? 0 : 6; } }
             // Room above the bar: magnified icons, their names, a bounce
             float Lift { get { return IconRest * (Mag - 1) + Hop + 40; } }
@@ -190,32 +196,40 @@ namespace Tepi
                 iconSize = IconRest;
                 float restW = RestWidth(), wl = Vertical ? 0 : LeftWidth(), wr = Vertical ? 0 : RightWidth();
                 // Too wide for the screen: icons shrink first, then widgets drop from the end
-                float room = dipW - Side * 2 - PadX * 2;
-                float sides = wl + wr + SegGap * 2;
-                if (sides + restW > room && restW > 1)
+                float room = dipW - Side * 2 - PadX * 2 + 10;
+                // Room around both dividers, shrinks too
+                float seams = ((GapX + 6.5f) * 2 + IconRest * 0.07f) * 2;
+                float sides = wl + wr;
+                if (sides + seams + restW > room && restW > 1)
                 {
-                    fit = Math.Max(0.6f, (room - sides) / restW);
+                    fit = Math.Max(0.6f, (room - sides) / (restW + seams));
                     iconSize = IconRest * fit;
                     restW = RestWidth();
                 }
-                while (sides + restW > room && wl > 0)
+                while (sides + seams * fit + restW > room + 0.01f && wl > 0)
                 {
                     widgetCap = LeftWidgets().Count - 1;
                     wl = LeftWidth();
-                    sides = wl + wr + SegGap * 2;
+                    sides = wl + wr;
                 }
                 // Fit by final widths, layout by springs
                 AimWidgets();
                 wl = Vertical ? 0 : LeftShown();
                 bool hasL = wl > 0.5f, hasC = slots.Count > 0, hasR = wr > 0;
-                float gapL = hasL && (hasC || hasR) ? SegGap * leftPresence : 0, gapR = hasR && hasC ? SegGap : 0;
+                // Same air on both divider sides
+                float near = (GapX + 6.5f) * fit, air = near + PlateIn;
+                float farL = Math.Max(4, air - WidgetAir(true)), farR = Math.Max(4, air - RightAir());
+                bool alone = hasL && !hasC && !hasR;
+                float padL = hasL ? PadX + (Math.Max(4, air - WidgetAir(false)) - PadX) * (alone ? 1 : leftPresence) : PadX;
+                float padR = alone ? farL : PadX;
+                float gapL = hasL && (hasC || hasR) ? (farL + near) * leftPresence : 0, gapR = hasR && hasC ? near + farR : 0;
                 float leftBlock = hasL ? wl + gapL : 0, rightBlock = hasR ? wr + gapR : 0;
                 float gap = GapX * fit;
                 // Centre glides when the right side changes width
                 rightGlide.Target = rightBlock;
                 if (!rightPrimed || Anim.Reduced) { rightGlide.Snap(rightBlock); rightPrimed = true; }
                 else if (!rightGlide.Settled) Animate();
-                float originRest = dipW / 2 - (leftBlock + restW + rightGlide.Value) / 2 + leftBlock;
+                float originRest = dipW / 2 - (leftBlock + restW + rightGlide.Value + padR - padL) / 2 + leftBlock;
                 // Magnification targets from rest positions: no feedback loop
                 float mag = Mag;
                 bool still = MagFixed;
@@ -239,7 +253,7 @@ namespace Tepi
                 float grownW = restW, originGrown = originRest;
                 if (!still) originGrown = GrownOrigin(originRest, restW, gap, out grownW);
                 x = originGrown;
-                float floor = barBottom - PadBottom;
+                float floor = barBottom - PadBottom - Slack;
                 foreach (var s in slots)
                 {
                     float rw = SlotW(s) * s.Show, w = rw * s.Grow;
@@ -257,9 +271,9 @@ namespace Tepi
                 float left = originGrown - leftBlock, right = originGrown + grownW + rightBlock;
                 leftPill = hasL ? new RectangleF(left, barTop, wl, BarH) : RectangleF.Empty;
                 rightPill = hasR ? new RectangleF(right - wr, barTop, wr, BarH) : RectangleF.Empty;
-                sepA = hasL && gapL > 0 ? left + wl + gapL / 2 : float.NaN;
-                sepB = hasR && gapR > 0 ? right - wr - gapR / 2 : float.NaN;
-                centerPill = right > left ? new RectangleF(left - PadX, barTop, right - left + PadX * 2, BarH) : RectangleF.Empty;
+                sepA = hasL && gapL > 0 ? left + wl + farL * leftPresence : float.NaN;
+                sepB = hasR && gapR > 0 ? right - wr - farR : float.NaN;
+                centerPill = right > left ? new RectangleF(left - padL, barTop, right - left + padL + padR, BarH) : RectangleF.Empty;
             }
 
             // Grown row start; hovered slot stays put
@@ -420,11 +434,30 @@ namespace Tepi
                 float w = 0;
                 foreach (var ic in InlineTray()) w += 26;
                 if (OverflowTray().Count > 0) w += 24;
-                w += StatusWidth() + 4 + ClockWidth() + 10;
+                // Last plate ends like first tile
+                w += StatusWidth() + 4 + ClockWidth() + IconRest * 0.07f;
                 return w;
             }
 
-            float StatusWidth() { return isle.hasBattery ? 84 : 56; }
+            // Empty margin inside the first tray cell
+            float RightAir() { return InlineTray().Count > 0 ? 5 : isle.hasBattery || OverflowTray().Count > 0 ? 8 : 11; }
+
+            // End widget too, blended while changing
+            float WidgetAir(bool last)
+            {
+                var ids = DockSpanIds;
+                float air = 0, rest = 1;
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    string id = ids[last ? ids.Length - 1 - i : i];
+                    float s = WidgetShown(id);
+                    air += rest * s * (id == "media" ? 5 : 9);
+                    rest *= 1 - s;
+                }
+                return air + rest * 9;
+            }
+
+            float StatusWidth() { return isle.hasBattery ? 92 : 56; }
 
             string clockFor = "";
             float clockW;
@@ -436,7 +469,7 @@ namespace Tepi
                 if (key == clockFor) return clockW;
                 clockFor = key;
                 float a = p.Measure(Fmt.Clock(now), Ink.Semi(12.5f)), b = p.Measure(now.ToString("d MMM yyyy", Fmt.Id), Ink.Small(11f));
-                return clockW = Math.Max(a, b) + 18;
+                return clockW = Math.Max(a, b) + 21;
             }
 
             List<string> LeftWidgets()
@@ -487,12 +520,12 @@ namespace Tepi
                     case "media": return 196;
                     case "ai": return 108;
                     case "timer": return 98;
-                    case "weather": return Math.Max(92, 42 + WordsW("Cerah berawan", "Berawan", "Berkabut", "Gerimis", "Badai petir", "Hujan"));
+                    case "weather": return Math.Max(92, 46 + WordsW("Cerah berawan", "Berawan", "Berkabut", "Gerimis", "Badai petir", "Hujan"));
                     case "system": return 106;
                     case "disk": return 92;
                     case "net": return 128;
                     case "calendar": return 164;
-                    case "battery": return Math.Max(112, 51 + WordsW("mengisi daya", "penuh", "Baterai"));
+                    case "battery": return Math.Max(112, 58 + WordsW("mengisi daya", "penuh", "Baterai"));
                 }
                 return 80;
             }

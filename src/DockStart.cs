@@ -168,7 +168,7 @@ namespace Tepi
             volatile bool iconRun = true;
             int iconPx = 48;
 
-            const float Pad = 20, CellW = 100, CellH = 90, RowH = 56, Head = 34, Foot = 64;
+            const float Pad = 20, CellW = 101, CellH = 90, RowH = 56, Head = 34, Foot = 64;
             const float ChipsH = 36, SecHead = 30, SRow = 48, BestH = 60;
             int Cols = 6;
             // Chip row slides in while searching
@@ -733,7 +733,7 @@ namespace Tepi
 
             float ArrangeSearch()
             {
-                float x = Pad - 6, w = W - 2 * x, y = 4;
+                float x = Pad - 3, w = W - 2 * x, y = 4;
                 bool appWins = AppWins();
                 if (!appWins) y = MoreTop(x, y, w);
                 if (filter == 0 && best != null)
@@ -833,7 +833,7 @@ namespace Tepi
                 if (!capsule || fitting) return;
                 // Final height, not the file rows mid-glide
                 float end = contentH + Math.Max(0, fileH.Target - fileH.Value);
-                float want = Math.Max(CapsuleH + ChipsH + 60, Math.Min(CapsuleTall, BodyTop + end + 12));
+                float want = Math.Max(CapsuleH + ChipsH + 60, Math.Min(CapsuleTall, BodyTop + end + 3));
                 if (want <= H + 1 && H - want < 32) return;
                 fitting = true;
                 BeginInvoke(new Action(delegate { fitting = false; if (!IsDisposed && Searching) Refit(want, true); }));
@@ -968,7 +968,7 @@ namespace Tepi
                 hits.Add(new KeyValuePair<RectangleF, string>(b, id));
                 p.FillRound(b, 8, hotId == id ? p.T.FillHover : p.T.Fill);
                 p.Text(action, f, p.T.Text, b.X + 10, cy, w - 26, StringAlignment.Near);
-                p.Icon((char)0xE76C, 9f, p.T.Sub, b.Right - 13, cy);
+                p.Icon((char)0xE76C, 9f, p.T.Sub, b.Right - 12, cy);
             }
 
             void DrawContent()
@@ -989,7 +989,7 @@ namespace Tepi
                     {
                         float cy = top - scroll + l.Y + SecHead / 2 + 2 + lift;
                         if (l.Files && cy > filesEdge) continue;
-                        p.Text(l.Text, Ink.SmallSemi(11.5f), p.T.Sub, Pad + 4, cy, 300, StringAlignment.Near);
+                        p.Text(l.Text, Ink.SmallSemi(11.5f), p.T.Sub, Pad + 8, cy, 300, StringAlignment.Near);
                     }
                     if (note != null) Note(note, noteY);
                 }
@@ -1038,16 +1038,16 @@ namespace Tepi
                     if (t.Group >= 0) DrawResult(t, r, i, icon, ik, keepA);
                     else if (t.Row)
                     {
-                        var ir = new RectangleF(r.X + 14, r.Y + (RowH - 32) / 2, 32, 32);
+                        var ir = new RectangleF(r.X + 11, r.Y + (RowH - 32) / 2, 32, 32);
                         IconIn(icon, ir, 8, ik, keepA);
-                        p.Text(t.Entry.Name, Ink.Semi(12.5f), p.T.Text, r.X + 58, r.Y + RowH / 2 - 8, r.Width - 70, StringAlignment.Near);
-                        p.Text(t.Entry.Sub, Ink.Small(11f), p.T.Sub, r.X + 58, r.Y + RowH / 2 + 9, r.Width - 70, StringAlignment.Near);
+                        p.Text(t.Entry.Name, Ink.Semi(12.5f), p.T.Text, r.X + 55, r.Y + RowH / 2 - 8, r.Width - 67, StringAlignment.Near);
+                        p.Text(t.Entry.Sub, Ink.Small(11f), p.T.Sub, r.X + 55, r.Y + RowH / 2 + 9, r.Width - 67, StringAlignment.Near);
                     }
                     else
                     {
-                        var ir = new RectangleF(r.X + (CellW - 40) / 2, r.Y + 12, 40, 40);
+                        var ir = new RectangleF(r.X + (CellW - 40) / 2, r.Y + 15, 40, 40);
                         IconIn(icon, ir, 10, ik, keepA);
-                        p.Text(t.Entry.Name, Ink.Small(11.5f), p.T.Text, r.X + CellW / 2, r.Y + 68, CellW - 10, StringAlignment.Center);
+                        p.Text(t.Entry.Name, Ink.Small(11.5f), p.T.Text, r.X + CellW / 2, r.Y + 71, CellW - 10, StringAlignment.Center);
                     }
                     p.Alpha = fade;
                     g.Restore(inner);
@@ -1067,14 +1067,14 @@ namespace Tepi
                 var e = t.Entry;
                 bool big = t.Group == 0;
                 float size = big ? 40 : 28, cy = r.Y + r.Height / 2;
-                var ir = new RectangleF(r.X + 14, cy - size / 2, size, size);
+                var ir = new RectangleF(r.X + 11, cy - size / 2, size, size);
                 IconIn(icon, ir, big ? 10 : 7, ik, keepA);
                 if (icon == null && e.File && ik <= 0) p.Icon(e.Folder ? (char)0xE8B7 : (char)0xE8A5, big ? 18f : 14f, p.T.Sub, ir.X + size / 2, cy);
                 if (icon == null && e.Glyph != '\0') p.Icon(e.Glyph, big ? 18f : 14f, p.T.Text, ir.X + size / 2, cy);
                 string sub = e.Kind != 0 ? e.Sub : e.File ? e.Where : e.Uri.Length > 0 ? e.Sub : big ? Lang.T("Aplikasi") : "";
                 // Files: open the folder from the row
                 bool folderBtn = e.File && (hot == i || (hot < 0 && sel == i));
-                float tx = ir.Right + 12, tw = r.Right - tx - (folderBtn ? 50 : 14);
+                float tx = ir.Right + 12, tw = r.Right - tx - (folderBtn ? 46 : 11);
                 var nf = big ? Ink.Semi(14.5f) : Ink.Semi(13f);
                 if (sub.Length == 0) p.Text(e.Name, nf, p.T.Text, tx, cy, tw, StringAlignment.Near);
                 else
@@ -1084,7 +1084,7 @@ namespace Tepi
                 }
                 if (!folderBtn) return;
                 string id = "o" + i;
-                var b = new RectangleF(r.Right - 46, cy - 16, 34, 32);
+                var b = new RectangleF(r.Right - 42, cy - 16, 34, 32);
                 Hit(b, id);
                 float hk = HotK(id);
                 if (pressId == id) p.FillRound(Inset(b, 1.5f), 9, p.T.FillPressed);
@@ -1112,7 +1112,7 @@ namespace Tepi
             {
                 float cy = H - Foot / 2;
                 // Who is signed in; their menu has account and session actions
-                var me = new RectangleF(Pad - 6, cy - 21, Math.Min(280, p.Measure(userName, Ink.Semi(13f)) + 70), 42);
+                var me = new RectangleF(Pad, cy - 21, Math.Min(280, p.Measure(userName, Ink.Semi(13f)) + 70), 42);
                 hits.Add(new KeyValuePair<RectangleF, string>(me, "me"));
                 if (hotId == "me") p.FillRound(me, 12, p.T.FillHover);
                 var face = new RectangleF(me.X + 8, cy - 16, 32, 32);

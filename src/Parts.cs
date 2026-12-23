@@ -322,6 +322,11 @@ namespace Tepi
         void Pill(RectangleF r, string id, string label, PillKind kind, Action act, bool enabled)
         {
             if (enabled) AddHit(r, id, act);
+            PillFace(r, id, label, kind, enabled);
+        }
+
+        void PillFace(RectangleF r, string id, string label, PillKind kind, bool enabled)
+        {
             float hk = enabled ? HoverK(id) : 0;
             bool down = enabled && Pressed(id);
             float s = Squish(id, r, 0.94f), radius = r.Height / 2;
@@ -351,7 +356,11 @@ namespace Tepi
         {
             var f = Ink.Semi(13f);
             float ink = p.Measure(label, f) - Ink.BearLeft(label, f) - Ink.BearRight(label, f);
-            Pill(new RectangleF((ends ? x - ink : x) - 10, y, ink + 20, h), id, label, PillKind.Tertiary, act);
+            var r = new RectangleF((ends ? x - ink : x) - 10, y, ink + 20, h);
+            // Easier to hit than its fill
+            float wide = Math.Max(84, ink + 36);
+            AddHit(new RectangleF(ends ? r.Right - wide : r.X, y + h / 2 - 17, wide, 34), id, act);
+            PillFace(r, id, label, PillKind.Tertiary, true);
         }
 
         // Circle button; fill on hover, or tinted

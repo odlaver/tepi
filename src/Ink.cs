@@ -341,7 +341,7 @@ namespace Tepi
             public int GetHashCode(Font f) { return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(f); }
         }
 
-        static readonly Dictionary<Font, float> capShifts = new Dictionary<Font, float>(new SameFont()), capHalves = new Dictionary<Font, float>(new SameFont());
+        static readonly Dictionary<Font, float> capShifts = new Dictionary<Font, float>(new SameFont()), capHalves = new Dictionary<Font, float>(new SameFont()), ascents = new Dictionary<Font, float>(new SameFont());
 
         // Half a capital's height
         public static float CapHalf(Font f)
@@ -369,12 +369,23 @@ namespace Tepi
                     var r = path.GetBounds();
                     shift = r.Height > 0 ? -(r.Y + r.Height / 2) : -f.Size * CapLift;
                     if (r.Height > 0) capHalves[f] = r.Height / 2;
+                    ascents[f] = f.Size * fam.GetCellAscent(f.Style) / fam.GetEmHeight(f.Style);
                 }
             }
             catch (Exception) { shift = -f.Size * CapLift; }
             finally { fmt.Dispose(); }
             capShifts[f] = shift;
             return shift;
+        }
+
+        // GDI+ rounds the ascent to whole px
+        public static float AscentSlip(Font f, float scale)
+        {
+            float a;
+            CapShift(f);
+            if (!ascents.TryGetValue(f, out a)) return 0;
+            a *= scale;
+            return ((float)Math.Floor(a + 0.5f) - a) / scale;
         }
 
         // Gaps around one letter's ink
@@ -1034,13 +1045,29 @@ namespace Tepi
             return Math.Min(max, G.MeasureString(s, f, new SizeF(max, f.Size * 2), line).Width);
         }
 
+        // Line shift per font at this scale
+        Dictionary<Font, float> lifts;
+        float liftsFor;
+
+        float Lift(Font f)
+        {
+            float d;
+            if (lifts == null) lifts = new Dictionary<Font, float>(new Ink.SameFont());
+            if (liftsFor != HalfPx) { lifts.Clear(); liftsFor = HalfPx; }
+            if (lifts.TryGetValue(f, out d)) return d;
+            d = Ink.CapShift(f) + HalfPx;
+            if (HalfPx > 0) d -= Ink.AscentSlip(f, 0.5f / HalfPx);
+            lifts[f] = d;
+            return d;
+        }
+
         // Capital height centred on cy
         RectangleF LineBox(string s, Font f, float x, float cy, float maxWidth, StringAlignment align)
         {
             float tall = 2f * f.Size, left = x;
             if (align == StringAlignment.Far) left -= maxWidth;
             else if (align == StringAlignment.Center) left += (Ink.BearRight(s, f) - Ink.BearLeft(s, f) - maxWidth) / 2;
-            return new RectangleF(left + HalfPx, cy - tall / 2 + Ink.CapShift(f) + HalfPx, maxWidth, tall);
+            return new RectangleF(left + HalfPx, cy - tall / 2 + Lift(f), maxWidth, tall);
         }
 
         // One line, centred on cy, ellipsized

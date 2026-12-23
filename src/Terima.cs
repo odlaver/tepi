@@ -235,7 +235,7 @@ namespace Tepi
             }
             float by = h - 16 - 30;
             string close = Lang.T("Tutup"), keep = Lang.T("Tetap buka");
-            float cw = p.Measure(close, Ink.Semi(13f)) + 32, kw = p.Measure(keep, Ink.Semi(13f)) + 50;
+            float cw = p.Measure(close, Ink.Semi(13f)) + 32, kw = p.Measure(keep, Ink.Semi(13f)) + 49;
             Pill(new RectangleF(right - cw, by, cw, 30), "terimaClose", close, PillKind.Secondary, CloseTerima);
             var kr = new RectangleF(right - cw - 8 - kw, by, kw, 30);
             bool on = box.KeepOpen;

@@ -710,7 +710,7 @@ namespace Tepi
             if (!locked) AddHit(allow, "allow", delegate { Decide(a, "allow"); });
             if (!once) AddHit(always, "always", delegate { AllowAlways(a); });
             AddHit(deny, "deny", delegate { Decide(a, "deny"); });
-            AddHit(term, "term", delegate
+            AddHit(new RectangleF(14, y, term.Right - 14, 32), "term", delegate
             {
                 // Back to the terminal, and show it
                 AgentSession ts;

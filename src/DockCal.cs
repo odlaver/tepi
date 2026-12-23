@@ -66,11 +66,11 @@ namespace Tepi
                     p.FillRound(b, 8, hotId == "clear" ? p.T.FillHover : p.T.Fill);
                     p.TextCenter(label, f, p.T.Text, b.X + w / 2, 26);
                 }
-                float gx = list.Count > 0 ? W - Pad - p.Measure(Lang.T("Hapus semua"), Ink.Small(12f)) - 24 - 38 : W - Pad - 34;
+                float gx = list.Count > 0 ? W - Pad - p.Measure(Lang.T("Hapus semua"), Ink.Small(12f)) - 24 - 38 : W - Pad - 26;
                 Button(new RectangleF(gx, 10, 32, 32), "notifGear", (char)0xE713, Lang.T("Pengaturan notifikasi"), 13f);
                 if (list.Count == 0)
                 {
-                    p.Text(Lang.T("Tidak ada notifikasi baru"), Ink.Small(12f), p.T.Sub, Pad + 4, 68, W - Pad * 2, StringAlignment.Near);
+                    p.TextCenter(Lang.T("Tidak ada notifikasi baru"), Ink.Small(12f), p.T.Sub, W / 2, 68);
                     return;
                 }
                 first = Math.Max(0, Math.Min(first, list.Count - rows));
@@ -85,7 +85,7 @@ namespace Tepi
                     if (pressId == id) p.FillRound(row, 14, p.T.FillPressed);
                     else if (rk > 0) p.FillRound(row, 14, Ink.A(p.T.Fill, rk));
                     float cy = row.Y + row.Height / 2;
-                    var logo = new RectangleF(row.X + 10, cy - 16, 32, 32);
+                    var logo = new RectangleF(row.X + 12, cy - 16, 32, 32);
                     // The app's colour behind its logo
                     var brand = isle.Brand(item);
                     if (!brand.IsEmpty) p.Circle(logo.X + 16, cy, 20, Ink.A(brand, AppTint.Mode == "lembut" ? 0.18f : 0.3f));
@@ -119,7 +119,7 @@ namespace Tepi
                     float y = 46 + (track - thumb) * first / Math.Max(1, list.Count - rows);
                     p.FillRound(new RectangleF(W - 7, y, 3, thumb), 1.5f, p.T.Line);
                 }
-                g.DrawLine(p.P(p.T.Line, 1f), Pad, notifH - 4, W - Pad, notifH - 4);
+                g.DrawLine(p.P(p.T.Line, 1f), Pad, notifH, W - Pad, notifH);
             }
 
             void DrawMonth(float top)
@@ -130,8 +130,8 @@ namespace Tepi
                 p.Text(today.ToString("dddd, d MMMM", ci), Ink.Semi(15f), p.T.Text, Pad + 4, top + 24, W - Pad * 2, StringAlignment.Near);
                 p.Text(shown.ToString("MMMM yyyy", ci), Ink.Small(12.5f), month == 0 ? p.T.Sub : p.T.AccentText, Pad + 4, top + 54, 200, StringAlignment.Near);
                 if (month != 0) Hit(new RectangleF(Pad, top + 42, 160, 24), "today");
-                Button(new RectangleF(W - Pad - 34, top + 38, 32, 32), "next", (char)0xE76C, Lang.T("Bulan berikutnya"));
-                Button(new RectangleF(W - Pad - 70, top + 38, 32, 32), "prev", (char)0xE76B, Lang.T("Bulan sebelumnya"));
+                Button(new RectangleF(W - Pad - 23, top + 38, 32, 32), "next", (char)0xE76C, Lang.T("Bulan berikutnya"));
+                Button(new RectangleF(W - Pad - 59, top + 38, 32, 32), "prev", (char)0xE76B, Lang.T("Bulan sebelumnya"));
                 var dayOne = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
                 float x0 = (W - 7 * Cell) / 2, y = top + 88;
                 for (int c = 0; c < 7; c++)
@@ -188,13 +188,13 @@ namespace Tepi
                 bool quiet = isle.QuietSwitch;
                 var f = Ink.Small(12f);
                 string label = Lang.T("Senyap");
-                var b = new RectangleF(Pad - 4, cy - 15, p.Measure(label, f) + 46, 30);
+                var b = new RectangleF(Pad, cy - 15, p.Measure(label, f) + 46, 30);
                 Hit(b, "quiet");
                 p.FillRound(b, 15, quiet ? p.T.Accent : hotId == "quiet" ? p.T.FillHover : p.T.Fill);
                 p.Icon(Ink.IcoQuiet, 13f, quiet ? p.T.OnAccent : p.T.Text, b.X + 17, cy);
                 p.Text(label, f, quiet ? p.T.OnAccent : p.T.Text, b.X + 32, cy, b.Width - 36, StringAlignment.Near);
-                DrawFocusRow(b.Right + 8, cy);
-                Button(new RectangleF(W - Pad - 38, cy - 19, 38, 38), "gear", (char)0xE713, Lang.T("Tanggal dan waktu"));
+                DrawFocusRow(b.Right + 6, cy);
+                Button(new RectangleF(W - Pad - 30, cy - 19, 38, 38), "gear", (char)0xE713, Lang.T("Tanggal dan waktu"));
             }
 
             // Focus session as Windows offers it: length, then start; running, a stop
@@ -216,7 +216,7 @@ namespace Tepi
                 p.TextCenter(Lang.F("{0} mnt", focusMins), f, p.T.Text, x + 28 + 22, cy);
                 Button(new RectangleF(x + 72, cy - 14, 28, 28), "focusMore", (char)0xE710, Lang.T("Lebih lama"), 11f);
                 string go = Lang.T("Fokus");
-                var b = new RectangleF(x + 104, cy - 15, p.Measure(go, f) + 24, 30);
+                var b = new RectangleF(x + 106, cy - 15, p.Measure(go, f) + 24, 30);
                 Hit(b, "focus");
                 p.FillRound(b, 15, hotId == "focus" ? p.T.FillHover : p.T.Fill);
                 p.TextCenter(go, f, p.T.Text, b.X + b.Width / 2, cy);

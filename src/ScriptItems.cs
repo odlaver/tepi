@@ -158,10 +158,10 @@ namespace Tepi
                 for (int i = isle.barItems.Length - 1; i >= 0; i--)
                 {
                     var it = isle.barItems[i];
-                    float w = Math.Min(200, p.Measure(it.Text, f)) + 40;
+                    float text = Math.Min(200, p.Measure(it.Text, f)), half = Ink.IconHalf(it.Glyph, 12.5f), at = 15 + half * 2, w = at + text + 8.5f;
                     var r = new RectangleF(x - w, 4, w, H - 8);
-                    p.Icon(it.Glyph, 12.5f, p.T.Text, r.X + 15, cy);
-                    p.Text(it.Text, f, p.T.Text, r.X + 28, cy, w - 34, StringAlignment.Near);
+                    p.Icon(it.Glyph, 12.5f, p.T.Text, r.X + 8.5f + half, cy);
+                    p.Text(it.Text, f, p.T.Text, r.X + at, cy, text + 6, StringAlignment.Near);
                     x = r.X;
                 }
                 return x;
@@ -174,8 +174,9 @@ namespace Tepi
             {
                 var it = isle.DockItemAt(id);
                 if (it == null) return;
-                p.Icon(it.Glyph, 14f, p.T.Text, r.X + 18, cy);
-                p.Text(it.Text, Ink.Semi(13f), p.T.Text, r.X + 32, cy, r.Width - 38, StringAlignment.Near);
+                float half = Ink.IconHalf(it.Glyph, 14f), x = Lead(r, half * 2, it.Text, Ink.Semi(13f), "");
+                p.Icon(it.Glyph, 14f, p.T.Text, x - 7 - half, cy);
+                p.Text(it.Text, Ink.Semi(13f), p.T.Text, x, cy, r.Right - 4 - x, StringAlignment.Near);
             }
         }
     }

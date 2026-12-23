@@ -637,13 +637,18 @@ namespace Tepi
             int pct = hasBattery ? battery : leadPct;
             if (pct < 0) return;
             string big = Ink.Percent(pct);
-            Font bf = Ink.Display(22f), sf = Ink.Small(11.5f);
-            float cy = r.Y + (tail.Length > 0 ? 46 : 50);
-            TextLead(big, bf, p.T.Text, r.X + 16, cy, r.Width - 30);
+            Font bf = Ink.Display(22f), sf = Ink.Small(11.5f), tf = Ink.Small(11f);
             string state = hasBattery ? (onAc ? (pct >= 100 ? Lang.T("penuh") : Lang.T("mengisi daya")) : BatteryLeftText()) : lead;
+            string rest = tail.ToString();
             float bw = p.Measure(big, bf);
+            // Devices beside the number if room
+            float room = r.Width - bw - 46 - (string.IsNullOrEmpty(state) ? 0 : p.Measure(state, sf) + 8);
+            bool beside = p.Measure(rest, tf) <= room;
+            float cy = r.Y + (beside ? 50 : 42);
+            TextLead(big, bf, p.T.Text, r.X + 16, cy, r.Width - 30);
             if (!string.IsNullOrEmpty(state)) p.Text(state, sf, p.T.Sub, r.X + 24 + bw, OnBase(cy, bf, sf), r.Width - bw - 38, StringAlignment.Near);
-            if (tail.Length > 0) TextLead(tail.ToString(), Ink.Small(11f), p.T.Sub, r.X + 16, r.Y + 63, r.Width - 30);
+            if (beside) TextEnd(rest, tf, p.T.Sub, r.Right - 16, OnBase(cy, bf, tf), room + 2);
+            else TextLead(rest, tf, p.T.Sub, r.X + 16, r.Y + 61.5f, r.Width - 30);
             // Level along the bottom; low and unplugged turns red
             var bar = new RectangleF(r.X + 16, r.Bottom - 19, r.Width - 32, 3);
             p.FillRound(bar, 1.5f, p.T.Line);

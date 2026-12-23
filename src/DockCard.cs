@@ -275,7 +275,7 @@ namespace Tepi
                         float bw = pw + 12;
                         t.Box = new RectangleF(x, Pad, bw, TitleH + ThumbH + 10);
                         t.Pic = new RectangleF(x + 6, Pad + TitleH + 4 + (ThumbH - ph) / 2, pw, ph);
-                        t.Close = new RectangleF(t.Box.Right - 26, t.Box.Y + 3, 22, 20);
+                        t.Close = new RectangleF(t.Box.Right - 26, t.Box.Y + 4, 22, 20);
                         x += bw + 6;
                     }
                     w = x - 6 + Pad;
@@ -425,11 +425,11 @@ namespace Tepi
                     bool on = hot == id || hot == "x" + id;
                     if (on) p.FillRound(t.Box, 11, press == id ? p.T.FillPressed : p.T.FillHover);
                     hits.Add(new KeyValuePair<RectangleF, string>(t.Box, id));
-                    float tx = t.Box.X + 8, ty = t.Box.Y + TitleH / 2 + 2;
+                    float tx = t.Box.X + 6, ty = t.Box.Y + TitleH / 2 + 2;
                     // The app's icon before the title, as the taskbar shows it
                     var mark = dock.IconOf(App);
                     if (mark != null) { p.Picture(mark, new RectangleF(tx, ty - 8, 16, 16)); tx += 22; }
-                    p.Text(DockWindow.CardTitle(t.Win), Ink.Semi(11.5f), p.T.Text, tx, ty, t.Box.Right - tx - (on ? 32 : 8), StringAlignment.Near);
+                    p.Text(DockWindow.CardTitle(t.Win), Ink.Semi(11.5f), p.T.Text, tx, ty, t.Box.Right - tx - (on ? 32 : 6), StringAlignment.Near);
                     if (on)
                     {
                         hits.Add(new KeyValuePair<RectangleF, string>(t.Close, "x" + id));
@@ -480,7 +480,7 @@ namespace Tepi
                 if (hot == "gear") p.FillRound(gear, 7, p.T.FillHover);
                 p.Icon('\uE713', 12f, hot == "gear" ? p.T.Text : p.T.Sub, gear.X + gear.Width / 2, gear.Y + gear.Height / 2);
                 var edit = FootButton(gear.X - 26, fy, "arrange", (char)0xE70F);
-                p.Text(tip.Length > 0 ? tip : Lang.T("Ikon lain di tray"), Ink.Small(11f), p.T.Sub, Pad + 2, fy, edit.X - Pad - 6, StringAlignment.Near);
+                p.Text(tip.Length > 0 ? tip : Lang.T("Ikon lain di tray"), Ink.Small(11f), p.T.Sub, Pad + 6, fy, edit.X - Pad - 6, StringAlignment.Near);
             }
 
             static RectangleF Inset(RectangleF r, float d) { return new RectangleF(r.X + d, r.Y + d, r.Width - d * 2, r.Height - d * 2); }
