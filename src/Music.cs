@@ -290,7 +290,7 @@ namespace Tepi
         {
             if (!mediaInfo.Present || mediaInfo.Title.Length == 0)
             {
-                Empty(w, '\uE8D6', Lang.T("Tidak ada yang diputar"), Lang.T("Spotify, YouTube Music, Apple Music, browser, VLC, dan pemutar lain"));
+                Empty(w, '\uE8D6', Lang.T("Tidak ada yang diputar"), Lang.T("Spotify, YouTube Music, Apple Music, browser, VLC, dan pemutar lain"), false, MusicHeight());
                 return;
             }
             bool album = AlbumMode();
@@ -323,7 +323,7 @@ namespace Tepi
 
         void DrawProgressRow(float w, float h, DateTime now)
         {
-            float x0 = 24, x1 = w - 24, y = h - 40;
+            float x0 = PageText, x1 = w - PageText, y = h - 44;
             bool live = mediaInfo.CanSeek && mediaInfo.DurationMs > 0;
             if (live)
                 AddHit(new RectangleF(x0, y - 8, x1 - x0, 20), "seek", null, f => { scrubbing = true; scrubFrac = f; },
@@ -374,26 +374,26 @@ namespace Tepi
             double pos = scrubbing ? scrubFrac * mediaInfo.DurationMs : mediaInfo.Position(now);
             if (mediaInfo.DurationMs > 0 && (knob == null || active))
                 p.Circle(x0 + (x1 - x0) * Ease.Clamp01((float)(pos / mediaInfo.DurationMs)), y + 2, 4.5f + 2.5f * grow, p.T.Accent);
-            p.Text(Fmt.Clock(pos), Ink.Small(11f), scrubbing ? p.T.Text : p.T.Sub, x0, y + 18);
-            if (mediaInfo.DurationMs > 0) p.TextRight("-" + Fmt.Clock(mediaInfo.DurationMs - pos), Ink.Small(11f), scrubbing ? p.T.Text : p.T.Sub, x1, y + 18);
+            TextLead(Fmt.Clock(pos), Ink.Small(11f), scrubbing ? p.T.Text : p.T.Sub, x0, y + 18, 2000);
+            if (mediaInfo.DurationMs > 0) TextEnd("-" + Fmt.Clock(mediaInfo.DurationMs - pos), Ink.Small(11f), scrubbing ? p.T.Text : p.T.Sub, x1, y + 18, 2000);
         }
 
         void DrawLyricsLayout(float w, float h, DateTime now, float dy)
         {
             var st = g.Save();
             g.TranslateTransform(0, dy);
-            var cover = new RectangleF(24, 64, 120, 120);
+            var cover = new RectangleF(PageText, 64, 120, 120);
             DrawCoverShadow(cover, 16);
             DrawCover(cover, 16);
             AddHit(cover, "cover", OpenPlayer, null, PlayerMenu);
             DrawTransport(cover.X + cover.Width / 2, 214, false);
-            float tx = 166, tw = w - tx - 24;
+            float tx = 164, tw = w - tx - 26;
             FitText(mediaInfo.Title, 18f, 14f, p.T.Text, tx, 78, tw - 84);
             p.Text(mediaInfo.Artist, Ink.Text(13f), p.T.Sub, tx, 101, tw, StringAlignment.Near);
-            DrawLyricWinButton(w - 24 - 31 - 22, 78);
-            DrawBars(w - 24, 78, 6, 18, 3f, 2.6f);
+            DrawLyricWinButton(w - PageText - 31 - 22, 78);
+            DrawBars(w - PageText, 78, 6, 18, 3f, 2.6f);
             double pt = Prof.T();
-            var lyricBox = new RectangleF(tx, 118, tw, h - 118 - 56);
+            var lyricBox = new RectangleF(tx, 118, tw, h - 118 - 60);
             Mark("lyrics", RectangleF.Inflate(lyricBox, 12, 6), 14);
             if (LyricWinShown) DrawLyricsAway(lyricBox);
             else DrawTeleprompter(lyricBox, now);
@@ -415,11 +415,11 @@ namespace Tepi
             DrawCover(cover, 14);
             AddHit(cover, "cover", OpenPlayer, null, PlayerMenu);
             Prof.Add("cover", pc);
-            float tx = 252, tw = w - tx - 26;
+            float tx = 252, tw = w - tx - PageText;
             double pt = Prof.T();
-            FitText(mediaInfo.Title, 22f, 15f, p.T.Text, tx, 92, tw - 44);
+            FitText(mediaInfo.Title, 22f, 15f, p.T.Text, tx, 92, tw - 42);
             p.Text(mediaInfo.Artist, Ink.Text(13.5f), p.T.Sub, tx, 118, tw, StringAlignment.Near);
-            DrawLyricWinButton(tx + tw - 16, 92);
+            DrawLyricWinButton(tx + tw - Ink.IconHalf(Ink.IcoOpen, 32 * 0.38f), 92);
             Prof.Add("titles", pt);
             double pb = Prof.T();
             DrawWideBars(tx, 182, tw, 42);

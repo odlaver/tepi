@@ -16,6 +16,10 @@ namespace Tepi
         // HP joins once a phone is linked
         const string DefaultTabs = "home,music,agents,class,messages,shelf,control,remind,convert,suara";
         const float PanelTop = 54, SegTop = 36;
+        // Page edges: surfaces, then text inside
+        const float PageEdge = Ink.ModuleInset, PageText = PageEdge + Ink.ModulePad;
+        // Segment switch end, in page space
+        const float SegHead = PanelTop + 28 - SegTop;
         float panelW = 560;
         float PanelW { get { return StageTight ? Math.Min(panelW, 440) : panelW; } }
         int[] tabs = { 0, 1, 2, 3, 4, 5, 6, 7 };
@@ -109,7 +113,7 @@ namespace Tepi
             }
         }
 
-        float MusicHeight() { return mediaInfo.Present && mediaInfo.Title.Length > 0 ? 340 : 214; }
+        float MusicHeight() { return mediaInfo.Present && mediaInfo.Title.Length > 0 ? 344 : 214; }
 
         float AgentsHeight()
         {
@@ -117,7 +121,7 @@ namespace Tepi
             if (hub != null && hub.Error != null) return 252;
             float qh = QuotaBlockH();
             if (sessions.Count == 0) return (linked.Length == 0 ? 252 : 214) + Math.Max(0, qh - 8);
-            return Clamp(PanelTop + 14 + qh + AgentsContentH(), 150, 360);
+            return Clamp(PanelTop + 8 + qh + AgentsContentH(), 150, 360);
         }
 
         float TasksHeight()
@@ -126,7 +130,7 @@ namespace Tepi
             // Room for the button
             if (state == DataState.Off || state == DataState.Failed || state == DataState.Empty) return 252;
             if (state != DataState.Ready) return 214;
-            return Clamp(PanelTop + 14 + tasks.Count * 54 + TaskFoot(), 150, 372);
+            return Clamp(PanelTop + 10 + tasks.Count * 54 + TaskFoot(), 150, 372);
         }
 
         float MessagesHeight()
@@ -134,7 +138,7 @@ namespace Tepi
             if (!NotifOn) return 252;
             if (notifs.Count == 0) return 214;
             if (toastAccess != Windows.UI.Notifications.Management.UserNotificationListenerAccessStatus.Allowed) return 252;
-            return Clamp(PanelTop + 14 + NotifChipsH() + ShownNotifs().Count * 50, 150, 372);
+            return Clamp(PanelTop + 10 + NotifChipsH() + ShownNotifs().Count * 50, 150, 372);
         }
 
         int DefaultPage(bool hover)
@@ -231,16 +235,17 @@ namespace Tepi
         bool ScrollPanel(int delta)
         {
             // Visible list height under tabs (and segments)
-            float view = PanelHeight() - PanelTop - 20 - (SegmentPage(page) ? SegTop : 0);
+            // Scrolled to the end: same foot as unscrolled
+            float view = PanelHeight() - PanelTop - 10 - (SegmentPage(page) ? SegTop : 0);
             Spring s;
             float content, step;
             if (page == PageHome && !HomeQuiet) { s = homeScroll; content = homeContentH; view = HomeView(); step = 72; }
-            else if (page == PageAgents) { s = agentScroll; content = AgentsContentH() + QuotaBlockH(); step = 84; }
+            else if (page == PageAgents) { s = agentScroll; content = AgentsContentH() + QuotaBlockH() - 2; step = 84; }
             else if (page == PageClass && classSeg == 0) { s = taskScroll; content = (tasks != null ? tasks.Count : 0) * 54 + TaskFoot(); step = 81; }
-            else if (page == PageClass) { s = scheduleScroll; content = ScheduleContentH() + EventFoot(); step = ClassRowH * 1.5f; }
+            else if (page == PageClass) { s = scheduleScroll; content = HeroH + ChipsH - 2 + ScheduleContentH() + EventFoot(); step = ClassRowH * 1.5f; }
             else if (page == PageMessages) { s = notifScroll; content = ShownNotifs().Count * 50 + NotifChipsH(); step = 75; }
             else if (page == PageShelf && shelfSeg == 1) { s = clipScroll; content = ClipsContentH(); step = ClipRowH * 1.5f; }
-            else if (page == PageShelf) { s = shelfScroll; content = ShelfContentH(); step = 60; }
+            else if (page == PageShelf) { s = shelfScroll; content = ShelfContentH() - 4; step = 60; }
             else if (page == PageVoice) { s = voiceScroll; content = VoiceContentH(VoiceItems(), PanelW); view = VoiceListView(PanelHeight()); step = VoiceRowH * 1.5f; }
             else if (page == PageConvert && ConvertSetting) { s = convScroll; content = convHistory.Count * ConvRowH; view = ConvListView(PanelHeight()); step = ConvRowH * 1.5f; }
             else if (page == PageMusic && lyrics != null && lyrics.State == LyricState.Plain && lyrics.Key == mediaInfo.Key)
@@ -450,8 +455,10 @@ namespace Tepi
             int n = tabs.Length;
             if (DotTabs)
             {
-                float dotsW = (n - 1) * DotCell + DotActive + (n - 1) * 6;
-                float dx = Math.Min(w / 2 - dotsW / 2 + 30, w - 96 - dotsW);
+                float dotsW = n * DotCell + (n - 1) * 6 + (active < 0 ? 0 : DotActive - DotCell);
+                // Centred by ink; long titles push right
+                float mid = w / 2 - dotsW / 2 + EndLean(active, n, DotCell / 2 - 3.2f);
+                float dx = Math.Max(mid, Math.Min(TitleX + TitleRoom() + 14, w - 96 - dotsW));
                 for (int i = 0; i < n; i++)
                 {
                     xs[i] = dx;
@@ -462,18 +469,49 @@ namespace Tepi
             }
             // Left: hide; right: action and gear
             float room = w - 152, cell = TabIcon;
-            float label = active >= 0 ? p.Measure(TabLabel(tabs[active]), Ink.Semi(12f)) + 7 : 0;
+            float label = active >= 0 ? TabNameX - TabIcon + InkEnd(TabLabel(tabs[active]), Ink.Semi(12f)) + TabIcon / 2 - TabInk(tabs[active]) : 0;
             float total = n * cell + (n - 1) * TabGap + label;
             // Too tight: icons only
             if (total > room) { label = 0; total = n * cell + (n - 1) * TabGap; }
             if (total > room) { cell = (room - (n - 1) * TabGap) / n; total = room; }
-            float x = w / 2 - 18 - total / 2;
+            float x = Math.Min(w / 2 + EndLean(active, n, TabIcon / 2 - 7), w - 94 - total / 2) - total / 2;
             for (int i = 0; i < n; i++)
             {
                 xs[i] = x;
                 ws[i] = cell + (i == active ? label : 0);
                 x += ws[i] + TabGap;
             }
+        }
+
+        // Active end is wider ink: lean back half
+        static float EndLean(int active, int n, float pad) { return n < 2 ? 0 : active == 0 ? pad / 2 : active == n - 1 ? -pad / 2 : 0; }
+
+        const float TitleX = 62, TabNameX = TabIcon - 4;
+
+        // Longest title, so dots never shift
+        float TitleRoom()
+        {
+            float most = 0;
+            foreach (int pg in tabs) most = Math.Max(most, p.Measure(TabLabel(pg), Ink.Display(15f)));
+            return most + 2;
+        }
+
+        // Half the drawn width of each icon
+        static float TabInk(int pg)
+        {
+            switch (pg)
+            {
+                case PageMusic: return 6.4f;
+                case PageAgents: return 7.6f;
+                case PageClass: return 6.8f;
+                case PageMessages: return 8;
+                case PageShelf: return 7.6f;
+                case PageRemind: return 6.1f;
+                case PageConvert: return 6.7f;
+                case PagePhone:
+                case PageVoice: return 4.4f;
+            }
+            return 7.1f;
         }
 
         void DrawTabs(float w, DateTime now)
@@ -541,7 +579,7 @@ namespace Tepi
                 {
                     float keep = p.Alpha;
                     p.Alpha = keep * la;
-                    p.Text(TabLabel(page), Ink.Semi(12f), p.T.OnAccent, pill.X + TabIcon - 4, TabY + TabH / 2, pill.Width - TabIcon + 4, StringAlignment.Near);
+                    p.Text(TabLabel(page), Ink.Semi(12f), p.T.OnAccent, pill.X + TabNameX, TabY + TabH / 2, pill.Width - TabNameX, StringAlignment.Near);
                     p.Alpha = keep;
                 }
                 g.Restore(st);
@@ -662,11 +700,11 @@ namespace Tepi
             float titleRight = (n > 0 ? rects[0].X : w / 2) - 14;
             int named = hover >= 0 ? tabs[hover] : page;
             SwapTitle(TabLabel(named), hover >= 0 && tabs[hover] != page ? p.T.Sub : p.T.Text);
-            float tk = TitleK(), room = titleRight - 62, need = sw.Settled ? 0 : p.Measure(titleNow, Ink.Display(15f)) + 2, seen = 1;
+            float tk = TitleK(), room = titleRight - TitleX, need = sw.Settled ? 0 : p.Measure(titleNow, Ink.Display(15f)) + 2, seen = 1;
             // Opening panel: name fades in, never shortened
             if (room < need) { seen = Ease.Clamp01(1 - (need - room) / 14); room = need; }
-            if (tk < 1 && titlePrev != null) p.Text(titlePrev, Ink.Display(15f), Ink.A(titlePrevInk, (1 - tk) * seen), 62, cy - 4 * tk, room, StringAlignment.Near);
-            if (seen > 0.01f) p.Text(titleNow, Ink.Display(15f), Ink.A(titleNowInk, tk * seen), 62, cy + 4 * (1 - tk), room, StringAlignment.Near);
+            if (tk < 1 && titlePrev != null) p.Text(titlePrev, Ink.Display(15f), Ink.A(titlePrevInk, (1 - tk) * seen), TitleX, cy - 4 * tk, room, StringAlignment.Near);
+            if (seen > 0.01f) p.Text(titleNow, Ink.Display(15f), Ink.A(titleNowInk, tk * seen), TitleX, cy + 4 * (1 - tk), room, StringAlignment.Near);
             DrawTabAction(w);
         }
 
@@ -733,8 +771,9 @@ namespace Tepi
             var iconState = g.Save();
             g.TranslateTransform(cx, cy);
             g.ScaleTransform(TabGlyph, TabGlyph);
-            cx = 0;
-            cy = 0;
+            // Drawn shapes sit on their ink centre
+            cx = i == PageMusic ? 1.1f : 0;
+            cy = i == PageMusic ? 0.45f : i == PageMessages ? -1f : i == PageShelf ? -0.55f : 0;
             var pen = p.P(c, 1.7f);
             switch (i)
             {

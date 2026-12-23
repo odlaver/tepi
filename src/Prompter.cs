@@ -440,7 +440,7 @@ namespace Tepi
             DrawKnob(track.X + track.Width * done, track.Y + 1, track.X, track.Right);
 
             float ck = PrompterHoverK();
-            if (prompterSizing != 0) p.TextRight(SizeText(), Ink.Small(11f), p.T.Sub, w - 22, 18);
+            if (prompterSizing != 0) p.TextRight(SizeText(), Ink.Small(11f), p.T.Sub, w - PrompterPad, 18);
             else
             {
                 // Time hands over to the control bar
@@ -449,7 +449,7 @@ namespace Tepi
                 {
                     p.Alpha = keep * (1 - ck);
                     string state = !prompterPaused ? LeftText() : prompterPos >= end ? Lang.T("selesai") : Lang.T("jeda") + " · " + LeftText();
-                    p.TextRight(state, Ink.Small(11f), p.T.Sub, w - 22, 18);
+                    p.TextRight(state, Ink.Small(11f), p.T.Sub, w - PrompterPad, 18);
                 }
                 if (ck > 0)
                 {
@@ -506,8 +506,9 @@ namespace Tepi
             RoundButton(fast, "pFast", delegate { NudgeSpeed(1); });
             p.FillRound(new RectangleF(fast.X + 10, cy - 0.8f, 10, 1.6f), 0.8f, p.T.Text);
             p.FillRound(new RectangleF(fast.X + 14.2f, cy - 5, 1.6f, 10), 0.8f, p.T.Text);
-            p.Text(Lang.F("{0} kata/menit", PrompterWpm), Ink.Small(11f), p.T.Sub, fast.Right + 10, cy, bar.Right - fast.Right - 52, StringAlignment.Near);
-            var close = new RectangleF(bar.Right - 36, cy - 15, bw, bw);
+            // Speed sits midway between plus and close
+            p.Text(Lang.F("{0} kata/menit", PrompterWpm), Ink.Small(11f), p.T.Sub, (fast.Right + bar.Right - 32.8f) / 2, cy, bar.Right - fast.Right - 48, StringAlignment.Center);
+            var close = new RectangleF(bar.Right - 34.4f, cy - 15, bw, bw);
             RoundButton(close, "pClose", delegate { StopPrompter(); });
             p.Icon('\uE711', 10f, p.T.Text, close.X + bw / 2, cy);
         }

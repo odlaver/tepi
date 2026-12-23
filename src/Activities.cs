@@ -300,7 +300,7 @@ namespace Tepi
             foreach (var c in list)
             {
                 var cc = c;
-                cc.Clock = t => p.TextRight(Elapsed(DateTime.UtcNow - cc.StartedUtc), Ink.Semi(12f), p.T.Sub, cc.ClockAt.Right, cc.ClockAt.Y + cc.ClockAt.Height / 2);
+                cc.Clock = t => TextEnd(Elapsed(DateTime.UtcNow - cc.StartedUtc), Ink.Semi(12f), p.T.Sub, cc.ClockAt.Right - 2, cc.ClockAt.Y + cc.ClockAt.Height / 2, 2000);
             }
             actView = list.ToArray();
             // Buttons wake once armed
@@ -380,21 +380,45 @@ namespace Tepi
         float ActWidth()
         {
             if (actView.Length == 0 || p.G == null) return 300;
-            float w = 0;
+            return Clamp(ActNeed(), 260, 480);
+        }
+
+        // Rows share one icon axis
+        float ActIconHalf()
+        {
+            float half = 0;
+            for (int i = 0; i < ActRows; i++) half = Math.Max(half, Ink.IconHalf(actView[i].Glyph, 13f));
+            return half;
+        }
+
+        float ActTextX() { return PillEnd + ActIconHalf() * 2 + LeadGap; }
+
+        // Widest row or the buttons
+        float ActNeed()
+        {
+            float w = 0, x = ActTextX();
             for (int i = 0; i < ActRows; i++)
             {
                 var a = actView[i];
-                float row = 38 + p.Measure(a.Title, Ink.Semi(12.5f)) + 18 + ActRight(a);
-                if (a.Detail.Length > 0) row += p.Measure(a.Detail, Ink.Text(12f)) + 8;
-                w = Math.Max(w, row);
+                float row = InkEnd(a.Title, Ink.Semi(12.5f)) + ActRight(a);
+                if (a.Detail.Length > 0) row = p.Measure(a.Title, Ink.Semi(12.5f)) + 8 + InkEnd(a.Detail, Ink.Text(12f)) + ActRight(a);
+                w = Math.Max(w, x + row + PillEnd);
             }
             if (ActAsking)
             {
-                float bx = 38;
+                float bx = x;
                 foreach (var label in actView[0].Buttons) bx += ActPillW(label) + 8;
-                w = Math.Max(w, bx + 10);
+                w = Math.Max(w, bx - 8 + PillEnd);
             }
-            return Clamp(w, 260, 480);
+            return w;
+        }
+
+        // Nothing pinned right: rows sit centred
+        float ActShift(float w)
+        {
+            if (actView.Length > ActRows) return 0;
+            for (int i = 0; i < ActRows; i++) if (actView[i].Percent >= 0 || actView[i].Busy) return 0;
+            return Spare(w, ActNeed());
         }
 
         float ActRight(ScriptAct a)
@@ -409,31 +433,31 @@ namespace Tepi
             int rows = ActRows;
             if (rows == 0) return;
             bool single = ActSingle;
-            float top = single ? 0 : 6, rh = single ? h : ActRowH;
+            float top = single ? 0 : ActAsking ? 2.7f : 5, rh = single ? h : ActRowH, shift = ActShift(w), tx = shift + ActTextX();
             for (int i = 0; i < rows; i++)
-                DrawActRow(actView[i], w, top + i * rh, rh, single, i == rows - 1 ? actView.Length - rows : 0);
-            if (ActAsking) DrawActButtons(actView[0], top + rows * rh + 4);
+                DrawActRow(actView[i], w, top + i * rh, rh, single, i == rows - 1 ? actView.Length - rows : 0, tx);
+            if (ActAsking) DrawActButtons(actView[0], tx, top + rows * rh + 4);
         }
 
-        void DrawActRow(ScriptAct a, float w, float y, float rh, bool single, int more)
+        void DrawActRow(ScriptAct a, float w, float y, float rh, bool single, int more, float tx)
         {
-            float cy = y + rh / 2, right = w - 18;
-            p.Icon(a.Glyph, 13f, p.T.Text, 21, cy);
+            float cy = y + rh / 2, right = w - PillEnd;
+            p.Icon(a.Glyph, 13f, p.T.Text, tx - LeadGap - ActIconHalf(), cy);
             if (more > 0)
             {
                 string m = "+" + more;
-                p.TextRight(m, Ink.Small(11.5f), p.T.Sub, right, cy);
+                TextEnd(m, Ink.Small(11.5f), p.T.Sub, right, cy, 2000);
                 right -= p.Measure(m, Ink.Small(11.5f)) + 10;
             }
             if (a.Percent >= 0)
             {
                 string pc = Ink.Percent(a.Percent);
-                p.TextRight(pc, Ink.Semi(12f), p.T.Sub, right, cy);
+                TextEnd(pc, Ink.Semi(12f), p.T.Sub, right, cy, 2000);
                 right -= p.Measure(pc, Ink.Semi(12f)) + 12;
                 // Edge light traces a lone bar
                 if (!(single && EdgeOn))
                 {
-                    var bar = new RectangleF(38, y + rh - (single ? 7 : 5), w - 56, 2);
+                    var bar = new RectangleF(tx, y + rh - (single ? 7 : 5), w - tx - PillEnd, 2);
                     p.FillRound(bar, 1, p.T.Line);
                     p.FillRound(new RectangleF(bar.X, bar.Y, Math.Max(2, bar.Width * a.Percent / 100f), 2), 1, p.T.Accent);
                 }
@@ -441,22 +465,21 @@ namespace Tepi
             else if (a.Busy)
             {
                 // Elapsed ticks once a second
-                a.ClockAt = new RectangleF(right - 50, cy - 10, 50, 20);
+                a.ClockAt = new RectangleF(right - 50, cy - 10, 52, 20);
                 LiveRect(a.ClockAt, TickFps, a.Clock);
                 right -= 56;
             }
-            float x = 38;
+            float x = tx;
             var semi = Ink.Semi(12.5f);
-            p.Text(a.Title, semi, p.T.Text, x, cy, right - x, StringAlignment.Near);
+            p.Text(a.Title, semi, p.T.Text, x, cy, right - x + 1, StringAlignment.Near);
             x += Math.Min(right - x, p.Measure(a.Title, semi)) + 8;
-            if (a.Detail.Length > 0 && right - x > 24) p.Text(a.Detail, Ink.Text(12f), p.T.Sub, x, cy, right - x, StringAlignment.Near);
+            if (a.Detail.Length > 0 && right - x > 24) p.Text(a.Detail, Ink.Text(12f), p.T.Sub, x, cy, right - x + 1, StringAlignment.Near);
         }
 
         // First button leads; disarmed briefly against stray clicks
-        void DrawActButtons(ScriptAct a, float y)
+        void DrawActButtons(ScriptAct a, float x, float y)
         {
             bool armed = (DateTime.UtcNow - a.AskedUtc).TotalSeconds >= ActArm;
-            float x = 38;
             for (int i = 0; i < a.Buttons.Length; i++)
             {
                 string id = a.Id, label = a.Buttons[i];
@@ -476,11 +499,11 @@ namespace Tepi
             else p.Icon(a.Glyph, 12f, p.T.Text, bx, cy);
         }
 
-        void SideAct(float w)
+        void SideAct(float w, float h)
         {
             if (actView.Length == 0) return;
             var a = actView[0];
-            SideGlyph(w, a.Glyph, a.Percent >= 0 ? Ink.Percent(a.Percent) : actView.Length > 1 ? "+" + (actView.Length - 1) : "");
+            SideGlyph(w, h, a.Glyph, a.Percent >= 0 ? Ink.Percent(a.Percent) : actView.Length > 1 ? "+" + (actView.Length - 1) : "");
         }
 
         float ActFraction()

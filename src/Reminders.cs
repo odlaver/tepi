@@ -316,9 +316,12 @@ namespace Tepi
         // Leading glyph in a round tile
         void LeadTile(float cy, char glyph)
         {
-            p.Module(new RectangleF(11, cy - 15, 30, 30), 15, p.T.Fill);
-            p.Icon(glyph, 15f, p.T.Text, 26, cy);
+            p.Module(new RectangleF(PillEnd, cy - 15, 30, 30), 15, p.T.Fill);
+            p.Icon(glyph, 15f, p.T.Text, TileX, cy);
         }
+
+        // Tile centre and the text after it
+        const float TileX = PillEnd + 15, TileText = PillEnd + 41;
 
         int prayTitleKey = -1, prayTailKey = -1;
         string prayTitleText = "", prayTailText = "";
@@ -326,8 +329,8 @@ namespace Tepi
         float PrayWidth()
         {
             if (toast == null || p.G == null) return 280;
-            if (toast.Data is SleepCard) return Clamp(p.Measure(SleepTitle(), Ink.Headline) + p.Measure(Lang.F("{0} detik", 60), Ink.Semi(13f)) + 52 + 44 + DoneW + 12, 300, 460);
-            return Clamp(p.Measure(PrayTitle(), Ink.Headline) + p.Measure(PrayTail(), Ink.Semi(13f)) + 52 + 44 + DoneW + 12, 300, 460);
+            if (toast.Data is SleepCard) return Clamp(p.Measure(SleepTitle(), Ink.Headline) + p.Measure(Lang.F("{0} detik", 60), Ink.Semi(13f)) + TileText + 44 + DoneW + 12, 300, 460);
+            return Clamp(p.Measure(PrayTitle(), Ink.Headline) + p.Measure(PrayTail(), Ink.Semi(13f)) + TileText + 44 + DoneW + 12, 300, 460);
         }
 
         string PrayTitle()
@@ -375,10 +378,10 @@ namespace Tepi
             if (sleeping && actSleepCancel == null) actSleepCancel = SleepCancel;
             float cy = h / 2;
             LeadTile(cy, PrayGlyph());
-            var done = new RectangleF(w - 14 - DoneW, cy - RemindPillH / 2, DoneW, RemindPillH);
+            var done = new RectangleF(w - PillEnd - DoneW, cy - RemindPillH / 2, DoneW, RemindPillH);
             string tail = PrayTail();
             float tw = tail.Length > 0 ? p.Measure(tail, Ink.Semi(13f)) + 12 : 0;
-            p.Text(PrayTitle(), Ink.Headline, p.T.Text, 52, cy, done.X - 12 - 52 - tw, StringAlignment.Near);
+            p.Text(PrayTitle(), Ink.Headline, p.T.Text, TileText, cy, done.X - 12 - TileText - tw, StringAlignment.Near);
             if (tw > 0) p.TextRight(tail, Ink.Semi(13f), p.T.Sub, done.X - 12, cy);
             Pill(done, "prayDone", sleeping ? Lang.T("Batal") : Lang.T("Selesai"), PillKind.Primary, sleeping ? actSleepCancel : actRemindDone);
         }
@@ -401,7 +404,7 @@ namespace Tepi
             var k = remindShown;
             float text = Math.Max(p.Measure(RemindTitle(k), Ink.Headline), p.Measure(RemindDetail(k), Ink.Callout));
             float tail = k == RemindKind.Eyes ? 44 : LaterW + DoneW + 8 + 14;
-            return Clamp(52 + text + 16 + tail, 300, 440);
+            return Clamp(TileText + text + 16 + tail, 300, 440);
         }
 
         string RemindTitle(RemindKind k)
@@ -435,22 +438,22 @@ namespace Tepi
             if (toast == null || !(toast.Data is RemindKind)) return;
             RemindActs();
             var k = (RemindKind)toast.Data;
-            float cy = h / 2, tx = 52;
+            float cy = h / 2, tx = TileText;
             remindCy = cy;
             if (k == RemindKind.Eyes)
             {
                 AddHit(new RectangleF(0, 0, w, h), "remindDone", actRemindDone);
                 // Ring and seconds count down alone
-                p.Icon(RemindGlyph(k), 13f, p.T.Text, 26, cy);
-                LiveRect(new RectangleF(11, cy - 15, 30, 30), 15f, eyesRingPaint);
-                remindRight = w - 20;
-                LiveRect(new RectangleF(w - 64, cy - 14, 46, 28), eyesLeftPaint);
+                p.Icon(RemindGlyph(k), 13f, p.T.Text, TileX, cy);
+                LiveRect(new RectangleF(PillEnd, cy - 15, 30, 30), 15f, eyesRingPaint);
+                remindRight = w - PillEnd;
+                LiveRect(new RectangleF(w - PillEnd - 46, cy - 14, 48, 28), eyesLeftPaint);
                 p.Text(RemindTitle(k), Ink.Headline, p.T.Text, tx, cy - 9, w - tx - 70, StringAlignment.Near);
                 p.Text(RemindDetail(k), Ink.Callout, p.T.Sub, tx, cy + 10, w - tx - 70, StringAlignment.Near);
                 return;
             }
             LeadTile(cy, RemindGlyph(k));
-            var done = new RectangleF(w - 14 - DoneW, cy - RemindPillH / 2, DoneW, RemindPillH);
+            var done = new RectangleF(w - PillEnd - DoneW, cy - RemindPillH / 2, DoneW, RemindPillH);
             var later = new RectangleF(done.X - 8 - LaterW, done.Y, LaterW, RemindPillH);
             float room = later.X - 12 - tx;
             p.Text(RemindTitle(k), Ink.Headline, p.T.Text, tx, cy - 9, room, StringAlignment.Near);
@@ -462,7 +465,7 @@ namespace Tepi
         void PaintEyesRing(DateTime t)
         {
             float left = (float)Math.Max(0, (restUntilUtc - t).TotalSeconds);
-            Ring(26, remindCy, 13.5f, left / 20, p.T.Accent, 2.4f);
+            Ring(TileX, remindCy, 13.5f, left / 20, p.T.Accent, 2.4f);
         }
 
         // Whole seconds roll, then wait
@@ -471,7 +474,7 @@ namespace Tepi
             double left = Math.Max(0, (restUntilUtc - t).TotalSeconds);
             int n = Math.Min(20, (int)Math.Ceiling(left));
             eyesRoller.Set(Secs[n]);
-            eyesRoller.Draw(p, Ink.Display(17f), p.T.Text, remindRight, remindCy, StringAlignment.Far, t);
+            eyesRoller.Draw(p, Ink.Display(17f), p.T.Text, remindRight + Ink.BearRight("0:0", Ink.Display(17f)), remindCy, StringAlignment.Far, t);
             if (eyesRoller.Moving(t)) return 1 / 60.0;
             if (n == 0) return 0;
             double wait = left - Math.Floor(left);
@@ -513,7 +516,7 @@ namespace Tepi
         {
             Module(r, Ink.RadiusModule);
             float cy = r.Y + r.Height / 2, pad = Ink.ModulePad;
-            p.Icon(IcoPray, 16f, p.T.Text, r.X + pad + 8, cy);
+            p.Icon(IcoPray, 16f, p.T.Text, r.X + pad + Ink.IconHalf(IcoPray, 16f), cy);
             string label = Lang.T("Pilih kota");
             float bw = p.Measure(label, Ink.Semi(13f)) + 32;
             var pill = new RectangleF(r.Right - pad - bw, cy - 16, bw, 32);
@@ -535,14 +538,14 @@ namespace Tepi
             DateTime nextAt;
             int next = NextPrayer(out nextAt);
             bool today = nextAt != prayTomorrow;
-            float pad = Ink.ModulePad, hy = r.Y + 27, x = r.X + pad;
+            float pad = Ink.ModulePad, hy = r.Y + 26;
             // Header right: city chip, then switch
             var sw = new RectangleF(r.Right - pad - 38, hy - 11, 38, 22);
             string name = PrayCity().Name;
             var chipFont = Ink.Semi(12.5f);
             float cw = Math.Min(120, p.Measure(name, chipFont));
             string hero = Lang.T(PrayTimes.Names[next]), at = today ? prayHm[next] : prayTomorrowHm;
-            float heroW = p.Measure(hero, Ink.Title1), tw = p.Measure(at, Ink.Title1), leftW = 76;
+            float x = r.X + pad - Ink.BearLeft(hero, Ink.Title1), heroW = p.Measure(hero, Ink.Title1), tw = p.Measure(at, Ink.Title1), leftW = 76;
             prayNextUtc = nextAt;
             // Long countdown borrows from chip
             if (prayAbroad.Length > 0)
@@ -556,7 +559,7 @@ namespace Tepi
             float s = Squish("prayCity", chip, 0.94f);
             p.Module(chip, 14, FillFor("prayCity"));
             p.Text(name, chipFont, p.T.Text, chip.X + 12, hy, cw + 2, StringAlignment.Near);
-            p.Symbol(Sym.ChevronDown, chip.Right - 15, hy + 0.5f, 9f, p.T.Sub);
+            p.Symbol(Sym.ChevronDown, chip.Right - 15, hy, 9f, p.T.Sub);
             Unsquish(chip, s);
             Switch(sw, "praySwitch", settings.GetBool("pray", false), actPraySwitch);
             // Hero: name, time, minutes left
@@ -571,15 +574,15 @@ namespace Tepi
             }
             prayLeftX = lx;
             prayLeftRoom = chip.X - 8 - lx;
-            prayLeftY = hy + 1.5f;
+            prayLeftY = OnBase(hy, Ink.Title1, Ink.Callout);
             LiveRect(new RectangleF(lx - 2, prayLeftY - 10, Math.Max(10, chip.X - 8 - lx), 20), prayLeftPaint);
             // Five times: past dims, next takes accent
             var nowUtc = HomeClock.UtcNow;
-            float top = r.Y + 52, cellW = (r.Width - 16) / PrayRow.Length;
+            float top = r.Y + 51, cellW = (r.Width - 18) / PrayRow.Length;
             for (int k = 0; k < PrayRow.Length; k++)
             {
                 int i = PrayRow[k];
-                float cx = r.X + 8 + cellW * (k + 0.5f);
+                float cx = r.X + 9 + cellW * (k + 0.5f);
                 bool isNext = today && i == next, past = times[i] <= nowUtc;
                 if (isNext) p.FillRound(new RectangleF(cx - cellW / 2 + 2, top, cellW - 4, 40), Ink.RadiusControl, Ink.A(p.T.Accent, 0.16f));
                 Color ink = isNext ? p.T.Text : past ? p.T.Hint : p.T.Sub;
@@ -635,7 +638,7 @@ namespace Tepi
         {
             float cy = r.Y + r.Height / 2, tx = r.X + 38;
             var kind = i == 0 ? RemindKind.Drink : i == 1 ? RemindKind.Eyes : RemindKind.Stretch;
-            p.Icon(RemindGlyph(kind), 15f, p.T.Text, r.X + 18, cy);
+            p.Icon(RemindGlyph(kind), 15f, p.T.Text, r.X + 17.2f, cy);
             var sw = new RectangleF(r.Right - 10 - 38, cy - 11, 38, 22);
             float right = sw.X - 14;
             if (i == 0)
@@ -649,7 +652,7 @@ namespace Tepi
             Switch(sw, WellIds[i], settings.GetBool(WellKeys[i], false), wellActs[i]);
             string title = i == 0 ? Lang.T("Minum air") : i == 1 ? Lang.T("Istirahat mata 20-20-20") : Lang.T("Peregangan");
             p.Text(title, Ink.Body, p.T.Text, tx, cy, right - tx, StringAlignment.Near);
-            if (separator) p.G.DrawLine(p.P(p.T.Line, 1f), tx, r.Bottom - 0.5f, r.Right - 12, r.Bottom - 0.5f);
+            if (separator) p.G.DrawLine(p.P(p.T.Line, 1f), tx, r.Bottom - 0.5f, r.Right - 10, r.Bottom - 0.5f);
         }
 
         // Dots up to 12, else a bar

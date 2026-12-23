@@ -8,7 +8,7 @@ namespace Tepi
     // Compress under an upload limit: card steps
     partial class Island
     {
-        const float FitRowH = 40;
+        const float FitRowH = 40, FitLead = 32;
         const int FitRows = 5;
         bool convAsk, convCanFit;
         long convLimit;
@@ -47,11 +47,11 @@ namespace Tepi
             StartConvert(target);
         }
 
-        float AskHeight() { return ConvHead + ConvChipH + 30 + ConvChipH + ConvPad; }
+        float AskHeight() { return ConvHead + ConvChipH + 62; }
 
         void DrawConvertAsk(float w)
         {
-            ConvThumbs(new RectangleF(ConvPad, 18, 40, 40));
+            ConvThumbs(new RectangleF(ConvPad, ConvMid - 20, 40, 40));
             string title = convItems.Count == 1 ? convItems[0].Name : Lang.F("{0} berkas", convItems.Count);
             ConvHeader(w, title, convBytes > 0 ? Lang.T("Kompres") + " · " + Fmt.Bytes(convBytes) : Lang.T("Kompres"));
             ConvClose(w);
@@ -67,7 +67,7 @@ namespace Tepi
             }
             float y = ConvHead + ConvChipH + 16;
             p.Text(Lang.T("Hasil disimpan di bawah ukuran yang dipilih"), Ink.Text(12f), p.T.Sub, ConvPad, y, w - 2 * ConvPad, StringAlignment.Near);
-            Pill(new RectangleF(ConvPad, ConvHead + ConvChipH + 30, 84, ConvChipH), "convAskBack", Lang.T("Kembali"), PillKind.Tertiary, delegate { ConvAskBack(); });
+            PillText(ConvPad, y + 10, 28, "convAskBack", Lang.T("Kembali"), false, delegate { ConvAskBack(); });
         }
 
         string ConvRunTitle(ConvJob job)
@@ -150,8 +150,8 @@ namespace Tepi
         float FitHeight(ConvJob job)
         {
             if (job.Files.Count == 1)
-                return ConvHead + (job.Fits.Count > 0 && FitLines(job.Fits[0]).Length > 1 ? 22 : 0) + ConvChipH + ConvPad;
-            float h = ConvHead + Math.Min(FitRows, job.Fits.Count) * FitRowH;
+                return ConvTop(FitLead) + (job.Fits.Count > 0 && FitLines(job.Fits[0]).Length > 1 ? 22 : 0) + ConvChipH + ConvPad;
+            float h = ConvTop(FitLead) + Math.Min(FitRows, job.Fits.Count) * FitRowH;
             if (job.Fits.Count > FitRows) h += 22;
             if (FitHint(job)) h += 22;
             return h + 6 + ConvChipH + ConvPad;
@@ -174,22 +174,22 @@ namespace Tepi
             var list = job.Fits;
             bool one = job.Files.Count == 1;
             var first = list.Count > 0 ? list[0] : null;
-            float y = ConvHead;
-            FitMark(ConvPad + 20, 38, 16, one ? first == null || FitBad(first) : FitCount(job) < job.Files.Count);
+            float y = ConvTop(FitLead), mark = ConvPad + FitLead / 2;
+            FitMark(mark, mark, FitLead / 2, one ? first == null || FitBad(first) : FitCount(job) < job.Files.Count);
             if (one)
             {
                 string[] lines = first != null ? FitLines(first) : new[] { "" };
-                ConvHeader(w, FitTitle(job), lines[0]);
+                ConvHeader(w, FitTitle(job), lines[0], FitLead);
                 if (lines.Length > 1)
                 {
-                    float x = ConvPad + 54;
-                    p.Text(lines[1], Ink.Text(12.5f), p.T.Sub, x, 70, w - x - ConvPad, StringAlignment.Near);
+                    float x = ConvPad + FitLead + 14;
+                    p.Text(lines[1], Ink.Text(12.5f), p.T.Sub, x, mark + 30.25f, w - x - ConvPad, StringAlignment.Near);
                     y += 22;
                 }
             }
             else
             {
-                ConvHeader(w, FitTitle(job), job.Outputs.Count > 0 ? Lang.T("Salinan ada di samping berkas asli") : Lang.T("Berkas asli tidak diubah"));
+                ConvHeader(w, FitTitle(job), job.Outputs.Count > 0 ? Lang.T("Salinan ada di samping berkas asli") : Lang.T("Berkas asli tidak diubah"), FitLead);
                 // Misses first, so none hide below
                 var rows = new List<FitItem>(list.FindAll(FitBad));
                 rows.AddRange(list.FindAll(f => !FitBad(f)));
@@ -197,7 +197,7 @@ namespace Tepi
                 {
                     var f = rows[i];
                     float mid = y + i * FitRowH + FitRowH / 2;
-                    FitMark(ConvPad + 10, mid, 9, FitBad(f));
+                    FitMark(ConvPad + 9, mid, 9, FitBad(f));
                     float x = ConvPad + 28, tw = w - x - ConvPad;
                     p.Text(f.Name, Ink.Semi(12.5f), p.T.Text, x, mid - 8, tw, StringAlignment.Near);
                     p.Text(FitRow(f), Ink.Text(12f), p.T.Sub, x, mid + 9, tw, StringAlignment.Near);
@@ -219,7 +219,7 @@ namespace Tepi
                 }
                 y += 6;
             }
-            ConvClose(w);
+            ConvClose(w, FitLead);
             DrawFitButtons(w, y, job, one ? first : null);
         }
 
@@ -242,14 +242,16 @@ namespace Tepi
                 Pill(new RectangleF(x, y, bw, ConvChipH), "convRetry", Lang.T("Coba lagi"), PillKind.Primary, delegate { var t = job.Target; convJob = null; StartConvert(t); });
             }
             bool other = job.Fits.Exists(f => f.Kind == FitKind.TooBig);
-            Pill(new RectangleF(w - ConvPad - bw - 10, y, bw + 10, ConvChipH), "convAgain", other ? Lang.T("Batas lain") : Lang.T("Format lain"),
-                made == null && other ? PillKind.Primary : PillKind.Tertiary, delegate
+            Action again = delegate
             {
                 convJob = null;
                 convAsk = other;
                 focusId = null;
                 Kick();
-            });
+            };
+            string label = other ? Lang.T("Batas lain") : Lang.T("Format lain");
+            if (made == null && other) Pill(new RectangleF(w - ConvPad - bw - 10, y, bw + 10, ConvChipH), "convAgain", label, PillKind.Primary, again);
+            else PillText(w - ConvPad, y, ConvChipH, "convAgain", label, true, again);
         }
     }
 }

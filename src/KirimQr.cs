@@ -357,7 +357,8 @@ namespace Tepi
             DrawBaked(qr, (float)Math.Round((tile.X + (tile.Width - side) / 2) * scale) / scale, (float)Math.Round((tile.Y + (tile.Height - side) / 2) * scale) / scale);
             // Port closed: the code no longer works
             if (ending) p.FillRound(tile, 18, Color.FromArgb(230, 255, 255, 255));
-            float x = tile.Right + 18, right = w - 16, cy = 32;
+            // Ring top meets the tile top
+            float x = tile.Right + 18, right = w - 16, cy = 27;
             p.Text(ending ? Lang.T("Menyelesaikan unduhan") : Lang.T("Kirim ke HP"), Ink.Semi(14f), p.T.Text, x, cy, right - x - (ending ? 0 : 66), StringAlignment.Near);
             if (!ending)
             {
@@ -412,7 +413,7 @@ namespace Tepi
             int secs = (int)Math.Ceiling(left);
             if (secs != kirimLeftKey) { kirimLeftKey = secs; kirimLeftText = (secs / 60) + ":" + (secs % 60).ToString("00"); }
             var r = kirimRingAt;
-            float rcx = r.Right - 13, rcy = r.Y + r.Height / 2;
+            float rcx = r.Right - 11.1f, rcy = r.Y + r.Height / 2;
             Ring(rcx, rcy, 10, (float)(left / KirimLife), p.T.Accent, 2.2f);
             p.TextRight(kirimLeftText, Ink.Semi(12.5f), p.T.Sub, rcx - 16, rcy);
             return secs <= 0 ? 0 : left - Math.Floor(left) + 0.02;
@@ -485,12 +486,12 @@ namespace Tepi
             AddHit(hit, "shelfKirim", KirimShelf);
             bool hover = Hover("shelfKirim");
             if (hover) p.FillRound(hit, 16, Pressed("shelfKirim") ? p.T.FillHover : p.T.Fill);
-            var box = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + 10, ShelfThumbPx, ShelfThumbPx);
+            var box = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + ShelfThumbTop, ShelfThumbPx, ShelfThumbPx);
             using (var pen = new Pen(Ink.A(p.T.Text, (hover ? 0.6f : 0.35f) * p.Alpha), 1.4f) { DashPattern = new[] { 4f, 3f } })
             using (var path = Ink.Round(box, 12)) g.DrawPath(pen, path);
             p.Icon(IcoKirimHp, 20f, hover ? p.T.Text : p.T.Sub, box.X + box.Width / 2, box.Y + box.Height / 2);
             int n = shelfPicked.Count;
-            p.Text(n > 0 ? Lang.F("Ke HP ({0})", n) : Lang.T("Ke HP"), Ink.Small(11f), hover ? p.T.Text : p.T.Sub, cell.X + cell.Width / 2, cell.Y + 82, cell.Width - 12, StringAlignment.Center);
+            p.Text(n > 0 ? Lang.F("Ke HP ({0})", n) : Lang.T("Ke HP"), Ink.Small(11f), hover ? p.T.Text : p.T.Sub, cell.X + cell.Width / 2, cell.Y + ShelfLabelY, cell.Width - 12, StringAlignment.Center);
         }
 
         // Picked files, the only file, or ask

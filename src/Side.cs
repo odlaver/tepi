@@ -56,58 +56,68 @@ namespace Tepi
                 case View.Agent: SideAgent(w, h); break;
                 case View.Download:
                     var d = ActiveDownload();
-                    SideGlyph(w, IcoDownload, d != null && d.Percent >= 0 ? Ink.Percent(d.Percent) : "");
+                    SideGlyph(w, h, IcoDownload, d != null && d.Percent >= 0 ? Ink.Percent(d.Percent) : "");
                     break;
                 case View.Task:
                     var task = SoonTask();
-                    SideGlyph(w, '\uE7BE', task != null ? ShortLeft(task.DeadlineUtc - DateTime.UtcNow) : "");
+                    SideGlyph(w, h, '\uE7BE', task != null ? ShortLeft(task.DeadlineUtc - DateTime.UtcNow) : "");
                     break;
                 case View.Class:
                     var c = ClassNow();
-                    SideGlyph(w, Ink.IcoCalendar, c != null ? Fmt.Hm(c.End) : "");
+                    SideGlyph(w, h, Ink.IcoCalendar, c != null ? Fmt.Hm(c.End) : "");
                     break;
                 case View.Run:
-                    CalmSpinner(w / 2, 22, 8f, p.T.Text);
-                    p.Icon(Ink.IcoTerminal, 12f, p.T.Sub, w / 2, 48);
+                    float dy = Even(h, 12.9f, 48 + Ink.IconHalfTall(Ink.IcoTerminal, 12f));
+                    CalmSpinner(w / 2, 22 + dy, 8f, p.T.Text);
+                    p.Icon(Ink.IcoTerminal, 12f, p.T.Sub, w / 2, 48 + dy);
                     break;
-                case View.Activity: SideAct(w); break;
+                case View.Activity: SideAct(w, h); break;
                 case View.Meet: SideMeet(w, h); break;
                 case View.Record: if (CaptureShown) SideCapture(w, h); else SideRecord(w, h); break;
             }
         }
 
+        // Equal room above and below
+        static float Even(float h, float top, float bottom) { return (h - top - bottom) / 2; }
+
         // Eyes, or the time stacked hours over minutes
         void SideIdle(float w, float h, DateTime now)
         {
             float cx = w / 2, face = IdleEyes ? 58 : 66;
+            char spy = PrivacyGlyph;
+            float half = IdleEyes ? EyeH / 2 * IdleEyeK : 9.5f + Ink.CapHalf(IdleClockFont());
+            float dy = Drift(Even(SideSize(View.Idle).Height, face / 2 - half, unread > 0 ? face + 14.5f : PrivacyOn ? face + 6 + Ink.IconHalfTall(spy, 12f) : face / 2 + half));
+            var st = g.Save();
+            g.TranslateTransform(0, dy);
             if (IdleEyes) DrawEyes(cx, face / 2, IdleEyeK);
             else
             {
                 string clock = Fmt.Clock(DateTime.Now);
                 int cut = clock.IndexOfAny(new[] { '.', ':' });
                 string hh = cut > 0 ? clock.Substring(0, cut) : clock, mm = cut > 0 ? clock.Substring(cut + 1) : "";
-                p.TextCenter(hh, IdleClockFont(), p.T.Text, cx, face / 2 - 9);
-                p.TextCenter(mm, IdleClockFont(), p.T.Sub, cx, face / 2 + 10);
+                p.TextCenter(hh, IdleClockFont(), p.T.Text, cx, face / 2 - 9.5f);
+                p.TextCenter(mm, IdleClockFont(), p.T.Sub, cx, face / 2 + 9.5f);
             }
             // Unread first; else the camera or mic in use
             if (unread > 0) DrawCount(cx, face + 6, unread);
             else if (PrivacyOn)
             {
                 bool off = MicSilenced && camHolders.Length == 0;
-                p.Icon(camHolders.Length > 0 ? Ink.IcoCam : off ? IcoMicOff : Ink.IcoMic, 12f, off ? p.T.Negative : p.T.Sub, cx, face + 6);
+                p.Icon(spy, 12f, off ? p.T.Negative : p.T.Sub, cx, face + 6);
             }
+            g.Restore(st);
         }
 
         // Cover on top, the waveform under it, progress last
         void SideMedia(float w, float h)
         {
-            float cx = w / 2;
-            DrawCover(new RectangleF(cx - 13, 8, 26, 26), 7);
-            if (mediaInfo.Playing) DrawBars(cx + 6.9f, 50, 3, 14, 3f, 2.4f);
-            else p.Pause(cx, 50, 9f, p.T.Sub);
+            float cx = w / 2, dy = Even(h, 8, mediaInfo.DurationMs > 0 ? h - 12 : 57);
+            DrawCover(new RectangleF(cx - 13, 8 + dy, 26, 26), 7);
+            if (mediaInfo.Playing) DrawBars(cx + 6.9f, 50 + dy, 3, 14, 3f, 2.4f);
+            else p.Pause(cx, 50 + dy, 9f, p.T.Sub);
             if (mediaInfo.DurationMs > 0)
             {
-                var line = new RectangleF(cx - 11, h - 14, 22, 2);
+                var line = new RectangleF(cx - 11, h - 14 + dy, 22, 2);
                 LiveRect(line, ProgressFps(line.Width), t =>
                 {
                     float f = Ease.Clamp01((float)(mediaInfo.Position(t) / mediaInfo.DurationMs));
@@ -120,15 +130,15 @@ namespace Tepi
         // Ring on top, minutes under it
         void SideTimer(float w, float h)
         {
-            float cx = w / 2;
-            LiveRect(new RectangleF(cx - 13, 9, 26, 26), timerPaused ? 0 : TickFps, t => DrawTimerRing(cx, 22, 11f));
-            LiveRect(new RectangleF(2, 38, w - 4, 34), timerPaused ? 0 : TickFps, t =>
+            float cx = w / 2, dy = Even(h, 9.9f, 65 + Ink.CapHalf(Ink.Small(10f)));
+            LiveRect(new RectangleF(cx - 13, 9 + dy, 26, 26), timerPaused ? 0 : TickFps, t => DrawTimerRing(cx, 22 + dy, 11f));
+            LiveRect(new RectangleF(2, 38 + dy, w - 4, 34), timerPaused ? 0 : TickFps, t =>
             {
                 var left = timerKind == TimerKind.Stopwatch ? Elapsed() : Remaining();
                 bool minutes = left.TotalSeconds >= 60;
                 int n = Math.Max(0, minutes ? (int)Math.Floor(left.TotalMinutes) : (int)Math.Ceiling(left.TotalSeconds));
-                p.TextCenter(n.ToString(), Ink.Display(15.5f), timerPaused ? p.T.Sub : p.T.Text, cx, 50);
-                p.TextCenter(minutes ? Lang.T("mnt") : Lang.T("dtk"), Ink.Small(10f), p.T.Sub, cx, 65);
+                p.TextCenter(n.ToString(), Ink.Display(15.5f), timerPaused ? p.T.Sub : p.T.Text, cx, 50 + dy);
+                p.TextCenter(minutes ? Lang.T("mnt") : Lang.T("dtk"), Ink.Small(10f), p.T.Sub, cx, 65 + dy);
             });
         }
 
@@ -139,11 +149,13 @@ namespace Tepi
             var s = BusySession();
             if (s == null) return;
             AddHit(new RectangleF(0, 0, w, h), "agentView", delegate { ShowAgent(s); });
-            DrawStateMark(s, cx, 22);
             int busy = BusyCount();
-            if (busy > 1) p.TextCenter(busy.ToString(), Ink.SmallSemi(11f), p.T.Sub, cx, 44);
-            if (s.Plan == null || s.Plan.Count == 0) return;
-            var track = new RectangleF(cx - 1.5f, busy > 1 ? 54 : 42, 3, h - (busy > 1 ? 54 : 42) - 12);
+            bool plan = s.Plan != null && s.Plan.Count > 0;
+            float dy = Even(h, 13, plan ? h - 12 : busy > 1 ? 44 + Ink.CapHalf(Ink.SmallSemi(11f)) : 31);
+            DrawStateMark(s, cx, 22 + dy);
+            if (busy > 1) p.TextCenter(busy.ToString(), Ink.SmallSemi(11f), p.T.Sub, cx, 44 + dy);
+            if (!plan) return;
+            var track = new RectangleF(cx - 1.5f, (busy > 1 ? 54 : 42) + dy, 3, h - (busy > 1 ? 54 : 42) - 12);
             p.FillRound(track, 1.5f, p.T.Line);
             float f = (float)PlanDone(s) / s.Plan.Count;
             if (f > 0.001f) p.FillRound(new RectangleF(track.X, track.Y, 3, Math.Max(3, track.Height * f)), 1.5f, p.T.Progress);
@@ -158,30 +170,35 @@ namespace Tepi
             return (int)t.TotalDays + (Lang.English ? "d" : "h");
         }
 
-        void SideGlyph(float w, char glyph, string text)
+        void SideGlyph(float w, float h, char glyph, string text)
         {
-            p.Icon(glyph, 14f, p.T.Text, w / 2, 22);
-            if (text.Length > 0) p.TextCenter(text, Ink.SmallSemi(10.5f), p.T.Sub, w / 2, 46);
+            float half = Ink.IconHalfTall(glyph, 14f), dy = Even(h, 22 - half, text.Length > 0 ? SideFoot : 22 + half);
+            p.Icon(glyph, 14f, p.T.Text, w / 2, 22 + dy);
+            if (text.Length > 0) p.TextCenter(text, Ink.SmallSemi(10.5f), p.T.Sub, w / 2, 46 + dy);
         }
+
+        // Baseline of the line under it
+        static float SideFoot { get { return 46 + Ink.CapHalf(Ink.SmallSemi(10.5f)); } }
 
         // Tap mutes, like the wide call view
         void SideMeet(float w, float h)
         {
-            float cx = w / 2;
-            p.Icon(micMuted ? IcoMicOff : Ink.IcoMic, 14f, micMuted ? p.T.Negative : p.T.Text, cx, 22);
-            LiveRect(new RectangleF(2, 36, w - 4, 20), TickFps, t =>
+            char ico = micMuted ? IcoMicOff : Ink.IcoMic;
+            float cx = w / 2, dy = Even(h, 22 - Ink.IconHalfTall(ico, 14f), SideFoot);
+            p.Icon(ico, 14f, micMuted ? p.T.Negative : p.T.Text, cx, 22 + dy);
+            LiveRect(new RectangleF(2, 36 + dy, w - 4, 20), TickFps, t =>
             {
                 if (micSinceUtc == DateTime.MinValue) return;
-                p.TextCenter(((int)(DateTime.UtcNow - micSinceUtc).TotalMinutes) + Lang.T("m"), Ink.SmallSemi(10.5f), p.T.Sub, cx, 46);
+                p.TextCenter(((int)(DateTime.UtcNow - micSinceUtc).TotalMinutes) + Lang.T("m"), Ink.SmallSemi(10.5f), p.T.Sub, cx, 46 + dy);
             });
             AddHit(new RectangleF(0, 0, w, h), "meetMute", actMic);
         }
 
         void SideRecord(float w, float h)
         {
-            float cx = w / 2;
-            p.Circle(cx, 22, 5f, p.T.Negative);
-            LiveRect(new RectangleF(2, 36, w - 4, 20), TickFps, t => p.TextCenter(((int)(t - rapatStartUtc).TotalMinutes) + Lang.T("m"), Ink.SmallSemi(10.5f), p.T.Sub, cx, 46));
+            float cx = w / 2, dy = Even(h, 17, SideFoot);
+            p.Circle(cx, 22 + dy, 5f, p.T.Negative);
+            LiveRect(new RectangleF(2, 36 + dy, w - 4, 20), TickFps, t => p.TextCenter(((int)(t - rapatStartUtc).TotalMinutes) + Lang.T("m"), Ink.SmallSemi(10.5f), p.T.Sub, cx, 46 + dy));
         }
     }
 }

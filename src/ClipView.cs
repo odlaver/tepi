@@ -43,23 +43,23 @@ namespace Tepi
         float ClipsHeight()
         {
             if (!ClipsOn || clips.Count == 0) return 252;
-            return Clamp(PanelTop + 14 + ClipFindH + clips.Count * ClipRowH, 150, 372);
+            return Clamp(PanelTop + 10 + ClipFindH + clips.Count * ClipRowH, 150, 372);
         }
 
         // Scroll extent under the search field
-        float ClipsContentH() { return ClipShown().Count * ClipRowH + ClipFindH - 6; }
+        float ClipsContentH() { return ClipShown().Count * ClipRowH + ClipFindH; }
 
         void DrawClipsPage(float w, float h, DateTime now)
         {
             if (!ClipsOn)
             {
-                float by = Empty(w, '\uE77F', Lang.T("Riwayat clipboard mati"), Lang.T("Teks, gambar, dan berkas yang disalin disimpan di memori, kata sandi dan token dilewati"));
+                float by = Empty(w, '\uE77F', Lang.T("Riwayat clipboard mati"), Lang.T("Teks, gambar, dan berkas yang disalin disimpan di memori, kata sandi dan token dilewati"), true, 252, SegHead);
                 Button(new RectangleF(w / 2 - 74, by, 148, 34), "clipsOn", Lang.T("Nyalakan"), true, delegate { SetFlag("clipboard", true); });
                 return;
             }
             if (clips.Count == 0)
             {
-                Empty(w, '\uE77F', Lang.T("Belum ada yang disalin"), Lang.T("Teks, gambar, dan berkas yang kamu salin muncul di sini"));
+                Empty(w, '\uE77F', Lang.T("Belum ada yang disalin"), Lang.T("Teks, gambar, dan berkas yang kamu salin muncul di sini"), false, 252, SegHead);
                 return;
             }
             // A new panel opening starts a fresh search
@@ -78,7 +78,7 @@ namespace Tepi
             for (int i = 0; i < shown.Count; i++, y += ClipRowH)
             {
                 if (y + ClipRowH < area.Top || y > area.Bottom) continue;
-                var row = new RectangleF(area.X + 4, y + 2, area.Width - 8, ClipRowH - 4);
+                var row = new RectangleF(PageEdge, y + 2, w - 2 * PageEdge, ClipRowH - 4);
                 DrawClipRow(shown[i], i, row, row.Top >= area.Top - 1 && row.Bottom <= area.Bottom + 1);
             }
             g.Restore(st);
@@ -86,17 +86,17 @@ namespace Tepi
 
         void DrawClipFind(float w)
         {
-            var r = new RectangleF(14, PanelTop + 2, w - 28, 30);
+            var r = new RectangleF(PageEdge, PanelTop + 2, w - 2 * PageEdge, 30);
             bool typing = keyboardMode && ClipView;
             AddHit(r, "clipFind", ClipFindFocus);
             p.FillRound(r, 15, Ink.Mix(p.T.Fill, p.T.FillHover, HoverK("clipFind")));
             if (typing) p.StrokeRound(r, 15, Ink.A(p.T.Accent, 0.9f), 1.4f);
-            float cy = r.Y + r.Height / 2, tx = r.X + 34;
-            p.Icon('\uE721', 12f, p.T.Sub, r.X + 18, cy);
-            float right = r.Right - 12;
+            float cy = r.Y + r.Height / 2, tx = r.X + 37;
+            p.Icon('\uE721', 12f, p.T.Sub, r.X + 16 + Ink.IconHalf('\uE721', 12f), cy);
+            float right = r.Right - 16;
             if (clipQuery.Length > 0)
             {
-                var x = new RectangleF(r.Right - 30, cy - 11, 22, 22);
+                var x = new RectangleF(r.Right - 30.5f, cy - 11, 22, 22);
                 AddHit(x, "clipFindClear", delegate { clipQuery = ""; clipScroll.Snap(0); Kick(); });
                 if (HoverK("clipFindClear") > 0) p.Circle(x.X + 11, cy, 10, Ink.A(p.T.FillHover, HoverK("clipFindClear")));
                 p.Cross(x.X + 11, cy, 8, p.T.Sub);
@@ -130,7 +130,7 @@ namespace Tepi
             float rowK = Math.Max(HoverK(id), HoverK(pin));
             if (rowK > 0) p.FillRound(row, 14, Ink.A(p.T.Fill, rowK));
             float rcy = row.Y + row.Height / 2;
-            var slot = new RectangleF(row.X + 8, rcy - ClipThumbH / 2, ClipThumbW, ClipThumbH);
+            var slot = new RectangleF(row.X + 16, rcy - ClipThumbH / 2, ClipThumbW, ClipThumbH);
             if (c.Kind == ClipKind.Image && c.Thumb != null)
             {
                 p.Image(c.Thumb, slot, 8);
@@ -144,11 +144,11 @@ namespace Tepi
             }
             // Keyboard: digit caps for quick paste
             bool cap = keyboardMode && i < 9;
-            float reserve = 44 + (cap ? 26 : 0);
-            float tx = slot.Right + 12, tw = row.Right - tx - reserve;
+            float reserve = 42 + (cap ? 26 : 0);
+            float tx = slot.Right + 10, tw = row.Right - tx - reserve;
             p.Text(ClipTitle(c), Ink.Semi(12.5f), p.T.Text, tx, rcy - 8, tw, StringAlignment.Near);
             p.Text(ClipMeta(c), Ink.Small(11f), p.T.Hint, tx, rcy + 9, tw, StringAlignment.Near);
-            var pb = new RectangleF(row.Right - 36, rcy - 14, 28, 28);
+            var pb = new RectangleF(row.Right - 30 - Ink.IconHalf('\uE718', 12f), rcy - 14, 28, 28);
             if (cap)
             {
                 var k = new RectangleF(pb.X - 24, rcy - 10, 20, 20);

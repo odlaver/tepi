@@ -194,16 +194,19 @@ namespace Tepi
             var d = ActiveDownload();
             if (d == null) return;
             float cy = h / 2;
-            p.Icon(d.Percent >= 0 ? Ink.IcoRefresh : IcoDownload, 13f, p.T.Text, 21, cy);
+            char ico = d.Percent >= 0 ? Ink.IcoRefresh : IcoDownload;
+            float tx = LeadText(ico, 13f);
+            p.Icon(ico, 13f, p.T.Text, LeadX(ico, 13f), cy);
             string stats = DownloadStats(d);
             float sw = p.Measure(stats, Ink.Semi(12f));
-            p.Text(d.Name, Ink.Semi(12.5f), p.T.Text, 38, cy, w - 38 - sw - 30, StringAlignment.Near);
-            p.TextRight(stats, Ink.Semi(12f), p.T.Sub, w - 18, cy);
+            p.Text(d.Name, Ink.Semi(12.5f), p.T.Text, tx, cy, w - tx - sw - PillEnd - 12, StringAlignment.Near);
+            TextEnd(stats, Ink.Semi(12f), p.T.Sub, w - PillEnd, cy, 2000);
             // Edge light off: a bar instead
             if (d.Percent >= 0 && !EdgeOn)
             {
-                p.FillRound(new RectangleF(38, h - 7, w - 56, 2), 1, p.T.Line);
-                p.FillRound(new RectangleF(38, h - 7, Math.Max(2, (w - 56) * d.Percent / 100f), 2), 1, p.T.Accent);
+                float full = w - tx - PillEnd;
+                p.FillRound(new RectangleF(tx, h - 7, full, 2), 1, p.T.Line);
+                p.FillRound(new RectangleF(tx, h - 7, Math.Max(2, full * d.Percent / 100f), 2), 1, p.T.Accent);
             }
             string dir = downloadDir;
             if (d.Percent < 0) AddHit(new RectangleF(0, 0, w, h), "download", delegate { try { Process.Start("explorer.exe", "\"" + dir + "\""); } catch (Exception) { } });

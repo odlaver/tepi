@@ -376,25 +376,33 @@ namespace Tepi
             View v = ActivityView();
             bool dot = PrivacyOn || RapatOn;
             if (EyesOn) { MiniFace(w, h, now, v, dot); return; }
-            bool caps = LockShown;
-            if (v == View.Idle && !dot && !caps) return;
-            float cy = h / 2, right = dot ? w - 15 : w - 12, left = caps ? 15 : 12;
-            // Recording: accent dot at the end
-            if (dot) p.Circle(w - 9, cy, 1.7f, MicSilenced || RapatOn ? p.T.Negative : p.T.Accent);
+            bool caps = LockShown, line = v != View.Idle;
+            if (!line && !dot && !caps) return;
+            // One mark: both ends keep equal room
+            float len = OnSide ? h : w, plain = OnSide ? 8 : 12;
+            float left = caps ? 15 : dot ? MiniMark : plain, right = len - (dot ? 15 : caps ? MiniMark : plain);
+            // Recording: accent dot, alone it centres
+            if (dot) MiniDot(w, h, line || caps ? len - 9 : len / 2);
             // Lock keys: a caps arrow at the start
-            if (caps) p.Symbol(Sym.ChevronUp, 10, cy, 6.5f, p.T.Text);
-            if (v == View.Idle) return;
+            if (caps) MiniCaps(w, h, line || dot ? 10 : len / 2);
+            if (!line) return;
             if (OnSide)
             {
                 // Upright sliver: progress fills downward
                 float f = MiniFraction(now), cx = w / 2;
-                var track = new RectangleF(cx - 1, 8, 2, h - 16);
+                var track = new RectangleF(cx - 1, left, 2, right - left);
                 p.FillRound(track, 1, p.T.Quaternary);
                 if (f > 0.001f) p.FillRound(new RectangleF(track.X, track.Y, 2, Math.Max(2, track.Height * f)), 1, p.T.Accent);
                 return;
             }
-            MiniLine(new RectangleF(left, cy - 1, right - left, 2), v, now);
+            MiniLine(new RectangleF(left, h / 2 - 1, right - left, 2), v, now);
         }
+
+        // Ink margin of an end mark
+        const float MiniMark = 7.3f;
+
+        void MiniDot(float w, float h, float at) { p.Circle(OnSide ? w / 2 : at, OnSide ? at : h / 2, 1.7f, MicSilenced || RapatOn ? p.T.Negative : p.T.Accent); }
+        void MiniCaps(float w, float h, float at) { p.Symbol(Sym.ChevronUp, OnSide ? w / 2 : at, OnSide ? at : h / 2, 6.5f, p.T.Text); }
 
         void MiniLine(RectangleF r, View v, DateTime now)
         {
@@ -411,11 +419,15 @@ namespace Tepi
         // Eyes lead; hairline and dot follow
         void MiniFace(float w, float h, DateTime now, View v, bool dot)
         {
-            float cy = h / 2;
-            DrawEyes(w / 2, cy, MiniEyeK);
-            // Same dots as the plain sliver
-            if (dot) p.Circle(w - 9, cy, 1.7f, MicSilenced || RapatOn ? p.T.Negative : p.T.Accent);
-            if (LockShown) p.Symbol(Sym.ChevronUp, 10, cy, 6.5f, p.T.Text);
+            // Marks and eyes share the middle
+            float len = OnSide ? h : w, face = len / 2 - (OnSide ? EyeH / 2 : EyeGap / 2 + EyeW) * MiniEyeK;
+            float slide = dot == LockShown ? 0 : dot ? (MiniMark - face) / 2 : (face - MiniMark) / 2;
+            var st = g.Save();
+            g.TranslateTransform(OnSide ? 0 : slide, OnSide ? slide : 0);
+            DrawEyes(w / 2, h / 2, MiniEyeK);
+            if (dot) MiniDot(w, h, len - 9);
+            if (LockShown) MiniCaps(w, h, 10);
+            g.Restore(st);
         }
 
         // 0..1, or -1 while unknown

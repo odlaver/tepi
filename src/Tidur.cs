@@ -165,7 +165,7 @@ namespace Tepi
             if (actSleepMenu == null) actSleepMenu = SleepMenu;
             string label = Lang.T("Timer tidur");
             float w = p.Measure(label, Ink.Semi(13f)) + 32;
-            Pill(new RectangleF(r.Right - Ink.ModulePad - w, r.Y + 11, w, 30), "tmSleep", label, PillKind.Secondary, actSleepMenu);
+            Pill(new RectangleF(r.Right - Ink.ModulePad - w, r.Y + 13, w, 30), "tmSleep", label, PillKind.Secondary, actSleepMenu);
         }
     }
 }

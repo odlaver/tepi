@@ -27,7 +27,7 @@ namespace Tepi
         List<ShelfItem> shelf = new List<ShelfItem>();
         readonly Spring shelfScroll = new Spring(0, 300, 34, 0.2f);
         const int ShelfMax = 20;
-        const float ShelfCellW = 104, ShelfCellH = 100, ShelfThumbPx = 56;
+        const float ShelfCellW = 104, ShelfCellH = 100, ShelfThumbPx = 56, ShelfThumbTop = 12, ShelfLabelY = 84;
         long shelfIds;
         bool dropActive;
         // Drop target: 0 Rak, 1 Ubah
@@ -229,7 +229,7 @@ namespace Tepi
         float ShelfHeight()
         {
             if (shelf.Count == 0) return 252;
-            return Clamp(PanelTop + 12 + ShelfContentH(), 170, MaxH - SegTop);
+            return Clamp(PanelTop + 6 + ShelfContentH(), 150, MaxH - SegTop);
         }
 
         // Last drawn cell per item, for effects
@@ -245,13 +245,13 @@ namespace Tepi
         {
             if (!ShelfOn)
             {
-                float by = Empty(w, '\uE7B8', Lang.T("Rak mati"), Lang.T("Berkas yang diseret ke island tidak ditahan"));
+                float by = Empty(w, '\uE7B8', Lang.T("Rak mati"), Lang.T("Berkas yang diseret ke island tidak ditahan"), true, 252, SegHead);
                 Button(new RectangleF(w / 2 - 74, by, 148, 34), "shelfOn", Lang.T("Nyalakan"), true, delegate { SetFlag("shelf", true); });
                 return;
             }
             if (shelf.Count == 0)
             {
-                float by = Empty(w, '\uE7B8', Lang.T("Rak kosong"), Lang.T("Seret berkas ke island, atau pilih dari folder"));
+                float by = Empty(w, '\uE7B8', Lang.T("Rak kosong"), Lang.T("Seret berkas ke island, atau pilih dari folder"), true, 252, SegHead);
                 if (KirimStart(w, by)) return;
                 if (shelfPaste)
                 {
@@ -267,8 +267,9 @@ namespace Tepi
                 return;
             }
             int cols = ShelfCols(w);
-            float gridW = cols * ShelfCellW, x0 = w / 2 - gridW / 2;
-            var area = new RectangleF(10, PanelTop + 4, w - 20, h - PanelTop - 10);
+            // Cells share the width; their inset is 4
+            float x0 = PageEdge - 4, cellW = (w - 2 * x0) / cols;
+            var area = new RectangleF(10, PanelTop - 2, w - 20, h - PanelTop - 4);
             var st = g.Save();
             g.IntersectClip(area);
             shelfCells.Clear();
@@ -278,10 +279,10 @@ namespace Tepi
             for (int i = 0; i < shelf.Count + lead; i++)
             {
                 float dy, a = RowIn(i / cols, now, out dy);
-                float sx = x0 + (i % cols) * ShelfCellW, sy = (i / cols) * ShelfCellH;
+                float sx = x0 + (i % cols) * cellW, sy = (i / cols) * ShelfCellH;
                 // Items slide to their new slot
                 if (i >= lead) { var at = ShelfSlot(shelf[i - lead].Id, sx, sy, snap); sx = at.X; sy = at.Y; }
-                var cell = new RectangleF(sx, area.Y + sy - shelfScroll.Value + dy, ShelfCellW, ShelfCellH);
+                var cell = new RectangleF(sx, area.Y + sy - shelfScroll.Value + dy, cellW, ShelfCellH);
                 if (cell.Bottom < area.Top || cell.Y > area.Bottom) continue;
                 float keep = p.Alpha;
                 p.Alpha = keep * a;
@@ -307,14 +308,14 @@ namespace Tepi
             AddHit(hit, "shelfAdd", PickShelfFiles);
             bool hover = Hover("shelfAdd");
             if (hover) p.FillRound(hit, 16, Pressed("shelfAdd") ? p.T.FillHover : p.T.Fill);
-            var box = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + 10, ShelfThumbPx, ShelfThumbPx);
+            var box = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + ShelfThumbTop, ShelfThumbPx, ShelfThumbPx);
             using (var pen = new Pen(Ink.A(p.T.Text, (hover ? 0.6f : 0.35f) * p.Alpha), 1.4f) { DashPattern = new[] { 4f, 3f } })
             using (var path = Ink.Round(box, 12)) g.DrawPath(pen, path);
             float cx = box.X + box.Width / 2, cy = box.Y + box.Height / 2;
             var plus = p.P(hover ? p.T.Text : p.T.Sub, 1.8f);
             g.DrawLine(plus, cx - 8, cy, cx + 8, cy);
             g.DrawLine(plus, cx, cy - 8, cx, cy + 8);
-            p.Text(Lang.T("Tambah"), Ink.Small(11f), hover ? p.T.Text : p.T.Sub, cell.X + cell.Width / 2, cell.Y + 82, cell.Width - 12, StringAlignment.Center);
+            p.Text(Lang.T("Tambah"), Ink.Small(11f), hover ? p.T.Text : p.T.Sub, cell.X + cell.Width / 2, cell.Y + ShelfLabelY, cell.Width - 12, StringAlignment.Center);
         }
 
         // Second cell while the clipboard has files or a picture
@@ -324,11 +325,11 @@ namespace Tepi
             AddHit(hit, "shelfPaste", PasteToShelf);
             bool hover = Hover("shelfPaste");
             if (hover) p.FillRound(hit, 16, Pressed("shelfPaste") ? p.T.FillHover : p.T.Fill);
-            var box = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + 10, ShelfThumbPx, ShelfThumbPx);
+            var box = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + ShelfThumbTop, ShelfThumbPx, ShelfThumbPx);
             using (var pen = new Pen(Ink.A(p.T.Text, (hover ? 0.6f : 0.35f) * p.Alpha), 1.4f) { DashPattern = new[] { 4f, 3f } })
             using (var path = Ink.Round(box, 12)) g.DrawPath(pen, path);
             p.Icon(IcoPaste, 20f, hover ? p.T.Text : p.T.Sub, box.X + box.Width / 2, box.Y + box.Height / 2);
-            p.Text(Lang.T("Tempel"), Ink.Small(11f), hover ? p.T.Text : p.T.Sub, cell.X + cell.Width / 2, cell.Y + 82, cell.Width - 12, StringAlignment.Center);
+            p.Text(Lang.T("Tempel"), Ink.Small(11f), hover ? p.T.Text : p.T.Sub, cell.X + cell.Width / 2, cell.Y + ShelfLabelY, cell.Width - 12, StringAlignment.Center);
         }
 
         const char IcoPaste = '\uE77F';
@@ -356,7 +357,7 @@ namespace Tepi
             else if (hk > 0) p.FillRound(hit, 16, Ink.A(p.T.Fill, hk));
             if (picked) p.StrokeRound(hit, 16, p.T.Accent, 1.6f);
             if (Pressed(id)) ShelfMouseDown(it);
-            var thumb = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + 10, ShelfThumbPx, ShelfThumbPx);
+            var thumb = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + ShelfThumbTop, ShelfThumbPx, ShelfThumbPx);
             DrawShelfThumb(item, thumb, 12);
             // Check badge on the picked
             if (picked)
@@ -364,7 +365,7 @@ namespace Tepi
                 p.Circle(thumb.X + 2, thumb.Y + 2, 9, p.T.Accent);
                 p.Icon('\uE73E', 10f, p.T.OnAccent, thumb.X + 2, thumb.Y + 2);
             }
-            p.Text(item.Name, Ink.Small(11f), p.T.Text, cell.X + cell.Width / 2, cell.Y + 82, cell.Width - 12, StringAlignment.Center);
+            p.Text(item.Name, Ink.Small(11f), p.T.Text, cell.X + cell.Width / 2, cell.Y + ShelfLabelY, cell.Width - 12, StringAlignment.Center);
             if (hk <= 0) return;
             // Remove button over the thumbnail corner
             var x = new RectangleF(thumb.Right - 12, thumb.Y - 6, 20, 20);
@@ -430,7 +431,12 @@ namespace Tepi
         }
 
         // Compact drop target and its thanks
-        float ShelfDropWidth() { return dropActive ? (DropSplit ? 380 : 300) : 260; }
+        float ShelfDropWidth() { return dropActive ? (DropSplit ? 380 : 300) : p.G == null ? 260 : Clamp(DroppedNeed(), 200, 340); }
+
+        string DroppedLine() { return droppedCount > 0 ? Lang.F("{0} berkas di rak", shelf.Count) : Lang.T("Tidak ada yang bisa ditaruh"); }
+
+        // Disc of radius 13 and its line
+        float DroppedNeed() { return PillEnd * 2 + 37 + InkEnd(DroppedLine(), Ink.Semi(13f)); }
 
         void DrawShelfDrop(float w, float h, DateTime now)
         {
@@ -443,14 +449,18 @@ namespace Tepi
                 var target = new RectangleF(10 - breath, 8 - breath, w - 20 + breath * 2, h - 16 + breath * 2);
                 using (var pen = new Pen(Ink.A(p.T.Text, 0.55f * p.Alpha), 1.4f) { DashPattern = new[] { 4f, 3f } })
                 using (var path = Ink.Round(target, (h - 16) / 2)) g.DrawPath(pen, path);
-                p.Icon(ShelfOn ? '\uE896' : IcoConvert, 16f, p.T.Text, 34, cy);
-                p.Text(ShelfOn ? Lang.T("Lepas untuk menaruh di rak") : Lang.T("Lepas untuk mengubah format"), Ink.Semi(13f), p.T.Text, 54, cy, w - 70, StringAlignment.Near);
+                char ico = ShelfOn ? '\uE896' : IcoConvert;
+                string line = ShelfOn ? Lang.T("Lepas untuk menaruh di rak") : Lang.T("Lepas untuk mengubah format");
+                float half = Ink.IconHalf(ico, 16f), x = Spare(w, half * 2 + 12 + InkEnd(line, Ink.Semi(13f)));
+                p.Icon(ico, 16f, p.T.Text, x + half, cy);
+                p.Text(line, Ink.Semi(13f), p.T.Text, x + half * 2 + 12, cy, w - x - half * 2 - 24, StringAlignment.Near);
                 return;
             }
             float k = Ease.Pop(Ease.Clamp01((float)((now - droppedUtc).TotalSeconds / 0.45)));
-            p.Circle(30, cy, 13 * k, p.T.Text);
-            p.Check(30, cy, 12, p.T.Bg, Ease.Clamp01((float)((now - droppedUtc).TotalSeconds / 0.5)));
-            p.Text(droppedCount > 0 ? Lang.F("{0} berkas di rak", shelf.Count) : Lang.T("Tidak ada yang bisa ditaruh"), Ink.Semi(13f), p.T.Text, 54, cy, w - 70, StringAlignment.Near);
+            float left = PillEnd + Spare(w, DroppedNeed());
+            p.Circle(left + 13, cy, 13 * k, p.T.Text);
+            p.Check(left + 13, cy, 12, p.T.Bg, Ease.Clamp01((float)((now - droppedUtc).TotalSeconds / 0.5)));
+            p.Text(DroppedLine(), Ink.Semi(13f), p.T.Text, left + 37, cy, w - left - 37 - PillEnd + 2, StringAlignment.Near);
             AddHit(new RectangleF(0, 0, w, h), "shelfToast", delegate { DismissToast(); SetSegment(PageShelf, 0, true); Show(PageShelf); });
         }
 
@@ -468,9 +478,10 @@ namespace Tepi
                 using (var path = Ink.Round(box, bh / 2)) g.DrawPath(pen, path);
                 string label = i == 0 ? Lang.T("Taruh di rak") : Lang.T("Ubah format");
                 var font = Ink.Semi(13f);
-                float tw = p.Measure(label, font), x = box.X + box.Width / 2 - (tw + 24) / 2;
-                p.Icon(i == 0 ? IcoShelf : IcoConvert, 15f, on ? p.T.Text : p.T.Sub, x + 8, h / 2);
-                p.Text(label, font, on ? p.T.Text : p.T.Sub, x + 24, h / 2, tw + 4, StringAlignment.Near);
+                char ico = i == 0 ? IcoShelf : IcoConvert;
+                float half = Ink.IconHalf(ico, 15f), lead = half * 2 + 9, x = box.X + (box.Width - lead - InkEnd(label, font)) / 2;
+                p.Icon(ico, 15f, on ? p.T.Text : p.T.Sub, x + half, h / 2);
+                p.Text(label, font, on ? p.T.Text : p.T.Sub, x + lead, h / 2, p.Measure(label, font) + 4, StringAlignment.Near);
             }
         }
 

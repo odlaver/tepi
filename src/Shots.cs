@@ -180,7 +180,7 @@ namespace Tepi
             var s = toast != null ? toast.Data as Shot : null;
             if (s == null || s != shot) return;
             float cy = h / 2;
-            var thumb = new RectangleF(14, cy - ShotThumbH / 2, ShotThumbW, ShotThumbH);
+            var thumb = new RectangleF(CardEnd, cy - ShotThumbH / 2, ShotThumbW, ShotThumbH);
             bool ready = s.Path != null;
             AddHit(thumb, "shotThumb", delegate { OpenShot(); });
             if (ready && Pressed("shotThumb")) dragItem = new ShelfItem { Path = s.Path, Name = System.IO.Path.GetFileName(s.Path) };

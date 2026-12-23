@@ -951,17 +951,17 @@ namespace Tepi
             if (h <= 0) return 0;
             QuotaActs();
             QuotaTexts();
-            Mark("quota", new RectangleF(16, top - 2, w - 32, h - 4), 13);
+            Mark("quota", new RectangleF(PageEdge, top - 2, w - 2 * PageEdge, h - 4), 13);
             int shown = 0, slot = 0;
             QuotaColumns(false);
             foreach (var q in quotas)
             {
                 if (!QuotaShown(q) || shown >= 4) continue;
-                QuotaLine(q, 36, w - 26, top + QuotaRowH / 2 + shown * QuotaRowH, q.Tail, ref slot);
+                QuotaLine(q, PageText, w - PageText, top + QuotaRowH / 2 + shown * QuotaRowH, q.Tail, ref slot);
                 shown++;
             }
             float y = top + h - 3.5f;
-            g.DrawLine(p.P(p.T.Line, 1f), 26, y, w - 26, y);
+            g.DrawLine(p.P(p.T.Line, 1f), PageText, y, w - PageText, y);
             return h;
         }
 
@@ -979,7 +979,7 @@ namespace Tepi
                 string id = shown == 0 ? "homeQuota" : "homeQuota2";
                 AddHit(r, id, actQuotaOpen, null, HomeMenuAct(HomeCard.Quota));
                 if (Hover(id)) p.FillRound(r, Ink.RadiusControl, Pressed(id) ? p.T.FillPressed : p.T.FillHover);
-                QuotaLine(q, x + 16, r.Right - 12, r.Y + r.Height / 2, q.Tail, ref slot);
+                QuotaLine(q, r.X + 16, r.Right - 16, r.Y + r.Height / 2, q.Tail, ref slot);
                 shown++;
             }
         }
@@ -1007,13 +1007,12 @@ namespace Tepi
         }
 
         // AI name, then ring, label, percent, reset; tail right
-        void QuotaLine(QuotaInfo q, float cx, float right, float cy, string tail, ref int slot)
+        void QuotaLine(QuotaInfo q, float x, float right, float cy, string tail, ref int slot)
         {
             var lf = Ink.Caption;
             var pf = Ink.SmallSemi(11.5f);
-            float x = cx - 6.5f;
-            p.Text(q.Who, pf, p.T.Text, x, cy, quotaWhoW + 2, StringAlignment.Near);
-            x += quotaWhoW + 14;
+            TextLead(q.Who, pf, p.T.Text, x, cy, quotaWhoW + 2);
+            x += quotaWhoW + 12;
             for (int i = 0; i < 3; i++)
             {
                 var w = q.W[i];
@@ -1037,9 +1036,9 @@ namespace Tepi
                     tx += p.Measure(w.PctText, pf) + 7;
                 }
                 p.Text(w.ResetText, lf, p.T.Hint, tx, cy, 200, StringAlignment.Near);
-                x += Math.Max(quotaCols[i], tx + p.Measure(w.ResetText, lf) - x) + 22;
+                x += Math.Max(quotaCols[i], tx + p.Measure(w.ResetText, lf) - x) + 20;
             }
-            if (right - x > p.Measure(tail, lf) + 4) p.TextRight(tail, lf, p.T.Hint, right, cy);
+            if (right - x > p.Measure(tail, lf) + 3) TextEnd(tail, lf, p.T.Hint, right, cy, 2000);
         }
 
         // Near the limit: the ring breathes

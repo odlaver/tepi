@@ -9,14 +9,39 @@ namespace Tepi
 {
     partial class Island
     {
-        // Empty state; returns button top
-        float Empty(float w, char glyph, string title, string detail)
+        // Empty state, midway from head to foot; returns button top
+        float Empty(float w, char glyph, string title, string detail, bool button = true, float foot = 252, float head = TabY + TabH)
         {
-            float top = PanelTop + 20;
-            p.Icon(glyph, 20f, p.T.Sub, w / 2, top + 12);
-            p.TextCenter(title, Ink.Semi(15f), p.T.Text, w / 2, top + 44);
-            p.TextBox(detail, Ink.Text(12.5f), p.T.Sub, new RectangleF(48, top + 58, w - 96, 38), StringAlignment.Center);
-            return top + 104;
+            var df = Ink.Text(12.5f);
+            // Icon top to button end, or last baseline
+            bool one = p.Measure(detail, df) <= PanelW - 96;
+            float tall = button ? 136 : detail.Length == 0 ? 47.3f : one ? 69.5f : 86;
+            float top = (head + foot - tall) / 2;
+            p.Icon(glyph, 20f, p.T.Sub, w / 2, top + 10);
+            p.TextCenter(title, Ink.Semi(15f), p.T.Text, w / 2, top + 42);
+            if (one) p.TextCenter(detail, df, p.T.Sub, w / 2, top + 65.1f);
+            else p.TextBox(detail, df, p.T.Sub, new RectangleF(48, top + 56, w - 96, 38), StringAlignment.Center);
+            return top + 102;
+        }
+
+        readonly Spring listDrop = new Spring(0, 300, 30, 0.05f);
+        int listDropPage = -1;
+        DateTime listDropSince;
+
+        // A lone row sits mid-panel; glides as rows change
+        float ListDrop(int pg, float rows, float foot, float head = TabY + TabH)
+        {
+            float to = foot > 150 ? 0 : Math.Max(0, (head + foot - rows) / 2 - PanelTop - 2);
+            if (pg != page) return to;
+            var since = pageSwitchUtc > panelOpenedUtc ? pageSwitchUtc : panelOpenedUtc;
+            if (listDropPage != pg || listDropSince != since || Anim.Reduced || StageStill)
+            {
+                listDropPage = pg;
+                listDropSince = since;
+                listDrop.Snap(to);
+            }
+            else listDrop.Target = to;
+            return listDrop.Value;
         }
 
         void Button(RectangleF r, string id, string label, bool filled, Action act)
@@ -164,7 +189,7 @@ namespace Tepi
             if (s.Plan != null && s.Plan.Count > 0) { planOpen = s.Id; planOpenK.Snap(1); planClosing = null; }
             float y = 0;
             foreach (var x in SortedSessions()) { if (x == s) break; y += AgentRowH(x); }
-            float view = AgentsHeight() - PanelTop - 14 - QuotaBlockH();
+            float view = AgentsHeight() - PanelTop - 8 - QuotaBlockH();
             agentScroll.Snap(Math.Max(0, Math.Min(y, AgentsContentH() - view)));
             agentFocus = s.Id;
             agentFocusUtc = DateTime.UtcNow;
@@ -248,18 +273,16 @@ namespace Tepi
             var list = SortedSessions();
             if (list.Count == 0)
             {
-                var keep = g.Save();
-                g.TranslateTransform(0, Math.Max(0, qh - 8));
-                float ay = Empty(w, Ink.IcoTerminal, Lang.T("Belum ada sesi agen"), linked.Length > 0 ? Lang.T("Terhubung: ") + linked : Lang.T("Belum terhubung"));
+                float ay = Empty(w, Ink.IcoTerminal, Lang.T("Belum ada sesi agen"), linked.Length > 0 ? Lang.T("Terhubung: ") + linked : Lang.T("Belum terhubung"),
+                                 linked.Length == 0, AgentsHeight(), qh > 0 ? PanelTop + qh - 1.5f : TabY + TabH);
                 // Nothing linked yet: one click to the setup
                 if (linked.Length == 0) Button(new RectangleF(w / 2 - 80, ay, 160, 34), "agentLink", Lang.T("Hubungkan agen"), true, delegate { OpenPrefs("agents"); });
-                g.Restore(keep);
                 return;
             }
-            var area = new RectangleF(10, PanelTop + 4 + qh, w - 20, h - PanelTop - 14 - qh);
+            var area = new RectangleF(10, PanelTop - 1 + qh, w - 20, h - PanelTop - 9 - qh);
             var st = g.Save();
             g.IntersectClip(area);
-            float y = area.Y - agentScroll.Value;
+            float y = area.Y - agentScroll.Value + ListDrop(PageAgents, AgentsContentH() - 6, AgentsHeight());
             for (int i = 0; i < list.Count; i++)
             {
                 var s = list[i];
@@ -278,7 +301,8 @@ namespace Tepi
         void DrawAgentRow(AgentSession s, float w, float y, float rowH, bool divider)
         {
             float cy = y + 28;
-            var row = new RectangleF(14, y + 3, w - 28, rowH - 6);
+            float right = w - PageText;
+            var row = new RectangleF(PageEdge, y + 3, w - 2 * PageEdge, rowH - 6);
             string rowId = "agent" + s.Id;
             var session = s;
             AddHit(row, rowId, delegate { if (!FocusTerminal(session)) ShowFail(Ink.IcoTerminal, Lang.T("Terminal tidak ditemukan"), session.Project, true); });
@@ -286,7 +310,7 @@ namespace Tepi
             // Just jumped here: an accent wash that fades
             float lit = s.Id == agentFocus ? 1 - Ease.OutCubic((float)((DateTime.UtcNow - agentFocusUtc).TotalSeconds / 1.6)) : 0;
             if (lit > 0) p.FillRound(row, 16, Ink.A(p.T.Accent, 0.16f * lit));
-            DrawStateMark(s, 36, cy);
+            DrawStateMark(s, PageText + 10, cy);
             var semi = Ink.Semi(13.5f);
             p.Text(s.Project, semi, p.T.Text, 60, cy - 10, 220, StringAlignment.Near);
             float px = 60 + Math.Min(220, p.Measure(s.Project, semi)) + 8;
@@ -299,9 +323,9 @@ namespace Tepi
             {
                 // Status word hands over to Chat
                 float a0 = p.Alpha, sk = HoverK(sendId);
-                var send = new RectangleF(w - 26 - 58 + 4 * (1 - ck) * Moves, cy - 21, 58, 22);
+                var send = new RectangleF(right - 58 + 4 * (1 - ck) * Moves, cy - 21, 58, 22);
                 if (Hover(rowId) || Hover(sendId)) AddHit(send, sendId, delegate { AskAgent(session); });
-                if (ck < 1) { p.Alpha = a0 * (1 - ck); p.TextRight(StateWord(session), Ink.Small(11f), p.T.Sub, w - 26, cy - 10); }
+                if (ck < 1) { p.Alpha = a0 * (1 - ck); TextEnd(StateWord(session), Ink.Small(11f), p.T.Sub, right, cy - 10, 2000); }
                 p.Alpha = a0 * ck;
                 p.FillRound(send, 11, Ink.Mix(p.T.Accent, p.T.Text, sk));
                 p.TextCenter(Lang.T("Chat"), Ink.Semi(10.5f), Ink.Mix(p.T.OnAccent, p.T.Bg, sk), send.X + send.Width / 2, send.Y + 11);
@@ -310,13 +334,13 @@ namespace Tepi
             else
             {
                 // Working time ticks alone, once a second
-                LiveRect(new RectangleF(w - 186, cy - 18, 160, 16), s.State == AgentState.Working ? TickFps : 0, () => StateWord(session).GetHashCode(),
-                         t => p.TextRight(StateWord(session), Ink.Small(11f), p.T.Sub, w - 26, cy - 10));
+                LiveRect(new RectangleF(right - 160, cy - 18, 160, 16), s.State == AgentState.Working ? TickFps : 0, () => StateWord(session).GetHashCode(),
+                         t => TextEnd(StateWord(session), Ink.Small(11f), p.T.Sub, right, cy - 10, 2000));
             }
             string meta = Summary(s, DateTime.UtcNow);
             var mf = Ink.Small(11f);
-            float lineW = w - 60 - 26 - p.Measure(meta, mf) - 14;
-            p.TextRight(meta, mf, p.T.Hint, w - 26, cy + 10);
+            float lineW = right - 60 - p.Measure(meta, mf) - 12;
+            TextEnd(meta, mf, p.T.Hint, right, cy + 10, 2000);
             string now = PlanNow(s);
             if ((s.State == AgentState.Done || s.State == AgentState.Ended) && s.LastMessage.Length > 0)
                 p.Text(s.LastMessage, Ink.Text(12f), p.T.Sub, 60, cy + 10, lineW, StringAlignment.Near);
@@ -327,14 +351,14 @@ namespace Tepi
             if (s.Plan != null && s.Plan.Count > 0)
             {
                 // Plan: segments, count, list toggle
-                var bar = new RectangleF(60, cy + 24, w - 60 - 26 - 64, 4);
+                var bar = new RectangleF(60, cy + 24, right - 60 - 64, 4);
                 DrawPlanBar(s, bar);
-                Mark("plan", new RectangleF(50, cy + 16, w - 50 - 16, 20), 9);
+                Mark("plan", new RectangleF(50, cy + 16, right - 40, 20), 9);
                 string toggle = "plan" + s.Id;
                 // Bigger than the glyph: a 44 px-wide target
-                var chip = new RectangleF(w - 26 - 72, cy + 12, 76, 28);
+                var chip = new RectangleF(right - 72, cy + 12, 76, 28);
                 AddHit(chip, toggle, delegate { TogglePlan(session.Id); });
-                p.TextRight(PlanCount(s) + (planOpen == s.Id ? "  ▴" : "  ▾"), Ink.Semi(11f), Hover(toggle) ? p.T.Text : p.T.Sub, w - 26, cy + 26);
+                p.TextRight(PlanCount(s) + (planOpen == s.Id ? "  ▴" : "  ▾"), Ink.Semi(11f), Hover(toggle) ? p.T.Text : p.T.Sub, right, cy + 26);
                 float pk = PlanK(s);
                 if (pk > 0.001f)
                 {
@@ -343,12 +367,12 @@ namespace Tepi
                     g.IntersectClip(new RectangleF(0, cy + 34, w, PlanListH(s) * pk + 4));
                     float keep = p.Alpha;
                     p.Alpha = keep * pk;
-                    DrawPlanList(s, 60, cy + 38 - 8 * (1 - pk) * Moves, w - 60 - 26);
+                    DrawPlanList(s, 60, cy + 38 - 8 * (1 - pk) * Moves, right - 60);
                     p.Alpha = keep;
                     g.Restore(clip);
                 }
             }
-            if (divider) g.DrawLine(p.P(p.T.Line, 1f), 60, y + rowH - 0.5f, w - 26, y + rowH - 0.5f);
+            if (divider) g.DrawLine(p.P(p.T.Line, 1f), 60, y + rowH - 0.5f, right, y + rowH - 0.5f);
         }
 
         void DrawStateMark(AgentSession s, float cx, float cy)
@@ -391,49 +415,50 @@ namespace Tepi
             }
             if (state == DataState.Failed)
             {
-                float ry = Empty(w, Ink.IcoCalendar, Lang.T("Tugas gagal dimuat"), taskNote);
+                float ry = Empty(w, Ink.IcoCalendar, Lang.T("Tugas gagal dimuat"), taskNote, true, 252, SegHead);
                 Button(new RectangleF(w / 2 - 60, ry, 120, 34), "retry", Lang.T("Coba lagi"), false, delegate { RefreshAll(1); });
                 return;
             }
             if (state == DataState.Loading)
             {
-                float cy = PanelTop + (h - PanelTop) / 2 - 6;
+                float cy = (SegHead + TasksHeight()) / 2;
                 // Spinner and line centred as one
                 string loading = OnlyKuliaTasks ? Lang.T("Memuat tugas dari Kulia…") : Lang.T("Memuat tugas…");
-                float lx = w / 2 - (p.Measure(loading, Ink.Text(13f)) + 24) / 2;
+                float lx = w / 2 - (InkEnd(loading, Ink.Text(13f)) + 22.9f) / 2;
                 Spinner(lx + 7, cy, 7f, p.T.Sub);
                 p.Text(loading, Ink.Text(13f), p.T.Sub, lx + 24, cy, w - lx - 40, StringAlignment.Near);
                 return;
             }
             if (state == DataState.Empty)
             {
-                float ty = Empty(w, Ink.IcoCalendar, Lang.T("Tidak ada tugas aktif"), taskNote ?? (OnlyKuliaTasks ? Lang.T("Diperbarui tiap 10 menit") : Lang.T("Diperbarui tiap 15 menit")));
+                float ty = Empty(w, Ink.IcoCalendar, Lang.T("Tidak ada tugas aktif"), taskNote ?? (OnlyKuliaTasks ? Lang.T("Diperbarui tiap 10 menit") : Lang.T("Diperbarui tiap 15 menit")), true, 252, SegHead);
                 Button(new RectangleF(w / 2 - 70, ty, 140, 34), "taskRefresh", Lang.T("Perbarui"), false, delegate { RefreshTasks(true); });
                 return;
             }
             // Partial failure: one quiet line below
             float foot = TaskFoot();
-            if (foot > 0) p.Text(taskNote, Ink.Small(11f), p.T.Sub, 26, h - 18, w - 52, StringAlignment.Near);
+            if (foot > 0) TextLead(taskNote, Ink.Small(11f), p.T.Sub, PageText, h - 18, w - 2 * PageText);
 
             const float rowH = 54;
-            var area = new RectangleF(10, PanelTop + 2, w - 20, h - PanelTop - 12 - foot);
+            var area = new RectangleF(10, PanelTop, w - 20, h - PanelTop - 10 - foot);
             var st = g.Save();
             g.IntersectClip(area);
+            float drop = ListDrop(PageClass, tasks.Count * rowH + foot - 4, TasksHeight(), SegHead);
             var nowUtc = DateTime.UtcNow;
             for (int i = 0; i < tasks.Count; i++)
             {
                 var t = tasks[i];
-                float y = area.Y + i * rowH - taskScroll.Value + CollapseAt("task", i);
+                float y = area.Y + drop + i * rowH - taskScroll.Value + CollapseAt("task", i);
                 if (y + rowH < area.Top || y > area.Bottom) continue;
-                var row = new RectangleF(14, y + 2, w - 28, rowH - 4);
+                var row = new RectangleF(PageEdge, y + 2, w - 2 * PageEdge, rowH - 4);
                 string rowId = "task" + t.Id, doneId = "taskDone" + t.Id;
                 float rowK = Math.Max(HoverK(rowId), HoverK(doneId));
                 if (rowK > 0) p.FillRound(row, 14, Ink.A(p.T.Fill, rowK));
                 float cy = row.Y + row.Height / 2;
                 var local = t.DeadlineUtc.ToLocalTime();
-                p.TextCenter(local.Day.ToString(), Ink.Display(17f), p.T.Text, 44, cy - 8);
-                p.TextCenter(local.ToString("MMM", Fmt.Id), Ink.Small(10.5f), p.T.Sub, 44, cy + 10);
-                float tx = 74, right = row.Right - 12;
+                p.TextCenter(local.Day.ToString(), Ink.Display(17f), p.T.Text, PageText + 10, cy - 8);
+                p.TextCenter(local.ToString("MMM", Fmt.Id), Ink.Small(10.5f), p.T.Sub, PageText + 10, cy + 10);
+                float tx = 60, right = row.Right - 16;
                 var left = t.DeadlineUtc - nowUtc;
                 string when = Relative(t, nowUtc);
                 bool urgent = left.TotalHours < 24;
@@ -452,7 +477,7 @@ namespace Tepi
                         p.FillRound(pill, 11, p.T.Text);
                         p.TextCenter(when, wf, p.T.Bg, pill.X + pill.Width / 2, cy);
                     }
-                    else p.TextRight(when, wf, p.T.Sub, right, cy);
+                    else TextEnd(when, wf, p.T.Sub, right, cy, 2000);
                 }
                 if (k > 0)
                 {
@@ -513,32 +538,34 @@ namespace Tepi
             }
             if (notifs.Count == 0)
             {
-                Empty(w, Ink.IcoBell, Lang.T("Belum ada pesan"), Lang.T("WhatsApp, Telegram, Discord, Teams, email"));
+                Empty(w, Ink.IcoBell, Lang.T("Belum ada pesan"), Lang.T("WhatsApp, Telegram, Discord, Teams, email"), false, MessagesHeight());
                 return;
             }
             const float rowH = 50;
             var shown = ShownNotifs();
             float chips = DrawNotifChips(w);
-            var area = new RectangleF(10, PanelTop + 2 + chips, w - 20, h - PanelTop - 12 - chips);
+            var area = new RectangleF(10, PanelTop + chips, w - 20, h - PanelTop - 10 - chips);
             var st = g.Save();
             g.IntersectClip(area);
+            float drop = ListDrop(PageMessages, chips + shown.Count * rowH - 4, MessagesHeight());
             for (int i = 0; i < shown.Count; i++)
             {
                 var item = shown[i];
-                float y = area.Y + i * rowH - notifScroll.Value + CollapseAt("notif", i);
+                float y = area.Y + drop + i * rowH - notifScroll.Value + CollapseAt("notif", i);
                 if (y + rowH < area.Top || y > area.Bottom) continue;
-                var row = new RectangleF(14, y + 2, w - 28, rowH - 4);
+                var row = new RectangleF(PageEdge, y + 2, w - 2 * PageEdge, rowH - 4);
                 string id = "notif" + item.Id, del = "notifDel" + item.Id;
                 float rowK = Math.Max(HoverK(id), HoverK(del));
                 if (rowK > 0) p.FillRound(row, 14, Ink.A(p.T.Fill, rowK));
                 float cy = row.Y + row.Height / 2;
-                DrawAppBadge(item, new RectangleF(row.X + 8, cy - 16, 32, 32));
-                float tx = row.X + 50;
-                p.Text(NotifTitle(item), Ink.Semi(12.5f), p.T.Text, tx, cy - 9, row.Right - tx - 80, StringAlignment.Near);
-                p.Text(NotifBody(item), Ink.Text(11.5f), p.T.Sub, tx, cy + 9, row.Right - tx - 44, StringAlignment.Near);
-                var x = new RectangleF(row.Right - 36, cy - 14, 28, 28);
+                DrawAppBadge(item, new RectangleF(row.X + 16, cy - 16, 32, 32));
+                float tx = row.X + 58, right = row.Right - 16;
+                string ago = Fmt.Ago(item.Time);
+                p.Text(NotifTitle(item), Ink.Semi(12.5f), p.T.Text, tx, cy - 9, right - tx - Math.Max(40, p.Measure(ago, Ink.Small(11f)) + 10), StringAlignment.Near);
+                p.Text(NotifBody(item), Ink.Text(11.5f), p.T.Sub, tx, cy + 9, row.Right - tx - 38, StringAlignment.Near);
+                var x = new RectangleF(row.Right - 37, cy - 14, 28, 28);
                 // Time hands over to the close button
-                if (rowK < 1) p.TextRight(Fmt.Ago(item.Time), Ink.Small(11f), Ink.A(p.T.Sub, 1 - rowK), row.Right - 12, cy - 9 - 4 * rowK * Moves);
+                if (rowK < 1) TextEnd(ago, Ink.Small(11f), Ink.A(p.T.Sub, 1 - rowK), right, cy - 9 - 4 * rowK * Moves, 2000);
                 if (rowK > 0)
                 {
                     float xc = x.X + 14 + 4 * (1 - rowK) * Moves;

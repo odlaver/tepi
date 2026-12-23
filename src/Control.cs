@@ -290,7 +290,7 @@ namespace Tepi
                 p.Text(devTitle, Ink.Semi(13.5f), p.T.Text, tx, cy - 8, room, StringAlignment.Near);
                 p.Text(devSub + BatteryTail(dev != null ? dev.Name : null), Ink.Caption, p.T.Sub, tx, cy + 9, room, StringAlignment.Near);
             }
-            p.Symbol(devicesOpen ? Sym.ChevronUp : Sym.ChevronDown, r.Right - 22, cy, 11f, p.T.Sub);
+            p.Symbol(devicesOpen ? Sym.ChevronUp : Sym.ChevronDown, r.Right - 20, cy, 11f, p.T.Sub);
             Unsquish(r, s);
         }
 
@@ -373,19 +373,20 @@ namespace Tepi
             float pad = Ink.ModulePad;
             if (!TimerOn)
             {
-                p.Icon(Ink.IcoTimer, 15f, p.T.Sub, r.X + 25, r.Y + 26);
-                p.Text(Lang.T("Timer"), Ink.Headline, p.T.Text, r.X + 46, r.Y + 26, 200, StringAlignment.Near);
+                p.Icon(Ink.IcoTimer, 15f, p.T.Sub, r.X + 25, r.Y + 28);
+                p.Text(Lang.T("Timer"), Ink.Headline, p.T.Text, r.X + 46, r.Y + 28, 200, StringAlignment.Near);
                 // Presets share the width evenly
                 int n = ChipNames.Length;
                 float gap = 8, cw = (r.Width - 2 * pad - gap * (n - 1)) / n;
                 for (int i = 0; i < n; i++)
-                    Pill(new RectangleF(r.X + pad + i * (cw + gap), r.Bottom - pad - 32, cw, 32), ChipIds[i], Lang.T(ChipNames[i]), PillKind.Secondary, chipActs[i]);
+                    Pill(new RectangleF(r.X + pad + i * (cw + gap), r.Bottom - 13 - 32, cw, 32), ChipIds[i], Lang.T(ChipNames[i]), PillKind.Secondary, chipActs[i]);
                 DrawSleepPill(r);
                 return;
 
             }
             float cy = r.Y + r.Height / 2;
-            ctlRingX = r.X + pad + 26;
+            // Ring and last glyph, 24 from every edge
+            ctlRingX = r.X + 50;
             ctlRingY = cy;
             ctlRingC = timerPaused ? p.T.Sub : timerKind == TimerKind.Stopwatch || timerKind == TimerKind.Break ? p.T.Sub : p.T.Accent;
             if (live) LiveRect(new RectangleF(ctlRingX - 27, cy - 27, 54, 54), timerPaused ? 0 : TickFps, ctlRingPaint);
@@ -393,21 +394,21 @@ namespace Tepi
             int key = (int)timerKind * 2 + (timerPaused ? 1 : 0);
             if (key != tmLabelKey) { tmLabelKey = key; tmLabel = timerPaused ? TimerLabel() + Lang.T(" · dijeda") : TimerLabel(); }
             float tx = ctlRingX + 24 + pad;
-            p.Text(tmLabel, Ink.Callout, p.T.Sub, tx, cy - 19, 220, StringAlignment.Near);
+            p.Text(tmLabel, Ink.Callout, p.T.Sub, tx, cy - 19.6f, 220, StringAlignment.Near);
             if (laps.Count > 0)
             {
                 if (laps.Count != tmLapCount) { tmLapCount = laps.Count; tmLap = Lang.F("Putaran {0} · {1}", laps.Count, FormatSpan(laps[0])); }
                 float lw = p.Measure(tmLabel, Ink.Callout);
-                p.Text(tmLap, Ink.Caption, p.T.Hint, tx + lw + 10, cy - 19, 160, StringAlignment.Near);
+                p.Text(tmLap, Ink.Caption, p.T.Hint, tx + lw + 10, cy - 19.6f, 160, StringAlignment.Near);
             }
             // Countdown redraws alone each second
             ctlClockX = tx - 1;
-            ctlClockY = cy + 10;
+            ctlClockY = cy + 9.4f;
             ctlClockC = timerPaused ? p.T.Sub : p.T.Text;
             if (live) LiveRect(new RectangleF(tx - 3, ctlClockY - 28, 180, 56), ctlClockPaint);
             else ctlClockPaint(now);
             // Right to left; pause carries accent
-            float bx = r.Right - pad - 20;
+            float bx = r.Right - 30;
             IconButton(bx, cy, 40, "tmStop", Sym.Stop, actTmStop, false);
             bx -= 48;
             if (timerKind == TimerKind.Stopwatch) IconButton(bx, cy, 40, "tmLap", '\uE781', actTmLap, false);
@@ -455,18 +456,27 @@ namespace Tepi
         {
             var d = toast != null ? toast.Data as AudioDevice : null;
             if (d == null || p.G == null) return 280;
-            return Clamp(p.Measure(d.Name, Ink.Headline) + 90, 240, 440);
+            return Clamp(AudioDeviceNeed(d), 240, 440);
+        }
+
+        string DeviceLine(AudioDevice d) { return Lang.T("Suara keluar di sini") + BatteryTail(d.Name); }
+
+        // Tile, both lines, even ends
+        float AudioDeviceNeed(AudioDevice d)
+        {
+            float room = 440 - PillEnd * 2 - 41;
+            return PillEnd * 2 + 41 + Math.Max(InkEnd(d.Name, Ink.Headline, room), InkEnd(DeviceLine(d), Ink.Caption, room));
         }
 
         void DrawAudioDevice(float w, float h)
         {
             var d = toast != null ? toast.Data as AudioDevice : null;
             if (d == null) return;
-            float cy = h / 2;
-            p.Module(new RectangleF(11, cy - 15, 30, 30), 15, p.T.Fill);
-            p.Icon(DeviceGlyph(d.Form), 15f, p.T.Text, 26, cy);
-            p.Text(d.Name, Ink.Headline, p.T.Text, 52, cy - 8, w - 52 - 20, StringAlignment.Near);
-            p.Text(Lang.T("Suara keluar di sini") + BatteryTail(d.Name), Ink.Caption, p.T.Sub, 52, cy + 10, w - 52 - 20, StringAlignment.Near);
+            float cy = h / 2, x = PillEnd + Spare(w, AudioDeviceNeed(d)), tx = x + 41, room = w - tx - PillEnd + 2;
+            p.Module(new RectangleF(x, cy - 15, 30, 30), 15, p.T.Fill);
+            p.Icon(DeviceGlyph(d.Form), 15f, p.T.Text, x + 15, cy);
+            p.Text(d.Name, Ink.Headline, p.T.Text, tx, cy - 8.5f, room, StringAlignment.Near);
+            p.Text(DeviceLine(d), Ink.Caption, p.T.Sub, tx, cy + 9.5f, room, StringAlignment.Near);
         }
     }
 }

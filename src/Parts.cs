@@ -222,6 +222,36 @@ namespace Tepi
         readonly Action<float>[] sliderSets = new Action<float>[12];
         int sliderCount;
 
+        // Ink margins: pills, taller toasts
+        const float PillEnd = 14f, CardEnd = 16f, LeadGap = 10f;
+        // Leading ring, then its text
+        const float RingX = PillEnd + 8.6f, RingText = PillEnd + 17.2f + LeadGap;
+        // Text after a recording dot
+        const float DotText = PillEnd + 9 + LeadGap;
+
+        // Leading icon's ink on the margin
+        static float LeadX(char glyph, float px, float end = PillEnd) { return end + Ink.IconHalf(glyph, px); }
+        static float LeadText(char glyph, float px, float end = PillEnd) { return end + Ink.IconHalf(glyph, px) * 2 + LeadGap; }
+
+        // Text width up to its last ink
+        float InkEnd(string s, Font f, float max = 2000)
+        {
+            float t = p.Measure(s, f);
+            return t > max ? p.Fitted(s, f, max) - Ink.BearRight("…", f) : t - Ink.BearRight(s, f);
+        }
+
+        // Text whose ink starts at x
+        void TextLead(string s, Font f, Color c, float x, float cy, float maxWidth) { p.Text(s, f, c, x - Ink.BearLeft(s, f), cy, maxWidth, StringAlignment.Near); }
+
+        // Right-aligned text whose ink ends at x
+        void TextEnd(string s, Font f, Color c, float x, float cy, float maxWidth) { p.Text(s, f, c, x + Ink.BearRight(s, f), cy, maxWidth, StringAlignment.Far); }
+
+        // Small text on the big text's baseline
+        static float OnBase(float cy, Font big, Font small) { return cy + Ink.CapHalf(big) - Ink.CapHalf(small); }
+
+        // Half the free width: centres a group
+        static float Spare(float w, float need) { return Math.Max(0, (w - need) / 2); }
+
         // Arrow keys on a focused slider
         bool NudgeFocused(int dir)
         {
@@ -263,7 +293,7 @@ namespace Tepi
             // Ink flips over the level
             p.Icon(glyph, 17f, p.Split(r.X, r.Width, at, p.T.OnAccent, p.T.Text), ix, cy);
             if (label != null) p.SplitText(label, Ink.Semi(13.5f), r.X + 46, cy, r.Width - 110, StringAlignment.Near, at, p.T.OnAccent, p.T.Text);
-            if (tail != null) p.SplitText(tail, Ink.Semi(12.5f), r.Right - 16, cy, 60, StringAlignment.Far, at, Ink.A(p.T.OnAccent, 0.72f), p.T.Sub);
+            if (tail != null) p.SplitText(tail, Ink.Semi(12.5f), r.Right - 16 + Ink.BearRight(tail, Ink.Semi(12.5f)), cy, 60, StringAlignment.Far, at, Ink.A(p.T.OnAccent, 0.72f), p.T.Sub);
         }
 
         // Round toggle with caption below
@@ -314,6 +344,14 @@ namespace Tepi
             }
             p.TextCenter(label, Ink.Semi(13f), ink, r.X + r.Width / 2, r.Y + r.Height / 2);
             Unsquish(r, s);
+        }
+
+        // Text button; ink starts or ends at x
+        void PillText(float x, float y, float h, string id, string label, bool ends, Action act)
+        {
+            var f = Ink.Semi(13f);
+            float ink = p.Measure(label, f) - Ink.BearLeft(label, f) - Ink.BearRight(label, f);
+            Pill(new RectangleF((ends ? x - ink : x) - 10, y, ink + 20, h), id, label, PillKind.Tertiary, act);
         }
 
         // Circle button; fill on hover, or tinted
@@ -443,15 +481,15 @@ namespace Tepi
             if (act != null) AddHit(r, id, act);
             bool hover = act != null && Hover(id);
             if (act != null && (HoverK(id) > 0 || Pressed(id))) p.FillRound(r, Ink.RadiusControl, HoverFill(id));
-            float cy = r.Y + r.Height / 2, tx = r.X + 12;
+            float cy = r.Y + r.Height / 2, tx = r.X + 10;
             if (icon != '\0')
             {
-                var tile = new RectangleF(r.X + 8, cy - 14, 28, 28);
+                var tile = new RectangleF(r.X + 10, cy - 14, 28, 28);
                 p.Module(tile, 8, p.T.Fill);
                 p.Icon(icon, 14f, p.T.Text, tile.X + 14, cy);
                 tx = tile.Right + 12;
             }
-            float right = r.Right - 12;
+            float right = r.Right - 10;
             if (check)
             {
                 p.Symbol(Sym.Check, right - 7, cy, 14f, p.T.Accent);
@@ -469,7 +507,7 @@ namespace Tepi
                 p.Text(title, Ink.Body, p.T.Text, tx, cy - 9, right - tx, StringAlignment.Near);
                 p.Text(subtitle, Ink.Callout, p.T.Sub, tx, cy + 10, right - tx, StringAlignment.Near);
             }
-            if (separator) p.G.DrawLine(p.P(p.T.Line, 1f), tx, r.Bottom - 0.5f, r.Right - 12, r.Bottom - 0.5f);
+            if (separator) p.G.DrawLine(p.P(p.T.Line, 1f), tx, r.Bottom - 0.5f, r.Right - 10, r.Bottom - 0.5f);
         }
 
         // Title 2 heading, sentence case
@@ -509,15 +547,15 @@ namespace Tepi
         void LevelHud(float w, float h, char glyph, float level, Roller roller, DateTime now)
         {
             float cy = h / 2;
-            p.Icon(glyph, 16f, p.T.Text, 25, cy);
-            var bar = new RectangleF(48, cy - 5, w - 48 - 64, 10);
+            p.Icon(glyph, 16f, p.T.Text, LeadX(glyph, 16f), cy);
+            var bar = new RectangleF(45, cy - 5, w - 45 - 60, 10);
             p.FillRound(bar, 5, p.T.Quaternary);
             float f = Ease.Clamp01(level);
             if (f > 0.001f) p.FillRound(new RectangleF(bar.X, bar.Y, Math.Max(10, bar.Width * f), 10), 5, p.T.Accent);
             var font = Ink.Semi(13f);
-            float pw = p.Measure("%", font);
-            p.Text("%", font, p.T.Sub, w - 18, cy, pw + 2, StringAlignment.Far);
-            roller.Draw(p, font, p.T.Text, w - 18 - pw, cy, StringAlignment.Far, now);
+            float pw = p.Measure("%", font), right = w - PillEnd + Ink.BearRight("%", font);
+            p.Text("%", font, p.T.Sub, right, cy, pw + 2, StringAlignment.Far);
+            roller.Draw(p, font, p.T.Text, right - pw, cy, StringAlignment.Far, now);
         }
     }
 }

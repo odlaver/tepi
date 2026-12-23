@@ -69,10 +69,10 @@ namespace Tepi
         float AgentNeed(AgentFace f)
         {
             // Slack: grid-fit text runs slightly wider
-            float a = p.Measure(f.Project, Ink.Semi(13f)), b = Math.Min(230, p.Measure(f.Line, f.Step ? Ink.Text(12f) : Ink.Mono(12f)) + 8);
+            float a = Math.Min(160, p.Measure(f.Project, Ink.Semi(13f))), b = Math.Min(230, p.Measure(f.Line, f.Step ? Ink.Text(12f) : Ink.Mono(12f)) + 2);
             float c = f.Count.Length > 0 ? p.Measure(f.Count, Ink.Semi(11.5f)) + 10 : 0;
-            float k = p.Measure(f.Kind, Ink.Small(11f)) + 8;
-            return Clamp(40 + a + 10 + k + b + c + 18 + (f.More > 0 ? 26 : 0), 180, 520);
+            float k = Math.Min(90, p.Measure(f.Kind, Ink.Small(11f))) + 8;
+            return Clamp(RingText + a + 10 + k + b + c + PillEnd + (f.More > 0 ? 26 : 0), 180, 520);
         }
 
         // Grows at once, shrinks after quiet
@@ -91,12 +91,12 @@ namespace Tepi
             if (f == null) return;
             var s = f.Session;
             float cy = h / 2;
-            if (f.Waiting) p.Icon(Ink.IcoTerminal, 13f, p.T.Text, 20, cy);
-            else CalmSpinner(20, cy, 7.5f, p.T.Text);
+            if (f.Waiting) p.Icon(Ink.IcoTerminal, 13f, p.T.Text, LeadX(Ink.IcoTerminal, 13f), cy);
+            else CalmSpinner(RingX, cy, 7.5f, p.T.Text);
             agentTextW = w;
             agentTextCy = cy;
             // Text redraws alone while width holds
-            LiveRect(new RectangleF(38, cy - 11, w - 50, 22), AgentTextLive);
+            LiveRect(new RectangleF(RingText - 2, cy - 11, w - RingText - PillEnd + 4, 22), AgentTextLive);
             // Edge light already traces the plan
             if (s.Plan != null && s.Plan.Count > 0 && !EdgeOn) DrawPlanBar(s, new RectangleF(h / 2, h - 3.4f, w - h, 2f));
             agentDrawnMarks = AgentMarks(s);
@@ -116,17 +116,20 @@ namespace Tepi
 
         void DrawAgentText(AgentFace f)
         {
-            float x = 40, right = agentTextW - 18, cy = agentTextCy;
+            float x = RingText, right = agentTextW - PillEnd, cy = agentTextCy;
             var semi = Ink.Semi(13f);
             p.Text(f.Project, semi, p.T.Text, x, cy, 160, StringAlignment.Near);
             x += Math.Min(160, p.Measure(f.Project, semi)) + 8;
             // Which agent is busy
             p.Text(f.Kind, Ink.Small(11f), p.T.Sub, x, cy, 90, StringAlignment.Near);
             x += Math.Min(90, p.Measure(f.Kind, Ink.Small(11f))) + 10;
-            if (f.More > 0) { p.TextRight("+" + f.More, Ink.Small(11.5f), p.T.Sub, right, cy); right -= 26; }
+            if (f.More > 0) { TextEnd("+" + f.More, Ink.Small(11.5f), p.T.Sub, right, cy, 2000); right -= 26; }
             // Plan step count
-            if (f.Count.Length > 0) { p.TextRight(f.Count, Ink.Semi(11.5f), p.T.Text, right, cy); right -= p.Measure(f.Count, Ink.Semi(11.5f)) + 10; }
-            p.Text(f.Line, f.Step ? Ink.Text(12f) : Ink.Mono(12f), p.T.Sub, x, cy, right - x, StringAlignment.Near);
+            if (f.Count.Length > 0) { TextEnd(f.Count, Ink.Semi(11.5f), p.T.Text, right, cy, 2000); right -= p.Measure(f.Count, Ink.Semi(11.5f)) + 10; }
+            var font = f.Step ? Ink.Text(12f) : Ink.Mono(12f);
+            // Last text holds the right end
+            if (f.More == 0 && f.Count.Length == 0) TextEnd(f.Line, font, p.T.Sub, right, cy, right - x);
+            else p.Text(f.Line, font, p.T.Sub, x, cy, right - x, StringAlignment.Near);
         }
 
         // Pill parts outside the text area

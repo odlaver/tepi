@@ -40,16 +40,18 @@ namespace Tepi
         void DrawMeet(float w, float h)
         {
             float cy = h / 2;
-            p.Icon(micMuted ? IcoMicOff : Ink.IcoMic, 13f, micMuted ? p.T.Negative : p.T.Text, 21, cy);
-            p.Text(meetApp, Ink.Semi(12.5f), p.T.Text, 38, cy, w - 38 - 74, StringAlignment.Near);
+            char ico = micMuted ? IcoMicOff : Ink.IcoMic;
+            float tx = LeadText(ico, 13f);
+            p.Icon(ico, 13f, micMuted ? p.T.Negative : p.T.Text, LeadX(ico, 13f), cy);
+            p.Text(meetApp, Ink.Semi(12.5f), p.T.Text, tx, cy, w - tx - 74, StringAlignment.Near);
             if (meetClock == null) meetClock = t =>
             {
                 if (micSinceUtc == DateTime.MinValue) return;
                 var d = DateTime.UtcNow - micSinceUtc;
                 string s = d.TotalHours >= 1 ? ((int)d.TotalHours) + ":" + d.Minutes.ToString("00") + ":" + d.Seconds.ToString("00") : ((int)d.TotalMinutes) + ":" + d.Seconds.ToString("00");
-                p.TextRight(s, Ink.Semi(12f), p.T.Sub, meetClockAt.Right, meetClockAt.Y + meetClockAt.Height / 2);
+                TextEnd(s, Ink.Semi(12f), p.T.Sub, meetClockAt.Right - 2, meetClockAt.Y + meetClockAt.Height / 2, 2000);
             };
-            meetClockAt = new RectangleF(w - 78, cy - 10, 60, 20);
+            meetClockAt = new RectangleF(w - PillEnd - 60, cy - 10, 62, 20);
             LiveRect(meetClockAt, TickFps, meetClock);
             // Tap the call to mute
             AddHit(new RectangleF(0, 0, w, h), "meetMute", actMic);

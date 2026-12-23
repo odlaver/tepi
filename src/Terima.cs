@@ -201,7 +201,8 @@ namespace Tepi
                 float qx = (float)Math.Round((tile.X + (tile.Width - side) / 2) * scale) / scale, qy = (float)Math.Round((tile.Y + (tile.Height - side) / 2) * scale) / scale;
                 DrawBaked(qr, qx, qy);
             }
-            float x = tile.Right + 18, right = w - 16, cy = 32;
+            // Ring top meets the tile top
+            float x = tile.Right + 18, right = w - 16, cy = 27;
             string title = inboxDraining ? Lang.T("Menyelesaikan kiriman") : Lang.T("Terima berkas");
             p.Text(title, Ink.Semi(14f), p.T.Text, x, cy, right - x - (inboxDraining ? 0 : 66), StringAlignment.Near);
             p.Text(box.Bind + ":" + box.Port, Ink.Text(12f), p.T.Sub, x, cy + 20, right - x, StringAlignment.Near);
@@ -214,6 +215,7 @@ namespace Tepi
             float ry = 82;
             if (inboxFiles.Count == 0)
             {
+                ry = 86;
                 p.Text(Lang.T("Pindai dengan kamera HP"), Ink.Text(12.5f), p.T.Text, x, ry + 2, right - x, StringAlignment.Near);
                 p.Text(Lang.T("Satu Wi-Fi dengan laptop"), Ink.Small(11.5f), p.T.Sub, x, ry + 22, right - x, StringAlignment.Near);
                 p.Text(Lang.F("Masuk ke {0} dan Rak", Path.GetFileName(TerimaDir().TrimEnd('\\'))), Ink.Small(11.5f), p.T.Sub, x, ry + 40, right - x, StringAlignment.Near);
@@ -239,9 +241,9 @@ namespace Tepi
             bool on = box.KeepOpen;
             Pill(kr, "terimaKeep", "", on ? PillKind.Primary : PillKind.Secondary, TerimaKeep, !inboxDraining);
             Color ink = on ? p.T.OnAccent : p.T.Text;
-            if (on) p.Symbol(Sym.Check, kr.X + 16, kr.Y + 15, 11f, ink);
-            else p.Circle(kr.X + 16, kr.Y + 15, 5f, Ink.A(p.T.Text, 0.25f));
-            p.Text(keep, Ink.Semi(13f), inboxDraining ? p.T.Faint : ink, kr.X + 28, kr.Y + 15, kw - 34, StringAlignment.Near);
+            if (on) p.Symbol(Sym.Check, kr.X + 21.5f, kr.Y + 15, 11f, ink);
+            else p.Circle(kr.X + 21.5f, kr.Y + 15, 5f, Ink.A(p.T.Text, 0.25f));
+            p.Text(keep, Ink.Semi(13f), inboxDraining ? p.T.Faint : ink, kr.X + 33, kr.Y + 15, kw - 38, StringAlignment.Near);
         }
 
         // Countdown ring, redrawn once a second
@@ -254,7 +256,7 @@ namespace Tepi
             int secs = (int)Math.Ceiling(left.TotalSeconds);
             if (secs != terimaLeftKey) { terimaLeftKey = secs; terimaLeftText = (secs / 60) + ":" + (secs % 60).ToString("00"); }
             var r = terimaRingAt;
-            float rcx = r.Right - 13, rcy = r.Y + r.Height / 2;
+            float rcx = r.Right - 11.1f, rcy = r.Y + r.Height / 2;
             Ring(rcx, rcy, 10, (float)(left.TotalSeconds / 300), p.T.Accent, 2.2f);
             p.TextRight(terimaLeftText, Ink.Semi(12.5f), p.T.Sub, rcx - 16, rcy);
             if (secs <= 0) return 0;
@@ -280,11 +282,11 @@ namespace Tepi
             AddHit(hit, "shelfTerima", ToggleTerima);
             bool hover = Hover("shelfTerima");
             if (hover) p.FillRound(hit, 16, Pressed("shelfTerima") ? p.T.FillHover : p.T.Fill);
-            var box = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + 10, ShelfThumbPx, ShelfThumbPx);
+            var box = new RectangleF(cell.X + cell.Width / 2 - ShelfThumbPx / 2, cell.Y + ShelfThumbTop, ShelfThumbPx, ShelfThumbPx);
             using (var pen = new Pen(Ink.A(p.T.Text, (hover ? 0.6f : 0.35f) * p.Alpha), 1.4f) { DashPattern = new[] { 4f, 3f } })
             using (var path = Ink.Round(box, 12)) g.DrawPath(pen, path);
             p.Icon(IcoTerima, 20f, hover ? p.T.Text : p.T.Sub, box.X + box.Width / 2, box.Y + box.Height / 2);
-            p.Text(Lang.T("Terima"), Ink.Small(11f), hover ? p.T.Text : p.T.Sub, cell.X + cell.Width / 2, cell.Y + 82, cell.Width - 12, StringAlignment.Center);
+            p.Text(Lang.T("Terima"), Ink.Small(11f), hover ? p.T.Text : p.T.Sub, cell.X + cell.Width / 2, cell.Y + ShelfLabelY, cell.Width - 12, StringAlignment.Center);
         }
 
         partial class PrefsWindow

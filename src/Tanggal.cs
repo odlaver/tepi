@@ -106,8 +106,8 @@ namespace Tepi
             if (t == null) return;
             CardBase(r, "homeDate", HomeCard.Class, delegate { OpenPrefs("idle"); });
             CardCaption(r, Ink.IcoCalendar, Lang.T("Hitung mundur"));
-            p.Text(DaysLeft(days, true), Ink.Display(20f), days <= 1 ? p.T.AccentText : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
-            p.Text(DateName(t), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
+            TextLead(DaysLeft(days, true), Ink.Display(20f), days <= 1 ? p.T.AccentText : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30);
+            TextLead(DateName(t), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30);
         }
     }
 }

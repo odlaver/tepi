@@ -19,8 +19,8 @@ namespace Tepi
         // Row opened to its full text
         VoiceEntry voiceOpen;
 
-        float VoiceListTop { get { return PanelTop + 4 + VoiceTileH + 14; } }
-        float VoiceListView(float h) { return h - VoiceListTop - 26 - 10; }
+        float VoiceListTop { get { return PanelTop + 2 + VoiceTileH + 14; } }
+        float VoiceListView(float h) { return h - VoiceListTop - 26 - 6; }
 
         // Pending first, then newest
         List<VoiceEntry> VoiceItems()
@@ -77,22 +77,22 @@ namespace Tepi
         float VoicePageHeight()
         {
             var items = VoiceItems();
-            float list = items.Count == 0 ? 52 : 26 + VoiceContentH(items, PanelW);
-            return Math.Min(MaxH, VoiceListTop + list + 10);
+            float list = items.Count == 0 ? 56 : 26 + VoiceContentH(items, PanelW);
+            return Math.Min(MaxH, VoiceListTop + list + 6);
         }
 
         void DrawVoicePage(float w, float h, DateTime now)
         {
-            float gap = 8, tw = (w - 32 - 2 * gap) / 3, y = PanelTop + 4;
+            float gap = 8, x0 = PageEdge, tw = (w - 2 * x0 - 2 * gap) / 3, y = PanelTop + 2;
             string keyName = settings.Get("dictate.key", "rctrl") == "ralt" ? Lang.T("Alt kanan") : Lang.T("Ctrl kanan");
             string missing = DictOn ? DictMissing() : null;
-            VoiceTile(new RectangleF(16, y, tw, VoiceTileH), "vDict", Ink.IcoMic, Lang.T("Dikte"),
+            VoiceTile(new RectangleF(x0, y, tw, VoiceTileH), "vDict", Ink.IcoMic, Lang.T("Dikte"),
                 !DictOn ? Lang.T("Nyalakan") : missing ?? Lang.F("Tahan {0}", keyName), false,
                 delegate { if (!DictOn) OpenPrefs("dikte"); else if (missing != null) OpenPrefs("ai"); else BeginDictate(true); }, !DictOn);
             string rec = RapatOn ? Lang.F("Merekam {0}", Clock((DateTime.UtcNow - rapatStartUtc).TotalSeconds)) : rapatWriting ? Lang.T("Menulis transkrip") : HotkeyText(RapatHotkey).Length > 0 ? HotkeyText(RapatHotkey) : Lang.T("Mulai rekam");
-            VoiceTile(new RectangleF(16 + tw + gap, y, tw, VoiceTileH), "vRec", '\uE7C8', RapatOn ? Lang.T("Hentikan") : Lang.T("Rekam rapat"), rec, RapatOn,
+            VoiceTile(new RectangleF(x0 + tw + gap, y, tw, VoiceTileH), "vRec", '\uE7C8', RapatOn ? Lang.T("Hentikan") : Lang.T("Rekam rapat"), rec, RapatOn,
                 delegate { if (!rapatWriting) ToggleRapat(); });
-            VoiceTile(new RectangleF(16 + 2 * (tw + gap), y, tw, VoiceTileH), "vAsk", '\uE765', Lang.T("Suruh Tepi"), Lang.F("Shift+{0}", keyName), false, OpenSuruh);
+            VoiceTile(new RectangleF(x0 + 2 * (tw + gap), y, tw, VoiceTileH), "vAsk", '\uE765', Lang.T("Suruh Tepi"), Lang.F("Shift+{0}", keyName), false, OpenSuruh);
             DrawVoiceList(w, h);
         }
 
@@ -106,21 +106,21 @@ namespace Tepi
             float cx = r.X + r.Width / 2;
             // Recording: a red dot, not the glyph
             // With a setup button below, everything sits a little higher
-            float up = cta ? 6 : 0;
-            if (live) p.FillRound(new RectangleF(cx - 6, r.Y + 14 - up, 12, 12), 6, p.T.Negative);
-            else p.Icon(glyph, 16f, p.T.Text, cx, r.Y + 20 - up);
-            p.Text(title, Ink.Semi(13f), p.T.Text, cx, r.Y + 43 - up, r.Width - 16, StringAlignment.Center);
+            float mark = r.Y + (cta ? 14.5f : 18.6f);
+            if (live) p.Circle(cx, mark, 6, p.T.Negative);
+            else p.Icon(glyph, 16f, p.T.Text, cx, mark);
+            p.Text(title, Ink.Semi(13f), p.T.Text, cx, r.Y + (cta ? 36.6f : 41.6f), r.Width - 16, StringAlignment.Center);
             if (cta)
             {
                 // Needs setup: the hint is a real button
                 var f = Ink.Semi(11f);
                 float bw = Math.Min(r.Width - 16, p.Measure(sub, f) + 22);
-                var b = new RectangleF(cx - bw / 2, r.Y + 49, bw, 19);
+                var b = new RectangleF(cx - bw / 2, r.Y + 46.5f, bw, 19);
                 p.FillRound(b, 10, Pressed(id) ? Ink.Mix(p.T.Accent, p.T.OnAccent, 0.2f) : Ink.Mix(p.T.Accent, p.T.OnAccent, 0.1f * HoverK(id)));
-                p.TextCenter(sub, f, p.T.OnAccent, cx, b.Y + 10);
+                p.TextCenter(sub, f, p.T.OnAccent, cx, b.Y + 9.5f);
                 return;
             }
-            p.Text(sub, Ink.Small(11f), p.T.Sub, cx, r.Y + 59, r.Width - 16, StringAlignment.Center);
+            p.Text(sub, Ink.Small(11f), p.T.Sub, cx, r.Y + 57.6f, r.Width - 16, StringAlignment.Center);
         }
 
         static char VoiceGlyph(string kind)
@@ -150,13 +150,13 @@ namespace Tepi
         void DrawVoiceList(float w, float h)
         {
             float top = VoiceListTop;
-            p.Text(Lang.T("Riwayat"), Ink.Semi(12f), p.T.Sub, 24, top + 8, 200, StringAlignment.Near);
+            TextLead(Lang.T("Riwayat"), Ink.Semi(12f), p.T.Sub, PageText, top + 8, 200);
             // Trash by the title; the folder sits beside the gear
-            if (voiceLog.Count > 0) VoiceClear(new RectangleF(w - 18 - 30, top - 5, 30, 26));
+            if (voiceLog.Count > 0) VoiceClear(new RectangleF(w - PageText - 15 - Ink.IconHalf('\uE74D', 12.5f), top - 5, 30, 26));
             var items = VoiceItems();
             if (items.Count == 0)
             {
-                p.Text(Lang.T("Dikte, perintah, pengingat, dan transkrip rapat muncul di sini"), Ink.Text(12.5f), p.T.Hint, 24, top + 36, w - 48, StringAlignment.Near);
+                TextLead(Lang.T("Dikte, perintah, pengingat, dan transkrip rapat muncul di sini"), Ink.Text(12.5f), p.T.Hint, PageText, top + 36, w - 48);
                 return;
             }
             var area = new RectangleF(10, top + 22, w - 20, VoiceListView(h));
@@ -170,7 +170,7 @@ namespace Tepi
                 float rowY = y;
                 y += rowH;
                 if (rowY + rowH < area.Top || rowY > area.Bottom) continue;
-                DrawVoiceRow(e, i, new RectangleF(area.X + 4, rowY + 2, area.Width - 8, rowH - 4), area);
+                DrawVoiceRow(e, i, new RectangleF(PageEdge, rowY + 2, w - 2 * PageEdge, rowH - 4), area);
             }
             g.Restore(st);
         }
@@ -181,9 +181,9 @@ namespace Tepi
             bool open = ReferenceEquals(e, voiceOpen), hover = Hover(id) || Hover(del);
             if (open || hover) p.FillRound(row, 14, Pressed(id) ? p.T.FillHover : p.T.Fill);
             float rcy = row.Y + VoiceRowH / 2 - 2;
-            p.Icon(VoiceGlyph(e.Kind), 14f, e.Kind == "nanti" ? p.T.Text : p.T.Sub, row.X + 20, rcy);
-            float tx = row.X + 42, right = row.Right - 14;
-            var del0 = new RectangleF(row.Right - 36, rcy - 14, 28, 28);
+            p.Icon(VoiceGlyph(e.Kind), 14f, e.Kind == "nanti" ? p.T.Text : p.T.Sub, row.X + 23, rcy);
+            float tx = row.X + 44, right = row.Right - 16;
+            var del0 = new RectangleF(row.Right - 37, rcy - 14, 28, 28);
             // Hover trades the time for a delete button
             if (hover && !open)
             {
@@ -191,7 +191,7 @@ namespace Tepi
                 p.Cross(del0.X + 14, del0.Y + 14, 10, p.T.Sub);
                 right = del0.X - 6;
             }
-            else if (!open) p.TextRight(Fmt.Ago(e.Utc), Ink.Small(11f), p.T.Hint, right, rcy - 8);
+            else if (!open) TextEnd(Fmt.Ago(e.Utc), Ink.Small(11f), p.T.Hint, right, rcy - 8, 2000);
             float titleRight = hover || open ? right : right - 64;
             // Open: the full text replaces the one-line detail
             string title = open && e.Kind == "dikte" ? VoiceDetail(e) : e.Text;
@@ -204,12 +204,12 @@ namespace Tepi
                 // Full text, then copy and delete
                 float textH = row.Height + 4 - VoiceRowH - 28;
                 p.TextBox(VoiceFull(e), Ink.Text(12.5f), p.T.Text, new RectangleF(tx, row.Y + 34, VoiceTextW(area.Width + 20), textH));
-                float by = row.Bottom - 30;
-                var copy = new RectangleF(tx - 6, by, 70, 24);
+                float by = row.Bottom - 32;
+                var copy = new RectangleF(tx, by, 70, 24);
                 var rm = new RectangleF(copy.Right + 6, by, 70, 24);
                 VoiceAction(copy, "voiceCopy" + i, Lang.T("Salin"), delegate { VoiceCopy(pick); });
                 VoiceAction(rm, "voiceRm" + i, Lang.T("Hapus"), delegate { VoiceDelete(pick, row); });
-                p.TextRight(Fmt.Ago(e.Utc), Ink.Small(11f), p.T.Hint, row.Right - 14, by + 12);
+                TextEnd(Fmt.Ago(e.Utc), Ink.Small(11f), p.T.Hint, right, by + 12, 2000);
             }
             if (!whole) return;
             AddHit(row, id, delegate { VoiceOpen(pick); }, null, delegate { VoiceMenu(pick); });

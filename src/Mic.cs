@@ -116,9 +116,11 @@ namespace Tepi
             if (toast == null) return;
             float cy = h / 2;
             var semi = Ink.Semi(13.5f);
-            float x = CenterStart(w, 27, MicTitle(), semi, null, semi, 0);
-            p.Icon(toast.Flag ? IcoMicOff : Ink.IcoMic, 15f, toast.Flag ? p.T.Negative : p.T.Text, x + 8, cy);
-            p.Text(MicTitle(), semi, p.T.Text, x + 27, cy, w - x - 43, StringAlignment.Near);
+            char ico = toast.Flag ? IcoMicOff : Ink.IcoMic;
+            float half = Ink.IconHalf(ico, 15f), lead = half * 2 + 12;
+            float x = CenterStart(w, lead, MicTitle(), semi, null, semi, 0);
+            p.Icon(ico, 15f, toast.Flag ? p.T.Negative : p.T.Text, x + half, cy);
+            p.Text(MicTitle(), semi, p.T.Text, x + lead, cy, w - x - lead, StringAlignment.Near);
         }
     }
 }

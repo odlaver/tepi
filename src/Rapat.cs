@@ -307,7 +307,11 @@ namespace Tepi
 
         // Island: recording, then writing
 
-        float RapatWidth() { return rapatWriting ? 230 : (p.G == null ? 220 : Clamp(p.Measure(RapatTitle(), Ink.Semi(12.5f)) + 120, 200, 340)); }
+        float RapatWidth() { return p.G == null ? 220 : rapatWriting ? Clamp(RapatNeed(), 200, 340) : Clamp(p.Measure(RapatTitle(), Ink.Semi(12.5f)) + 120, 200, 340); }
+
+        string RapatWork() { return rapatTotal > 0 ? Lang.F("Menulis transkrip {0}/{1}", Math.Min(rapatDone, rapatTotal), rapatTotal) : Lang.T("Menulis transkrip…"); }
+
+        float RapatNeed() { return RingText + InkEnd(RapatWork(), Ink.Semi(12.5f)) + PillEnd; }
 
         string RapatTitle() { return rapatApp.Length > 0 ? Lang.F("Merekam {0}", rapatApp) : Lang.T("Merekam rapat"); }
 
@@ -316,22 +320,22 @@ namespace Tepi
             float cy = h / 2;
             if (rapatWriting)
             {
-                Spinner(20, cy, 7.5f, p.T.Text);
-                string s = rapatTotal > 0 ? Lang.F("Menulis transkrip {0}/{1}", Math.Min(rapatDone, rapatTotal), rapatTotal) : Lang.T("Menulis transkrip…");
-                p.Text(s, Ink.Semi(12.5f), p.T.Text, 38, cy, w - 52, StringAlignment.Near);
+                float x = Spare(w, RapatNeed());
+                Spinner(x + RingX, cy, 7.5f, p.T.Text);
+                p.Text(RapatWork(), Ink.Semi(12.5f), p.T.Text, x + RingText, cy, w - x - RingText - PillEnd + 2, StringAlignment.Near);
                 return;
             }
             // Slower pulse than dictation
-            LiveRect(new RectangleF(12, cy - 8, 16, 16), LiveFps, t =>
+            LiveRect(new RectangleF(PillEnd - 3.5f, cy - 8, 16, 16), LiveFps, t =>
             {
                 float pulse = Anim.Reduced ? 1 : 0.6f + 0.4f * (float)Math.Abs(Math.Sin((t - rapatStartUtc).TotalSeconds * Math.PI * 0.5));
-                p.FillRound(new RectangleF(20 - 4.5f, cy - 4.5f, 9, 9), 4.5f, Ink.A(p.T.Negative, pulse));
+                p.FillRound(new RectangleF(PillEnd, cy - 4.5f, 9, 9), 4.5f, Ink.A(p.T.Negative, pulse));
             });
-            p.Text(RapatTitle(), Ink.Semi(12.5f), p.T.Text, 38, cy, w - 38 - 74, StringAlignment.Near);
-            var at = new RectangleF(w - 78, cy - 10, 60, 20);
-            LiveRect(at, TickFps, t => p.TextRight(Clock((t - rapatStartUtc).TotalSeconds), Ink.Semi(12f), p.T.Sub, at.Right, cy));
+            p.Text(RapatTitle(), Ink.Semi(12.5f), p.T.Text, DotText, cy, w - DotText - 74, StringAlignment.Near);
+            var at = new RectangleF(w - PillEnd - 60, cy - 10, 62, 20);
+            LiveRect(at, TickFps, t => TextEnd(Clock((t - rapatStartUtc).TotalSeconds), Ink.Semi(12f), p.T.Sub, w - PillEnd, cy, 2000));
             // The dot stops it
-            AddHit(new RectangleF(0, 0, 38, h), "rapatStop", StopRapat);
+            AddHit(new RectangleF(0, 0, DotText, h), "rapatStop", StopRapat);
         }
     }
 }

@@ -94,15 +94,15 @@ namespace Tepi
 
         // Layout
 
-        float ConvListTop { get { return PanelTop + 4 + ConvBoxH + 12 + ConvKindH + 14; } }
+        float ConvListTop { get { return PanelTop + 2 + ConvBoxH + Ink.ModuleGap + ConvKindH + 14; } }
 
-        float ConvListView(float h) { return h - ConvListTop - 26 - 10; }
+        float ConvListView(float h) { return h - ConvListTop - 26 - 6; }
 
         float ConvertPageHeight()
         {
             if (!ConvertSetting) return 252;
-            float list = convHistory.Count == 0 ? 52 : 26 + convHistory.Count * ConvRowH;
-            return Math.Min(MaxH, ConvListTop + list + 10);
+            float list = convHistory.Count == 0 ? 56 : 26 + convHistory.Count * ConvRowH;
+            return Math.Min(MaxH, ConvListTop + list + 6);
         }
 
         void DrawConvertPage(float w, float h, DateTime now)
@@ -120,9 +120,9 @@ namespace Tepi
                 convPair = (convPair + 1) % ConvPairs.Length;
                 convPairUtc = DateTime.UtcNow;
             }
-            var hero = new RectangleF(16, PanelTop + 4, w - 32, ConvBoxH);
+            var hero = new RectangleF(PageEdge, PanelTop + 2, w - 2 * PageEdge, ConvBoxH);
             DrawConvertHero(hero);
-            DrawConvertKinds(new RectangleF(hero.X, hero.Bottom + 12, hero.Width, ConvKindH));
+            DrawConvertKinds(new RectangleF(hero.X, hero.Bottom + Ink.ModuleGap, hero.Width, ConvKindH));
             DrawConvertHistory(w, h);
         }
 
@@ -134,12 +134,12 @@ namespace Tepi
             p.FillRound(box, 22, Pressed("convPick") ? p.T.FillPressed : hover ? p.T.FillHover : p.T.Fill);
             using (var pen = new Pen(Ink.A(p.T.Text, (hover ? 0.42f : 0.22f) * p.Alpha), 1.4f) { DashPattern = new[] { 4f, 3f } })
             using (var path = Ink.Round(RectangleF.Inflate(box, -6, -6), 17)) g.DrawPath(pen, path);
-            convArt = new RectangleF(box.X + 18, box.Y + 14, 150, box.Height - 28);
+            convArt = new RectangleF(box.X + 25, box.Y + 14, 150, box.Height - 28);
             if (convHeroPaint == null) convHeroPaint = PaintConvertArt;
             LiveRect(convArt, convHeroPaint);
             float x = convArt.Right + 14, cy = box.Y + box.Height / 2;
-            p.Text(Lang.T("Seret berkas ke island"), Ink.Semi(15.5f), p.T.Text, x, cy - 11, box.Right - x - 18, StringAlignment.Near);
-            p.Text(Lang.T("atau klik di sini untuk memilih"), Ink.Text(12.5f), p.T.Sub, x, cy + 11, box.Right - x - 18, StringAlignment.Near);
+            p.Text(Lang.T("Seret berkas ke island"), Ink.Semi(15.5f), p.T.Text, x, cy - 10.5f, box.Right - x - 18, StringAlignment.Near);
+            p.Text(Lang.T("atau klik di sini untuk memilih"), Ink.Text(12.5f), p.T.Sub, x, cy + 11.5f, box.Right - x - 18, StringAlignment.Near);
         }
 
         // One roll per visit, then still
@@ -205,10 +205,10 @@ namespace Tepi
         void DrawConvertHistory(float w, float h)
         {
             float top = ConvListTop;
-            p.Text(Lang.T("Terakhir"), Ink.Semi(12f), p.T.Sub, 24, top + 8, 200, StringAlignment.Near);
+            TextLead(Lang.T("Terakhir"), Ink.Semi(12f), p.T.Sub, PageText, top + 8, 200);
             if (convHistory.Count == 0)
             {
-                p.Text(Lang.T("Hasil ubahan muncul di sini dan bisa diseret ke aplikasi lain"), Ink.Text(12.5f), p.T.Hint, 24, top + 36, w - 48, StringAlignment.Near);
+                TextLead(Lang.T("Hasil ubahan muncul di sini dan bisa diseret ke aplikasi lain"), Ink.Text(12.5f), p.T.Hint, PageText, top + 36, w - 48);
                 return;
             }
             var area = new RectangleF(10, top + 22, w - 20, ConvListView(h));
@@ -219,13 +219,13 @@ namespace Tepi
             {
                 if (y + ConvRowH < area.Top || y > area.Bottom) continue;
                 var d = convHistory[i];
-                var row = new RectangleF(area.X + 4, y + 2, area.Width - 8, ConvRowH - 4);
+                var row = new RectangleF(PageEdge, y + 2, w - 2 * PageEdge, ConvRowH - 4);
                 string id = "convh" + d.Item.Id;
                 bool hover = Hover(id);
                 if (hover) p.FillRound(row, 14, Pressed(id) ? p.T.FillHover : p.T.Fill);
                 float rcy = row.Y + row.Height / 2;
-                DrawShelfThumb(d.Item, new RectangleF(row.X + 10, rcy - 17, 34, 34), 9);
-                float tx = row.X + 56;
+                DrawShelfThumb(d.Item, new RectangleF(row.X + 16, rcy - 17, 34, 34), 9);
+                float tx = row.X + 60;
                 p.Text(d.Item.Name, Ink.Semi(12.5f), p.T.Text, tx, rcy - 8, row.Right - tx - 14, StringAlignment.Near);
                 p.Text(d.From + " → " + d.To + " · " + Fmt.Ago(d.Utc), Ink.Small(11f), p.T.Hint, tx, rcy + 9, row.Right - tx - 14, StringAlignment.Near);
                 var pick = d;

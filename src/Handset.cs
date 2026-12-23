@@ -162,10 +162,10 @@ namespace Tepi
         void DrawOtp(float w, float h)
         {
             float cy = h / 2;
-            p.Circle(31, cy, 18, p.T.Fill);
-            p.Icon(IcoKey, 15f, p.T.Text, 31, cy);
-            float x = 60, pw = 72;
-            var pill = new RectangleF(w - 16 - pw, cy - 15, pw, 30);
+            p.Circle(CardEnd + 18, cy, 18, p.T.Fill);
+            p.Icon(IcoKey, 15f, p.T.Text, CardEnd + 18, cy);
+            float x = CardEnd + 47, pw = 72;
+            var pill = new RectangleF(w - CardEnd - pw, cy - 15, pw, 30);
             p.Text(Masked(otpCode), Ink.Display(18f), p.T.Text, x, cy - 9, pill.X - x - 10, StringAlignment.Near);
             p.Text(Lang.F("Kode dari {0}", otpApp), Ink.Text(12f), p.T.Sub, x, cy + 12, pill.X - x - 10, StringAlignment.Near);
             Pill(pill, "otpCopy", otpCopied ? Lang.T("Tersalin") : Lang.T("Salin"), otpCopied ? PillKind.Secondary : PillKind.Primary, CopyOtp);
@@ -262,7 +262,7 @@ namespace Tepi
             if (!PhonePaired) return 252;
             float h = PanelTop + 2 + PhoneCardH + Ink.ModuleGap;
             if (OtpFresh) h += OtpCardH + Ink.ModuleGap;
-            return Math.Min(MaxH, h + XferHeadH + transfers.Count * XferRowH + (transfers.Count > 0 ? 6 : 0) + Ink.ModuleInset);
+            return Math.Min(MaxH, h + XferHeadH + transfers.Count * XferRowH + (transfers.Count > 0 ? 3 : 0) + Ink.ModuleInset);
         }
 
         void DrawPhonePage(float w, float h, DateTime now)
@@ -285,7 +285,7 @@ namespace Tepi
                 y += OtpCardH + Ink.ModuleGap;
             }
             p.Alpha = keep * RowIn(row, now, out dy);
-            float fh = XferHeadH + transfers.Count * XferRowH + (transfers.Count > 0 ? 6 : 0);
+            float fh = XferHeadH + transfers.Count * XferRowH + (transfers.Count > 0 ? 3 : 0);
             DrawFilesCard(new RectangleF(x0, y + dy, full, Math.Min(fh, h - y - Ink.ModuleInset)));
             p.Alpha = keep;
         }
@@ -306,10 +306,10 @@ namespace Tepi
                 string pct = phoneBattery + "%";
                 var pf = Ink.Display(20f);
                 bw = p.Measure(pct, pf) + 36;
-                p.TextRight(pct, pf, p.T.Text, right, cy);
+                TextEnd(pct, pf, p.T.Text, right, cy, 2000);
                 DrawPhoneBattery(right - bw + 2, cy);
             }
-            p.Text(device.Length > 0 ? device : Lang.T("HP"), Ink.Semi(14f), p.T.Text, x, cy - 10, right - bw - x - 10, StringAlignment.Near);
+            TextLead(device.Length > 0 ? device : Lang.T("HP"), Ink.Semi(14f), p.T.Text, x, cy - 10, right - bw - x - 10);
             if (online) p.Circle(x + 3.5f, cy + 11, 3.5f, p.T.Positive);
             float sx = online ? x + 13 : x;
             string sub = phoneCharging && online ? status + Lang.T(" · mengisi") : status;
@@ -332,8 +332,8 @@ namespace Tepi
             Module(r, Ink.RadiusModule);
             float pad = Ink.ModulePad, cy = r.Y + r.Height / 2, pw = 76;
             var pill = new RectangleF(r.Right - pad - pw, cy - 16, pw, 32);
-            p.Text(Lang.F("Kode dari {0}", otpApp), Ink.Small(11.5f), p.T.Sub, r.X + pad, cy - 12, pill.X - r.X - pad - 10, StringAlignment.Near);
-            p.Text(Masked(otpCode), Ink.Display(20f), p.T.Text, r.X + pad, cy + 9, pill.X - r.X - pad - 10, StringAlignment.Near);
+            TextLead(Lang.F("Kode dari {0}", otpApp), Ink.Small(11.5f), p.T.Sub, r.X + pad, cy - 12, pill.X - r.X - pad - 10);
+            TextLead(Masked(otpCode), Ink.Display(20f), p.T.Text, r.X + pad, cy + 9, pill.X - r.X - pad - 10);
             Pill(pill, "otpCopyCard", otpCopied ? Lang.T("Tersalin") : Lang.T("Salin"), PillKind.Secondary, CopyOtp);
         }
 
@@ -344,19 +344,19 @@ namespace Tepi
             string label = Lang.T("Kirim berkas");
             float bw = p.Measure(label, Ink.Semi(13f)) + 32;
             var pill = new RectangleF(r.Right - pad - bw, hy - 15, bw, 30);
-            p.Text(Lang.T("Berkas"), Ink.Headline, p.T.Text, r.X + pad, hy - 8, pill.X - r.X - pad - 10, StringAlignment.Near);
-            p.Text(Lang.T("Dari HP masuk ke Downloads\\Tepi dan Rak"), Ink.Small(11f), p.T.Sub, r.X + pad, hy + 9, pill.X - r.X - pad - 10, StringAlignment.Near);
+            TextLead(Lang.T("Berkas"), Ink.Headline, p.T.Text, r.X + pad, hy - 8, pill.X - r.X - pad - 10);
+            TextLead(Lang.T("Dari HP masuk ke Downloads\\Tepi dan Rak"), Ink.Small(11f), p.T.Sub, r.X + pad, hy + 9, pill.X - r.X - pad - 10);
             Pill(pill, "phoneSend", label, PillKind.Secondary, delegate { BeginInvoke(new Action(PickForPhone)); });
             for (int i = 0; i < transfers.Count; i++)
             {
                 var t = transfers[i];
                 float ry = r.Y + XferHeadH + i * XferRowH, cy = ry + XferRowH / 2;
                 if (ry + XferRowH > r.Bottom + 1) break;
-                p.Icon(t.Incoming ? '\uE896' : '\uE898', 13f, p.T.Sub, r.X + pad + 8, cy);
-                float tx = r.X + pad + 26, right = r.Right - pad;
+                p.Icon(t.Incoming ? '\uE896' : '\uE898', 13f, p.T.Sub, r.X + pad + Ink.IconHalf('\uE896', 13f), cy);
+                float tx = r.X + pad + 22, right = r.Right - pad;
                 string state = t.Failed ? Lang.T("Gagal") : t.Done ? (t.Incoming ? Lang.T("Di Rak") : Lang.T("Terkirim")) : Fmt.Bytes(t.Got) + " / " + Fmt.Bytes(t.Size);
                 float sw = Math.Min(130, p.Measure(state, Ink.Small(11f))) + 4;
-                p.TextRight(state, Ink.Small(11f), t.Failed ? p.T.Negative : p.T.Sub, right, cy - (t.Done ? 0 : 5));
+                TextEnd(state, Ink.Small(11f), t.Failed ? p.T.Negative : p.T.Sub, right, cy - (t.Done ? 0 : 5), 2000);
                 p.Text(t.Name, Ink.Text(12.5f), p.T.Text, tx, cy - (t.Done ? 0 : 5), right - sw - tx - 8, StringAlignment.Near);
                 if (t.Done) { var tr = t; if (tr.Path != null) AddHit(new RectangleF(r.X + 6, ry, r.Width - 12, XferRowH), "xfer" + i, delegate { RevealShelfItem(new ShelfItem { Path = tr.Path }); }); continue; }
                 // Thin progress line under the name

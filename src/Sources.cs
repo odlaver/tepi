@@ -984,8 +984,10 @@ namespace Tepi
             bool any = sources != null && sources.Any;
             string title = !any ? Lang.T("Belum ada yang tersambung") : forTasks ? Lang.T("Belum ada sumber tugas") : Lang.T("Belum ada sumber jadwal");
             string detail = !any ? Lang.T("Kulia, Notion, Todoist, atau kalender iCal") : forTasks ? Lang.T("Kulia, Notion, Todoist, atau kalender tugas") : Lang.T("Kulia, atau kalender Google, Outlook, iCloud");
-            float by = Empty(w, Ink.IcoCalendar, title, detail);
-            Button(new RectangleF(w / 2 - 80, by, 160, 34), id, Lang.T("Buka HP dan akun"), true, delegate { OpenIntegrations(); });
+            float by = Empty(w, Ink.IcoCalendar, title, detail, true, 252, SegHead);
+            string open = Lang.T("Buka HP dan akun");
+            float bw = Math.Max(160, p.Measure(open, Ink.Semi(13f)) + 32);
+            Button(new RectangleF(w / 2 - bw / 2, by, bw, 34), id, open, true, delegate { OpenIntegrations(); });
         }
 
         void OpenIntegrations()

@@ -167,7 +167,17 @@ namespace Tepi
 
         bool CaptureShown { get { return screenRec != null || shotCountdown > 0; } }
 
-        float CaptureWidth() { return shotCountdown > 0 ? 230 : screenRec != null && screenRec.Stopping ? 220 : 236; }
+        float CaptureWidth()
+        {
+            if (shotCountdown > 0) return 230;
+            return screenRec != null && screenRec.Stopping && p.G != null ? Clamp(CaptureNeed(), 200, 340) : 236;
+        }
+
+        // Saving: ring and words only
+        float CaptureNeed() { return RingText + InkEnd(CaptureTitle(), Ink.Semi(12.5f)) + PillEnd; }
+
+        // Stop glyph sits on the margin
+        static float StopX(float w, char glyph) { return w - PillEnd - Ink.IconHalf(glyph, 26 * 0.38f); }
 
         string CaptureTitle()
         {
@@ -184,26 +194,29 @@ namespace Tepi
             var rec = screenRec;
             if (shotCountdown > 0)
             {
-                p.Icon('\uE722', 14f, p.T.Text, 20, cy);
-                p.Text(Lang.T("Screenshot dalam"), Ink.Semi(12.5f), p.T.Text, 38, cy, w - 38 - 80, StringAlignment.Near);
-                p.TextRight(shotCountdown.ToString(CultureInfo.InvariantCulture), Ink.Semi(15f), p.T.Text, w - 50, cy);
-                IconButton(w - 24, cy, 26, "shotDelayStop", '\uE711', CancelShotDelay, false);
+                float tx = LeadText('\uE722', 14f), sx = StopX(w, '\uE711');
+                p.Icon('\uE722', 14f, p.T.Text, LeadX('\uE722', 14f), cy);
+                p.Text(Lang.T("Screenshot dalam"), Ink.Semi(12.5f), p.T.Text, tx, cy, sx - 56 - tx, StringAlignment.Near);
+                p.TextRight(shotCountdown.ToString(CultureInfo.InvariantCulture), Ink.Semi(15f), p.T.Text, sx - 26, cy);
+                IconButton(sx, cy, 26, "shotDelayStop", '\uE711', CancelShotDelay, false);
                 return;
             }
             if (rec == null) return;
             if (rec.Stopping)
             {
-                Spinner(20, cy, 7.5f, p.T.Text);
-                p.Text(CaptureTitle(), Ink.Semi(12.5f), p.T.Text, 38, cy, w - 52, StringAlignment.Near);
+                float x = Spare(w, CaptureNeed());
+                Spinner(x + RingX, cy, 7.5f, p.T.Text);
+                p.Text(CaptureTitle(), Ink.Semi(12.5f), p.T.Text, x + RingText, cy, w - x - RingText - PillEnd + 2, StringAlignment.Near);
                 return;
             }
-            p.FillRound(new RectangleF(20 - 4.5f, cy - 4.5f, 9, 9), 4.5f, p.T.Negative);
-            p.Text(CaptureTitle(), Ink.Semi(12.5f), p.T.Text, 38, cy, w - 38 - 100, StringAlignment.Near);
-            var at = new RectangleF(w - 104, cy - 10, 60, 20);
+            float stop = StopX(w, '\uE71A');
+            p.FillRound(new RectangleF(PillEnd, cy - 4.5f, 9, 9), 4.5f, p.T.Negative);
+            var at = new RectangleF(stop - 80, cy - 10, 60, 20);
+            p.Text(CaptureTitle(), Ink.Semi(12.5f), p.T.Text, DotText, cy, at.X + 4 - DotText, StringAlignment.Near);
             var start = rec.StartUtc;
             LiveRect(at, TickFps, t => p.TextRight(Clock(Math.Max(0, (t - start).TotalSeconds)), Ink.Semi(12f), p.T.Sub, at.Right, cy));
-            IconButton(w - 24, cy, 26, "recStop", '\uE71A', StopScreenRec, false);
-            AddHit(new RectangleF(0, 0, 38, h), "recDot", StopScreenRec);
+            IconButton(stop, cy, 26, "recStop", '\uE71A', StopScreenRec, false);
+            AddHit(new RectangleF(0, 0, DotText, h), "recDot", StopScreenRec);
         }
 
         // Upright capsule: dot and minutes, or the count
@@ -212,20 +225,21 @@ namespace Tepi
             float cx = w / 2;
             if (shotCountdown > 0)
             {
-                p.Icon('\uE722', 13f, p.T.Text, cx, 22);
-                p.TextCenter(shotCountdown.ToString(CultureInfo.InvariantCulture), Ink.SmallSemi(12f), p.T.Text, cx, 46);
+                float up = Even(h, 22 - Ink.IconHalfTall('\uE722', 13f), 46 + Ink.CapHalf(Ink.SmallSemi(12f)));
+                p.Icon('\uE722', 13f, p.T.Text, cx, 22 + up);
+                p.TextCenter(shotCountdown.ToString(CultureInfo.InvariantCulture), Ink.SmallSemi(12f), p.T.Text, cx, 46 + up);
                 return;
             }
             var rec = screenRec;
             if (rec == null) return;
             // The dot stops; elsewhere opens the panel
-            float s;
-            var dot = IconButtonFace(cx, 22, 30, "recSide", StopScreenRec, false, out s);
-            if (Hover("recSide") && !rec.Stopping) p.Icon('\uE71A', 11f, p.T.Text, cx, 22);
-            else p.Circle(cx, 22, 5f, rec.Stopping ? p.T.Sub : p.T.Negative);
+            float s, dy = Even(h, 17, SideFoot);
+            var dot = IconButtonFace(cx, 22 + dy, 30, "recSide", StopScreenRec, false, out s);
+            if (Hover("recSide") && !rec.Stopping) p.Icon('\uE71A', 11f, p.T.Text, cx, 22 + dy);
+            else p.Circle(cx, 22 + dy, 5f, rec.Stopping ? p.T.Sub : p.T.Negative);
             Unsquish(dot, s);
             var start = rec.StartUtc;
-            LiveRect(new RectangleF(2, 36, w - 4, 20), TickFps, t => p.TextCenter(((int)(t - start).TotalMinutes) + Lang.T("m"), Ink.SmallSemi(10.5f), p.T.Sub, cx, 46));
+            LiveRect(new RectangleF(2, 36 + dy, w - 4, 20), TickFps, t => p.TextCenter(((int)(t - start).TotalMinutes) + Lang.T("m"), Ink.SmallSemi(10.5f), p.T.Sub, cx, 46 + dy));
         }
 
         // Tray entries beside the screenshot ones

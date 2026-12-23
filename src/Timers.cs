@@ -244,10 +244,11 @@ namespace Tepi
         void DrawTimer(float w, float h, DateTime now)
         {
             float cy = h / 2;
-            LiveRect(new RectangleF(11, cy - 9, 18, 18), timerPaused ? 0 : TickFps, t => DrawTimerRing(20, cy, 7.5f));
+            LiveRect(new RectangleF(RingX - 9, cy - 9, 18, 18), timerPaused ? 0 : TickFps, t => DrawTimerRing(RingX, cy, 7.5f));
             string label = timerPaused ? TimerLabel() + Lang.T(" · dijeda") : TimerLabel();
-            p.Text(label, Ink.Semi(12.5f), p.T.Text, 38, cy, w - 38 - 70, StringAlignment.Near);
-            LiveTimer(Ink.Semi(13f), timerPaused ? p.T.Hint : p.T.Sub, w - 18, cy, StringAlignment.Far, 60);
+            var f = Ink.Semi(13f);
+            p.Text(label, Ink.Semi(12.5f), p.T.Text, RingText, cy, w - RingText - 66, StringAlignment.Near);
+            LiveTimer(f, timerPaused ? p.T.Hint : p.T.Sub, w - PillEnd + Ink.BearRight("0:00", f), cy, StringAlignment.Far, 60);
             AddHit(new RectangleF(0, 0, w, h), "timerPill", delegate { Expand(PageControl); });
         }
     }

@@ -473,11 +473,18 @@ namespace Tepi
         float DictWidth()
         {
             if (dictState == DictState.Listening) return 236;
-            if (dictState == DictState.Working) return p.G == null ? 180 : Clamp(p.Measure(WorkingLabel, Ink.Semi(13.5f)) + 84, 160, 260);
+            if (dictState == DictState.Working) return p.G == null ? 180 : Clamp(WorkingNeed(), 160, 260);
             if (toast == null || p.G == null) return 240;
-            float w = p.Measure(toast.Title, Ink.Semi(13.5f));
-            if (toast.Detail.Length > 0) w = Math.Max(w, p.Measure(toast.Detail, Ink.Text(11.5f)));
-            return Clamp(w + 70, 200, 440);
+            return Clamp(DictNeed(toast), 200, 440);
+        }
+
+        // Natural widths, equal ink margins
+        float WorkingNeed() { return RingText + InkEnd(WorkingLabel, Ink.Semi(13.5f)) + PillEnd; }
+
+        float DictNeed(Toast t)
+        {
+            float x = LeadText('\uE73E', 14f), room = 440 - x - PillEnd;
+            return x + Math.Max(InkEnd(t.Title, Ink.Semi(13.5f), room), InkEnd(t.Detail, Ink.Text(11.5f), room)) + PillEnd;
         }
 
         float DictHeight() { return dictState == DictState.Off && toast != null && toast.Detail.Length > 0 ? 52 : 38; }
@@ -488,45 +495,46 @@ namespace Tepi
             if (dictState == DictState.Listening)
             {
                 // Pulsing dot: the mic is live
-                LiveRect(new RectangleF(12, cy - 8, 16, 16), LiveFps, t =>
+                LiveRect(new RectangleF(PillEnd - 3.5f, cy - 8, 16, 16), LiveFps, t =>
                 {
                     float pulse = Anim.Reduced ? 1 : 0.55f + 0.45f * (float)Math.Abs(Math.Sin((t - dictStartUtc).TotalSeconds * Math.PI * 1.2));
-                    p.FillRound(new RectangleF(20 - 4.5f, cy - 4.5f, 9, 9), 4.5f, Ink.A(p.T.Negative, pulse));
+                    p.FillRound(new RectangleF(PillEnd, cy - 4.5f, 9, 9), 4.5f, Ink.A(p.T.Negative, pulse));
                 });
-                if (dictHandsFree) p.Icon(Ink.IcoLock, 11f, p.T.Sub, 38, cy);
-                float x0 = dictHandsFree ? 50 : 36, x1 = w - 58;
+                if (dictHandsFree) p.Icon(Ink.IcoLock, 11f, p.T.Sub, 37, cy);
+                float x0 = dictHandsFree ? 49 : 35, x1 = w - 58;
                 // Command mode says so before the bars
                 if (dictCommand) { p.Text(Lang.T("Suruh"), Ink.Semi(12.5f), p.T.Text, x0, cy, 60, StringAlignment.Near); x0 += p.Measure(Lang.T("Suruh"), Ink.Semi(12.5f)) + 10; }
                 LiveRect(new RectangleF(x0, cy - 12, x1 - x0, 24), LiveFps, t => DictBars(x0, x1, cy, t));
-                var clockAt = new RectangleF(w - 54, cy - 10, 40, 20);
-                LiveRect(clockAt, 2, t =>
+                var clockAt = new RectangleF(w - PillEnd - 40, cy - 10, 40, 20);
+                LiveRect(RectangleF.Inflate(clockAt, 2, 0), 2, t =>
                 {
                     var d = t - dictStartUtc;
-                    p.TextRight(((int)d.TotalMinutes) + ":" + d.Seconds.ToString("00"), Ink.Semi(12.5f), p.T.Sub, clockAt.Right, cy);
+                    TextEnd(((int)d.TotalMinutes) + ":" + d.Seconds.ToString("00"), Ink.Semi(12.5f), p.T.Sub, clockAt.Right, cy, 2000);
                 });
                 AddHit(new RectangleF(0, 0, w, h), "dictStop", FinishDictate);
                 return;
             }
             if (dictState == DictState.Working)
             {
-                Spinner(20, cy, 7.5f, p.T.Text);
-                p.Text(WorkingLabel, Ink.Semi(13.5f), p.T.Text, 38, cy, w - 52, StringAlignment.Near);
+                float at = Spare(w, WorkingNeed());
+                Spinner(at + RingX, cy, 7.5f, p.T.Text);
+                p.Text(WorkingLabel, Ink.Semi(13.5f), p.T.Text, at + RingText, cy, w - at - RingText - PillEnd + 2, StringAlignment.Near);
                 return;
             }
             var tt = toast;
             if (tt == null) return;
             bool two = tt.Detail.Length > 0;
-            float ty = two ? cy - 8 : cy;
-            p.Icon('\uE73E', 14f, p.T.Text, 21, cy);
+            float ty = two ? cy - 8.6f : cy, lead = Spare(w, DictNeed(tt)), tx = lead + LeadText('\uE73E', 14f), room = w - tx - lead - PillEnd + 2;
+            p.Icon('\uE73E', 14f, p.T.Text, lead + LeadX('\uE73E', 14f), cy);
             // Words sweep in left to right
-            var area = new RectangleF(38, ty - 11, w - 52, 22);
+            var area = new RectangleF(tx, ty - 11, room, 22);
             LiveRect(area, t =>
             {
                 float k = Anim.Reduced ? 1 : Ease.OutCubic((float)((t - tt.ShownUtc).TotalSeconds / 0.5));
                 DictSweep(tt.Title, area, ty, k);
                 return k < 1 ? 1.0 / LiveFps : 0;
             });
-            if (two) p.Text(tt.Detail, Ink.Text(11.5f), p.T.Sub, 38, cy + 10, w - 52, StringAlignment.Near);
+            if (two) p.Text(tt.Detail, Ink.Text(11.5f), p.T.Sub, tx, cy + 9.4f, room, StringAlignment.Near);
         }
 
         void DictSweep(string text, RectangleF area, float cy, float k)

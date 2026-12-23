@@ -31,7 +31,7 @@ namespace Tepi
                 case View.Privacy: return new SizeF(PrivacyWidth(), 40);
                 case View.Info: return new SizeF(InfoWidth(), 42);
                 case View.Task: return new SizeF(TaskWidth(), 38);
-                case View.Deadline: return new SizeF(414, 74);
+                case View.Deadline: return new SizeF(DeadlineWidth(), 74);
                 case View.Timer: return new SizeF(TimerWidth(), 38);
                 case View.Brightness: return new SizeF(300, 44);
                 case View.AudioDevice: return new SizeF(AudioDeviceWidth(), 52);
@@ -42,7 +42,7 @@ namespace Tepi
                 case View.Class: return new SizeF(ClassWidth(), 38);
                 case View.Download: return new SizeF(DownloadWidth(), 38);
                 case View.Locks: return new SizeF(LocksWidth(), 42);
-                case View.Shot: return new SizeF((OcrShown ? 438 : 380) + ShotBlurW - 52 + (ShotPinOn ? ShotPinW + 6 : 0), 76);
+                case View.Shot: return new SizeF((OcrShown ? 440 : 382) + ShotBlurW - 52 + (ShotPinOn ? ShotPinW + 6 : 0), 76);
                 case View.Mic: return new SizeF(MicWidth(), 42);
                 case View.Drive: return new SizeF(DriveWidth(), 64);
                 case View.Run: return new SizeF(RunWidth(), 38);
@@ -139,6 +139,8 @@ namespace Tepi
             volBar.Step(dt);
             batteryFill.Step(dt);
             lyricScroll.Step(dt);
+            drift.Step(dt);
+            listDrop.Step(dt);
             // Clock-based: same speed at any rate
             orbitPhase = StageStill ? 0.12f : (float)(clock.Elapsed.TotalSeconds / 1.15 % 1);
             calmPhase = StageStill ? 0.12f : (float)(clock.Elapsed.TotalSeconds / 1.8 % 1);
@@ -171,7 +173,18 @@ namespace Tepi
         // Lyric motion runs in live areas
         bool ViewsMoving(DateTime now)
         {
-            return !volBar.Settled || !batteryFill.Settled || volRoller.Moving(now) || taskRoller.Moving(now);
+            return !volBar.Settled || !batteryFill.Settled || !drift.Settled || !listDrop.Settled || volRoller.Moving(now) || taskRoller.Moving(now);
+        }
+
+        readonly Spring drift = new Spring(0, 300, 30, 0.05f);
+        DateTime driftSince;
+
+        // Group glides to its new balance
+        float Drift(float to)
+        {
+            if (driftSince != viewSinceUtc || Anim.Reduced || StageStill) { driftSince = viewSinceUtc; drift.Snap(to); }
+            else drift.Target = to;
+            return drift.Value;
         }
 
         // Views still redrawn whole at ambient rate
@@ -233,15 +246,30 @@ namespace Tepi
 
         float IdleCoreWidth() { return (IdleEyes ? 96 : 112) + (PrivacyOn || unread > 0 ? 44 : 0) + (emblem != null ? 30 : 0) + IdleMarks * 26 + (IdleMarks > 0 ? 2 : 0); }
 
+        float IdleFaceX(float core) { return core / 2 + (emblem != null ? 15 : 0) - (IdleMarks * 13 + (IdleMarks > 0 ? 1 : 0)); }
+
+        char PrivacyGlyph { get { return camHolders.Length > 0 ? Ink.IcoCam : MicSilenced ? IcoMicOff : Ink.IcoMic; } }
+
+        const float SlotEnd = 16f;
+
+        // Shift for equal room at both ends
+        float IdleLean(float lw, float rw)
+        {
+            float core = IdleCoreWidth(), at = IdleFaceX(core);
+            float half = IdleEyes ? (EyeGap / 2 + EyeW) * IdleEyeK : clockRoller.Width(p, IdleClockFont()) / 2 - Ink.BearRight(clockRoller.Value, IdleClockFont());
+            float left = lw > 0 ? SlotEnd : emblem != null ? 13 : PrivacyOn ? 22 - Ink.IconHalf(PrivacyGlyph, 12f) : at - half;
+            float right = rw > 0 ? SlotEnd : unread > 0 ? 13.5f : LockMarks > 0 ? 14 : AwakeOn ? 21 - Ink.IconHalf(IcoAwake, 12f) : core - at - half;
+            return (right - left) / 2;
+        }
+
         // Slots flank the usual idle face
         void DrawIdle(float w, float h, DateTime now)
         {
             float lw = SlotWidth("idle.left"), rw = SlotWidth("idle.right");
-            if (lw + rw <= 0) { DrawIdleCore(w, h, now); return; }
-            string l = SlotText("idle.left"), r = SlotText("idle.right");
-            if (lw > 0) p.TextCenter(l, SlotFont("idle.left"), p.T.Sub, 10 + (lw - 10) / 2, h / 2);
-            if (rw > 0) p.TextCenter(r, SlotFont("idle.right"), p.T.Sub, w - 10 - (rw - 10) / 2, h / 2);
             var st = g.Save();
+            g.TranslateTransform(Drift(IdleLean(lw, rw)), 0);
+            if (lw > 0) TextLead(SlotText("idle.left"), SlotFont("idle.left"), p.T.Sub, SlotEnd, h / 2, 2000);
+            if (rw > 0) TextEnd(SlotText("idle.right"), SlotFont("idle.right"), p.T.Sub, w - SlotEnd, h / 2, 2000);
             g.TranslateTransform(lw, 0);
             DrawIdleCore(w - lw - rw, h, now);
             g.Restore(st);
@@ -249,7 +277,7 @@ namespace Tepi
 
         void DrawIdleCore(float w, float h, DateTime now)
         {
-            float cy = h / 2, shift = emblem != null ? 15 : 0, clockX = w / 2 + shift - (IdleMarks * 13 + (IdleMarks > 0 ? 1 : 0));
+            float cy = h / 2, shift = emblem != null ? 15 : 0, clockX = IdleFaceX(w);
             if (emblem != null) DrawEmblem(24, cy, 10.5f);
             // Lock keycaps at the right, Caps outermost
             float kx = w - 21 - (unread > 0 ? 28 : 0);
@@ -261,7 +289,7 @@ namespace Tepi
             if (PrivacyOn)
             {
                 bool off = MicSilenced && camHolders.Length == 0;
-                p.Icon(camHolders.Length > 0 ? Ink.IcoCam : off ? IcoMicOff : Ink.IcoMic, 12f, off ? p.T.Negative : p.T.Sub, 22 + shift * 2, cy);
+                p.Icon(PrivacyGlyph, 12f, off ? p.T.Negative : p.T.Sub, 22 + shift * 2, cy);
             }
             if (unread > 0) DrawCount(w - 22, cy, unread);
             else countShown = 0;
@@ -395,7 +423,7 @@ namespace Tepi
             AddHit(new RectangleF(w - 2 * cap - 4, 0, 2 * cap + 4, h), "mediaPlay", MediaPlayAct());
             // Bars hand over to play/pause
             float mk = HoverK("mediaPlay"), a0 = p.Alpha;
-            if (mk < 1) { p.Alpha = a0 * (1 - mk); DrawBars(slotX + 12.3f, cy, 5, 16, 3f, 2.4f); }
+            if (mk < 1) { p.Alpha = a0 * (1 - mk); DrawBars(slotX + 12, cy, 5, 16, 3f, 2.4f); }
             if (mk > 0)
             {
                 p.Alpha = a0 * mk;
@@ -406,14 +434,15 @@ namespace Tepi
             }
             p.Alpha = a0;
             // Title primary, artist secondary, centred between
-            float left = 2 * cap + 3, avail = slotX - 15 - left;
+            float left = 2 * cap - 0.5f, avail = w - 2 * left;
             string title = mediaInfo.Title, tail = MediaTail();
             Font tf = Ink.Headline, af = Ink.Text(14.5f);
             if (p.Measure(title, tf) + p.Measure(tail, af) > avail) { tf = Ink.Semi(13.5f); af = Ink.Text(13.5f); }
             float tw = p.Measure(title, tf), aw = p.Measure(tail, af);
-            float x = left + Math.Max(0, (avail - tw - aw) / 2);
-            p.Text(title, tf, p.T.Text, x, cy - 0.5f, Math.Min(tw + 2, avail), StringAlignment.Near);
-            if (tw < avail - 24) p.Text(tail, af, p.T.Sub, x + tw, cy - 0.5f, left + avail - x - tw, StringAlignment.Near);
+            float lean = Ink.BearRight(tail.Length > 0 ? tail : title, tail.Length > 0 ? af : tf) - Ink.BearLeft(title, tf);
+            float x = left + Math.Max(0, (avail - tw - aw + lean) / 2);
+            p.Text(title, tf, p.T.Text, x, cy, Math.Min(tw + 2, avail), StringAlignment.Near);
+            if (tw < avail - 24) p.Text(tail, af, p.T.Sub, x + tw, cy, left + avail - x - tw, StringAlignment.Near);
             Hairline(w, h, cap);
         }
 
@@ -460,11 +489,11 @@ namespace Tepi
             float cy = h / 2, cap = Math.Min(19, h / 2);
             // Media's cover and bars, unmoved
             DrawCover(new RectangleF(cap - 12, cy - 12, 24, 24), 6);
-            DrawBars(w - cap + 12.3f, cy, 5, 16, 3f, 2.4f);
+            DrawBars(w - cap + 12, cy, 5, 16, 3f, 2.4f);
             Hairline(w, h, cap);
             if (!LyricsReady) return;
             // Line roll redraws alone, above the hairline
-            LiveRect(new RectangleF(2 * cap, 0, w - 4 * cap - 4, h - LineFoot(5) - 1), t => PaintLyric(w, h, t));
+            LiveRect(new RectangleF(2 * cap + 2, 0, w - 4 * cap - 4, h - LineFoot(5) - 1), t => PaintLyric(w, h, t));
         }
 
         double PaintLyric(float w, float h, DateTime now)
@@ -474,7 +503,7 @@ namespace Tepi
             float cap = Math.Min(19, h / 2);
             float t = (float)(now - lyricSwitchUtc).TotalSeconds;
             float roll = Springs.Progress(t, 0.42f, 0.8f), fade = Ease.OutCubic(t / 0.24f);
-            float left = 2 * cap, avail = w - 2 * cap - 2 * cap - 4;
+            float left = 2 * cap + 2, avail = w - 2 * left;
             var font = Ink.Display(14.5f);
             float alpha = p.Alpha, travel = Anim.Reduced ? 0 : 16;
             if (fade < 1 && lyricPrev >= 0)
@@ -499,9 +528,9 @@ namespace Tepi
         {
             float cy = h / 2;
             DrawCover(new RectangleF(14, cy - 26, 52, 52), 13);
-            p.Text(mediaInfo.Title, Ink.Semi(14.5f), p.T.Text, 80, cy - 10, w - 80 - 60, StringAlignment.Near);
-            p.Text(mediaInfo.Artist, Ink.Text(12.5f), p.T.Sub, 80, cy + 11, w - 80 - 60, StringAlignment.Near);
-            DrawBars(w - 20, cy, 4, 22, 3.4f, 3f);
+            p.Text(mediaInfo.Title, Ink.Semi(14.5f), p.T.Text, 80, cy - 10, w - 80 - 54, StringAlignment.Near);
+            p.Text(mediaInfo.Artist, Ink.Text(12.5f), p.T.Sub, 80, cy + 11, w - 80 - 54, StringAlignment.Near);
+            DrawBars(w - 14, cy, 4, 22, 3.4f, 3f);
             AddHit(new RectangleF(0, 0, w, h), "track", delegate { Expand(PageMusic); });
         }
 
@@ -566,7 +595,7 @@ namespace Tepi
         {
             if (approvals.Count == 0) return 172;
             int total = ApproveLines(approvals[0]), shown = Math.Min(total, ApproveMaxLines);
-            return 64 + shown * ApproveLineH() + 20 + (total > shown || approvals[0].Truncated ? 22 : 0) + 10 + 32 + 14;
+            return 64 + shown * ApproveLineH() + 20 + (total > shown || approvals[0].Truncated ? 22 : 0) + 10 + 32 + 16;
         }
 
         void DrawApprove(float w, float h)
@@ -577,11 +606,11 @@ namespace Tepi
             bool armed = (DateTime.UtcNow - a.ShownUtc).TotalSeconds >= ArmSeconds;
             string who = a.Project + (a.Profile.Length > 0 ? " · " + a.Profile : "");
             if (approvals.Count > 1) who = "1/" + approvals.Count + " · " + who;
-            p.Text(a.Agent + Lang.T(" minta izin"), Ink.Semi(14.5f), p.T.Text, 24, 28, w - 200, StringAlignment.Near);
-            p.TextRight(who, Ink.Small(11.5f), p.T.Sub, w - 24, 28);
+            p.Text(a.Agent + Lang.T(" minta izin"), Ink.Semi(14.5f), p.T.Text, 28, 28, w - 204, StringAlignment.Near);
+            p.TextRight(who, Ink.Small(11.5f), p.T.Sub, w - 28, 28);
             string label = AgentHub.ToolLabel(a.Tool);
-            p.Text(label, Ink.Semi(12f), p.T.Text, 24, 51, 140, StringAlignment.Near);
-            float lx = 24 + p.Measure(label, Ink.Semi(12f)) + 8;
+            p.Text(label, Ink.Semi(12f), p.T.Text, 28, 51, 140, StringAlignment.Near);
+            float lx = 28 + p.Measure(label, Ink.Semi(12f)) + 8;
             // Change size, as +added -removed
             if (a.Diff != null)
             {
@@ -595,17 +624,17 @@ namespace Tepi
             if (a.Risk != null)
             {
                 string risk = Lang.T("berisiko: ") + a.Risk;
-                p.Text(risk, Ink.Semi(12f), p.T.Negative, lx, 51, w - lx - 24, StringAlignment.Near);
-                lx += Math.Min(w - lx - 24, p.Measure(risk, Ink.Semi(12f)) + 10);
+                p.Text(risk, Ink.Semi(12f), p.T.Negative, lx, 51, w - lx - 20, StringAlignment.Near);
+                lx += Math.Min(w - lx - 20, p.Measure(risk, Ink.Semi(12f)) + 10);
             }
             // Flags first: they change what runs
             if (a.Flags.Count > 0)
             {
                 string flags = string.Join(" · ", a.Flags.ToArray());
-                p.Text(flags, Ink.Semi(12f), p.T.Text, lx, 51, w - lx - 24, StringAlignment.Near);
-                lx += Math.Min(w - lx - 24, p.Measure(flags, Ink.Semi(12f)) + 8);
+                p.Text(flags, Ink.Semi(12f), p.T.Text, lx, 51, w - lx - 20, StringAlignment.Near);
+                lx += Math.Min(w - lx - 20, p.Measure(flags, Ink.Semi(12f)) + 8);
             }
-            p.Text(a.Note, Ink.Text(12f), p.T.Sub, lx, 51, w - lx - 24, StringAlignment.Near);
+            p.Text(a.Note, Ink.Text(12f), p.T.Sub, lx, 51, w - lx - 20, StringAlignment.Near);
 
             // Whole command readable before allowing; long ones scroll
             int total = ApproveLines(a), shown = Math.Min(total, ApproveMaxLines);
@@ -631,14 +660,14 @@ namespace Tepi
             float y = box.Bottom + 10;
             if (a.Truncated)
             {
-                p.Text(Lang.T("Terlalu panjang untuk island. Baca utuh di terminal."), Ink.Small(11.5f), p.T.Text, 24, y + 4, w - 48, StringAlignment.Near);
+                p.Text(Lang.T("Terlalu panjang untuk island. Baca utuh di terminal."), Ink.Small(11.5f), p.T.Text, 28, y + 4, w - 48, StringAlignment.Near);
                 y += 22;
             }
             else if (clipped && !a.ReadAll)
             {
                 string more = scrollable ? Lang.F("Gulir untuk membaca {0} baris lagi.", total - shown - a.Scroll)
                                          : Lang.T("Masih ada ") + (total - shown) + Lang.T(" baris lagi. Baca utuh di terminal.");
-                p.Text(more, Ink.Small(11.5f), p.T.Text, 24, y + 4, w - 48, StringAlignment.Near);
+                p.Text(more, Ink.Small(11.5f), p.T.Text, 28, y + 4, w - 48, StringAlignment.Near);
                 y += 22;
             }
             else if (clipped) y += 22;
@@ -674,10 +703,10 @@ namespace Tepi
             p.StrokeRound(always, 10, once ? p.T.Faint : p.T.Sub, 1.2f);
             p.TextCenter(Lang.T("Selalu"), Ink.Semi(13f), once ? p.T.Faint : p.T.Text, always.X + always.Width / 2, always.Y + 16);
             Unsquish(always, sw2);
-            var term = new RectangleF(14, y, always.X - 8 - 14, 32);
+            var term = new RectangleF(16, y, always.X - 8 - 16, 32);
             if (HoverK("term") > 0 || Pressed("term")) p.FillRound(term, 10, SoftFill("term"));
-            p.Icon(Ink.IcoTerminal, 12f, p.T.Sub, term.X + 18, term.Y + 16);
-            p.Text(Lang.T("Terminal"), Ink.Small(12f), (clipped && !scrollable) || a.Truncated ? p.T.Text : SoftInk("term"), term.X + 32, term.Y + 16, term.Width - 36, StringAlignment.Near);
+            p.Icon(Ink.IcoTerminal, 12f, p.T.Sub, term.X + 17.2f, term.Y + 16);
+            p.Text(Lang.T("Terminal"), Ink.Small(12f), (clipped && !scrollable) || a.Truncated ? p.T.Text : SoftInk("term"), term.X + 31.2f, term.Y + 16, term.Width - 33, StringAlignment.Near);
             if (!locked) AddHit(allow, "allow", delegate { Decide(a, "allow"); });
             if (!once) AddHit(always, "always", delegate { AllowAlways(a); });
             AddHit(deny, "deny", delegate { Decide(a, "deny"); });
@@ -698,17 +727,18 @@ namespace Tepi
             float cy = h / 2;
             float k = (float)((now - toast.ShownUtc).TotalSeconds / 0.6);
             float pop = Ease.Pop(Ease.Clamp01(k * 1.6f));
-            p.Circle(34, cy, 15 * pop, p.T.Text);
-            if (s.Failed) p.Cross(34, cy, 13, p.T.Bg);
-            else p.Check(34, cy, 14, p.T.Bg, Ease.OutCubic(k - 0.15f));
+            const float cx = CardEnd + 15, tx = CardEnd + 41;
+            p.Circle(cx, cy, 15 * pop, p.T.Text);
+            if (s.Failed) p.Cross(cx, cy, 13, p.T.Bg);
+            else p.Check(cx, cy, 14, p.T.Bg, Ease.OutCubic(k - 0.15f));
             string title = (s.Failed ? Lang.T("Berhenti, ada galat · ") : Lang.T("Selesai · ")) + s.Project;
             string tail = AgentKind(s) + (s.TurnStartedUtc > DateTime.MinValue ? " · " + Duration(s.LastUtc - s.TurnStartedUtc) : "");
             float tw = p.Measure(tail, Ink.Small(11.5f));
-            p.Text(title, Ink.Semi(13.5f), p.T.Text, 60, cy - 10, w - 60 - 22 - tw - 10, StringAlignment.Near);
-            p.TextRight(tail, Ink.Small(11.5f), p.T.Sub, w - 22, cy - 10);
+            p.Text(title, Ink.Semi(13.5f), p.T.Text, tx, cy - 10, w - tx - CardEnd - tw - 10, StringAlignment.Near);
+            TextEnd(tail, Ink.Small(11.5f), p.T.Sub, w - CardEnd, cy - 10, 2000);
             string recap = TurnRecap(s);
             string body = s.LastMessage.Length > 0 ? s.LastMessage : Lang.T("Menunggu balasanmu");
-            p.Text(recap.Length > 0 ? recap + " · " + body : body, Ink.Text(12f), p.T.Sub, 60, cy + 10, w - 60 - 22, StringAlignment.Near);
+            p.Text(recap.Length > 0 ? recap + " · " + body : body, Ink.Text(12f), p.T.Sub, tx, cy + 10, w - tx - CardEnd, StringAlignment.Near);
             AddHit(new RectangleF(0, 0, w, h), "done", delegate { ShowAgent(s); });
         }
 
@@ -799,17 +829,18 @@ namespace Tepi
                 {
                     float ph = t % 0.6f / 0.6f;
                     var ring = BrandInk(item);
-                    g.DrawEllipse(p.P(Ink.A(ring.IsEmpty ? p.T.Text : ring, 0.55f * (1 - ph)), 2f), 34 - 20 - 10 * ph, cy - 20 - 10 * ph, 40 + 20 * ph, 40 + 20 * ph);
+                    g.DrawEllipse(p.P(Ink.A(ring.IsEmpty ? p.T.Text : ring, 0.55f * (1 - ph)), 2f), CardEnd - 10 * ph, cy - 20 - 10 * ph, 40 + 20 * ph, 40 + 20 * ph);
                 }
             }
-            DrawAppBadge(item, new RectangleF(14, cy - 20, 40, 40));
+            DrawAppBadge(item, new RectangleF(CardEnd, cy - 20, 40, 40));
             string meta = call ? Lang.T("Panggilan") + " · " + item.AppName : notifBurst > 1 ? notifBurst + Lang.T(" pesan · ") + item.AppName : item.AppName;
             if (vip) meta = Lang.T("Prioritas") + " · " + meta;
             float mw = Math.Min(130, p.Measure(meta, Ink.Small(11f)));
             var ink = BrandInk(item);
-            p.TextRight(meta, Ink.Small(11f), ink.IsEmpty || AppTint.Mode == "lembut" ? p.T.Sub : AppTint.Readable(ink, p.T.Bg, 4.5), w - 22, cy - 10);
-            p.Text(NotifTitle(item), Ink.Semi(13.5f), p.T.Text, 66, cy - 10, w - 66 - 32 - mw, StringAlignment.Near);
-            p.Text(NotifBody(item), Ink.Text(12.5f), p.T.Sub, 66, cy + 10, w - 66 - 22, StringAlignment.Near);
+            const float tx = CardEnd + 52;
+            TextEnd(meta, Ink.Small(11f), ink.IsEmpty || AppTint.Mode == "lembut" ? p.T.Sub : AppTint.Readable(ink, p.T.Bg, 4.5), w - CardEnd, cy - 10, 2000);
+            p.Text(NotifTitle(item), Ink.Semi(13.5f), p.T.Text, tx, cy - 10, w - tx - CardEnd - 10 - mw, StringAlignment.Near);
+            p.Text(NotifBody(item), Ink.Text(12.5f), p.T.Sub, tx, cy + 10, w - tx - CardEnd, StringAlignment.Near);
             AddHit(new RectangleF(0, 0, w, h), "notifOpen", delegate { OpenSender(item); });
         }
 
@@ -837,7 +868,7 @@ namespace Tepi
         float NetworkWidth()
         {
             if (toast == null || p.G == null) return 300;
-            float t = 28 + p.Measure(toast.Title, Ink.Semi(13.5f)) + (toast.Detail.Length > 0 ? 14 + Math.Min(160, p.Measure(toast.Detail, Ink.Text(12.5f))) : 0);
+            float t = 28 + p.Measure(toast.Title, Ink.Semi(13.5f)) + (toast.Detail.Length > 0 ? 14 + Math.Min(180, p.Measure(toast.Detail, Ink.Text(12.5f))) : 0);
             return Clamp(t + 56, 220, 420);
         }
 
@@ -848,7 +879,7 @@ namespace Tepi
             var semi = Ink.Semi(13.5f);
             string pct = battery + "%";
             float x = CenterStart(w, 44, title, semi, pct, semi, 60);
-            p.Battery(x, cy, batteryFill.Value, p.T.Text, onAc);
+            p.Battery(x + 0.7f, cy, batteryFill.Value, p.T.Text, onAc);
             p.Text(title, semi, p.T.Text, x + 44, cy, w - x - 60, StringAlignment.Near);
             p.Text(pct, semi, p.T.Sub, x + 44 + p.Measure(title, semi) + 14, cy, 60, StringAlignment.Near);
         }
@@ -858,20 +889,25 @@ namespace Tepi
             if (toast == null) return;
             float cy = h / 2;
             var semi = Ink.Semi(13.5f);
-            float x = CenterStart(w, 28, toast.Title, semi, toast.Detail, Ink.Text(12.5f), 160);
-            p.Icon(toast.Flag ? Ink.IcoWifi : Ink.IcoGlobe, 16f, toast.Flag ? p.T.Text : p.T.Sub, x + 8, cy);
-            p.Text(toast.Title, semi, p.T.Text, x + 28, cy, 200, StringAlignment.Near);
-            float dx = x + 28 + p.Measure(toast.Title, semi) + 14;
-            p.Text(toast.Detail, Ink.Text(12.5f), p.T.Sub, dx, cy, w - dx - 8, StringAlignment.Near);
+            char ico = toast.Flag ? Ink.IcoWifi : Ink.IcoGlobe;
+            float half = Ink.IconHalf(ico, 16f), lead = half * 2 + 12;
+            float x = CenterStart(w, lead, toast.Title, semi, toast.Detail, Ink.Text(12.5f), 180);
+            p.Icon(ico, 16f, toast.Flag ? p.T.Text : p.T.Sub, x + half, cy);
+            p.Text(toast.Title, semi, p.T.Text, x + lead, cy, w - x * 2 - lead + 2, StringAlignment.Near);
+            float dx = x + lead + p.Measure(toast.Title, semi) + 14;
+            p.Text(toast.Detail, Ink.Text(12.5f), p.T.Sub, dx, cy, CutTo(toast.Detail, Ink.Text(12.5f), 180, w - dx - PillEnd), StringAlignment.Near);
         }
 
-        // Lead, title, detail as one centred group
+        // Lead, title, detail centred by ink
         float CenterStart(float w, float lead, string title, Font tf, string detail, Font df, float detailMax)
         {
-            float total = lead + p.Measure(title, tf);
-            if (!string.IsNullOrEmpty(detail)) total += 14 + Math.Min(detailMax, p.Measure(detail, df));
-            return Math.Max(16, (w - total) / 2);
+            float bear = lead > 0 ? 0 : Ink.BearLeft(title, tf), at = lead + p.Measure(title, tf) + 14;
+            float need = string.IsNullOrEmpty(detail) ? lead + InkEnd(title, tf) : at + InkEnd(detail, df, Math.Min(detailMax, w - PillEnd * 2 - at));
+            return Math.Max(PillEnd, (w - need + bear) / 2) - bear;
         }
+
+        // Text room, slack when it fits
+        float CutTo(string s, Font f, float max, float room) { return Math.Min(room, p.Measure(s, f) > max ? max : max + 8); }
 
         float PrivacyWidth()
         {
@@ -886,45 +922,59 @@ namespace Tepi
             var semi = Ink.Semi(13f);
             var small = Ink.Text(12.5f);
             string tail = toast.Flag ? Lang.T(" memakai kamera") : Lang.T(" memakai mikrofon");
-            float tw = Math.Min(200, p.Measure(toast.Title, semi));
-            float left = Math.Max(16, (w - 20 - tw - p.Measure(tail, small)) / 2);
-            p.Icon(toast.Flag ? Ink.IcoCam : Ink.IcoMic, 14f, p.T.Text, left + 7, cy);
-            p.Text(toast.Title, semi, p.T.Text, left + 20, cy, 200, StringAlignment.Near);
-            float x = left + 20 + tw;
+            char ico = toast.Flag ? Ink.IcoCam : Ink.IcoMic;
+            float tw = Math.Min(200, p.Measure(toast.Title, semi)), half = Ink.IconHalf(ico, 14f), lead = half * 2 + 9;
+            float left = Math.Max(PillEnd, (w - lead - tw - InkEnd(tail, small)) / 2);
+            p.Icon(ico, 14f, p.T.Text, left + half, cy);
+            p.Text(toast.Title, semi, p.T.Text, left + lead, cy, 200, StringAlignment.Near);
+            float x = left + lead + tw;
             p.Text(tail, small, p.T.Sub, x, cy, w - x - 8, StringAlignment.Near);
         }
 
         float InfoWidth()
         {
             if (toast == null || p.G == null) return 220;
-            float t = p.Measure(toast.Title, Ink.Semi(13.5f)) + (toast.Detail.Length > 0 ? 14 + Math.Min(200, p.Measure(toast.Detail, Ink.Text(12.5f))) : 0);
-            return Clamp(t + (toast.Glyph != '\0' || (toast.Emblem && emblem != null) ? 74 : 46), 160, 460);
+            float t = p.Measure(toast.Title, Ink.Semi(13.5f)) + (toast.Detail.Length > 0 ? 14 + Math.Min(216, p.Measure(toast.Detail, Ink.Text(12.5f))) : 0);
+            return Clamp(t + InfoLead(InfoHalf()) + 48, 160, 460);
         }
+
+        bool InfoBadge { get { return toast.Emblem && emblem != null; } }
+
+        // Half the lead's ink, else zero
+        float InfoHalf()
+        {
+            if (InfoBadge) return 11.6f;
+            if (toast.Glyph == IcoGauge) return 8;
+            return toast.Glyph == '\0' ? 0 : toast.Kind > 0 ? 11.5f : Ink.IconHalf(toast.Glyph, 14f);
+        }
+
+        // Lead plus its gap; discs sit closer
+        static float InfoLead(float half) { return half <= 0 ? 0 : half * 2 + (half > 11 ? 8 : 11); }
 
         void DrawInfo(float w, float h)
         {
             if (toast == null) return;
             float cy = h / 2;
             var semi = Ink.Semi(13.5f);
-            bool badge = toast.Emblem && emblem != null, gauge = !badge && toast.Glyph == IcoGauge, glyph = !badge && !gauge && toast.Glyph != '\0';
-            float lead = badge ? 28 : gauge || glyph ? 26 : 0;
-            float x = CenterStart(w, lead, toast.Title, semi, toast.Detail, Ink.Text(12.5f), 200);
-            if (badge) DrawEmblem(x + 9, cy, 11f);
-            else if (gauge) Ring(x + 8, cy, 7f, quotaToastLevel, p.T.Accent, 2f);
+            bool badge = InfoBadge, gauge = !badge && toast.Glyph == IcoGauge, glyph = !badge && !gauge && toast.Glyph != '\0';
+            float half = InfoHalf(), lead = InfoLead(half);
+            float x = CenterStart(w, lead, toast.Title, semi, toast.Detail, Ink.Text(12.5f), 216), ix = x + half;
+            if (badge) DrawEmblem(ix, cy, 11f);
+            else if (gauge) Ring(ix, cy, 7f, quotaToastLevel, p.T.Accent, 2f);
             else if (glyph && toast.Kind > 0)
             {
                 // Meaning in colour: a tinted disc behind the glyph
                 var c = toast.Kind == 1 ? p.T.Positive : toast.Kind == 2 ? p.T.Warning : p.T.Negative;
-                p.Circle(x + 8, cy, 11.5f, Ink.A(c, 0.2f));
-                p.Icon(toast.Glyph, 12.5f, c, x + 8, cy);
+                p.Circle(ix, cy, 11.5f, Ink.A(c, 0.2f));
+                p.Icon(toast.Glyph, 12.5f, c, ix, cy);
             }
-            else if (glyph) p.Icon(toast.Glyph, 14f, p.T.Text, x + 8, cy);
+            else if (glyph) p.Icon(toast.Glyph, 14f, p.T.Text, ix, cy);
             x += lead;
-            p.Text(toast.Title, semi, p.T.Text, x, cy, w - x - 16, StringAlignment.Near);
+            p.Text(toast.Title, semi, p.T.Text, x, cy, w - x - PillEnd + 2, StringAlignment.Near);
             if (toast.Detail.Length > 0)
             {
                 float dx = x + p.Measure(toast.Title, semi) + 14;
-                p.Text(toast.Detail, Ink.Text(12.5f), p.T.Sub, dx, cy, w - dx - 8, StringAlignment.Near);
+                p.Text(toast.Detail, Ink.Text(12.5f), p.T.Sub, dx, cy, CutTo(toast.Detail, Ink.Text(12.5f), 216, w - dx - PillEnd), StringAlignment.Near);
             }
             var act = toast.Data as Action;
             if (act != null) AddHit(new RectangleF(0, 0, w, h), "infoAct", delegate { act(); DismissToast(); });
@@ -936,7 +986,7 @@ namespace Tepi
         {
             var t = SoonTask();
             if (t == null || p.G == null) return 240;
-            return Clamp(p.Measure(t.Title, Ink.Semi(12.5f)) + 110, 220, 420);
+            return Clamp(RingText + p.Measure(t.Title, Ink.Semi(12.5f)) + 62 + PillEnd, 220, 420);
         }
 
         void DrawCountdownRing(float cx, float cy, float r, KuliaTask t)
@@ -952,25 +1002,44 @@ namespace Tepi
             var t = SoonTask();
             if (t == null) return;
             float cy = h / 2;
-            DrawCountdownRing(20, cy, 7.5f, t);
+            DrawCountdownRing(RingX, cy, 7.5f, t);
             taskRoller.Set(Fmt.Left(t.DeadlineUtc - DateTime.UtcNow));
             var f = Ink.Semi(12f);
             float rw = taskRoller.Width(p, f);
-            p.Text(t.Title, Ink.Semi(12.5f), p.T.Text, 38, cy, w - 38 - rw - 30, StringAlignment.Near);
-            taskRoller.Draw(p, f, p.T.Sub, w - 18, cy, StringAlignment.Far, now);
+            p.Text(t.Title, Ink.Semi(12.5f), p.T.Text, RingText, cy, w - RingText - rw - PillEnd - 12, StringAlignment.Near);
+            taskRoller.Draw(p, f, p.T.Sub, w - PillEnd + Ink.BearRight(taskRoller.Value, f), cy, StringAlignment.Far, now);
             AddHit(new RectangleF(0, 0, w, h), "taskSoon", delegate { ShowTasks(); });
+        }
+
+        static string DeadlineHead(KuliaTask t)
+        {
+            return Math.Max(1, (int)Math.Ceiling((t.DeadlineUtc - DateTime.UtcNow).TotalMinutes)) + Lang.T(" menit lagi · ") + (t.Kind == "ujian" ? Lang.T("ujian") : Lang.T("tenggat"));
+        }
+
+        static string DeadlineBody(KuliaTask t) { return t.Title + (t.Course.Length > 0 ? " · " + t.Course : ""); }
+
+        // Disc, both lines, even ends
+        float DeadlineNeed(KuliaTask t)
+        {
+            float room = 414 - CardEnd * 2 - 44;
+            return CardEnd * 2 + 44 + Math.Max(InkEnd(DeadlineHead(t), Ink.Semi(13.5f), room), InkEnd(DeadlineBody(t), Ink.Text(12.5f), room));
+        }
+
+        float DeadlineWidth()
+        {
+            var t = toast != null ? toast.Data as KuliaTask : null;
+            return t == null || p.G == null ? 414 : Clamp(DeadlineNeed(t), 300, 414);
         }
 
         void DrawDeadline(float w, float h)
         {
             var t = toast != null ? toast.Data as KuliaTask : null;
             if (t == null) return;
-            float cy = h / 2;
-            p.Circle(34, cy, 16, p.T.Text);
-            p.Icon(Ink.IcoCalendar, 14f, p.T.Bg, 34, cy);
-            var left = t.DeadlineUtc - DateTime.UtcNow;
-            p.Text(Math.Max(1, (int)Math.Ceiling(left.TotalMinutes)) + Lang.T(" menit lagi · ") + (t.Kind == "ujian" ? Lang.T("ujian") : Lang.T("tenggat")), Ink.Semi(13.5f), p.T.Text, 62, cy - 10, w - 84, StringAlignment.Near);
-            p.Text(t.Title + (t.Course.Length > 0 ? " · " + t.Course : ""), Ink.Text(12.5f), p.T.Sub, 62, cy + 11, w - 84, StringAlignment.Near);
+            float cy = h / 2, x = CardEnd + Spare(w, DeadlineNeed(t)), room = w - x - 44 - CardEnd;
+            p.Circle(x + 16, cy, 16, p.T.Text);
+            p.Icon(Ink.IcoCalendar, 14f, p.T.Bg, x + 16, cy);
+            p.Text(DeadlineHead(t), Ink.Semi(13.5f), p.T.Text, x + 44, cy - 10, room, StringAlignment.Near);
+            p.Text(DeadlineBody(t), Ink.Text(12.5f), p.T.Sub, x + 44, cy + 11, room, StringAlignment.Near);
             AddHit(new RectangleF(0, 0, w, h), "deadline", delegate { OpenUrl(t.Url); DismissToast(); });
         }
 

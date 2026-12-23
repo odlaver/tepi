@@ -208,7 +208,7 @@ namespace Tepi
                 }
             homeSlots.Clear();
             // Wide panels fit three to a row
-            int cols = full >= 540 ? 3 : 2, open = -1;
+            int cols = full >= 544 ? 3 : 2, open = -1;
             float y = 0;
             foreach (var c in homeShown)
             {
@@ -247,16 +247,16 @@ namespace Tepi
 
         float HomeHeight()
         {
-            HomeLayout(PanelW - 28);
+            HomeLayout(PanelW - 2 * PageEdge);
             if (HomeQuiet) return PanelTop + HomeHeroH + (homeSlots.Count > 0 ? homeContentH + HomeGap : 0);
-            return Math.Min(MaxH, PanelTop + 4 + homeContentH + 14);
+            return Math.Min(MaxH, PanelTop + 2 + homeContentH + PageEdge);
         }
 
-        float HomeView() { return PanelHeight() - PanelTop - 18; }
+        float HomeView() { return PanelHeight() - PanelTop - 2 - PageEdge; }
 
         void DrawHome(float w, float h, DateTime now)
         {
-            float x0 = 14, full = w - 28, top = PanelTop + 4;
+            float x0 = PageEdge, full = w - 2 * x0, top = PanelTop + 2;
             HomeLayout(full);
             if (HomeQuiet)
             {
@@ -265,12 +265,12 @@ namespace Tepi
                 {
                     var q = homeSlots[0].Value;
                     DrawQuotaGlance(x0, top + q.Y, full);
-                    shift = homeContentH + HomeGap;
+                    shift = homeContentH + HomeGap + 4;
                 }
                 DrawHomeHero(w, PanelTop + shift, now);
                 return;
             }
-            float max = Math.Max(0, homeContentH - (h - PanelTop - 18));
+            float max = Math.Max(0, homeContentH - (h - top - PageEdge));
             if (homeScroll.Target > max) homeScroll.Target = max;
             homeClip = new RectangleF(0, PanelTop - 2, w, h - PanelTop - 4);
             var st = g.Save();
@@ -356,11 +356,11 @@ namespace Tepi
         void DrawHomeHero(float w, float top, DateTime now)
         {
             var local = DateTime.Now;
-            float cy = top + 52;
+            float cy = top + 43;
             if (EyesOn)
             {
                 DrawEyes(w / 2, top + 30, 1.9f);
-                cy += 32;
+                cy = top + 84;
             }
             p.TextCenter(Fmt.Clock(local), Ink.Display(34f), p.T.Text, w / 2, cy);
             string wl = WeatherLine(), day = local.ToString("dddd, d MMMM", Fmt.Id);
@@ -404,11 +404,11 @@ namespace Tepi
         {
             CardBase(r, "homeMusic", HomeCard.Media, delegate { SetPage(PageMusic, false); });
             DrawCover(new RectangleF(r.X + 12, r.Y + 12, 52, 52), 12);
-            float tx = r.X + 76, right = r.Right - 128;
+            float tx = r.X + 76, bx = r.Right - 110.6f, right = bx - 16;
             p.Text(mediaInfo.Title, Ink.Semi(14f), p.T.Text, tx, r.Y + 28, right - tx, StringAlignment.Near);
             p.Text(mediaInfo.Artist.Length > 0 ? mediaInfo.Artist : mediaInfo.App, Ink.Text(12f), p.T.Sub, tx, r.Y + 48, right - tx, StringAlignment.Near);
             // Transport on the right
-            float cy = r.Y + 38, bx = r.Right - 112;
+            float cy = r.Y + 38;
             var prev = new RectangleF(bx, cy - 15, 30, 30);
             var play = new RectangleF(bx + 36, cy - 18, 36, 36);
             var next = new RectangleF(bx + 78, cy - 15, 30, 30);
@@ -421,7 +421,7 @@ namespace Tepi
             // Thin progress along the bottom
             if (mediaInfo.DurationMs > 0)
             {
-                var track = new RectangleF(tx, r.Bottom - 12, r.Right - 16 - tx, 3);
+                var track = new RectangleF(tx, r.Bottom - 15, r.Right - 12 - tx, 3);
                 LiveRect(track, ProgressFps(track.Width), t =>
                 {
                     float f = Ease.Clamp01((float)(mediaInfo.Position(t) / mediaInfo.DurationMs));
@@ -460,21 +460,21 @@ namespace Tepi
             if (p.Measure(text, f) > room) text = c.Short + " · " + DaysLeft(c.Days, false);
             float w = p.Measure(text, f);
             if (w > room) return;
-            p.Text(text, f, c.Days <= 1 ? p.T.AccentText : p.T.Sub, r.Right - 16, r.Y + 22, w + 2, StringAlignment.Far);
+            TextEnd(text, f, c.Days <= 1 ? p.T.AccentText : p.T.Sub, r.Right - 16, r.Y + 22, w + 2);
         }
 
         // Small caption at the card's top
         void CardCaption(RectangleF r, char glyph, string caption)
         {
-            p.Icon(glyph, 12f, p.T.Sub, r.X + 22, r.Y + 22);
+            p.Icon(glyph, 12f, p.T.Sub, r.X + 16 + Ink.IconHalf(glyph, 12f), r.Y + 22);
             p.Text(caption, Ink.Semi(11.5f), p.T.Sub, r.X + 34, r.Y + 22, r.Width - 48, StringAlignment.Near);
         }
 
         // Feature off: what to do, one line each
         void CardSetup(RectangleF r, string title, string detail)
         {
-            p.Text(title, Ink.Semi(14f), p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
-            p.Text(detail, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
+            TextLead(title, Ink.Semi(14f), p.T.Text, r.X + 16, r.Y + 50, r.Width - 30);
+            TextLead(detail, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30);
         }
 
         void DrawAgentsCard(RectangleF r, DateTime now)
@@ -485,12 +485,14 @@ namespace Tepi
             int busy = BusyCount();
             CardCaption(r, Ink.IcoTerminal, approvals.Count > 0 ? Lang.T("Menunggu izin") : busy > 1 ? Lang.F("{0} agen bekerja", busy) : Lang.T("Agen"));
             if (s == null) return;
-            DrawStateMark(s, r.X + 26, r.Y + 56);
-            float tx = r.X + 46;
-            p.Text(s.Project, Ink.Semi(13.5f), p.T.Text, tx, r.Y + 47, r.Right - tx - 14, StringAlignment.Near);
+            // Rows close up over the plan bar
+            bool plan = s.Plan != null && s.Plan.Count > 0;
+            float tx = r.X + 46, one = r.Y + (plan ? 44 : 50), two = r.Y + (plan ? 61 : 72);
+            DrawStateMark(s, r.X + 26, (one + two) / 2 - 0.4f);
+            p.Text(s.Project, Ink.Semi(13.5f), p.T.Text, tx, one, r.Right - tx - 16, StringAlignment.Near);
             string line = s.State == AgentState.Done && s.LastMessage.Length > 0 ? s.LastMessage : AgentLine(s);
-            p.Text(line, Ink.Small(11.5f), p.T.Sub, tx, r.Y + 66, r.Right - tx - 14, StringAlignment.Near);
-            DrawPlanBar(s, new RectangleF(tx, r.Bottom - 12, r.Right - tx - 14, 3));
+            p.Text(line, Ink.Small(11.5f), p.T.Sub, tx, two, r.Right - tx - 16, StringAlignment.Near);
+            if (plan) DrawPlanBar(s, new RectangleF(tx, r.Bottom - 19, r.Right - tx - 16, 3));
         }
 
         void DrawClassCard(RectangleF r)
@@ -510,15 +512,15 @@ namespace Tepi
                 string big = running ? Lang.F("sampai {0}", Fmt.Hm(next.End)) : Fmt.Left(next.Start - now);
                 // Starting within the hour: the accent
                 bool soon = !running && (next.Start - now).TotalMinutes <= 60;
-                p.Text(big, Ink.Display(20f), soon ? p.T.AccentText : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
-                p.Text(next.Title + (next.Room.Length > 0 ? " · " + next.Room : ""), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
+                TextLead(big, Ink.Display(20f), soon ? p.T.AccentText : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30);
+                TextLead(next.Title + (next.Room.Length > 0 ? " · " + next.Room : ""), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30);
                 return;
             }
             CardBase(r, "homeTask", HomeCard.Class, delegate { ShowTasks(); });
             ExamCaption(r, '\uE7BE', task.Kind == "ujian" ? Lang.T("Ujian terdekat") : Lang.T("Tenggat terdekat"), task.Kind != "ujian");
             bool urgent = (task.DeadlineUtc - DateTime.UtcNow).TotalHours < 24;
-            p.Text(Relative(task, DateTime.UtcNow), Ink.Display(20f), urgent ? p.T.AccentText : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
-            p.Text(task.Title, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
+            TextLead(Relative(task, DateTime.UtcNow), Ink.Display(20f), urgent ? p.T.AccentText : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30);
+            TextLead(task.Title, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30);
         }
 
         // Latest sender up front; the rest as a count
@@ -529,14 +531,15 @@ namespace Tepi
             CardCaption(r, Ink.IcoBell, Lang.F("{0} pesan", notifs.Count));
             if (senders.Count == 0) return;
             var latest = senders[0].Latest;
-            var badge = new RectangleF(r.X + 14, r.Y + 38, 26, 26);
+            var badge = new RectangleF(r.X + 16, r.Y + 36, 26, 26);
             DrawAppBadge(latest, badge);
-            float tx = badge.Right + 10, right = r.Right - 14, cy = r.Y + 51;
+            float tx = badge.Right + 8, right = r.Right - 16, cy = r.Y + 49;
             var apps = ChipApps();
             if (apps.Count >= 2)
             {
                 // One dot and count per app; tap jumps to that app's messages
                 var cf = Ink.SmallSemi(11f);
+                right += 5 + Ink.BearRight("0", cf);
                 for (int i = apps.Count - 1; i >= 0; i--)
                 {
                     string app = apps[i];
@@ -561,27 +564,27 @@ namespace Tepi
             {
                 string more = Lang.F("+{0} lainnya", senders.Count - 1);
                 var mf = Ink.Small(11f);
-                p.TextRight(more, mf, p.T.Sub, right, cy);
+                TextEnd(more, mf, p.T.Sub, right, cy, 2000);
                 right -= p.Measure(more, mf) + 8;
             }
             p.Text(NotifTitle(latest), Ink.Semi(12.5f), p.T.Text, tx, cy, right - tx, StringAlignment.Near);
-            p.Text(NotifBody(latest), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 75, r.Width - 30, StringAlignment.Near);
+            TextLead(NotifBody(latest), Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30);
         }
 
         void DrawTimerCard(RectangleF r, DateTime now)
         {
             CardBase(r, "homeTimer", HomeCard.Timer, delegate { SetPage(PageControl, false); });
             CardCaption(r, '\uE916', timerPaused ? TimerLabel() + Lang.T(" · dijeda") : TimerLabel());
-            LiveRect(new RectangleF(r.X + 15, r.Y + 47, 26, 26), timerPaused ? 0 : TickFps, t => DrawTimerRing(r.X + 28, r.Y + 60, 11f));
-            LiveTimer(Ink.Display(22f), timerPaused ? p.T.Sub : p.T.Text, r.X + 48, r.Y + 60, StringAlignment.Near, r.Right - r.X - 58);
+            LiveRect(new RectangleF(r.X + 15, r.Y + 51, 26, 26), timerPaused ? 0 : TickFps, t => DrawTimerRing(r.X + 28, r.Y + 64, 11f));
+            LiveTimer(Ink.Display(22f), timerPaused ? p.T.Sub : p.T.Text, r.X + 48, r.Y + 64, StringAlignment.Near, r.Right - r.X - 58);
         }
 
         void DrawShelfCard(RectangleF r)
         {
             CardBase(r, "homeShelf", HomeCard.Shelf, delegate { shelfSeg = 0; shelfSegX.Snap(0); SetPage(PageShelf, false); });
             CardCaption(r, '\uE7B8', Lang.F("{0} berkas di rak", shelf.Count));
-            int show = Math.Min(Math.Max(1, (int)((r.Width - 24) / 40)), shelf.Count);
-            for (int i = 0; i < show; i++) DrawShelfThumb(shelf[i], new RectangleF(r.X + 14 + i * 40, r.Y + 40, 34, 34), 9);
+            int show = Math.Min(Math.Max(1, (int)((r.Width - 26) / 40)), shelf.Count);
+            for (int i = 0; i < show; i++) DrawShelfThumb(shelf[i], new RectangleF(r.X + 16 + i * 40, r.Y + 42, 34, 34), 9);
         }
 
         // Temperature big, rain below
@@ -600,18 +603,18 @@ namespace Tepi
             var w = weather;
             if (w == null || (DateTime.UtcNow - w.Utc).TotalHours > 3)
             {
-                Spinner(r.X + 23, r.Y + 58, 6.5f, p.T.Sub);
+                Spinner(r.X + 23.6f, r.Y + 58, 6.5f, p.T.Sub);
                 p.Text(Lang.T("Memuat cuaca…"), Ink.Text(12.5f), p.T.Sub, r.X + 38, r.Y + 58, r.Width - 52, StringAlignment.Near);
                 return;
             }
             string temp = w.Temp + "°";
-            var big = Ink.Display(26f);
-            p.Text(temp, big, p.T.Text, r.X + 16, r.Y + 53, r.Width - 30, StringAlignment.Near);
+            Font big = Ink.Display(26f), word = Ink.Semi(12.5f);
+            TextLead(temp, big, p.T.Text, r.X + 16, r.Y + 50, r.Width - 30);
             float tw = p.Measure(temp, big);
-            p.Text(WeatherWord(w.Code), Ink.Semi(12.5f), p.T.Sub, r.X + 22 + tw, r.Y + 55, r.Width - tw - 36, StringAlignment.Near);
+            p.Text(WeatherWord(w.Code), word, p.T.Sub, r.X + 22 + tw, OnBase(r.Y + 50, big, word), r.Width - tw - 36, StringAlignment.Near);
             string rain = w.Raining ? Lang.T("Sedang hujan") : w.RainIn < 0 ? Lang.T("Belum ada tanda hujan")
                         : w.RainIn < 15 ? Lang.T("Sebentar lagi hujan") : Lang.F("Hujan sekitar {0} menit lagi", (w.RainIn + 7) / 15 * 15);
-            p.Text(rain, Ink.Small(11.5f), w.Raining || w.RainIn >= 0 ? p.T.AccentText : p.T.Sub, r.X + 16, r.Y + 76, r.Width - 30, StringAlignment.Near);
+            TextLead(rain, Ink.Small(11.5f), w.Raining || w.RainIn >= 0 ? p.T.AccentText : p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30);
         }
 
         // Laptop first, Bluetooth devices after
@@ -634,14 +637,15 @@ namespace Tepi
             int pct = hasBattery ? battery : leadPct;
             if (pct < 0) return;
             string big = Ink.Percent(pct);
-            var bf = Ink.Display(22f);
-            p.Text(big, bf, p.T.Text, r.X + 16, r.Y + 52, r.Width - 30, StringAlignment.Near);
+            Font bf = Ink.Display(22f), sf = Ink.Small(11.5f);
+            float cy = r.Y + (tail.Length > 0 ? 46 : 50);
+            TextLead(big, bf, p.T.Text, r.X + 16, cy, r.Width - 30);
             string state = hasBattery ? (onAc ? (pct >= 100 ? Lang.T("penuh") : Lang.T("mengisi daya")) : BatteryLeftText()) : lead;
             float bw = p.Measure(big, bf);
-            if (!string.IsNullOrEmpty(state)) p.Text(state, Ink.Small(11.5f), p.T.Sub, r.X + 24 + bw, r.Y + 54, r.Width - bw - 38, StringAlignment.Near);
-            if (tail.Length > 0) p.Text(tail.ToString(), Ink.Small(11f), p.T.Sub, r.X + 16, r.Y + 73, r.Width - 30, StringAlignment.Near);
+            if (!string.IsNullOrEmpty(state)) p.Text(state, sf, p.T.Sub, r.X + 24 + bw, OnBase(cy, bf, sf), r.Width - bw - 38, StringAlignment.Near);
+            if (tail.Length > 0) TextLead(tail.ToString(), Ink.Small(11f), p.T.Sub, r.X + 16, r.Y + 63, r.Width - 30);
             // Level along the bottom; low and unplugged turns red
-            var bar = new RectangleF(r.X + 16, r.Bottom - 11, r.Width - 32, 3);
+            var bar = new RectangleF(r.X + 16, r.Bottom - 19, r.Width - 32, 3);
             p.FillRound(bar, 1.5f, p.T.Line);
             bool low = hasBattery && !onAc && pct <= 20;
             p.FillRound(new RectangleF(bar.X, bar.Y, Math.Max(3, bar.Width * pct / 100f), 3), 1.5f, low ? p.T.Negative : p.T.Progress);
@@ -668,8 +672,8 @@ namespace Tepi
             CardCaption(r, '\uE77F', Lang.T("Clipboard"));
             var c = clips[0];
             foreach (var x in clips) if (x.Utc > c.Utc) c = x;
-            p.TextBox(c.Kind == ClipKind.Text ? Preview(c.Text, 160) : ClipTitle(c), Ink.Text(12.5f), p.T.Text, new RectangleF(r.X + 16, r.Y + 36, r.Width - 30, 36), StringAlignment.Near);
-            p.Text(ClipMeta(c), Ink.Small(11f), p.T.Hint, r.X + 16, r.Y + 78, r.Width - 30, StringAlignment.Near);
+            p.TextBox(c.Kind == ClipKind.Text ? Preview(c.Text, 160) : ClipTitle(c), Ink.Text(12.5f), p.T.Text, new RectangleF(r.X + 16, r.Y + 31, r.Width - 30, 36), StringAlignment.Near);
+            TextLead(ClipMeta(c), Ink.Small(11f), p.T.Hint, r.X + 16, r.Y + 72, r.Width - 30);
         }
 
         void DrawHomePray(RectangleF r)
@@ -686,9 +690,9 @@ namespace Tepi
             DateTime at;
             int i = NextPrayer(out at);
             if (i < 0) return;
-            p.Text(Lang.T(PrayTimes.Names[i]) + " " + PrayClock(i, at), Ink.Display(20f), p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
+            TextLead(Lang.T(PrayTimes.Names[i]) + " " + PrayClock(i, at), Ink.Display(20f), p.T.Text, r.X + 16, r.Y + 50, r.Width - 30);
             string left = Lang.F("{0} lagi", Fmt.Left(at - HomeClock.UtcNow));
-            p.Text(prayAbroad.Length > 0 ? left + ", " + prayAbroad : left, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
+            TextLead(prayAbroad.Length > 0 ? left + ", " + prayAbroad : left, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30);
         }
     }
 }

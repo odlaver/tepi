@@ -95,16 +95,17 @@ namespace Tepi
             var r = ActiveRun();
             if (r == null) return;
             float cy = h / 2;
-            p.Icon(Ink.IcoTerminal, 13f, p.T.Text, 21, cy);
+            float tx = LeadText(Ink.IcoTerminal, 13f);
+            p.Icon(Ink.IcoTerminal, 13f, p.T.Text, LeadX(Ink.IcoTerminal, 13f), cy);
             string more = runs.Count > 1 ? "+" + (runs.Count - 1) + "  " : "";
-            p.Text(more + r.Command, Ink.Semi(12.5f), p.T.Text, 38, cy, w - 38 - 74, StringAlignment.Near);
+            p.Text(more + r.Command, Ink.Semi(12.5f), p.T.Text, tx, cy, w - tx - 74, StringAlignment.Near);
             // Elapsed ticks once a second
             if (runClock == null) runClock = t =>
             {
                 var a = ActiveRun();
-                if (a != null) p.TextRight(Elapsed(DateTime.UtcNow - a.StartedUtc), Ink.Semi(12f), p.T.Sub, runClockAt.Right, runClockAt.Y + runClockAt.Height / 2);
+                if (a != null) TextEnd(Elapsed(DateTime.UtcNow - a.StartedUtc), Ink.Semi(12f), p.T.Sub, runClockAt.Right - 2, runClockAt.Y + runClockAt.Height / 2, 2000);
             };
-            runClockAt = new RectangleF(w - 78, cy - 10, 60, 20);
+            runClockAt = new RectangleF(w - PillEnd - 60, cy - 10, 62, 20);
             LiveRect(runClockAt, TickFps, runClock);
         }
     }

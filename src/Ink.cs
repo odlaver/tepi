@@ -286,13 +286,29 @@ namespace Tepi
 
         // Glyph ink centred, not its em box
         static readonly Dictionary<long, PointF> nudges = new Dictionary<long, PointF>();
+        static readonly Dictionary<long, SizeF> halves = new Dictionary<long, SizeF>();
         static StringFormat nudgeFormat;
+
+        // Half a glyph's ink
+        public static float IconHalf(char glyph, float px) { return HalfInk(glyph, px).Width; }
+        public static float IconHalfTall(char glyph, float px) { return HalfInk(glyph, px).Height; }
+
+        static SizeF HalfInk(char glyph, float px)
+        {
+            IconNudge(glyph, px);
+            SizeF half;
+            return halves.TryGetValue(IconKey(glyph, px), out half) ? half : new SizeF(px / 2, px / 2);
+        }
+
+        // Speaker glyphs share one centre: no jump
+        static char IconShape(char glyph) { return (glyph >= IcoVol0 && glyph <= IcoVol3) || glyph == IcoMute ? IcoVol3 : glyph; }
+
+        static long IconKey(char glyph, float px) { return ((long)IconShape(glyph) << 24) | (long)Math.Round(px * 8); }
 
         public static PointF IconNudge(char glyph, float px)
         {
-            // Speaker glyphs share one centre: no jump
-            char shape = (glyph >= IcoVol0 && glyph <= IcoVol3) || glyph == IcoMute ? IcoVol3 : glyph;
-            long key = ((long)shape << 24) | (long)Math.Round(px * 8);
+            char shape = IconShape(glyph);
+            long key = IconKey(glyph, px);
             PointF n;
             if (nudges.TryGetValue(key, out n)) return n;
             if (nudgeFormat == null)
@@ -310,6 +326,7 @@ namespace Tepi
                     path.AddString(Str(shape), fam, 0, px, new RectangleF(-px, -px, px * 2, px * 2), nudgeFormat);
                     var r = path.GetBounds();
                     n = r.Width > 0 ? new PointF(-(r.X + r.Width / 2), -(r.Y + r.Height / 2)) : PointF.Empty;
+                    if (r.Width > 0) halves[key] = new SizeF(r.Width / 2, r.Height / 2);
                 }
             }
             catch (Exception) { n = PointF.Empty; }
@@ -324,7 +341,15 @@ namespace Tepi
             public int GetHashCode(Font f) { return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(f); }
         }
 
-        static readonly Dictionary<Font, float> capShifts = new Dictionary<Font, float>(new SameFont());
+        static readonly Dictionary<Font, float> capShifts = new Dictionary<Font, float>(new SameFont()), capHalves = new Dictionary<Font, float>(new SameFont());
+
+        // Half a capital's height
+        public static float CapHalf(Font f)
+        {
+            CapShift(f);
+            float half;
+            return capHalves.TryGetValue(f, out half) ? half : f.Size * 0.35f;
+        }
 
         // Offset that puts a capital's middle on the line centre
         public static float CapShift(Font f)
@@ -343,6 +368,7 @@ namespace Tepi
                     path.AddString("H", fam, (int)f.Style, f.Size, new RectangleF(0, -h / 2, 1000, h), fmt);
                     var r = path.GetBounds();
                     shift = r.Height > 0 ? -(r.Y + r.Height / 2) : -f.Size * CapLift;
+                    if (r.Height > 0) capHalves[f] = r.Height / 2;
                 }
             }
             catch (Exception) { shift = -f.Size * CapLift; }
@@ -350,6 +376,46 @@ namespace Tepi
             capShifts[f] = shift;
             return shift;
         }
+
+        // Gaps around one letter's ink
+        static readonly Dictionary<Font, Dictionary<char, PointF>> bearings = new Dictionary<Font, Dictionary<char, PointF>>(new SameFont());
+
+        static PointF Bearing(Font f, char c)
+        {
+            Dictionary<char, PointF> of;
+            if (!bearings.TryGetValue(f, out of)) bearings[f] = of = new Dictionary<char, PointF>();
+            PointF b;
+            if (of.TryGetValue(c, out b)) return b;
+            if (nudgeFormat == null) IconNudge(' ', 1);
+            var fmt = (StringFormat)nudgeFormat.Clone();
+            fmt.Alignment = StringAlignment.Near;
+            var box = new RectangleF(0, 0, 1000, f.Size * 3);
+            try
+            {
+                using (var fam = new FontFamily(f.Name))
+                using (var path = new GraphicsPath())
+                {
+                    path.AddString(Str(c), fam, (int)f.Style, f.Size, box, fmt);
+                    var ink = path.GetBounds();
+                    path.Reset();
+                    path.AddString("H", fam, (int)f.Style, f.Size, box, fmt);
+                    float bar = path.GetBounds().Right;
+                    path.Reset();
+                    path.AddString(Str(c) + "H", fam, (int)f.Style, f.Size, box, fmt);
+                    if (ink.Width > 0) b = new PointF(ink.X, path.GetBounds().Right - bar - ink.Right);
+                }
+            }
+            catch (Exception) { b = PointF.Empty; }
+            finally { fmt.Dispose(); }
+            of[c] = b;
+            return b;
+        }
+
+        // One digit bearing: running numbers hold still
+        static char EndChar(string s, int at) { return s.Length > 2 && char.IsDigit(s[at]) ? '0' : s[at]; }
+
+        public static float BearLeft(string s, Font f) { return string.IsNullOrEmpty(s) ? 0 : Bearing(f, EndChar(s, 0)).X; }
+        public static float BearRight(string s, Font f) { return string.IsNullOrEmpty(s) ? 0 : Bearing(f, EndChar(s, s.Length - 1)).Y; }
 
         static readonly string[] percents = new string[101];
 
@@ -959,12 +1025,21 @@ namespace Tepi
             return w;
         }
 
+        // Drawn width after an ellipsis
+        public float Fitted(string s, Font f, float max)
+        {
+            float w = Measure(s, f);
+            if (w <= max || max < 4) return w;
+            line.Alignment = StringAlignment.Near;
+            return Math.Min(max, G.MeasureString(s, f, new SizeF(max, f.Size * 2), line).Width);
+        }
+
         // Capital height centred on cy
-        RectangleF LineBox(Font f, float x, float cy, float maxWidth, StringAlignment align)
+        RectangleF LineBox(string s, Font f, float x, float cy, float maxWidth, StringAlignment align)
         {
             float tall = 2f * f.Size, left = x;
             if (align == StringAlignment.Far) left -= maxWidth;
-            else if (align == StringAlignment.Center) left -= maxWidth / 2;
+            else if (align == StringAlignment.Center) left += (Ink.BearRight(s, f) - Ink.BearLeft(s, f) - maxWidth) / 2;
             return new RectangleF(left + HalfPx, cy - tall / 2 + Ink.CapShift(f) + HalfPx, maxWidth, tall);
         }
 
@@ -973,7 +1048,7 @@ namespace Tepi
         {
             if (string.IsNullOrEmpty(s) || maxWidth < 4) return;
             line.Alignment = align;
-            var box = LineBox(f, x, cy, maxWidth, align);
+            var box = LineBox(s, f, x, cy, maxWidth, align);
             if (Shadow && c.R > 128 && c.A > 60)
                 G.DrawString(s, f, B(Color.FromArgb((int)(90 * c.A / 255f), 0, 0, 0)), new RectangleF(box.X, box.Y + 1f, box.Width, box.Height), line);
             G.DrawString(s, f, B(c), box, line);
@@ -1003,7 +1078,7 @@ namespace Tepi
         {
             if (string.IsNullOrEmpty(s) || maxWidth < 4) return;
             line.Alignment = align;
-            G.DrawString(s, f, b, LineBox(f, x, cy, maxWidth, align), line);
+            G.DrawString(s, f, b, LineBox(s, f, x, cy, maxWidth, align), line);
         }
 
         public void Text(string s, Font f, Color c, float x, float cy) { Text(s, f, c, x, cy, 2000, StringAlignment.Near); }

@@ -145,28 +145,33 @@ namespace Tepi
         {
             var c = toast != null ? toast.Data as DriveCard : null;
             if (c == null || p.G == null) return 360;
-            if (c.Ejected) return Clamp(p.Measure(DriveTitle(c), Ink.Semi(13.5f)) + 90, 240, 380);
-            return 400;
+            return c.Ejected ? Clamp(EjectedNeed(c), 240, 380) : 400;
+        }
+
+        float EjectedNeed(DriveCard c)
+        {
+            float room = 380 - CardEnd * 2 - 37;
+            return CardEnd * 2 + 37 + Math.Max(InkEnd(DriveTitle(c), Ink.Semi(13.5f), room), InkEnd(DriveDetail(c), Ink.Text(12.5f), room));
         }
 
         void DrawDrive(float w, float h)
         {
             var c = toast != null ? toast.Data as DriveCard : null;
             if (c == null) return;
-            float cy = h / 2;
+            float cy = h / 2, left = CardEnd + (c.Ejected ? Spare(w, EjectedNeed(c)) : 0), r = c.Ejected ? 13 : 16, cx = left + r;
             if (c.Ejected)
             {
-                p.Circle(30, cy, 13, p.T.Text);
-                p.Check(30, cy, 12, p.T.Bg, 1f);
+                p.Circle(cx, cy, r, p.T.Text);
+                p.Check(cx, cy, 12, p.T.Bg, 1f);
             }
             else
             {
-                p.Circle(30, cy, 16, p.T.Fill);
-                p.Icon(IcoDrive, 15f, p.T.Text, 30, cy);
+                p.Circle(cx, cy, r, p.T.Fill);
+                p.Icon(IcoDrive, 15f, p.T.Text, cx, cy);
             }
-            float x = c.Ejected ? 54 : 58;
-            float bx = w - 16 - EjectW - 6 - 52;
-            float right = c.Ejected ? w - 20 : bx - 8;
+            float x = cx + r + (c.Ejected ? 11 : 12);
+            float bx = w - CardEnd - EjectW - 6 - 52;
+            float right = c.Ejected ? w - CardEnd + 2 : bx - 8;
             p.Text(DriveTitle(c), Ink.Semi(13.5f), p.T.Text, x, cy - 10, right - x, StringAlignment.Near);
             p.Text(DriveDetail(c), Ink.Text(12.5f), p.T.Sub, x, cy + 11, right - x, StringAlignment.Near);
             if (c.Ejected) return;
