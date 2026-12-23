@@ -15,7 +15,7 @@
   const t = (a, b) => en ? b : a;
   const kabar = s => { $("#hp-kabar").textContent = s; };
 
-  // ---- Icons
+  // Icons
   const IC = {
     play: '!<path d="M7 4.5 19 12 7 19.5z"/>',
     jeda: '!<rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/>',
@@ -51,7 +51,7 @@
   const isiCincin = (k, p) => $$(`[data-c="${k}"]`).forEach(c => { c.style.strokeDashoffset = 100 - 100 * clamp(p, 0, 1); c.style.opacity = p > .002 ? 1 : 0; });
   const gambar = n => `url(assets/img/hp-${n}.webp)`;
 
-  // ---- Shape, mirrored around the camera
+  // Shape, mirrored around the camera
   const T = 9, SB = 43, DIAM = 39, K = .5522848;
   // Body starts behind the pill
   function bentuk(n, w, b, rb) {
@@ -87,7 +87,7 @@
     return o + "z";
   }
 
-  // ---- Springs, same constants as the app
+  // Springs, same constants as the app
   const BUKA = [340, 29], TUTUP = [420, 41];
   const G = { n: [51, .05], w: [51, .05], b: [DIAM, .05], r: [15, .05], x: [0, .0008] };
   for (const k in G) G[k] = { v: G[k][0], to: G[k][0], s: 0, k: 420, c: 41, e: G[k][1], z: 0 };
@@ -118,7 +118,7 @@
     jalan();
   }
 
-  // ---- Island layers
+  // Island layers
   const isl = $("#hp-isl"), inn = $("#hp-panel"), pil = $("#hp-pil"), jalur = $("#hp-bentuk"), kulit = $(".hp-kulit"), mata = $(".hp-mata");
   let pw = 358, now = { t: "mata" }, tangan = false, ring = null, kartu = null, aktif = 0, tutupSaja = false;
   const lapis = (c, h) => { const e = D.createElement("div"); e.className = "hp-lay " + c; e.innerHTML = h; inn.append(e); return e; };
@@ -189,7 +189,7 @@
     ked = setTimeout(() => { mata.classList.remove("kedip"); void mata.offsetWidth; mata.classList.add("kedip"); kedip(); }, 4000 + Math.random() * 3000);
   }
 
-  // ---- What the island shows now
+  // What the island shows now
   let kilatan = null, kt = 0;
   function kilat(v, ms) {
     kilatan = v; tangan = false; tampil(v); clearTimeout(kt);
@@ -237,7 +237,7 @@
   const muncul = () => { if (isl.classList.contains("hp-sembunyi")) sembunyi(false); };
   const petunjuk = y => $(".hp-petunjuk").classList.toggle("on", y);
 
-  // ---- Cards
+  // Cards
   const St = { pesan: "pesan", rute: 1, agen: 1, bahan: 1, pernah: 0 };
   const JAWAB = [["10 menit lagi", "In 10 minutes"], ["Aku sudah di jalan", "On my way"], ["Jam 9, ya", "At 9"]];
   const tb = (a, s, i, k) => `<button type="button" class="hp-tb${k ? " kuat" : ""}" data-a="${a}">${i ? ic(i, 16) : ""}${s}</button>`;
@@ -252,7 +252,7 @@
   };
   const namaKartu = k => ({ pesan: t("Pesan dari Rani", "Message from Rani"), balas: t("Balas ke Rani", "Reply to Rani"), rute: t("Navigasi", "Navigation"), agen: t("Izin agen", "Agent permission"), menu: t("Menu cepat", "Quick menu") })[k];
 
-  // ---- Song
+  // Song
   const bait = (a, b, g) => a.reduce((o, s) => { b.forEach((l, i) => o.push([s + i * g, l])); o.push([s + b.length * g, "♪"]); return o; }, [[0, "♪"]]);
   const LAGU = [
     { j: "Lampu Kota", a: "Senja Rupa", d: 200, l: bait([24, 60.08, 96.16, 132.24], ["Lampu kota menyala satu-satu", "Aku masih di sini, di tepi", "Malam ini tak perlu terburu", "Biar lagu yang menemanimu", "Lampu kota, jangan padam dulu", "Simpan sisa cerita hari ini", "Besok kita mulai dari sini"], 4.4) },
@@ -267,7 +267,7 @@
   function ganti(a) { M.i = (M.i + a + LAGU.length) % LAGU.length; M.dari = M.i ? 11.8 : 23.8; M.t0 = performance.now(); bangunLirik(); ukurBaris(); segar(); if (!tangan) tampil(diam()); }
   const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
-  // ---- Timer
+  // Timer
   const W = {
     jenis: "", lama: 0, dari: 0, t0: 0, lari: false, auto: false, sisa: 0, ke: 0,
     lewat() { return W.dari + (W.lari ? (performance.now() - W.t0) / 1000 : 0); },
@@ -281,7 +281,7 @@
   };
   const namaTimer = j => j === "sw" ? "Stopwatch" : j[0] === "f" ? t("Fokus ", "Focus ") + j.slice(1) : j + t(" menit", " min");
 
-  // ---- Files
+  // Files
   const FOTO = { n: ["Danau pagi.jpg", "Lake morning.jpg"], d: ["Dari laptop · 2,8 MB · 17.52", "From the laptop · 2.8 MB · 17:52"], g: "danau" };
   let RAK = [
     { n: ["Poster acara.jpg", "Event poster.jpg"], d: ["File · 2,0 MB · 09.12", "File · 2.0 MB · 09:12"], g: "poster" },
@@ -319,7 +319,7 @@
     c.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${x}px,${y}px) scale(.05)`, opacity: 1, offset: .92 }, { transform: `translate(${x}px,${y}px) scale(.03)`, opacity: 0 }], { duration: 620, easing: "cubic-bezier(.55,.05,.25,1)" }).onfinish = () => c.remove();
   }
 
-  // ---- Pages
+  // Pages
   const TABS = [["rumah", "Beranda", "Home"], ["musik", "Musik", "Music"], ["rak", "Rak", "Shelf"], ["atur", "Kontrol", "Controls"], ["timer", "Timer", "Timer"]];
   const hals = $(".hp-hals", tab), bar = $(".hp-tabs", tab), C = { vol: 62, senter: false, dering: 0, layar: false };
   let hal = [], tbs = [], tanda = null, lw = [], kunciLayar = null;
@@ -414,7 +414,7 @@
     else if (navigator.wakeLock) navigator.wakeLock.request("screen").then(k => { kunciLayar = k; }).catch(() => { });
   }
 
-  // ---- Refresh and the one clock
+  // Refresh and the one clock
   const TGL = { h: [["Minggu", "Sunday"], ["Senin", "Monday"], ["Selasa", "Tuesday"], ["Rabu", "Wednesday"], ["Kamis", "Thursday"], ["Jumat", "Friday"], ["Sabtu", "Saturday"]], b: [["Januari", "January"], ["Februari", "February"], ["Maret", "March"], ["April", "April"], ["Mei", "May"], ["Juni", "June"], ["Juli", "July"], ["Agustus", "August"], ["September", "September"], ["Oktober", "October"], ["November", "November"], ["Desember", "December"]] };
   const tanggal = () => { const d = new Date(); return `${t(...TGL.h[d.getDay()])}, ${d.getDate()} ${t(...TGL.b[d.getMonth()])}`; };
   const jamTeks = m => String(Math.floor(m / 60)).padStart(2, "0") + t(".", ":") + String(Math.floor(m % 60)).padStart(2, "0");
@@ -462,7 +462,7 @@
     if (n < 1e9) jt = setTimeout(() => segar(), Math.max(40, n + 12));
   }
 
-  // ---- The day
+  // The day
   const ADE = ["awal", "pesan", "rute", "agen", "fokus", "kirim", "lagu", "kunci", "bahan"], JAM = [390, 500, 521, 545, 570, 1072, 1182, 1307, 1350];
   const LATAR = [0, 1, 2, 1, 1, 3, 4, 5, 3], TERANG = [0, 1, 1, 1, 1, 0, 0, 0, 0], N = ADE.length;
   const hari = $("#hp-hari"), panggung = $(".hp-panggung"), lembar = $("#hp-lembar"), mo = $$(".hp-mo"), walls = $$(".hp-w"), jam = $(".hp-jam"), jamT = $$("text", jam);
@@ -598,7 +598,7 @@
   }
   const keAdegan = k => { const i = ADE.indexOf(k); V.scrollTo({ top: alir ? mo[i].getBoundingClientRect().top + V.scrollY : hari.offsetTop + i * step, behavior: tenang.matches ? "auto" : "smooth" }); };
 
-  // ---- Lock screen
+  // Lock screen
   const Kz = { atas: 0, bawah: 0, w: 300, n: 0, lh: 30 }, lir = $("#hp-lirik"), kk = $("#hp-kartu2");
   let larikKunci = 3, lebarBaris = 230, lp = [];
   const NOTIF = [["chat", "Rani", "Sampai ketemu besok.", "Rani", "See you tomorrow."], ["kalender", "Rapat panitia", "Besok 08.00, ruang serbaguna", "Committee meeting", "Tomorrow 08:00, main hall"], ["chat", "Dimas", "Fotonya bagus, aku simpan ya.", "Dimas", "Great photo, I'm keeping it."], ["dering", "Alarm", "Besok 05.30", "Alarm", "Tomorrow 05:30"], ["chat", "Rani", "Jangan lupa bawa kamera.", "Rani", "Don't forget the camera."], ["berkas", "Unduhan selesai", "Notulen rapat.pdf", "Download finished", "Meeting notes.pdf"], ["chat", "Ibu", "Besok pulang jam berapa?", "Mom", "What time are you home tomorrow?"], ["kalender", "Kereta ke Bandung", "Sabtu 07.15, gerbong 3", "Train to Bandung", "Saturday 07:15, car 3"]];
@@ -635,7 +635,7 @@
     lp.forEach((p, k) => { const d = k - i; if (Math.abs(d) > 2 && p.style.opacity === "0") return; p.style.opacity = larikKunci && d === 0 ? 1 : larikKunci === 3 && Math.abs(d) === 1 ? .68 : 0; p.style.transform = `translateY(${clamp(d, -2, 2) * Kz.lh}px)`; });
   }
 
-  // ---- Actions
+  // Actions
   const A = {
     balas() { St.pesan = "balas"; buka({ t: "kartu", key: "balas" }); fokusKartu(); },
     dibaca() { St.pesan = ""; tangan = false; hasil("cek", t("Dibaca", "Read")); kabar(t("Pesan Rani ditandai dibaca.", "Rani's message is marked as read.")); tombolAdegan(); },
@@ -703,7 +703,7 @@
     if (!tangan) tampil(diam()); lukis();
   });
 
-  // ---- Fingers
+  // Fingers
   let g = null, tahan = 0;
   const batalTahan = () => { clearTimeout(tahan); tahan = 0; };
   isl.addEventListener("contextmenu", e => { e.preventDefault(); if (!g && !besar(now)) buka({ t: "kartu", key: "menu" }); });
@@ -771,7 +771,7 @@
   }
   function akhirSeret() { [sr.dari.e, sr.ke.e, baris].forEach(e => { void e.offsetWidth; e.style.cssText = ""; }); }
 
-  // ---- Language, links, late files
+  // Language, links, late files
   let apkKB = 700;
   const tulisTeks = () => $$("[data-en]").forEach(e => { if (e._id === undefined) e._id = e.textContent; e.textContent = (en ? e.dataset.en : e._id).replace("700 KB", apkKB + " KB"); });
   function bahasa() {
@@ -813,7 +813,7 @@
     adaBerkas("a-perangkat.webp").then(y => { if (!y) return; $("#hp-alat img").src = "assets/img/a-perangkat.webp"; $("#hp-alat").hidden = false; });
   }, { rootMargin: "200% 0px" });
 
-  // ---- Start
+  // Start
   bahasa(); jalanRute(0); idx = 0; tata(); intip.observe(lembar); tombolAdegan(); segar();
   V.addEventListener("scroll", () => { if (!tg) tg = requestAnimationFrame(gulir); }, { passive: true });
   const muatLatar = l => l.forEach(k => walls[k].classList.add("ada"));
