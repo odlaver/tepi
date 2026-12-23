@@ -797,7 +797,7 @@ namespace Tepi
             { "Integrasi, agen, dan HP tetap tersambung", "Integrations, agents, and phone stay connected" },
             { "Ikut menyala saat Jangan ganggu Windows aktif", "Turns on while Windows Do not disturb is on" },
             { "Pindai dari HP", "Scan from your phone" },
-            { "Di HP: Integrasi › Laptop › Pindai QR", "On the phone: Connections › Laptop › Scan QR" },
+            { "Di HP: buka Tepi › Laptop › Pindai QR", "On the phone: open Tepi › Laptop › Scan QR" },
             { "Waktu lirik digeser {0}", "Lyric timing shifted {0}" },
             { "Lirik lebih awal 0,5 dtk", "Lyrics 0.5 s earlier" },
             { "Lirik lebih lambat 0,5 dtk", "Lyrics 0.5 s later" },

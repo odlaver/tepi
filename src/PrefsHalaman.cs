@@ -597,7 +597,7 @@ namespace Tepi
                         // Paired, expired, or replaced: rebuild
                         qr.StillValid = () => link.Code == pair;
                         qr.Expired += () => BeginInvoke(new Action(Relayout));
-                        var qrRow = Row(Lang.T("Pindai dari HP"), Lang.T("Di HP: Integrasi › Laptop › Pindai QR"), qr);
+                        var qrRow = Row(Lang.T("Pindai dari HP"), Lang.T("Di HP: buka Tepi › Laptop › Pindai QR"), qr);
                         qrRow.Height = (int)(188 * Ui);
                         add(qrRow);
                     }
