@@ -14,9 +14,7 @@ namespace Tepi
                 Retitle(brief, "Tur singkat", null);
                 add(brief);
                 var ids = ChapterIds();
-                int left = island.ChaptersLeft;
-                bool midway = left > 0 && (left < ids.Count || ids.Exists(id => island.ChapterStop(id) != null));
-                var full = Button(Lang.T(midway ? "Lanjutkan" : "Mulai"), false, delegate { StepAside("full", island.PlayAllChapters); });
+                var full = Button(Lang.T(island.ChaptersMidway ? "Lanjutkan" : "Mulai"), false, delegate { StepAside("full", island.PlayAllChapters); });
                 tabFocus["full"] = full;
                 add(Row(Lang.T("Tur lengkap"), Lang.F("{0} bab, bisa berhenti kapan saja", ids.Count), full));
                 var pages = JelasRow();

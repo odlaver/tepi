@@ -72,18 +72,30 @@ namespace Tepi
         internal void PlayChapter(string id, Action<bool> closed) { PlayChapters(new List<string> { id }, 0, closed); }
 
         // Finished ones left out, unless all are
-        internal void PlayAllChapters(Action<bool> closed)
+        List<string> ChaptersToGo(out int at, out bool midway)
         {
             Fitur.Muat();
             var all = Fitur.Babak.ConvertAll(b => b.Id);
             Fitur.Lepas();
             var ids = all.FindAll(id => !ChapterDone(id));
-            int at = 0;
+            at = 0;
             if (ids.Count == 0)
             {
                 ids = all;
-                at = Math.Max(0, ids.FindIndex(id => ChapterStop(id) != null));
+                at = Math.Max(0, all.FindIndex(id => ChapterStop(id) != null));
             }
+            // Not the very first step
+            midway = ids[at] != all[0] || ChapterStop(ids[at]) != null;
+            return ids;
+        }
+
+        internal bool ChaptersMidway { get { int at; bool midway; ChaptersToGo(out at, out midway); return midway; } }
+
+        internal void PlayAllChapters(Action<bool> closed)
+        {
+            int at;
+            bool midway;
+            var ids = ChaptersToGo(out at, out midway);
             PlayChapters(ids, at, closed);
         }
 
@@ -125,7 +137,7 @@ namespace Tepi
                 Naskah.Lepas();
                 Fitur.Lepas();
                 if (closed != null) closed(say.SetUp);
-                if (!main.Done && !say.SetUp) Announce(Lang.T("Bab berhenti di sini. Lanjutkan dari Bantuan kapan saja."));
+                if (!main.Done && !say.SetUp && !turLate) Announce(Lang.T("Bab berhenti di sini. Lanjutkan dari Bantuan kapan saja."));
             };
             int from = LoadChapter(main);
             PlaySteps(main.Steps, from, say, false);

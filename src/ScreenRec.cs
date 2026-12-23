@@ -218,10 +218,14 @@ namespace Tepi
             }
             var rec = screenRec;
             if (rec == null) return;
-            p.Circle(cx, 22, 5f, rec.Stopping ? p.T.Sub : p.T.Negative);
+            // The dot stops; elsewhere opens the panel
+            float s;
+            var dot = IconButtonFace(cx, 22, 30, "recSide", StopScreenRec, false, out s);
+            if (Hover("recSide") && !rec.Stopping) p.Icon('\uE71A', 11f, p.T.Text, cx, 22);
+            else p.Circle(cx, 22, 5f, rec.Stopping ? p.T.Sub : p.T.Negative);
+            Unsquish(dot, s);
             var start = rec.StartUtc;
             LiveRect(new RectangleF(2, 36, w - 4, 20), TickFps, t => p.TextCenter(((int)(t - start).TotalMinutes) + Lang.T("m"), Ink.SmallSemi(10.5f), p.T.Sub, cx, 46));
-            AddHit(new RectangleF(0, 0, w, h), "recSide", StopScreenRec);
         }
 
         // Tray entries beside the screenshot ones

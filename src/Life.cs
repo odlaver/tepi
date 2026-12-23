@@ -534,8 +534,8 @@ namespace Tepi
             phone.Decided += (id, d) => Post(() =>
             {
                 var a = approvals.Find(x => x.Id == id);
-                // Truncated requests are never allowed remotely
-                if (a != null && !(d == "allow" && a.Truncated)) Decide(a, d);
+                // Cut requests are never allowed remotely
+                if (a != null && !(d == "allow" && PhoneCut(a))) Decide(a, d);
             });
             phone.Paired += () => Post(() => { ShowOk(IcoPhone, Lang.T("HP tersambung"), phone.Device, true); PublishPhone(); });
             WirePhone();
@@ -558,6 +558,11 @@ namespace Tepi
             }
         }
 
+        const int PhoneDetail = 1500;
+
+        // The phone gets less than all of it
+        static bool PhoneCut(Approval a) { return a.Truncated || a.Detail.Length > PhoneDetail; }
+
         // Approvals and sessions for the phone, JSON
         void PublishPhone()
         {
@@ -566,8 +571,8 @@ namespace Tepi
             foreach (var a in approvals)
                 list.Add(new Dictionary<string, object> {
                     { "id", a.Id }, { "agent", a.Agent }, { "project", a.Project }, { "tool", a.Tool }, { "key", Fmt.OneLine(a.Key, 300) },
-                    { "note", a.Note }, { "detail", a.Detail.Length > 1500 ? a.Detail.Substring(0, 1500) + "…" : a.Detail },
-                    { "flags", new List<object>(a.Flags) }, { "truncated", a.Truncated }, { "risk", a.Risk ?? "" } });
+                    { "note", a.Note }, { "detail", a.Detail.Length > PhoneDetail ? a.Detail.Substring(0, PhoneDetail) + "…" : a.Detail },
+                    { "flags", new List<object>(a.Flags) }, { "truncated", PhoneCut(a) }, { "risk", a.Risk ?? "" } });
             var ss = new List<object>();
             foreach (var s in sessions.Values)
                 if (s.State != AgentState.Ended)

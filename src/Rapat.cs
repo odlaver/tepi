@@ -27,6 +27,13 @@ namespace Tepi
         static string RapatDir { get { return Path.Combine(Settings.Dir, "rapat"); } }
         static string RapatTmp { get { return Path.Combine(RapatDir, "sementara"); } }
 
+        // Raw audio left by a crash
+        static void CleanRapat()
+        {
+            try { if (Directory.Exists(RapatTmp)) Directory.Delete(RapatTmp, true); }
+            catch (Exception ex) { Log.Write("rapat sisa: " + ex.Message); }
+        }
+
         void ToggleRapat()
         {
             if (RapatOn) StopRapat();
@@ -40,10 +47,9 @@ namespace Tepi
             if (missing != null) { DictSay(missing, Lang.T("Klik untuk menyiapkan"), true, OpenSiap); return; }
             if (!micPresent) { DictSay(Lang.T("Tidak ada mikrofon"), "", true); return; }
             if (Needs.MicDenied()) { MicFailSay(); return; }
+            CleanRapat();
             try
             {
-                // Leftovers from a crash
-                if (Directory.Exists(RapatTmp)) Directory.Delete(RapatTmp, true);
                 Directory.CreateDirectory(RapatTmp);
                 rapatMicFile = File.Create(Path.Combine(RapatTmp, "kamu.pcm"));
                 rapatSysFile = File.Create(Path.Combine(RapatTmp, "lawan.pcm"));

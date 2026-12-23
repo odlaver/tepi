@@ -431,7 +431,7 @@ namespace Tepi
                 cap(Lang.T("Kapan ditahan"));
                 add(Row(Lang.T("Mode rapat"), Lang.T("Mic dipakai lebih dari 20 detik: notifikasi biasa ditahan"), Switch("meeting", true, null)));
                 add(Row(Lang.T("Tahan notifikasi saat fokus"), Lang.T("Dirangkum saat fokus selesai; pengirim prioritas tetap muncul"), Switch("focus.hold", true, null)));
-                add(Row(Lang.T("Senyap"), Lang.T("Hanya izin, tenggat, sholat, dan timer yang muncul"), Switch("dnd", false, null)));
+                add(Row(Lang.T("Senyap"), Lang.T("Hanya izin, tenggat, sholat, timer, kode OTP, dan panggilan yang muncul"), Switch("dnd", false, null)));
                 add(Row(Lang.T("Senyap ikut Windows"), Lang.T("Ikut menyala saat Jangan ganggu Windows aktif"), Switch("dnd.follow", false, null)));
                 if (!notifOn && !listing) return;
                 cap(Lang.T("Notifikasi ganda"));

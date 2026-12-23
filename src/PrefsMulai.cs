@@ -36,8 +36,9 @@ namespace Tepi
             KitRow TepiTourRow()
             {
                 int step = island.TourStoppedAt;
-                return Row(Lang.T("Tur Tepi"), step > 0 ? Lang.F("Berhenti di langkah {0}", step) : Lang.F("{0} langkah", island.TourMainSteps),
-                    Button(Lang.T(step > 0 ? "Lanjutkan" : "Mulai"), false, delegate { Close(); island.StartTour(Math.Max(1, step)); }));
+                KitButton go = null;
+                go = Button(Lang.T(step > 0 ? "Lanjutkan" : "Mulai"), false, delegate { if (TourBlocked(go)) return; Close(); island.StartTour(Math.Max(1, step)); });
+                return Row(Lang.T("Tur Tepi"), step > 0 ? Lang.F("Berhenti di langkah {0}", step) : Lang.F("{0} langkah", island.TourMainSteps), go);
             }
 
             // Island, Dock, or both

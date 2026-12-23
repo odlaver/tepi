@@ -6,15 +6,15 @@ Tepi Android adalah dynamic island di sekitar kamera depan, untuk HP yang tidak 
 
 Setelah tersambung ke Tepi di laptop:
 
-- Kode OTP dari SMS, email, aplikasi bank, dan aplikasi lain muncul di island dalam bentuk tersamar. **Salin** menyalin kode utuh, lalu kode itu dihapus dari clipboard semenit kemudian.
+- Kode OTP dari SMS, email, aplikasi bank, dan aplikasi lain muncul di island dengan hanya dua angka terakhir terlihat. **Salin** menyalin kode utuh, lalu kode itu dihapus dari clipboard semenit kemudian.
 - Notifikasi pesan dari HP masuk ke Pesan di laptop.
 - Berkas dari HP (menu Bagikan › **Kirim ke laptop**, tombol **Pilih berkas** di Integrasi › Laptop, atau aksi **Kirim ke laptop** di Rak) masuk ke `Downloads\Tepi` dan Rak. Berkas di laptop dikirim ke HP lewat **Kirim berkas** di tab HP atau klik kanan berkas di Rak.
-- Permintaan izin agen bisa dijawab dari HP.
+- Permintaan izin agen bisa dijawab dari HP selama HP dan laptop di Wi-Fi yang sama. HP hanya menerima 1.500 karakter pertama, jadi permintaan yang lebih panjang dari itu hanya bisa ditolak dari HP dan diizinkan di laptop.
 - Tab HP menampilkan nama HP, status, dan baterainya.
 
 ## Menyambungkan
 
-1. Di HP: pasang APK Tepi Android dari [tepi-android/releases](https://github.com/odlaver/tepi-android/releases).
+1. Di HP: pasang APK Tepi Android dari [tepi-android/releases](https://github.com/odlaver/tepi-android/releases). Di laptop, tautannya ada di **Pengaturan › HP dan akun › HP › Aplikasi di HP**.
 2. Di laptop: **Pengaturan › HP dan akun › HP**, nyalakan **Hubungkan HP**, lalu klik **Buat kode**.
 3. Di HP: Tepi > **Integrasi** > **Laptop** > **Pindai QR**, arahkan kamera ke kode QR di laptop, lalu ketuk **Sambungkan**. Bisa juga dipindai dari aplikasi kamera HP. Tanpa kamera, ketik alamat dan kode 12 karakter yang muncul di laptop.
 4. Windows Firewall akan bertanya sekali; izinkan untuk jaringan privat.
@@ -23,4 +23,4 @@ Kode berlaku 5 menit dan hangus setelah lima kali salah. Tab HP muncul sendiri s
 
 ## Keamanan
 
-Sambungan HP mati sampai dinyalakan, hanya berjalan di jaringan lokal tanpa server perantara, dan Tepi tidak pernah menjalankan apa pun yang datang dari HP. Rinciannya ada di [Privasi dan keamanan](privasi-keamanan.md).
+Sambungan HP mati sampai dinyalakan, berjalan langsung di jaringan yang sama tanpa server perantara, dan Tepi tidak pernah menjalankan apa pun yang datang dari HP. Rinciannya ada di [Privasi dan keamanan](privasi-keamanan.md).

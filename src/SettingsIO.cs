@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace Tepi
@@ -35,7 +36,7 @@ namespace Tepi
             "agent.history", "bar.desktops", "dockbar.alldesktops", "dockbar.downloads.view", "search.more",
             "eyes.beat", "idle.screen", "idle.screen.min", "lyrics.translate", "screen.corners", "screen.corners.r",
             "bar.lyric", "bar.appmenu", "dockbar.pos", "dockbar.mark", "dockbar.w.disk", "dockbar.w.net", "dockbar.shelf",
-            "desk", "edge.light", "reserve.top", "bar.hide", "bar.disk", "bar.net", "focus.hold", "notif.tint", "convert.limit",
+            "desk", "desk.prev", "edge.light", "reserve.top", "bar.hide", "bar.disk", "bar.net", "focus.hold", "notif.tint", "convert.limit",
             "dockbar.desktop", "dockbar.downloads", "dockbar.trash", "dockbar.trayicons", "dockbar.traylost", "dockbar.winkey", "dockbar.groups", "start.pins",
             "lyrics.win", "lyrics.win.look", "lyrics.win.top", "lyrics.win.text", "lyrics.latin",
         };
@@ -46,6 +47,66 @@ namespace Tepi
         static bool IsPortable(string key) { return Portable.Contains(key) || key.StartsWith("key.", StringComparison.OrdinalIgnoreCase) || key.StartsWith("ibadah.", StringComparison.OrdinalIgnoreCase) || key.StartsWith("tanggal.", StringComparison.OrdinalIgnoreCase)
 ; }
 
+        // Lists of app paths, folders written by role
+        static readonly string[] PathLists = { "dockbar.pins", "dockbar.groups", "dockbar.trayicons", "start.pins" };
+        const int ValueMax = 2000, ListMax = 16000;
+
+        // Deeper folders first
+        static List<KeyValuePair<string, string>> Roots()
+        {
+            var list = new List<KeyValuePair<string, string>>();
+            Action<string, Environment.SpecialFolder> add = (name, folder) =>
+            {
+                string p = Environment.GetFolderPath(folder).TrimEnd('\\');
+                if (p.Length > 3) list.Add(new KeyValuePair<string, string>("%" + name + "%\\", p + "\\"));
+            };
+            add("APPDATA", Environment.SpecialFolder.ApplicationData);
+            add("LOCALAPPDATA", Environment.SpecialFolder.LocalApplicationData);
+            add("USERPROFILE", Environment.SpecialFolder.UserProfile);
+            add("PROGRAMDATA", Environment.SpecialFolder.CommonApplicationData);
+            add("PROGRAMFILES(X86)", Environment.SpecialFolder.ProgramFilesX86);
+            add("PROGRAMFILES", Environment.SpecialFolder.ProgramFiles);
+            add("WINDIR", Environment.SpecialFolder.Windows);
+            return list;
+        }
+
+        static string Swap(string text, string from, string to)
+        {
+            return Regex.Replace(text, Regex.Escape(from), m => to, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        }
+
+        static string PackPaths(string value)
+        {
+            foreach (var r in Roots()) value = Swap(value, r.Value, r.Key);
+            return value;
+        }
+
+        // Null when none of its apps are here
+        static string UnpackPaths(string key, string value)
+        {
+            foreach (var r in Roots()) value = Swap(value, r.Key, r.Value);
+            if (key == "dockbar.trayicons") return value.ToLowerInvariant();
+            bool groups = key == "dockbar.groups";
+            var keep = new List<string>();
+            foreach (var part in value.Split('|'))
+            {
+                int gt = groups ? part.IndexOf('>') : -1;
+                if (groups && gt <= 0) continue;
+                var apps = new List<string>(groups ? part.Substring(gt + 1).Split(';') : new[] { part.Trim() }).FindAll(AppHere);
+                if (apps.Count > 0) keep.Add(part.Substring(0, gt + 1) + string.Join(";", apps.ToArray()));
+            }
+            return keep.Count > 0 ? string.Join("|", keep.ToArray()) : null;
+        }
+
+        // Network paths are refused before any access
+        static bool AppHere(string path)
+        {
+            if (ShellApp.IsAppsFolder(path)) return true;
+            if (path.Length < 4 || path[1] != ':' || path[2] != '\\') return false;
+            try { return new DriveInfo(path.Substring(0, 1)).DriveType != DriveType.Network && File.Exists(path); }
+            catch (Exception) { return false; }
+        }
+
         public int ExportSettings(string path)
         {
             var keys = settings.Keys();
@@ -55,7 +116,9 @@ namespace Tepi
             foreach (var k in keys)
             {
                 if (!IsPortable(k)) continue;
-                sb.Append(k).Append('=').Append(settings.Get(k, "")).Append("\r\n");
+                string v = settings.Get(k, "");
+                if (Array.IndexOf(PathLists, k) >= 0) v = PackPaths(v);
+                sb.Append(k).Append('=').Append(v).Append("\r\n");
                 n++;
             }
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
@@ -73,12 +136,16 @@ namespace Tepi
             {
                 string key, value;
                 if (!Settings.ParseLine(raw, out key, out value)) continue;
-                if (!IsPortable(key) || value.Length > 2000) continue;
+                bool paths = Array.IndexOf(PathLists, key.ToLowerInvariant()) >= 0;
+                if (!IsPortable(key) || value.Length > (paths ? ListMax : ValueMax)) continue;
                 if (key.Equals("dockbar.mag", StringComparison.OrdinalIgnoreCase)) mag = true;
                 if (key.Equals("dockbar.magmode", StringComparison.OrdinalIgnoreCase)) mode = true;
                 var clean = new StringBuilder();
                 foreach (char c in value) if (!char.IsControl(c)) clean.Append(c);
-                settings.Set(key, clean.ToString());
+                string put = clean.ToString();
+                if (paths && put.Length > 0) put = UnpackPaths(key.ToLowerInvariant(), put);
+                if (put == null) continue;
+                settings.Set(key, put);
                 n++;
             }
             // Older export: zoom mode decided again

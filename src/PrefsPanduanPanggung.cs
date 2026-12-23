@@ -15,7 +15,7 @@ namespace Tepi
             // Page, place and focus to return to
             sealed class Tempat
             {
-                public string Section, Query, Feature, Focus;
+                public string Section, Query, Feature, Focus, Search;
                 public int Shown, Scroll;
             }
 
@@ -43,10 +43,13 @@ namespace Tepi
             // Hidden, not closed: everything stays as it was
             void StepAside(string focus, Action<Action<bool>> play)
             {
+                Control by;
+                tabFocus.TryGetValue(focus, out by);
+                if (TourBlocked(by)) return;
                 EndJelas(false, false);
                 var at = away = new Tempat
                 {
-                    Section = section, Query = guideQuery, Feature = guideFeature, Focus = focus,
+                    Section = section, Query = guideQuery, Feature = guideFeature, Focus = focus, Search = search.Text,
                     Shown = guideShown, Scroll = -content.AutoScrollPosition.Y
                 };
                 play(setUp => StepBack(at, setUp));
@@ -59,14 +62,18 @@ namespace Tepi
                 away = null;
                 if (IsDisposed) return;
                 if (setUp) { landing = at; return; }
+                bool late = island.turLate;
+                if (late && !Visible) { Close(); return; }
+                SetSearch(at.Search);
                 section = at.Section;
                 guideQuery = at.Query;
                 guideFeature = at.Feature;
                 guideShown = at.Shown;
-                Fill(Visible ? Slide : Instant);
+                Fill(Visible && !late ? Slide : Instant);
                 side.RevealSelected();
                 var place = new Point(0, at.Scroll);
                 content.AutoScrollPosition = place;
+                if (late) return;
                 if (!Visible) Show();
                 Activate();
                 Control c;
@@ -79,7 +86,40 @@ namespace Tepi
             {
                 var at = landing;
                 landing = null;
-                if (at != null) guideFrom = new GuideOrigin { Target = section, Back = at.Section, Id = at.Feature, Scroll = at.Scroll };
+                if (at != null) guideFrom = new GuideOrigin { Target = section, Back = at.Section, Id = at.Feature, Search = at.Search, Scroll = at.Scroll };
+            }
+
+            // Search text put back, no new search
+            void SetSearch(string text)
+            {
+                building = true;
+                search.Text = text ?? "";
+                building = false;
+            }
+
+            ToolTip why;
+
+            // Says what the tour would wait for
+            bool TourBlocked(Control by)
+            {
+                string busy = island.TourBlock();
+                if (busy == null) return false;
+                string text = Lang.T("Tur belum bisa mulai.") + " " + Lang.T(busy);
+                island.Announce(text);
+                if (by == null || by.IsDisposed) return true;
+                if (why == null)
+                {
+                    why = new ToolTip { OwnerDraw = true, UseAnimation = !Anim.Reduced, UseFading = !Anim.Reduced };
+                    why.Draw += delegate(object sender, DrawToolTipEventArgs e)
+                    {
+                        using (var back = new SolidBrush(KitInk.Group)) e.Graphics.FillRectangle(back, e.Bounds);
+                        using (var edge = new Pen(KitInk.Sub)) e.Graphics.DrawRectangle(edge, 0, 0, e.Bounds.Width - 1, e.Bounds.Height - 1);
+                        TextRenderer.DrawText(e.Graphics, e.ToolTipText, e.Font, e.Bounds, KitInk.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    };
+                    FormClosed += delegate { why.Dispose(); };
+                }
+                why.Show(text, by, 0, by.Height + (int)(6 * Ui), 5000);
+                return true;
             }
         }
     }

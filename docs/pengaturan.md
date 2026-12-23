@@ -60,8 +60,8 @@ Halaman di dalamnya:
 Sakelar **Dock** (mati sampai dinyalakan), **Ganti taskbar Windows** (Start, tray, dan jam pindah ke dock; taskbar kembali saat dimatikan), ukuran ikon, dan sembunyikan dock (selalu tampil, otomatis, atau saat tertutup). Halaman di dalamnya:
 
 - **Aplikasi dan folder**: aplikasi tersemat, ambil dari taskbar Windows, folder di Dock, serta Rak, Unduhan, dan Recycle Bin di Dock.
-- **Widget**: jam, musik, kuota AI dan agen, timer, cuaca, baterai, CPU dan RAM, disk, kecepatan internet, dan kalender (tanggal hari ini dan acara berikutnya dari jadwal; klik membuka kalender; mati sampai dinyalakan).
-- **Tampilan**: bentuk (mengambang atau selebar layar), posisi (bawah, kiri, atau kanan), tanda aplikasi terbuka (Jelas atau Klasik), ikon Start, perbesar saat disorot, dan **Saat ikon membesar** (Dock tetap atau Dock melebar).
+- **Widget**: jam, musik, kuota AI dan agen, timer, cuaca, baterai, CPU dan RAM, disk, kecepatan internet, dan kalender (tanggal hari ini dan acara berikutnya hari ini; klik membuka kalender; mati sampai dinyalakan).
+- **Tampilan**: bentuk (mengambang atau selebar layar), posisi (bawah, atau kiri dan kanan kalau Dock tidak menggantikan taskbar atau Bar atas dipakai), tanda aplikasi terbuka (Jelas atau Klasik), ikon Start, perbesar saat disorot, dan **Saat ikon membesar** (Dock tetap atau Dock melebar).
 - **Perilaku**: tetap tampil di desktop kosong, sisakan ruang untuk dock, angka notifikasi, pratinjau jendela, klik lagi untuk meminimalkan, animasi minimize, jendela dari semua desktop, dan hasil tambahan di kapsul cari.
 - **Pengganti taskbar** (dipakai selama Dock menggantikan taskbar): tombol cari, tombol semua jendela, tombol Windows membuka Tepi Start, urutan ikon tray, pengganti ikon tray yang tidak diterima, dan Win+T memilih aplikasi di Dock.
 
@@ -112,13 +112,13 @@ Lirik di island, lirik di bar atas, jendela lirik, latar jendela lirik (Sampul a
 
 ### HP dan akun
 
-- **HP**: hubungkan HP lewat kode pasangan, ganti HP, serta pilih apakah notifikasi pesan dan kode OTP dari HP ditampilkan.
-- **Kulia**, **Notion**, **Todoist**, dan **Kalender** (tautan iCal) untuk tab Tugas dan Jadwal.
+- **HP**: unduh aplikasinya (**Aplikasi di HP**), hubungkan HP lewat kode pasangan, ganti HP, serta pilih apakah notifikasi pesan dan kode OTP dari HP ditampilkan.
+- **Kulia**, **Notion**, **Todoist**, dan **Kalender** (tautan iCal) untuk tab Kuliah (Tugas dan Jadwal).
 - **Spotify** (Client ID dari Dashboard Spotify, butuh akun Premium) supaya lagu yang diminta lewat Suruh Tepi main di Spotify.
 
 ### Agen coding
 
-Hubungkan atau lepas tiap agent, satu sakelar **Kuota agent**, suara agen, dan **Riwayat agent** 7 hari. Halaman di dalamnya, di bagian Lanjutan: **Skrip dan MCP** (aktivitas dari skrip, butir dari skrip, server MCP, dan **Salin konfigurasi**; lihat [Protokol](protokol.md)), **Sambungan agen** (port, termasuk **Ganti port acak**, dan berapa lama izin ditahan), serta **WSL dan SSH**.
+Hubungkan atau lepas tiap agen, satu sakelar **Kuota agen**, suara agen, dan **Riwayat agen** 7 hari. Halaman di dalamnya, di bagian Lanjutan: **Skrip dan MCP** (aktivitas dari skrip, butir dari skrip, server MCP, dan **Salin konfigurasi**; lihat [Protokol](protokol.md)), **Sambungan agen** (port, termasuk **Ganti port acak**, dan berapa lama izin ditahan), serta **WSL dan SSH**.
 
 ## Tepi
 
@@ -127,7 +127,7 @@ Hubungkan atau lepas tiap agent, satu sakelar **Kuota agent**, suara agen, dan *
 - **Bahasa dan jam**: bahasa (Indonesia, English, dan setiap berkas terjemahan di folder `lang`) dan format jam (14.30 atau 2.30 pm).
 - **Tepi berjalan**: mulai bersama Windows, cek versi baru, dan pembaruan.
 - **Baterai**: ingatkan cabut charger di 80, 85, atau 90%, dan hemat saat pakai baterai.
-- **Cadangan dan setel ulang**: ekspor dan impor pengaturan (token agent, port, pasangan HP, dan sesi Kulia tidak pernah ikut; impor hanya menerima kunci yang dikenal Tepi), setel ulang (integrasi, agen, dan HP tetap tersambung), **Bahasa lain** dengan tombol **Buat berkas terjemahan** (lihat [Terjemahan](terjemahan.md)), dan folder data.
+- **Cadangan dan setel ulang**: ekspor dan impor pengaturan. Sematan dan grup Dock, urutan ikon tray, dan sematan Tepi Start ikut, tanpa nama pengguna Windows; saat diimpor, aplikasi yang tidak ada di PC itu dilewati. Akun, key, alamat server AI, sambungan HP, token dan port agen, distro WSL, lokasi folder simpanan, dan daftar banner yang dimatikan tidak pernah ikut, dan impor hanya menerima kunci yang dikenal Tepi. Di bagian yang sama ada setel ulang (integrasi, agen, dan HP tetap tersambung), **Bahasa lain** dengan tombol **Buat berkas terjemahan** (lihat [Terjemahan](terjemahan.md)), dan folder data.
 - **Lanjutan**: mode efisiensi saat terkunci.
 
 ### Pintasan
@@ -142,14 +142,14 @@ Kurangi gerak, gaya gerak (Tenang tanpa pantulan, Bawaan, atau Lincah), dan umum
 
 - **Panduan dan tur**: **Panduan**, **Tur Tepi**, dan **Tur Pengaturan**.
 - **Pemakaian CPU dan memori**: CPU, memori, thread, pembagian per bagian Tepi (diukur hanya selama halaman terbuka), dan **PC menyala**: waktu sejak restart terakhir, yang tidak diatur ulang saat mematikan PC bila Mulai Cepat Windows nyala.
-- **Cek kesehatan**: status hook, bar atas, taskbar, penjaga Start, server agent, mikrofon, HP, pembaruan, dan crash terakhir, dengan **Salin laporan**.
+- **Cek kesehatan**: status hook, bar atas, taskbar, penjaga Start, server agen, mikrofon, HP, pembaruan, dan crash terakhir, dengan **Salin laporan**.
 - **Kirim saran**: ide fitur atau laporan masalah, langsung dari Tepi tanpa login.
 - **Tentang**: versi, **Apa yang baru**, layanan luar, dukungan lewat QRIS, dan info pembuat.
 - **Info diagnostik** (bagian Lanjutan): **Salin info diagnostik** menyalin teks berbahasa Inggris untuk issue GitHub berisi versi, Windows, status Dock, dan ikon tray yang diterima, yang tampil, serta yang tidak tampil beserta alasannya. Tanpa path, nama pengguna, atau tooltip.
 
 ## Pengaturan lanjutan
 
-Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
+Kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 
 | Kunci | Bawaan | Fungsi |
 |---|---|---|
@@ -180,10 +180,10 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `sound.agent` | `0` | Suara saat agen minta izin atau selesai, dan saat `--run` selesai |
 | `activity.on` | `0` | `Tepi.exe --activity` dan `POST /activity`: aktivitas dari skrip di island, paling banyak 5 |
 | `items.on` | `0` | `Tepi.exe --item` dan `POST /item`: teks dan ikon dari skrip di bar atas atau Dock, paling banyak 3 |
-| `mcp.on` | `0` | `Tepi.exe --mcp`: toast, progres, pertanyaan bertombol, timer, dan pengingat untuk agent yang mendukung MCP |
-| `agent.history` | `0` | Riwayat agent 7 hari di Pengaturan › Agen coding, dibaca dari log sesi saat halaman dibuka |
+| `mcp.on` | `0` | `Tepi.exe --mcp`: toast, progres, pertanyaan bertombol, timer, dan pengingat untuk agen yang mendukung MCP |
+| `agent.history` | `0` | Riwayat agen 7 hari di Pengaturan › Agen coding, dibaca dari log sesi saat halaman dibuka |
 | `agent.wsl` | kosong | Distro WSL yang hook-nya dipasang Tepi, dipisah `\|` |
-| `update.check` | `1` | Cek versi baru sekali sehari |
+| `update.check` | `1` | Cek versi baru semenit setelah Tepi dibuka, lalu sekali sehari |
 | `accent` | kosong | Warna aksen, misalnya `#4C8DFF`; kosong untuk monokrom; `album` mengambil warna dari sampul lagu yang diputar |
 | `monitor` | kosong | Monitor tempat island tampil; kosong untuk monitor utama |
 | `focus.break` | `5` | Menit istirahat setelah fokus |
@@ -232,11 +232,11 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `dockbar.trayhide` | kosong | Aplikasi yang tidak ditampilkan sebagai pengganti, jalur exe huruf kecil dipisah `\|`, paling banyak 32 |
 | `dockbar.search`, `dockbar.taskview` | `1`, `0` | Tombol cari dan semua jendela saat menggantikan taskbar |
 | `dockbar.tray` | `1` | Ikon tray pindah ke dock saat menggantikan taskbar |
-| `dockbar.w.clock`, `dockbar.w.media`, `dockbar.w.ai`, `dockbar.w.timer`, `dockbar.w.weather`, `dockbar.w.battery`, `dockbar.w.system`, `dockbar.w.disk`, `dockbar.w.net`, `dockbar.w.calendar` | `1` (`system`, `disk`, `net`, `calendar`: `0`) | Widget dock; `system` menampilkan lama PC menyala saat disorot; `calendar` tanggal hari ini dan acara berikutnya dari jadwal, klik membuka kalender; `disk` satu bar per drive tetap, paling banyak empat, ruang kosong saat disorot (dibaca tiap menit); `net` kecepatan unduh dan unggah dengan grafik semenit terakhir (tiap 2 detik) |
+| `dockbar.w.clock`, `dockbar.w.media`, `dockbar.w.ai`, `dockbar.w.timer`, `dockbar.w.weather`, `dockbar.w.battery`, `dockbar.w.system`, `dockbar.w.disk`, `dockbar.w.net`, `dockbar.w.calendar` | `1` (`system`, `disk`, `net`, `calendar`: `0`) | Widget dock; `system` menampilkan lama PC menyala saat disorot; `calendar` tanggal hari ini dan acara berikutnya hari ini, klik membuka kalender; `disk` satu bar per drive tetap, paling banyak empat, ruang kosong saat disorot (dibaca tiap menit); `net` kecepatan unduh dan unggah dengan grafik semenit terakhir (tiap 2 detik) |
 | `dockbar.pins` | dari taskbar | Aplikasi tersemat dipisah `\|`: shortcut, exe, atau `shell:AppsFolder\<id>`; diisi dari taskbar Windows saat dock pertama kali nyala |
-| `notif.muted` | kosong | Aplikasi yang banner Windows-nya dimatikan oleh Tepi penerima utama |
+| `notif.muted` | kosong | Aplikasi yang banner Windows-nya dimatikan lewat **Cegah notifikasi ganda** |
 | `panel.width` | `560` | Lebar panel, `440` sampai `640`; dari sekitar `570` Ringkasan memakai tiga kolom |
-| `panel.tabs` | semua | Tab yang tampil dan urutannya: `home`, `music`, `agents`, `class`, `messages`, `shelf`, `control`, `remind`, `convert`, `phone`. Kunci lama `tabs` dipindahkan sekali |
+| `panel.tabs` | semua kecuali `phone` | Tab yang tampil dan urutannya: `home`, `music`, `agents`, `class`, `messages`, `shelf`, `control`, `remind`, `convert`, `suara`, `phone` (ada selama sambungan HP menyala). Kunci lama `tabs` dipindahkan sekali |
 | `panel.first` | kosong | Tab yang terbuka pertama, misalnya `music`; kosong untuk tab pertama di urutan |
 | `panel.open`, `panel.delay` | `hover`, `330` | Panel terbuka saat kursor diam di island (`hover`) atau saat diklik (`click`); jeda hover dalam ms, `150` sampai `800` |
 | `island.except` | kosong | Aturan per aplikasi, dipisah koma: `exe:hide:Nama` menyembunyikan island, `exe:quiet:Nama` menahan notifikasi biasa selama jendela aplikasi itu di depan |
@@ -249,7 +249,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `island.on` | `1` | `0`: hanya Dock. Pil, panel, dan mata island berhenti, dan notifikasi serta pengingat tampil sebagai kartu di atas Dock. Hanya berlaku bila `dockbar.on=1`; mematikannya ikut menyalakan Dock, dan mematikan Dock mengembalikan `island.on` ke `1` |
 | `idle.clock.weight` | `normal` | Bobot jam island saat diam bila `idle.face=clock`: `normal` atau `bold` |
 | `idle.screen`, `idle.screen.min` | `0`, `5` | Layar santai setelah sekian menit tanpa input: jam besar, tanggal, lagu dan barisnya. Tidak muncul selama video, rapat, mikrofon atau kamera dipakai, atau aplikasi layar penuh |
-| `agent.quota` | `1` | Pasang status line Tepi untuk kuota Claude saat Claude Code dihubungkan; diatur bersama `agent.quota.agents` oleh sakelar **Kuota agent** |
+| `agent.quota` | `1` | Pasang status line Tepi untuk kuota Claude saat Claude Code dihubungkan; diatur bersama `agent.quota.agents` oleh sakelar **Kuota agen** |
 | `agent.quota.agents` | `1` | Kuota Codex, Antigravity, dan Copilot di tab Agen, termasuk status line Tepi di Antigravity CLI; diatur bersama `agent.quota` |
 | `prompter.wpm` | `140` | Kecepatan teleprompter, kata per menit |
 | `prompter.size` | `19` | Ukuran huruf teleprompter, px |
@@ -265,7 +265,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `tidy` | `0` | Rapikan Downloads |
 | `tidy.layout` | `type` | `type` (per jenis) atau `year` (tahun, lalu jenis) |
 | `tidy.nudge` | `15` | Jumlah berkas lepas sebelum Tepi bertanya; `0` tidak pernah |
-| `clipboard` | `0` | Riwayat clipboard: teks, gambar, dan berkas; kata sandi dan token dilewati |
+| `clipboard` | `0` | Riwayat clipboard: teks, gambar, dan berkas; token dan teks berbentuk kata sandi dilewati |
 | `clip.save` | `0` | Simpan riwayat clipboard terenkripsi (DPAPI) di `clips\` folder data; dihapus saat dimatikan |
 | `downloads` | `1` | Progres unduhan |
 | `class.island` | `1` | Kelas yang sedang berjalan tampil di island |
@@ -282,7 +282,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `keys.caps`, `keys.num`, `keys.lang` | `1`, `0`, `1` | HUD Caps Lock, HUD Num Lock dan Scroll Lock, HUD bahasa input |
 | `battery.unplug` | `0` | Ingatkan cabut charger di `80`, `85`, atau `90` persen; `0` mati |
 | `note.to` | `rak` | Tujuan catatan kilat: `rak`, `todoist`, atau `notion` |
-| `dnd` | `0` | Senyap: hanya izin, tenggat, sholat, dan timer yang muncul |
+| `dnd` | `0` | Senyap: hanya izin, tenggat, sholat, timer, kode OTP, dan panggilan masuk yang muncul |
 | `dnd.follow` | `0` | Senyap ikut menyala selama Jangan ganggu Windows aktif |
 | `motion.reduce` | `auto` | `auto` mengikuti efek animasi Windows, `1` selalu tenang, `0` selalu penuh |
 | `motion.feel` | `bawaan` | `tenang` (lebih lambat, tanpa pantulan), `bawaan`, atau `lincah` (lebih cepat, pantulan lebih besar). `motion.reduce` tetap menang |
@@ -301,7 +301,7 @@ Semua kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `key.hide`, `key.nav`, `key.mini`, `key.mic`, `key.note`, `key.mirror`, `key.picker` | `Ctrl+Alt+H`, `I`, `K`, `M`, `N`, `C`, kosong | Pintasan global, misalnya `Ctrl+Shift+F10` atau `Win+Alt+H`; `none` mematikannya |
 | `key.prompter.pause`, `.restart`, `.back`, `.ahead`, `.faster`, `.slower`, `.setup`, `.stop` | `Ctrl+Alt+Space`, `R`, `Left`, `Right`, `=`, `-`, `P`, `X` | Pintasan teleprompter, hanya terpakai selama naskah berjalan |
 | `kulia.url`, `kulia.key` | server kulia.live | Arahkan ke instance Kulia lain |
-| `dictate` | `0` | Dikte. Hook keyboard hanya terpasang selama ini menyala |
+| `dictate` | `0` | Dikte. Hook keyboard untuk dikte hanya terpasang selama ini menyala |
 | `dictate.key` | `rctrl` | Tombol yang ditahan: `rctrl` (Ctrl kanan) atau `ralt` (Alt kanan) |
 | `dictate.engine` | `groq` | Dibaca hanya kalau `ai.stt` belum ada; `lokal` berarti whisper.cpp |
 | `ai.stt` | `groq` | Mesin suara: `groq`, `openai`, `custom`, atau `lokal` |
@@ -343,7 +343,7 @@ Variabel lingkungan untuk pengembangan:
 - `TEPI_FPS=1` mencatat fps, biaya tiap bagian frame, dan frame yang lambat ke `tepi.log`.
 - `TEPI_DUMP=<folder>` menyimpan frame island yang dirender, tanpa kaca di bawahnya.
 - `TEPI_SCALE=<angka>` memaksa skala tampilan.
-- `TEPI_HOME=<folder>` memasang dan melepas hook di folder home lain, untuk menguji tanpa menyentuh konfigurasi agent yang asli.
+- `TEPI_HOME=<folder>` memasang dan melepas hook di folder home lain, untuk menguji tanpa menyentuh konfigurasi agen yang asli.
 - `TEPI_DIR=<folder>` menjalankan salinan uji dengan data sendiri, berdampingan dengan Tepi yang sedang dipakai. Salinan uji tidak menulis registry autostart, tidak mengecek pembaruan, dan memasang hook di `<folder>\home`.
 - `TEPI_SIM=noeng,micdeny,novc,wblock` membuat Tepi bersikap seolah pengenal ucapan Inggris belum ada, izin mikrofon ditolak, Visual C++ runtime belum terpasang, atau whisper.cpp diblokir, untuk menguji pesan dan halaman Siapkan suara dan AI. Boleh dipakai sebagian, misalnya `TEPI_SIM=novc`.
 - `TEPI_OPEN=<id>` membuka halaman Pengaturan itu saat Tepi mulai, misalnya `TEPI_OPEN=siap`. Hanya berlaku di salinan uji `TEPI_DIR`.

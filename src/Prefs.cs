@@ -448,8 +448,7 @@ namespace Tepi
                 content.SuspendLayout();
                 var old = new List<Control>();
                 foreach (Control c in content.Controls) old.Add(c);
-                // Otherwise focus drops into the search box
-                if (KitInk.ByMouse && content.ContainsFocus) side.Focus();
+                var held = HoldFocus();
                 content.Controls.Clear();
                 foreach (var c in old) c.Dispose();
                 content.AutoScrollPosition = Point.Empty;
@@ -492,6 +491,7 @@ namespace Tepi
                 LightJelas();
                 if (staged) StageLight();
                 building = false;
+                ReturnFocus(held);
                 if (cover != null) cover.Play(mode == Slide ? 0.3f : 0.18f, mode == Slide ? 12 * Ui : 0);
             }
 

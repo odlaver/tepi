@@ -285,6 +285,7 @@ namespace Tepi
             BuildTray();
             ApplyClips();
             CleanShots(false);
+            CleanRapat();
             ApplyDownloads();
             StartHotkeys();
             MiniInit();
@@ -1783,7 +1784,7 @@ namespace Tepi
             if (e.Button != MouseButtons.Left) return;
             string id = HitAt(pt);
             // Click: released on what was pressed
-            if (id != null && id == pressKey) RunHit(hits.Find(h => h.Id == id));
+            if (id != null && id == pressKey) { hoverTimer.Stop(); RunHit(hits.Find(h => h.Id == id)); }
             else if (id == null && current == View.Prompter && InShape(pt)) TogglePrompter();
             else if (id == null && !expanded && InShape(pt) && CanExpand())
             {

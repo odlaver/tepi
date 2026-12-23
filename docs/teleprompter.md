@@ -25,5 +25,5 @@ Naskah mulai setelah hitung mundur 3 detik. Selama naskah berjalan:
 - Saat dijeda, island bisa diklik: seret tepi kiri atau kanan untuk mengubah lebar, tepi bawah untuk tinggi, atau sudut bawah untuk keduanya. Posisi baca tidak hilang.
 - Tulis `[jeda]` di naskah untuk berhenti otomatis di titik itu. Baris itu ditandai titik di kiri.
 - Sisa waktu baca tampil di kanan atas.
-- Panel dan toast tidak muncul supaya naskah tidak tertutup. Kartu izin agent tetap muncul, dan pengingat kelas ditunda sampai teleprompter ditutup.
+- Panel dan toast tidak muncul supaya naskah tidak tertutup. Kartu izin agen tetap muncul, dan pengingat kelas ditunda sampai teleprompter ditutup.
 - Naskah terakhir disimpan di `%APPDATA%\Tepi\prompter.txt` dan terisi lagi saat Teleprompter dibuka.

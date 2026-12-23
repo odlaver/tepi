@@ -4,7 +4,7 @@
 
 ## Kulia
 
-1. Buka tab **Tugas** (atau klik kanan ikon Tepi, lalu **Kulia > Masuk ke Kulia**).
+1. Buka tab **Kuliah** (atau klik kanan ikon Tepi, lalu **Kulia > Masuk ke Kulia**).
 2. Browser membuka [kulia.live](https://kulia.live). Masuk di sana kalau belum.
 3. Tekan **Hubungkan Tepi**. Tab browser boleh ditutup sesudahnya.
 
@@ -25,7 +25,7 @@ Buka **Pengaturan › HP dan akun**. Tiap layanan yang belum tersambung punya to
   - **Moodle kampus**: **Kalender > Impor atau ekspor kalender > Ekspor > Dapatkan URL kalender**.
   - Aplikasi lain: cari menu bernama iCal, ICS, webcal, atau langganan di pengaturan kalendernya.
 
-Data diperbarui tiap 10 menit, dan saat tab Tugas atau Jadwal dibuka. Token dan tautan kalender disimpan terenkripsi dengan DPAPI Windows dan tidak pernah ditulis ke log.
+Data diperbarui tiap 15 menit, atau lebih jarang kalau kalendernya meminta begitu (paling lama 6 jam), dan saat tab Kuliah dibuka. Token dan tautan kalender disimpan terenkripsi dengan DPAPI Windows dan tidak pernah ditulis ke log.
 
 ## Spotify
 
@@ -42,8 +42,8 @@ App developer Spotify dibatasi 5 pengguna, jadi tiap orang sebaiknya membuat app
 
 - Saat pertama jalan, izinkan Tepi membaca notifikasi. Kalau terlewat: **Pengaturan Windows > Privasi & keamanan > Notifikasi**.
 - Tepi hanya membaca notifikasi yang ditampilkan Windows. Chat yang kamu mute di WhatsApp tidak memunculkan notifikasi, jadi tidak ikut tampil.
-- Supaya tidak muncul dobel dengan popup Windows: **Pengaturan > Sistem > Notifikasi**, pilih aplikasinya, lalu matikan **Tampilkan banner notifikasi**.
-- Pesan tetap ada di Tepi sampai kamu membuka aplikasinya dari Tepi atau menghapusnya, termasuk dari aplikasi yang tidak menyimpan notifikasi di pusat notifikasi. Pesan seperti ini hilang kalau Tepi ditutup.
+- Bawaannya, selama Windows masih menampilkan banner sebuah aplikasi, pesannya hanya dihitung di tab Pesan. Supaya pesan muncul di island, klik **Jadikan utama** di **Pengaturan › Notifikasi › Cegah notifikasi ganda**, yang mematikan banner Windows untuk chat, panggilan, dan screenshot, atau matikan **Tampilkan banner notifikasi** per aplikasi di **Pengaturan Windows > Sistem > Notifikasi**.
+- Pesan (paling banyak 40) tetap ada di Tepi sampai kamu membuka aplikasinya dari Tepi atau menghapusnya, termasuk dari aplikasi yang tidak menyimpan notifikasi di pusat notifikasi. Pesan seperti ini hilang kalau Tepi ditutup.
 - Supaya pesan WhatsApp ikut hilang saat sudah dibaca di HP atau WhatsApp Web, nyalakan **Pengaturan > Sistem > Notifikasi > WhatsApp > Tampilkan notifikasi di pusat notifikasi**. Tanpa itu, Windows membuang notifikasinya sebelum WhatsApp sempat menariknya.
 - Pesan yang dikirim ulang aplikasi dengan isi yang persis sama hanya muncul sekali.
 - Kalau pesan WhatsApp tidak pernah muncul sama sekali, cek **Pengaturan > Sistem > Notifikasi > WhatsApp** dan pastikan notifikasinya menyala.

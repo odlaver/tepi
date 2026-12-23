@@ -128,9 +128,9 @@ if ($LASTEXITCODE -eq 0) { Tepi --activity $id --done --detail 'unduhan selesai'
 else { Tepi --activity $id --fail --detail "yt-dlp kode $LASTEXITCODE" }
 ```
 
-## Agent lewat MCP
+## Agen lewat MCP
 
-Agent coding yang mendukung MCP tidak perlu skrip: daftarkan `Tepi.exe --mcp` sebagai server MCP di pengaturan agent itu, dengan isi dari tombol **Salin konfigurasi** di **Pengaturan › Agen coding › Skrip dan MCP** (nyalakan **Server MCP** dulu). Agent lalu bisa memanggil `progress` selama build, `ask` untuk keputusan singkat saat pengguna jauh dari terminal, dan `notify` saat selesai. Rinciannya di [Protokol](protokol.md#--mcp).
+Agen coding yang mendukung MCP tidak perlu skrip: daftarkan `Tepi.exe --mcp` sebagai server MCP di pengaturan agen itu, dengan isi dari tombol **Salin konfigurasi** di **Pengaturan › Agen coding › Skrip dan MCP** (nyalakan **Server MCP** dulu). Agen lalu bisa memanggil `progress` selama build, `ask` untuk keputusan singkat saat pengguna jauh dari terminal, dan `notify` saat selesai. Rinciannya di [Protokol](protokol.md#--mcp).
 
 ## Butir di bar atas
 

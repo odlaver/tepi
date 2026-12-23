@@ -75,6 +75,9 @@ namespace Tepi
 
         bool StageStill { get { return stage != null && stage.Still && StageOn; } }
 
+        // The card shown, unless a tour's sample
+        Toast LiveToast { get { return stage != null && toast == stage.Toast ? null : toast; } }
+
         bool StageTight { get { return stage != null && stage.Tight && StageOn; } }
 
         void TourOnFirstRun()
@@ -438,13 +441,40 @@ namespace Tepi
             finally { turBusy = was; }
         }
 
+        // Ended by waiting: nothing comes forward
+        bool turLate;
+
         // Away too long ends the tour
         void StageWait()
         {
             if (turLimit != null) return;
             turLimit = new WinTimer { Interval = 10 * 60 * 1000 };
-            turLimit.Tick += delegate { CloseTour(); };
+            turLimit.Tick += delegate { TourLate(); };
             turLimit.Start();
+        }
+
+        void TourLate()
+        {
+            turLate = true;
+            try { CloseTour(); }
+            finally { turLate = false; }
+        }
+
+        // What a new tour would wait for, else null
+        string TourBlock()
+        {
+            if (approvals.Count > 0 || ActAsking) return "Ada permintaan izin yang menunggu jawabanmu.";
+            if (dictState != DictState.Off) return "Dikte masih berjalan.";
+            if (screenRec != null) return "Layar masih direkam.";
+            if (RapatOn) return "Rapat masih direkam.";
+            if (MirrorOn) return "Cermin kamera masih terbuka.";
+            if (PrompterOn && !turScript) return "Teleprompter masih terbuka.";
+            if (ConvertOn) return "Kartu Ubah format masih terbuka.";
+            if (TerimaShown()) return "Kartu terima berkas masih terbuka.";
+            if (KirimShown()) return "Kartu Kirim ke HP masih terbuka.";
+            if (fullscreen) return "Ada aplikasi yang memenuhi layar.";
+            var up = LiveToast;
+            return up != null && up.Hold && up.Priority >= 3 ? "Ada kartu yang menunggu jawabanmu." : null;
         }
 
         void StageBackSoon()

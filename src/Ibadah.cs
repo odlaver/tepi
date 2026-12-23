@@ -153,9 +153,10 @@ namespace Tepi
                     continue;
                 }
                 // One due card at a time
-                if (toast != null && toast.View == View.Pray && toast.Flag) continue;
+                var up = LiveToast;
+                if (up != null && up.View == View.Pray && up.Flag) continue;
                 // Missed: wait for a free, present user
-                if (!onTime && (!here || toast != null || expanded || fullscreen)) continue;
+                if (!onTime && (!here || up != null || expanded || fullscreen)) continue;
                 it.Late = !onTime;
                 if (!ShowWorship(it, true, it.Late || it.Rung == now.Date ? SoundNone : it.Sound)) continue;
                 it.Announced = it.Warned = now.Date;

@@ -246,7 +246,7 @@ namespace Tepi
         // Setting that brings the missing part
         string PartSwitch(TurStep s)
         {
-            if (s.Kind == TurKind.BarLeft || s.Kind == TurKind.BarRight) return "desk.bar";
+            if (s.Kind == TurKind.BarLeft || s.Kind == TurKind.BarRight) return TopBarOn ? "dockbar.on" : "desk.bar";
             if (!AtDock(s)) return "island.on";
             if (dockWin == null) return "dockbar.on";
             return s.Kind == TurKind.DockWidgets || dockWin.TourReplaces ? "" : "dockbar.replace";

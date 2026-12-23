@@ -220,7 +220,7 @@ namespace Tepi
                         if (k != RemindKind.Eyes)
                         {
                             n.Labels = new[] { Lang.T("Nanti"), Lang.T("Sudah") };
-                            n.Acts = new Action[] { delegate { Snooze(15); }, delegate { if (k == RemindKind.Drink) Drank(); } };
+                            n.Acts = new Action[] { delegate { Snooze(15, k); }, delegate { if (k == RemindKind.Drink) Drank(); } };
                         }
                         break;
                     case View.Pray:

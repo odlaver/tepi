@@ -1185,6 +1185,11 @@ namespace Tepi
             ToolStripMenuItem VersionMenu()
             {
                 var root = new ToolStripMenuItem(Lang.T("Versi lirik"));
+                if (!isle.settings.GetBool("lyrics.online", true))
+                {
+                    root.DropDownItems.Add(new ToolStripMenuItem(Lang.T("Pencarian lirik online dimatikan")) { Enabled = false });
+                    return root;
+                }
                 var box = new ToolStripTextBox { AutoSize = false, Width = 260, Text = isle.LyricQuery() };
                 root.DropDownItems.Add(box);
                 root.DropDownItems.Add(new ToolStripSeparator());

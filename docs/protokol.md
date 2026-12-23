@@ -30,7 +30,7 @@ Siapa pun yang bisa membaca `settings.ini` bisa memakai alamat ini. Berkas itu a
 
 - Hanya `POST`. Badan request berupa satu objek JSON UTF-8, dengan `Content-Length`. Chunked tidak didukung. `Expect: 100-continue` dijawab.
 - Request yang membawa header `Origin` ditolak, supaya halaman web di browser tidak bisa memakainya.
-- Seluruh request harus tiba dalam 10 detik. Header paling besar 64 KB. Badan paling besar 16 KB untuk `/activity`, `/item`, dan `/mcp`, 8 MB untuk `/notify` dan hook agent.
+- Seluruh request harus tiba dalam 10 detik. Header paling besar 64 KB. Badan paling besar 16 KB untuk `/activity`, `/item`, dan `/mcp`, 8 MB untuk `/notify` dan hook agen.
 - Paling banyak 32 sambungan terbuka sekaligus. Sambungan berikutnya langsung ditutup.
 - Setiap jawaban memakai `Connection: close` dan `Content-Type: application/json`.
 
@@ -48,7 +48,7 @@ Siapa pun yang bisa membaca `settings.ini` bisa memakai alamat ini. Berkas itu a
 | `/activity` | Aktivitas di island. |
 | `/item` | Butir di bar atas atau Dock. |
 | `/mcp` | Diteruskan dari `Tepi.exe --mcp`. Internal, bukan untuk plugin. |
-| `/hook`, `/hook/<agent>` | Event agent coding. Lihat [Agent coding](agen.md); bukan untuk plugin. |
+| `/hook`, `/hook/<agent>` | Event agen coding. Lihat [Agen coding](agen.md); bukan untuk plugin. |
 | `/usage` | Kuota dari status line `--statusline`. Internal, bukan untuk plugin. |
 
 ## Teks
@@ -255,7 +255,7 @@ Jawabannya sama dengan `/activity` tanpa `wait`. Kata `error` tambahan: `text` (
 
 ## `--mcp`
 
-`Tepi.exe --mcp` adalah server [Model Context Protocol](https://modelcontextprotocol.io) lewat stdio. Agent coding yang mendukung MCP menjalankannya sebagai proses anak dan bisa memakai island tanpa hook khusus: toast, aktivitas dengan progres, pertanyaan bertombol, timer, dan pengingat. Proses ini tidak menggambar apa pun. Setiap panggilan alat diteruskan ke Tepi yang sedang jalan lewat `POST /mcp` dengan token yang sama seperti perintah lain.
+`Tepi.exe --mcp` adalah server [Model Context Protocol](https://modelcontextprotocol.io) lewat stdio. Agen coding yang mendukung MCP menjalankannya sebagai proses anak dan bisa memakai island tanpa hook khusus: toast, aktivitas dengan progres, pertanyaan bertombol, timer, dan pengingat. Proses ini tidak menggambar apa pun. Setiap panggilan alat diteruskan ke Tepi yang sedang jalan lewat `POST /mcp` dengan token yang sama seperti perintah lain.
 
 Butuh **Pengaturan › Agen coding › Skrip dan MCP › Server MCP** (`mcp.on`), bawaannya mati. Saat mati, `--mcp` tetap berjalan dan `tools/list` tetap menjawab, tapi setiap `tools/call` dijawab sebagai galat alat dengan teks yang menyuruh menyalakannya. Kalau Tepi tidak sedang jalan, `tools/call` dijawab galat alat **Tepi is not running**.
 
@@ -272,7 +272,7 @@ Konfigurasi klien. Tombol **Salin konfigurasi** di baris yang sama menyalin isi 
 }
 ```
 
-Setiap agent yang tersambung menjalankan satu proses `Tepi.exe --mcp`, sekitar 28 MB selama agent itu jalan. Proses itu menunggu di stdin tanpa timer.
+Setiap agen yang tersambung menjalankan satu proses `Tepi.exe --mcp`, sekitar 28 MB selama agen itu jalan. Proses itu menunggu di stdin tanpa timer.
 
 ### Transport
 
@@ -297,10 +297,10 @@ Semua teks ditampilkan sebagai teks polos dan dibersihkan seperti [Teks](#teks).
 | Alat | Argumen | Hasil |
 |---|---|---|
 | `notify` | `title` (1 sampai 80), `detail` (sampai 160) | Toast. Paling banyak satu per setengah detik untuk semua klien MCP. |
-| `progress` | `id` (1 sampai 24, `A-Z a-z 0-9 . _ -`), `title` (sampai 60, wajib untuk `id` baru), `detail` (sampai 120), `percent` (0 sampai 100) atau `busy`, `icon` (nama dari [Ikon](#ikon)), `state` (`running`, `done`, `failed`, `remove`), `ttl_seconds` (30 sampai 86400, bawaan 600) | Aktivitas seperti `--activity`, berbagi batas 5 aktivitas dengan skrip. `id` hanya berlaku untuk proses itu: dua agent dengan `id` sama tidak saling menimpa. |
+| `progress` | `id` (1 sampai 24, `A-Z a-z 0-9 . _ -`), `title` (sampai 60, wajib untuk `id` baru), `detail` (sampai 120), `percent` (0 sampai 100) atau `busy`, `icon` (nama dari [Ikon](#ikon)), `state` (`running`, `done`, `failed`, `remove`), `ttl_seconds` (30 sampai 86400, bawaan 600) | Aktivitas seperti `--activity`, berbagi batas 5 aktivitas dengan skrip. `id` hanya berlaku untuk proses itu: dua agen dengan `id` sama tidak saling menimpa. |
 | `ask` | `question` (1 sampai 60), `detail` (sampai 120), `options` (1 sampai 3 label, masing-masing 1 sampai 24, tidak boleh kembar), `timeout_seconds` (5 sampai 3600, bawaan 300) | Pertanyaan dengan tombol, menunggu klik. `structuredContent`: `{"result":"answered","answer":"<label>","index":1}`, `{"result":"timeout"}`, atau `{"result":"dismissed"}`. Satu pertanyaan terbuka per proses. |
 | `timer` | `seconds` (10 sampai 36000), `label` (sampai 40) | Timer hitung mundur Tepi dengan labelnya. Ditolak kalau timer lain sedang jalan, jadi timer pengguna tidak pernah tertimpa. Paling banyak 5 per proses. |
-| `remind` | `text` (1 sampai 80), dan salah satu dari `time` (`HH:MM`, waktu itu berikutnya, atau `YYYY-MM-DDTHH:MM`, waktu lokal) atau `in_minutes` (1 sampai 10080) | Pengingat sekali, sama seperti "ingetin ... 30 menit lagi". Paling lambat 7 hari lagi. Tetap ada setelah agent selesai. Paling banyak 5 per proses dan 10 pengingat MCP yang menunggu di Tepi. |
+| `remind` | `text` (1 sampai 80), dan salah satu dari `time` (`HH:MM`, waktu itu berikutnya, atau `YYYY-MM-DDTHH:MM`, waktu lokal) atau `in_minutes` (1 sampai 10080) | Pengingat sekali, sama seperti "ingetin ... 30 menit lagi". Paling lambat 7 hari lagi. Tetap ada setelah agen selesai. Paling banyak 5 per proses dan 10 pengingat MCP yang menunggu di Tepi. |
 
 `dismissed` berarti pertanyaannya hilang tanpa jawaban: dibatalkan, **Server MCP** atau **Aktivitas dari skrip** dimatikan, atau dihapus dari tempat lain.
 
@@ -341,14 +341,15 @@ Gambar lebih dari 8 MB atau 8 juta piksel dilewati. Paket hanya dibaca dari fold
 **Pengaturan › Umum › Cadangan dan setel ulang › Ekspor pengaturan** menulis berkas teks UTF-8 tanpa BOM, baris diakhiri CRLF:
 
 ```
-# Tepi 2.6.5
+# Tepi 2.6.6
 activity.on=1
 lang=id
 theme=gelap
 ```
 
 - Baris pertama `# Tepi <versi>`, lalu `kunci=nilai` urut abjad. Nilai boolean ditulis `1` atau `0`.
-- Hanya kunci preferensi yang ikut. Token, port, pasangan HP, sesi integrasi, dan key layanan AI tidak pernah ikut.
-- Saat impor: berkas paling besar 64 KB; baris kosong dan baris berawalan `#` dilewati; spasi di tepi kunci dan nilai dibuang; kunci yang tidak dikenal dilewati; nilai lebih dari 2000 karakter dilewati; karakter kendali di nilai dibuang. Tepi dibuka ulang sesudahnya.
+- Hanya kunci preferensi yang ikut. Token, port, pasangan HP, distro WSL, sesi integrasi, key dan alamat server AI, lokasi folder simpanan, dan daftar banner yang dimatikan tidak pernah ikut.
+- `dockbar.pins`, `dockbar.groups`, `dockbar.trayicons`, dan `start.pins` memuat lokasi aplikasi. Foldernya ditulis menurut perannya (`%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%PROGRAMDATA%`, `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, atau `%WINDIR%`), jadi nama pengguna Windows tidak ikut. Saat impor, yang diterima hanya aplikasi Store dan berkas yang ada di PC itu; jalur jaringan ditolak, dan kunci yang isinya habis dilewati.
+- Saat impor: berkas paling besar 64 KB; baris kosong dan baris berawalan `#` dilewati; spasi di tepi kunci dan nilai dibuang; kunci yang tidak dikenal dilewati; nilai lebih dari 2.000 karakter dilewati (16.000 untuk keempat kunci di atas); karakter kendali di nilai dibuang. Tepi dibuka ulang sesudahnya.
 
 Daftar kunci dan artinya ada di [Pengaturan](pengaturan.md#pengaturan-lanjutan).

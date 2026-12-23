@@ -183,16 +183,17 @@ namespace Tepi
 
         void Snooze(int minutes)
         {
+            if (toast != null && toast.View == View.Remind && toast.Data is RemindKind) Snooze(minutes, (RemindKind)toast.Data);
+            else snoozeUntilUtc = DateTime.UtcNow.AddMinutes(minutes);
+        }
+
+        // Due again then, not a full turn later
+        void Snooze(int minutes, RemindKind k)
+        {
             snoozeUntilUtc = DateTime.UtcNow.AddMinutes(minutes);
-            if (toast == null || toast.View != View.Remind) return;
-            // Due again then, not a full turn later
-            if (toast.Data is RemindKind)
-            {
-                var k = (RemindKind)toast.Data;
-                if (k == RemindKind.Drink) lastDrinkUtc = snoozeUntilUtc.AddMinutes(-DrinkGap);
-                if (k == RemindKind.Stretch) lastStretchUtc = snoozeUntilUtc.AddMinutes(-StretchGap);
-            }
-            DismissToast();
+            if (k == RemindKind.Drink) lastDrinkUtc = snoozeUntilUtc.AddMinutes(-DrinkGap);
+            if (k == RemindKind.Stretch) lastStretchUtc = snoozeUntilUtc.AddMinutes(-StretchGap);
+            if (toast != null && toast.View == View.Remind) DismissToast();
         }
 
         int DrinkGap { get { return Math.Max(15, settings.GetInt("drink.every", 60)); } }

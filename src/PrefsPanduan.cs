@@ -42,7 +42,7 @@ namespace Tepi
 
             sealed class GuideOrigin
             {
-                public string Target, Back, Id;
+                public string Target, Back, Id, Search;
                 public int Scroll;
             }
 
@@ -473,6 +473,7 @@ namespace Tepi
                 var from = guideFrom;
                 if (from == null || section != from.Target || section == from.Back) return false;
                 guideFrom = null;
+                SetSearch(from.Search);
                 section = from.Back;
                 guideFeature = guideFocus = from.Id;
                 Fill(Slide);
@@ -494,8 +495,7 @@ namespace Tepi
                 }
                 bool tours = section == "tur";
                 if (!(tours || IsGuide(section)) || search.Focused) return false;
-                Control focus = ActiveControl;
-                while (focus is ContainerControl && ((ContainerControl)focus).ActiveControl != null) focus = ((ContainerControl)focus).ActiveControl;
+                Control focus = Deepest();
                 bool typing = guideField != null && focus == guideField.Box;
                 if (keys == Keys.Escape || keys == Keys.Left)
                 {

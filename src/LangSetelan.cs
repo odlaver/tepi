@@ -173,13 +173,27 @@ namespace Tepi
             // Paths in messages
             "Buka HP dan akun", "Open Phone and accounts",
             "Butuh kota di Pengaturan › Lokasi dan pengingat", "Needs a city in Settings › Location and reminders",
-            "Nyalakan di Pengaturan › Berkas dan layar › Rekam layar", "Turn on in Settings › Files and screen › Screen recording",
+            "Nyalakan di Pengaturan › Berkas dan layar › Rekam layar", "Turn on in Settings › Files and screen › Record screen",
             "Bar atas dipakai. Taskbar Windows kembali saat bar atas dimatikan di Pengaturan › Bar atas dan sudut.", "Top bar applied. The Windows taskbar returns when the top bar is turned off in Settings › Top bar and corners.",
             "Profil {0} dipakai. Bisa diganti atau diurungkan di Pengaturan › Mulai cepat › Profil.", "{0} profile applied. Change or undo it in Settings › Quick setup › Profiles.",
             "Belum ada lagu favorit. Tempel tautan YouTube di Pengaturan › Suara dan AI › Perintah suara", "No favorite song yet. Paste a YouTube link in Settings › Voice and AI › Voice commands",
             "Login Spotify kedaluwarsa, masuk lagi di Pengaturan › HP dan akun › Spotify", "Spotify login expired, sign in again in Settings › Phone and accounts › Spotify",
             "Pengaturan › Suara dan AI › AI", "Settings › Voice and AI › AI",
             "Server MCP Tepi mati. Nyalakan di Tepi: Pengaturan › Agen coding › Skrip dan MCP › Server MCP.", "The Tepi MCP server is off. Turn it on in Tepi: Settings › Coding agents › Scripts and MCP › MCP server.",
+
+            // Why a tour cannot start
+            "Tur belum bisa mulai.", "The tour cannot start yet.",
+            "Ada permintaan izin yang menunggu jawabanmu.", "A permission request is waiting for your answer.",
+            "Dikte masih berjalan.", "Dictation is still running.",
+            "Layar masih direkam.", "The screen is still being recorded.",
+            "Rapat masih direkam.", "A call is still being recorded.",
+            "Cermin kamera masih terbuka.", "The camera mirror is still open.",
+            "Teleprompter masih terbuka.", "The teleprompter is still open.",
+            "Kartu Ubah format masih terbuka.", "The Convert card is still open.",
+            "Kartu terima berkas masih terbuka.", "The receive card is still open.",
+            "Kartu Kirim ke HP masih terbuka.", "The Send to phone card is still open.",
+            "Ada aplikasi yang memenuhi layar.", "An app is filling the screen.",
+            "Ada kartu yang menunggu jawabanmu.", "A card is waiting for your answer.",
 
             // Settings tour
             "Pilihan yang paling sering diubah ada di halaman ini: yang ditampilkan, tema, kebiasaan, dan susunan siap pakai.", "The choices people change most are on this page: what to show, theme, habits, and ready-made setups.",
