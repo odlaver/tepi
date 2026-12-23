@@ -350,23 +350,16 @@ namespace Tepi
         }
 
         [StructLayout(LayoutKind.Sequential)] struct QueueOptions { public int Size, Thread, Apartment; }
-        [StructLayout(LayoutKind.Sequential)] struct Msg { public IntPtr H; public uint M; public IntPtr W, L; public uint T; public int X, Y; public uint P; }
         [DllImport("coremessaging.dll")] static extern int CreateDispatcherQueueController(QueueOptions o, [MarshalAs(UnmanagedType.IUnknown)] out object c);
         [DllImport("combase.dll")] static extern int WindowsCreateString([MarshalAs(UnmanagedType.LPWStr)] string s, int len, out IntPtr h);
         [DllImport("combase.dll")] static extern int WindowsDeleteString(IntPtr h);
         [DllImport("combase.dll")] static extern int RoGetActivationFactory(IntPtr cls, ref Guid iid, out IntPtr f);
-        [DllImport("user32.dll")] static extern bool PeekMessage(out Msg m, IntPtr h, uint a, uint b, uint flags);
-        [DllImport("user32.dll")] static extern IntPtr DispatchMessage(ref Msg m);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string name);
-        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
-        [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
         static readonly Guid GaussianBlur = new Guid("1FEB6D69-2FE6-4AC9-8C58-1D7F93E7A6A5");
         static readonly Guid ColorMatrix = new Guid("921F03D6-641C-47DF-852D-B4BB6153AE11");
 
         // Queue lives with the UI thread
         static object queue;
-        static IntPtr pump;
         static IPropertyValueStatics values;
         static Compositor comp;
         static int users;
@@ -457,25 +450,10 @@ namespace Tepi
             return t;
         }
 
-        // Commits glass changes now
-        public static void Push()
-        {
-            if (comp == null) return;
-            if (pump == IntPtr.Zero && (pump = FindPump()) == IntPtr.Zero) return;
-            Msg m;
-            // Posted messages only: no foreign calls mid-frame
-            for (int i = 0; i < 8 && PeekMessage(out m, pump, 0, 0, 0x00980001); i++) DispatchMessage(ref m);
-        }
-
-        // This thread's composition message window
-        static IntPtr FindPump()
-        {
-            uint me = GetCurrentThreadId();
-            IntPtr h = IntPtr.Zero;
-            while ((h = FindWindowEx(new IntPtr(-3), h, "SystemUserAdapterWindowClass", null)) != IntPtr.Zero)
-                if (GetWindowThreadProcessId(h, IntPtr.Zero) == me) return h;
-            return IntPtr.Zero;
-        }
+        // Commits glass changes, right after the content
+        // Any full peek does, a filtered one never
+        // Runs waiting calls too: last step only
+        public static void Push() { if (comp != null) Native.HasPendingMessage(); }
 
         // Blurred, recoloured backdrop; the blur stays animatable
         public static CompositionEffectFactory Frost(float blur, float[] matrix)

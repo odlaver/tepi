@@ -317,9 +317,11 @@ namespace Tepi
                 using (var inner = Ink.Round(RectangleF.Inflate(r, -4, -4), Radius - 4))
                     live.Add(path, inner, null, null, scale, 0, 0, 1, Ease.Clamp01((Math.Min(r.Width, r.Height) - 64) / 180));
                 live.End();
-                Cadence.Land();
-                GlassHost.Push();
+                shaped = true;
             }
+
+            // Outline waits for the next picture
+            bool shaped;
 
             readonly GlassInk.Hold inkHold = new GlassInk.Hold();
 
@@ -666,9 +668,12 @@ namespace Tepi
                 g.Flush(FlushIntention.Sync);
                 if (IsHandleCreated)
                 {
+                    if (shaped) Cadence.Land();
                     IntPtr hdc = GetDC(Handle);
                     BitBlt(hdc, 0, 0, cw, ch, surface.Dc, 0, 0, 0x00CC0020);
                     ReleaseDC(Handle, hdc);
+                    if (shaped) GlassHost.Push();
+                    shaped = false;
                 }
                 Prof.Leave(pp);
             }

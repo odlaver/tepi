@@ -334,6 +334,7 @@ namespace Tepi
                 int top = TopAt(ch);
                 SetBed(top);
                 SetWindowPos(Handle, IntPtr.Zero, mon.Left, top, 0, 0, 0x0001 | 0x0004 | 0x0010);
+                if (onGlass) GlassHost.Push();
                 SyncVisible();
             }
 
@@ -623,6 +624,7 @@ namespace Tepi
                     IntPtr hdc = Native.GetDC(Handle);
                     BitBlt(hdc, 0, 0, cw, ch, surface.Dc, 0, 0, 0x00CC0020);
                     Native.ReleaseDC(Handle, hdc);
+                    if (onGlass) GlassHost.Push();
                 }
                 Prof.Leave(pp);
             }

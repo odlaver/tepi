@@ -1120,8 +1120,6 @@ namespace Tepi
             t0 = Prof.T();
             g.Flush(FlushIntention.Sync);
             Cadence.Land();
-            // Glass and content share a frame
-            if (paneFrame) GlassHost.Push();
             Present(frameLeft, frameTop, pxW, pxH);
             Prof.Add("present", t0);
             dumpAt = new Rectangle(frameLeft, frameTop, pxW, pxH);
@@ -1130,6 +1128,7 @@ namespace Tepi
             lastLeft = frameLeft;
             lastTop = frameTop;
             if (stage != null) StageDrawn();
+            if (paneFrame) GlassHost.Push();
         }
 
         // Snapshot morph: last shell, half size

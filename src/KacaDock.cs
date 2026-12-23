@@ -16,7 +16,7 @@ namespace Tepi
                 onGlass = bed.Ready(Glass, new Rectangle(WindowOrigin(), new Size(cw, ch)), isle.PaneLook, scale, isle.HideFromCapture);
             }
 
-            // This frame's outline, committed together
+            // This frame's outline, committed with the pixels
             void SetBed()
             {
                 if (!onGlass) return;
@@ -24,7 +24,6 @@ namespace Tepi
                 if (Tucked) bed.Clear();
                 else if (Full) bed.Round(V2R(new RectangleF(-b, barTop, AlongDip + b * 2, BarH + Edge + b)), 0, WindowOrigin(), 1);
                 else bed.Round(V2R(centerPill), Radius, WindowOrigin(), 1);
-                GlassHost.Push();
             }
 
             // Clear hole over the glass, still clickable

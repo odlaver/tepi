@@ -74,7 +74,7 @@ namespace Tepi
         }
 
         // Frames per refresh, fast screens included
-        sealed class Cadence
+        internal sealed class Cadence
         {
             [DllImport("dwmapi.dll")] static extern int DwmGetCompositionTimingInfo(IntPtr hwnd, byte[] info);
 
@@ -110,7 +110,7 @@ namespace Tepi
                 {
                     readMs = nowMs;
                     double ms = RefreshMs();
-                    if (ms > 1 && ms < 100) { Period = ms; safe = 2 + ms / 2; }
+                    if (ms > 1 && ms < 100) { Period = refresh = ms; safe = 2 + ms / 2; }
                 }
                 full = cost < Period * (full ? 0.5 : 0.4);
                 return full ? 1 : Whole(Period);
@@ -122,7 +122,8 @@ namespace Tepi
             [DllImport("kernel32.dll")] static extern bool SetWaitableTimer(IntPtr timer, ref long due, int period, IntPtr done, IntPtr arg, bool resume);
             [DllImport("kernel32.dll")] static extern int WaitForSingleObject(IntPtr handle, int ms);
             static bool onClock = true;
-            static double clockFrom, beat = -1000, safe = 10;
+            static double clockFrom, beat = -1000, safe = 10, refresh = 1000.0 / 60;
+            static bool asks = true;
             [ThreadStatic] static IntPtr nap;
             double woke, tick;
             int rush;
@@ -145,6 +146,19 @@ namespace Tepi
                 return Native.DwmFlush() == 0;
             }
 
+            const double Edge = 0.6;
+
+            // Windows 11 tells when DWM is composing
+            [DllImport("dcomp.dll")] static extern int DCompositionGetFrameId(int kind, out ulong id);
+            static bool Composing()
+            {
+                ulong begun = 0, done = 0;
+                if (asks)
+                    try { asks = DCompositionGetFrameId(0, out begun) == 0 && DCompositionGetFrameId(1, out done) == 0; }
+                    catch (EntryPointNotFoundException) { asks = false; }
+                return begun > done;
+            }
+
             // Next refresh; false when the compositor stands still
             public bool Wait()
             {
@@ -165,18 +179,33 @@ namespace Tepi
             public static int Shown { get; private set; }
             static double shownAt = -1000;
 
-            // DWM collects windows early in a refresh
-            // A frame landing right then gets lost
+            // While composing, DWM still takes new content
+            // but no new glass: send both after it
             public static void Land()
             {
-                double left = beat + safe - Now;
-                if (Now - shownAt > 5) { shownAt = Now; Shown++; }
-                if (left < 0.3 || left > safe) return;
-                if (nap == IntPtr.Zero) nap = CreateWaitableTimerExW(IntPtr.Zero, IntPtr.Zero, 2, 0x1F0003);
-                long due = -(long)(left * 10000);
-                double from = Now;
-                if (nap != IntPtr.Zero && SetWaitableTimer(nap, ref due, 0, IntPtr.Zero, IntPtr.Zero, false)) WaitForSingleObject(nap, 20);
+                double from = Now, now = from;
+                if (from - shownAt > 5) { shownAt = from; Shown++; }
+                bool busy = Composing();
+                // Windows 10: past the middle of the refresh
+                double left = beat + safe - from;
+                if (!asks) { if (left >= 0.3 && left <= safe) Nap(left); }
+                else for (; now - from < refresh * 1.5; now = Now, busy = Composing())
+                {
+                    double at = (now - beat) % refresh, rest = refresh - at;
+                    // Both must fit before the next refresh
+                    if (at < Edge || rest < Edge) Nap(at < Edge ? Edge - at : rest + Edge);
+                    else if (busy) Nap(0.6);
+                    else break;
+                }
                 Naps += Now - from;
+            }
+
+            static void Nap(double ms)
+            {
+                if (nap == IntPtr.Zero) nap = CreateWaitableTimerExW(IntPtr.Zero, IntPtr.Zero, 2, 0x1F0003);
+                long due = -(long)(ms * 10000);
+                if (nap != IntPtr.Zero && SetWaitableTimer(nap, ref due, 0, IntPtr.Zero, IntPtr.Zero, false)) WaitForSingleObject(nap, 20);
+                else Thread.Sleep(1);
             }
 
             public static double RefreshMs()

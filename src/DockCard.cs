@@ -397,8 +397,7 @@ namespace Tepi
                 if (IsHandleCreated)
                 {
                     Cadence.Land();
-                    // Glass, window and pixels in one go
-                    if (onGlass) GlassHost.Push();
+                    // Window, pixels and glass in one go
                     if (Location != spot) Location = spot;
                     using (var wg = CreateGraphics())
                     {
@@ -406,6 +405,7 @@ namespace Tepi
                         BitBlt(hdc, 0, 0, cw, ch, surface.Dc, 0, 0, 0x00CC0020);
                         wg.ReleaseHdc(hdc);
                     }
+                    if (onGlass) GlassHost.Push();
                 }
             }
 

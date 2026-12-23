@@ -73,8 +73,8 @@ namespace Tepi
             void Present()
             {
                 g.Flush(FlushIntention.Sync);
-                Cadence.Land();
                 SetBed();
+                Cadence.Land();
                 var at = WindowOrigin();
                 // Tucked away: window shrinks
                 var part = Tucked ? SensorPx() : new Rectangle(0, 0, cw, ch);
@@ -85,6 +85,7 @@ namespace Tepi
                 var blend = new Native.BLENDFUNCTION { SourceConstantAlpha = 255, AlphaFormat = 1 };
                 Native.UpdateLayeredWindow(Handle, IntPtr.Zero, ref dst, ref size, surface.Dc, ref src, 0, ref blend, Native.ULW_ALPHA);
                 if (dumpDir != null) DumpDock();
+                if (onGlass) GlassHost.Push();
             }
 
             // TEPI_DUMP: the dock skips screenshots too
