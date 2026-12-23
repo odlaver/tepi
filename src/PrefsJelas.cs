@@ -78,7 +78,7 @@ namespace Tepi
                 if (title * 1.08f + gap > at.X)
                 {
                     at.Y = (int)(32 * Ui);
-                    if (bare || note * 1.08f + gap > at.X)
+                    if (bare || head.Below || note * 1.08f + gap > at.X)
                     {
                         at = new Point((int)(58 * Ui), (int)(60 * Ui) + more);
                         extra = h + (int)(4 * Ui);
@@ -284,10 +284,15 @@ namespace Tepi
                 bool whole = step.Rows.Length == 1 && step.Rows[0] == "*";
                 if (!whole)
                 {
+                    // Repeated names keep their first group
+                    var taken = new List<string>();
                     foreach (var g in groups)
                     {
-                        var hits = BarisDari(g).FindAll(r => Diminta(r.Title, step.Rows));
+                        var all = BarisDari(g);
+                        var hits = all.FindAll(r => !taken.Contains(r.Title) && Diminta(r.Title, step.Rows));
                         if (hits.Count > 0) found.Add(new Sasaran { Group = g, Rows = hits });
+                        foreach (var r in all) taken.Add(r.Title);
+                        foreach (Control c in g.Controls) if (c is KitTurunan) taken.AddRange(((KitTurunan)c).Names);
                     }
                     if (found.Count > 0) return found;
                     foreach (var g in groups)
@@ -302,7 +307,9 @@ namespace Tepi
                 if (at < 0 && whole && step.Grup == "Lainnya")
                     for (int i = groups.Count - 1; i > 0 && at < 0; i--)
                         if (captions[i] == null && !BarisDari(groups[i]).Exists(r => r is KitLipat)) at = i;
-                if (at < 0 && whole && groups.Count > 0) at = 0;
+                // One step lights the whole page
+                if (at < 0 && whole && Naskah.Halaman(step.Page).Count == 1) { foreach (var g in groups) found.Add(new Sasaran { Group = g }); return found; }
+                if (at < 0 && whole && groups.Count > 0 && captions[0] == null) at = 0;
                 if (at >= 0) found.Add(new Sasaran { Group = groups[at] });
                 return found;
             }

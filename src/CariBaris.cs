@@ -75,8 +75,19 @@ namespace Tepi
         public Teks Read(KitRow r, string page, string place)
         {
             string more;
-            if (!kata.TryGetValue(page + "|" + r.Title, out more)) more = "";
+            if (!kata.TryGetValue(page + "|" + r.Title, out more)) more = Pola(page + "|" + r.Title);
             return new Teks { Title = r.Title, Name = CariFitur.Norm(r.Title), Seen = CariFitur.Norm(r.Detail + " " + Options(r.Field)), More = more, Home = CariFitur.Norm(place) };
+        }
+
+        // "{0}" in a name fits any text
+        string Pola(string row)
+        {
+            foreach (var kv in kata)
+            {
+                int k = kv.Key.IndexOf("{0}", StringComparison.Ordinal);
+                if (k > 0 && row.Length > kv.Key.Length - 3 && row.StartsWith(kv.Key.Substring(0, k), StringComparison.Ordinal) && row.EndsWith(kv.Key.Substring(k + 3), StringComparison.Ordinal)) return kv.Value;
+            }
+            return "";
         }
 
         // Zero when a word is missing

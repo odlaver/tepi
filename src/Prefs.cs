@@ -589,6 +589,9 @@ namespace Tepi
                     head.NoteLines = Math.Min(3, LinesIn(head.Note, f, (rowW - 68 * Ui) / 1.04f));
                     more = (head.NoteLines - 1) * f.Height;
                 }
+                using (var f = UiFont(14f))
+                    head.Below = head.Crumb != null && head.Note.Length > 0 && TextRenderer.MeasureText(head.Crumb, f).Width + TextRenderer.MeasureText(head.Title, f).Width > (rowW - 108 * Ui) / 1.12f;
+                if (head.Below) more += (int)(20 * Ui);
                 head.SetBounds((int)(28 * Ui), (int)y, rowW, (int)(60 * Ui) + more);
                 int extra = more + TombolJelas(head, page, more);
                 content.Controls.Add(head);
@@ -645,6 +648,8 @@ namespace Tepi
                 public char Glyph;
                 public string Title = "", Note = "", Crumb;
                 public int NoteLines = 1;
+                // Narrow: the parent gets its own line
+                public bool Below;
                 public event Action Back;
                 RectangleF parentAt;
                 bool overParent;
@@ -707,23 +712,22 @@ namespace Tepi
                     using (var icons = new Font(Ink.IconFamily, 22f * s, GraphicsUnit.Pixel)) KitInk.Draw(g, Ink.Str(Glyph), icons, KitInk.Accent, tile, ContentAlignment.MiddleCenter);
                     float px = 24f;
                     // Long crumb and title: shrink to fit
-                    bool under = false;
-                    if (Crumb != null)
-                        using (var big = new Font(Ink.MenuFamily, 24f * s, GraphicsUnit.Pixel))
+                    bool under = Below;
+                    using (var big = new Font(Ink.MenuFamily, 24f * s, GraphicsUnit.Pixel))
+                    {
+                        var flags = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+                        float own = TextRenderer.MeasureText(g, Title, big, Size.Empty, flags).Width;
+                        if (Crumb != null && !Below)
                         {
-                            var flags = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
-                            float words = TextRenderer.MeasureText(g, Crumb, big, Size.Empty, flags).Width + TextRenderer.MeasureText(g, Title, big, Size.Empty, flags).Width;
+                            float words = own + TextRenderer.MeasureText(g, Crumb, big, Size.Empty, flags).Width;
                             // GDI+ draws wider than GDI measures
                             float room = (Width - 68 * s - 40 * s) / 1.12f;
                             if (words > room) px = Math.Max(14f, 24f * room / words);
                             // Too small: the parent goes below
-                            if (px < 19f && Note.Length == 0)
-                            {
-                                under = true;
-                                float own = TextRenderer.MeasureText(g, Title, big, Size.Empty, flags).Width;
-                                px = Math.Min(24f, Math.Max(16f, 24f * (Width - 68 * s) / 1.12f / own));
-                            }
+                            under = px < 19f && Note.Length == 0;
                         }
+                        if (Crumb == null || under) px = Math.Min(24f, Math.Max(16f, 24f * (Width - 68 * s) / 1.12f / own));
+                    }
                     using (var tf = new Font(Ink.MenuFamily, px * s, GraphicsUnit.Pixel))
                     {
                         float x = 68 * s;
@@ -756,9 +760,10 @@ namespace Tepi
                         // Taller box keeps descenders whole
                         KitInk.Draw(g, Title, tf, KitInk.Text, new RectangleF(x - 2 * s, line.Y - 2 * s, Width - x, line.Height + 4 * s), ContentAlignment.MiddleLeft);
                     }
+                    float drop = Below ? 20 * s : 0;
                     using (var nf = new Font(Ink.MenuFamily, 13f * s, GraphicsUnit.Pixel))
-                        if (NoteLines > 1) TextRenderer.DrawText(g, Note, nf, Rectangle.Round(new RectangleF(66 * s, 37 * s, Width - 66 * s, NoteLines * nf.Height + 4 * s)), KitInk.Sub, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                        else KitInk.Draw(g, Note, nf, KitInk.Sub, new RectangleF(68 * s, 34 * s, Width - 68 * s, 22 * s), ContentAlignment.MiddleLeft);
+                        if (NoteLines > 1) TextRenderer.DrawText(g, Note, nf, Rectangle.Round(new RectangleF(66 * s, 37 * s + drop, Width - 66 * s, NoteLines * nf.Height + 4 * s)), KitInk.Sub, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                        else KitInk.Draw(g, Note, nf, KitInk.Sub, new RectangleF(68 * s, 34 * s + drop, Width - 68 * s, 22 * s), ContentAlignment.MiddleLeft);
                 }
             }
 
@@ -773,11 +778,12 @@ namespace Tepi
 
             void Caption(string text)
             {
-                var l = new Label { Text = text, Font = UiFont(12f), ForeColor = KitInk.Sub, BackColor = KitInk.Window, AutoSize = true };
+                int wide = rowW - (int)(14 * Ui);
+                var l = new Label { Text = text, Font = UiFont(12f), ForeColor = KitInk.Sub, BackColor = KitInk.Window, AutoSize = true, MaximumSize = new Size(wide, 0) };
                 // Ink lines up with the row icons
                 l.Location = new Point((int)(42 * Ui) - LabelPad(l), (int)y);
                 content.Controls.Add(l);
-                y += 24 * Ui;
+                y += 24 * Ui + (LinesIn(text, l.Font, wide) - 1) * l.Font.Height;
             }
 
             // Rows into one rounded group
@@ -816,7 +822,8 @@ namespace Tepi
             {
                 bool two = r.Detail.Length > 0;
                 var kind = r.GetType();
-                if (kind != typeof(KitRow) && kind != typeof(NavRow) && kind != typeof(KitKaki) || r.Wraps) return;
+                var fold = r as KitLipat;
+                if (kind != typeof(KitRow) && kind != typeof(NavRow) && kind != typeof(KitKaki) && (fold == null || fold.Guide) || r.Wraps) return;
                 bool tall = r.Height != (int)((two ? 62 : 52) * Ui);
                 float all = r.Width - TextLeft(r) - (16 + r.Trail) * Ui, beside = r.Field != null ? all - r.Field.Width + (r.Trail - 12) * Ui : all;
                 using (var f = UiFont(13.5f))
@@ -827,7 +834,8 @@ namespace Tepi
                     bool below = r.Field != null && r.Field.Width > 60 * Ui && (title > 1 || detail > 2);
                     if (below) { title = LinesIn(r.Title + r.Suffix, f, all); detail = two ? LinesIn(r.Detail, d, all) : 1; }
                     r.TitleLines = Math.Min(2, title);
-                    r.DetailLines = Math.Min(3, detail);
+                    // A long path stays on one line
+                    r.DetailLines = detail > 9 ? 1 : Math.Min(4, detail);
                     if (tall && !below) return;
                     float band = (two ? below ? 56 : 62 : below ? 44 : 52) * Ui + (r.TitleLines - 1) * f.Height + (r.DetailLines - 1) * d.Height;
                     r.Height = (int)band;
@@ -852,6 +860,18 @@ namespace Tepi
                 {
                     for (int i = 0; i < n; i++) { f.Controls[i].Width -= each; f.Controls[i].Left -= i * each; }
                     f.Width -= n * each;
+                }
+                // Still too wide: the rest go below
+                else if (part == null && n > 1)
+                {
+                    int gap = (int)(8 * Ui), x = 0, top = 0, line = f.Height;
+                    foreach (Control c in f.Controls)
+                    {
+                        if (x > 0 && x + c.Width > all) { x = 0; top += line + gap; }
+                        c.Location = new Point(x, top + (line - c.Height) / 2);
+                        x += c.Width + gap;
+                    }
+                    f.Size = new Size(all, top + line);
                 }
                 if (part == null || part.Width - cut < 60 * Ui) return;
                 part.Width -= cut;

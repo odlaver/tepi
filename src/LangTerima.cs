@@ -21,7 +21,7 @@ namespace Tepi
             "Satu Wi-Fi dengan laptop", "Same Wi-Fi as the laptop",
             "Masuk ke {0} dan Rak", "Saved to {0} and the shelf",
             "Tetap buka", "Keep open",
-            "Dari HP", "From a phone",
+            "Dari HP", "From the phone",
             "HP satu Wi-Fi memindai QR di island, lalu mengunggah lewat browser", "A phone on the same Wi-Fi scans the QR on the island, then uploads in its browser",
             "Tampilkan QR", "Show QR",
             "Mulai terima", "Start receiving",
