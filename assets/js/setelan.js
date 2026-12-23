@@ -13,13 +13,13 @@
   function L(p) { return p ? (H.lang() === "en" && p[1] ? p[1] : p[0]) : ""; }
   var T = {
     hint: ["Cari pengaturan", "Search settings"], res: ['Hasil untuk "{0}"', 'Results for "{0}"'], none: ["Tidak ada yang cocok", "No matches"],
-    of: ["{0} dari {1}", "{0} of {1}"], skip: ["Lewati", "Skip"], back: ["Kembali", "Back"], next: ["Lanjut", "Next"], done: ["Selesai", "Done"],
+    of: ["{0} dari {1}", "{0} of {1}"], skip: ["Tutup", "Close"], back: ["Kembali", "Back"], next: ["Lanjut", "Next"], done: ["Selesai", "Done"],
     hide: ["Sembunyikan", "Hide"], off: ["Mati", "Off"], no: ["tidak", "off"], mid: ["tengah", "center"], left: ["kiri", "left"], right: ["kanan", "right"],
     press: ["Tekan kombinasi", "Press the keys"],
     noset: ["Tidak ada pengaturan Tepi di berkas itu", "No Tepi settings in that file"],
     jelas: ["Jelaskan halaman ini", "Explain this page"], adv: ["Lanjutan", "Advanced"], restore: ["Kembalikan halaman ini", "Restore this page"],
     restored: ["Dikembalikan ke bawaan", "Back to defaults"], same: ["Sudah sesuai bawaan", "Already at default"], reset: ["Kembalikan", "Restore"], undo: ["Urungkan", "Undo"],
-    idle: ["Kalau dibiarkan: {0}", "If left alone: {0}"], how: ["Cara memakai", "How to use"], count: ["{0} fitur", "{0} features"], wait: ["Memuat…", "Loading…"], empty: ["Kosong", "None"], app: ["Jalan di aplikasi Tepi", "Runs in the Tepi app"],
+    idle: ["Kalau dibiarkan", "If you leave it"], held: ["Penjelasan halaman {0} dijeda.", "The explanation of {0} is paused."], resume: ["Lanjutkan", "Resume"], how: ["Cara memakai", "How to use"], count: ["{0} fitur", "{0} features"], wait: ["Memuat…", "Loading…"], empty: ["Kosong", "None"], app: ["Jalan di aplikasi Tepi", "Runs in the Tepi app"],
     cats: ["Kategori", "Categories"], back2: ["Semua pengaturan", "All settings"], ask: ["Mau dukung pembuat Tepi?", "Want to support the creator of Tepi?"], askd: ["Tepi gratis. Dukungan lewat QRIS.", "Tepi is free. Support goes through QRIS."],
     later: ["Nanti saja", "Not now"], sure: ["Mau", "Sure"]
   };
@@ -322,7 +322,12 @@
       g.parentNode.hidden = !seen.length;
     });
   }
-  function refresh() { if (main.firstChild) sync(main.firstChild); }
+  function refresh() {
+    if (!main.firstChild) return;
+    sync(main.firstChild);
+    // Rows may change mid-tour
+    if (tc && !tc.hidden && !tHeld) { var at = main.scrollTop; litRows(steps[tAt]); main.scrollTop = at; }
+  }
   // Buttons
   function act(r, b, row) {
     var lab = r.t[0];
@@ -500,6 +505,7 @@
       d.textContent = tr(was.length ? "restored" : "same");
       if (was.length) { undo = was; clone.textContent = tr("undo"); }
     });
+    w.classList.add("st-foot");
     return w;
   }
   function build(to) {
@@ -661,6 +667,7 @@
   }
   function go(to, soft) {
     if (pop) popClose();
+    litOff();
     if (to !== "find") before = to;
     cur = to;
     var pg;
@@ -670,6 +677,7 @@
     markSide();
     root.classList.toggle("in", true);
     H.title(to === "find" || !D.pages[to] ? "" : L(D.pages[to].t));
+    if (tc && !tc.hidden && !tGo) { if (to === steps[tAt].to) tour(tAt, true); else tourHold(); }
   }
   var findT = 0;
   q.addEventListener("input", function () {
@@ -677,10 +685,12 @@
     findT = setTimeout(function () { if (q.value.trim()) go("find"); else go(before || "mulai", true); }, 120);
   });
   q.addEventListener("keydown", function (e) { if (e.key === "Escape" && q.value) { e.stopPropagation(); q.value = ""; go(before || "mulai", true); } });
-  phoneBack.addEventListener("click", function () { root.classList.remove("in"); var b = list.querySelector("[aria-current]") || list.querySelector(".st-sb"); b.focus(); });
+  phoneBack.addEventListener("click", function () { root.classList.remove("in"); markSide(); if (tc && !tc.hidden) tourHold(); var b = list.querySelector("[aria-current]") || list.querySelector(".st-sb"); b.focus(); });
 
   // Explain one page, or all
-  var tc = null, tAt = 0, steps = [];
+  var tc = null, tAt = 0, steps = [], tHeld = false, tGo = false;
+  // Page built and up to date
+  function ready(k) { var pg = cache[k] || (cache[k] = build(k)); sync(pg); return pg; }
   function explain(id) {
     guideData().then(function (G) {
       var ids = id ? [id] : [];
@@ -689,42 +699,71 @@
         ids.push(x.p);
         Object.keys(D.pages).forEach(function (k) { if (D.pages[k].up === x.p) ids.push(k); });
       });
-      steps = [];
-      ids.forEach(function (k) { if (k !== "beban" && k !== "sehat") (G.jelas[k] || []).forEach(function (s) { steps.push({ to: k, s: s }); }); });
-      if (steps.length) tour(0);
+      var found = [];
+      ids.forEach(function (k) {
+        if (k === "beban" || k === "sehat" || !G.jelas[k]) return;
+        // Steps in row order, absent ones skipped
+        var pg = ready(k), all = $all(pg, ".st-row"), only = G.jelas[k].length === 1;
+        G.jelas[k].map(function (s, i) { var h = stepRows(pg, s, only)[0]; return { to: k, s: s, only: only, i: i, at: h ? all.indexOf(h.rows[0]) : -1 }; })
+          .filter(function (x) { return x.at >= 0; }).sort(function (a, b) { return a.at - b.at || a.i - b.i; }).forEach(function (x) { found.push(x); });
+      });
+      if (!found.length) return;
+      steps = found;
+      tAt = 0;
+      tour(0);
     }, function () { H.note(tr("app")); });
   }
-  function tour(i) {
+  function tour(i, quiet) {
     if (!tc) {
       tc = el("div", "st-tour");
       tc.setAttribute("role", "dialog");
-      tc.innerHTML = '<p class="st-tn"></p><h4 class="st-tt" id="st-tt"></h4><p class="st-tb"></p><div class="st-tbtn"><button type="button" class="st-btn" data-t="skip"></button><span></span><button type="button" class="st-btn" data-t="back"></button><button type="button" class="st-btn pri" data-t="next"></button></div>';
+      tc.innerHTML = '<p class="st-tn"></p><h4 class="st-tt" id="st-tt" aria-live="polite"></h4><p class="st-tb" aria-live="polite"></p><p class="st-tl"></p><p class="st-ti"></p><div class="st-tbtn"><button type="button" class="st-btn" data-t="skip"></button><span></span><button type="button" class="st-btn" data-t="back"></button><button type="button" class="st-btn pri" data-t="next"></button></div>';
       tc.setAttribute("aria-labelledby", "st-tt");
       tc.addEventListener("click", function (e) {
         var b = e.target.closest("[data-t]");
         if (!b) return;
         if (b.dataset.t === "skip") tourEnd();
-        else if (b.dataset.t === "back") tour(tAt - 1);
-        else if (tAt + 1 >= steps.length) tourEnd();
-        else tour(tAt + 1);
+        else if (tHeld) tour(tAt);
+        else tour(tAt + (b.dataset.t === "back" ? -1 : 1));
       });
       root.appendChild(tc);
     }
-    tAt = Math.max(0, i);
-    var st = steps[tAt], s = st.s;
-    if (cur !== st.to) { q.value = ""; go(st.to); }
-    litGroup(s);
-    tc.querySelector(".st-tn").textContent = L(D.pages[st.to].t) + " · " + f(tr("of"), tAt + 1, steps.length);
-    tc.querySelector(".st-tt").textContent = L(s.t);
-    tc.querySelector(".st-tb").textContent = [L(s.a), L(s.b), s.c ? f(tr("idle"), L(s.c)) : ""].filter(Boolean).join(" ");
-    tc.querySelector('[data-t="skip"]').textContent = tr("skip");
-    var bk = tc.querySelector('[data-t="back"]');
-    bk.textContent = tr("back");
-    bk.disabled = tAt === 0;
-    var nx = tc.querySelector('[data-t="next"]');
-    nx.textContent = tAt + 1 >= steps.length ? tr("done") : tr("next");
+    // Skip steps whose rows are gone
+    var way = i < tAt ? -1 : 1, at = Math.max(0, i);
+    while (steps[at] && !stepRows(ready(steps[at].to), steps[at].s, steps[at].only).length) at += way;
+    if (!steps[at]) { if (way > 0) tourEnd(); return; }
+    tAt = at;
+    tHeld = false;
+    var st = steps[at], s = st.s;
+    if (cur !== st.to) { q.value = ""; tGo = true; go(st.to); tGo = false; }
+    root.classList.add("in");
+    say(L(D.pages[st.to].t) + " · " + f(tr("of"), at + 1, steps.length), L(s.t), [L(s.a), L(s.b)].filter(Boolean).join(" "), s.c ? L(s.c) : "", tr(at + 1 >= steps.length ? "done" : "next"));
+    tc.querySelector('[data-t="back"]').disabled = at === 0;
     tc.hidden = false;
-    nx.focus();
+    litRows(st);
+    if (!quiet) tc.querySelector('[data-t="next"]').focus({ preventScroll: true });
+  }
+  function say(name, title, body, rest, next) {
+    function txt(c, s) { tc.querySelector(c).textContent = s; }
+    txt(".st-tn", name);
+    txt(".st-tt", title);
+    txt(".st-tb", body);
+    txt(".st-tl", rest ? tr("idle") : "");
+    txt(".st-ti", rest);
+    txt('[data-t="skip"]', tr("skip"));
+    txt('[data-t="back"]', tr("back"));
+    txt('[data-t="next"]', next);
+    tc.querySelector('[data-t="back"]').hidden = tHeld;
+  }
+  // Another page mid-tour: the card waits
+  function tourHold() {
+    var name = L(D.pages[steps[tAt].to].t);
+    tHeld = true;
+    litOff();
+    if (tFold) { unfold(tFold, false); tFold = null; }
+    root.classList.add("held");
+    say(name, f(tr("held"), name), "", "", tr("resume"));
+    tourPlace(main.firstChild);
   }
   // Open the page holding row k, row lit
   function spot(k) {
@@ -740,25 +779,80 @@
     main.scrollTop = Math.max(0, row.offsetTop - main.clientHeight / 3);
     setTimeout(function () { row.classList.remove("st-spot-on"); }, 2400);
   }
-  // The step's rows get an accent ring
-  function litGroup(s) {
+  // A step's rows, else its group
+  function stepRows(pg, s, only) {
+    var want = (s.rows || []).map(L), whole = want[0] === "*", taken = [], hits = [];
+    var all = $all(pg, ".st-gw:not(.st-foot):not(.st-ask)").filter(function (w) { return !w.hidden; });
+    function title(r) { var t = r.querySelector(".st-t"); return t ? t.textContent : ""; }
+    function cap(w) { var c = w.querySelector(".st-cap"); return c ? c.textContent : ""; }
+    function asked(n) {
+      return want.some(function (x) { return x === n || (x.indexOf("{0}") >= 0 && n.indexOf(x.split("{0}")[0]) === 0 && n.slice(-x.split("{0}")[1].length || n.length) === x.split("{0}")[1]); });
+    }
+    if (!whole) all.forEach(function (w) {
+      var rows = $all(w, ".st-row:not(.st-fold)"), got = rows.filter(function (r) { var n = title(r); return n && !r.hidden && taken.indexOf(n) < 0 && asked(n); });
+      taken = taken.concat(rows.map(title));
+      if (got.length) hits.push({ g: w.querySelector(".st-grp"), rows: got });
+    });
+    if (hits.length) return hits;
+    var at = all.filter(function (w) { return s.g && cap(w) === L(s.g); }).slice(0, 1);
+    if (!at.length && s.g && s.g[0] === "Lanjutan") at = all.filter(function (w) { return w.querySelector(".st-fold"); }).slice(0, 1);
+    if (!at.length && whole && s.g && s.g[0] === "Lainnya") at = all.slice(1).filter(function (w) { return !cap(w) && !w.querySelector(".st-fold"); }).slice(-1);
+    if (!at.length && whole && only) at = all;
+    if (!at.length && whole && all.length && !cap(all[0])) at = all.slice(0, 1);
+    at.forEach(function (w) {
+      var rows = $all(w, ".st-row").filter(function (r) { return !r.hidden; }), open = rows.filter(function (r) { return !r.classList.contains("st-folded"); });
+      if (rows.length) hits.push({ g: w.querySelector(".st-grp"), rows: open.length > 1 || !open.length || !open[0].classList.contains("st-fold") ? open : rows });
+    });
+    return hits;
+  }
+  function litOff() {
     $all(root, ".st-lit").forEach(function (n) { n.classList.remove("st-lit"); });
-    root.classList.add("touring");
+    $all(root, ".st-ring").forEach(function (n) { n.remove(); });
+  }
+  // Rows lit and ringed above the card
+  var tFold = null;
+  function litRows(st) {
     if (ask) ask.remove();
-    var names = (s.rows || []).map(L), all = $all(main.firstChild, ".st-gw");
-    var hit = all.filter(function (w) {
-      return $all(w, ".st-row:not(.st-fold) .st-t").some(function (t) { return names.indexOf(t.textContent) >= 0; });
-    })[0] || all.filter(function (w) { var c = w.querySelector(".st-cap"); return s.g && c && c.textContent === L(s.g); })[0];
-    if (!hit) return;
-    hit.classList.add("st-lit");
-    if (hit.querySelector(".st-folded")) unfold(hit.querySelector(".st-grp"), true);
-    main.scrollTop = Math.max(0, hit.offsetTop - 16);
+    var pg = main.firstChild, hits = stepRows(pg, st.s, st.only), keep = null;
+    litOff();
+    root.classList.add("touring");
+    root.classList.toggle("held", !hits.length);
+    hits.forEach(function (h) { if (h.rows.some(function (r) { return r.classList.contains("st-folded"); })) keep = h.g; });
+    if (tFold && tFold !== keep) { unfold(tFold, false); tFold = null; }
+    if (keep && !keep.classList.contains("open")) { unfold(keep, true); tFold = keep; }
+    var top = 1e9, end = 0, k = zoom(), at = main.getBoundingClientRect().top - main.scrollTop * k[1];
+    hits.forEach(function (h) {
+      var box = h.g.getBoundingClientRect(), a = h.rows[0].getBoundingClientRect(), z = h.rows[h.rows.length - 1].getBoundingClientRect(), i = el("i", "st-ring");
+      h.rows.forEach(function (r) { r.classList.add("st-lit"); });
+      i.style.top = (a.top - box.top) / k[1] + "px";
+      i.style.height = (z.bottom - a.top) / k[1] + "px";
+      h.g.appendChild(i);
+      top = Math.min(top, (a.top - at) / k[1]);
+      end = Math.max(end, (z.bottom - at) / k[1]);
+    });
+    var free = tourPlace(pg), to = Math.max(0, end - free);
+    if (to > top - 8) to = Math.max(0, top - (end - top - free < 40 ? 8 : 46));
+    main.scrollTop = hits.length ? to : 0;
+  }
+  // Window size animates through a scale
+  function zoom() { var a = root.getBoundingClientRect(); return [a.width / root.offsetWidth || 1, a.height / root.offsetHeight || 1]; }
+  // Card as wide as the rows
+  function tourPlace(pg) {
+    var a = root.getBoundingClientRect(), g = pg.querySelector(".st-grp"), b = g && g.getBoundingClientRect(), wide = b && b.width && root.clientWidth >= 720, k = zoom();
+    tc.style.left = wide ? (b.left - a.left) / k[0] + "px" : "";
+    tc.style.width = wide ? b.width / k[0] + "px" : "";
+    tc.classList.toggle("wide", tc.offsetWidth >= 520 && !tHeld);
+    root.style.setProperty("--tour", (main.clientHeight ? main.offsetTop + main.clientHeight : root.clientHeight) - tc.offsetTop + 12 + "px");
+    return tc.offsetTop - main.offsetTop - 12;
   }
   function tourEnd() {
     if (!tc) return;
     tc.hidden = true;
+    tHeld = false;
     root.classList.remove("touring");
-    $all(root, ".st-lit").forEach(function (n) { n.classList.remove("st-lit"); });
+    root.classList.remove("held");
+    litOff();
+    if (tFold) { unfold(tFold, false); tFold = null; }
     askPlace(main.firstChild);
     main.focus();
     askWinLater();
@@ -773,10 +867,11 @@
     if (pop) popClose();
     sideFill();
     if (cur) go(cur, true);
-    if (tc && !tc.hidden) tour(tAt);
+    if (tc && !tc.hidden && !tHeld) tour(tAt, true);
   });
   H.onChange(refresh);
   window.addEventListener("resize", function () { markSide(); if (main.firstChild) fitTitle(main.firstChild); });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (tc && !tc.hidden) { if (tHeld) tourPlace(main.firstChild); else litRows(steps[tAt]); } }).observe(root);
 
   // Build the other pages in idle time
   var idleQ = [];
