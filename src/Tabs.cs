@@ -787,11 +787,9 @@ namespace Tepi
                     g.FillEllipse(p.B(c), cx + 0.4f, cy + 0.9f, 5.6f, 4.4f);
                     break;
                 case PageAgents:
-                    // Spark turns while an agent works
-                    float spin = BusyCount() > 0 ? orbitPhase * 360f : 0f;
                     for (int k = 0; k < 8; k++)
                     {
-                        double a = (spin + k * 45) * Math.PI / 180;
+                        double a = k * 45 * Math.PI / 180;
                         float len = k % 2 == 0 ? 8f : 5.2f;
                         g.DrawLine(p.P(c, 2f), cx + (float)Math.Cos(a) * 1.6f, cy + (float)Math.Sin(a) * 1.6f, cx + (float)Math.Cos(a) * len, cy + (float)Math.Sin(a) * len);
                     }
@@ -912,7 +910,7 @@ namespace Tepi
             else if (page == PageClass && (classSeg == 0 ? TaskState() : ScheduleState()) != DataState.Off)
             {
                 int what = classSeg == 0 ? 1 : 2;
-                if (tasksLoading && classSeg == 0) p.Orbit(r.X + 17, r.Y + TabH / 2, 6.5f, orbitPhase, p.T.Sub);
+                if (tasksLoading && classSeg == 0) Spinner(r.X + 17, r.Y + TabH / 2, 6.5f, p.T.Sub);
                 else TabButton("refresh", Ink.IcoRefresh, delegate { if (!tasksLoading) RefreshAll(what); }, false);
             }
             else if (page == PageMessages && notifs.Count > 0)

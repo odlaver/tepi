@@ -39,7 +39,11 @@ namespace Tepi
             public ContainerVisual Root;
             public readonly List<Visual> Leaves = new List<Visual>();
             public CompositionEffectBrush Core;
-            public SpriteVisual Veil, Glow;
+            public SpriteVisual Body;
+            public ContainerVisual Still;
+            public CompositionGeometricClip Cut;
+            public CompositionColorBrush Veil;
+            public SpriteVisual Glow;
             public CompositionColorGradientStop SheenEnd, BounceStart;
             public ShapeVisual Lit;
             public CompositionRadialGradientBrush Spot, SpotRim;
@@ -53,9 +57,9 @@ namespace Tepi
         sealed class Part
         {
             public ContainerVisual Root;
-            public CompositionPathGeometry Outer, Inner;
+            public CompositionPathGeometry Outer, Inner, Rim;
             public Skin Skin;
-            public Rectangle Box;
+            public Rectangle Box, Room;
             public ulong Sum;
             public float Alpha = 1, Depth, Blur;
             public bool Shown;
@@ -76,6 +80,13 @@ namespace Tepi
         float focus = 1;
         bool gone, shown, onTop, lit;
         PointF light;
+        // Outlines stopped changing size
+        readonly Timer rest = new Timer { Interval = 120 };
+        int sizedAt;
+        // Plain tint instead of blur, over a film
+        readonly Timer fade = new Timer { Interval = StillMs + 60 };
+        const int StillMs = 420;
+        bool calm;
 
         public Rectangle Bounds { get { return bounds; } }
         public IntPtr Handle { get { return pane == null ? IntPtr.Zero : pane.Handle; } }
@@ -89,6 +100,8 @@ namespace Tepi
             this.shine = shine;
             comp = GlassHost.Rent();
             born = GlassHost.Born;
+            rest.Tick += delegate { Tighten(); };
+            fade.Tick += delegate { fade.Stop(); if (!gone) { foreach (var p in parts) Rest(p); GlassHost.Push(); } };
             try
             {
                 pane = new Pane();
@@ -111,6 +124,7 @@ namespace Tepi
                 root.BorderMode = CompositionBorderMode.Soft;
                 target.Root = root;
                 bounds = at;
+                GlassCalm.Join(this);
             }
             catch
             {
@@ -175,7 +189,8 @@ namespace Tepi
 
         // Ring sits between both outlines
         // Second pair merges; depth calms large glass
-        public void Add(GraphicsPath outer, GraphicsPath inner, GraphicsPath outer2, GraphicsPath inner2, float k, float dx, float dy, float alpha, float depth)
+        // Toward: where a growing outline ends
+        public void Add(GraphicsPath outer, GraphicsPath inner, GraphicsPath outer2, GraphicsPath inner2, float k, float dx, float dy, float alpha, float depth, RectangleF toward = default(RectangleF))
         {
             if (gone) return;
             if (used == parts.Count) parts.Add(Make());
@@ -189,23 +204,140 @@ namespace Tepi
             ulong sum = Sum(a, k, ox, oy, 14695981039346656037);
             if (b != null) sum = Sum(b, k, ox, oy, sum);
             if (p.Box.Location != box.Location) p.Root.Offset = new Vector3(box.X, box.Y, 0);
+            bool moved = p.Box != box;
             if (p.Box.Size != box.Size)
             {
                 p.Root.Size = new Vector2(box.Width, box.Height);
                 Stops(p.Skin, box.Height);
+                sizedAt = Environment.TickCount;
+                if (!rest.Enabled) rest.Start();
             }
             p.Box = box;
             if (sum != p.Sum)
             {
                 p.Sum = sum;
                 Outline(p.Outer, a, b, k, ox, oy);
+                RimLine(p.Rim, a, b, k, ox, oy);
                 if (look.Ring) Outline(p.Inner, inner.PathData, inner2 == null ? null : inner2.PathData, k, ox, oy);
             }
             if (alpha != p.Alpha) { p.Alpha = alpha; foreach (var v in p.Skin.Leaves) v.Opacity = alpha; p.Depth = -1; }
             if (depth != p.Depth) { p.Depth = depth; Deepen(p); }
             float blur = look.Blur * scale * (1 + 0.7f * depth) * focus;
             if (Math.Abs(blur - p.Blur) > (focusMs != 0 ? 0.2f : 0.05f)) { p.Blur = blur; p.Skin.Core.Properties.InsertScalar("Soft.BlurAmount", blur); }
+            if (box.Width > p.Room.Width || box.Height > p.Room.Height) Cover(p, Roomy(p, toward));
+            else if (moved) Hang(p);
             if (!p.Shown) { p.Shown = true; p.Root.IsVisible = true; }
+        }
+
+        // Blur area
+
+        // Resizing it costs the compositor dearly
+        // One area lasts a whole motion
+        Rectangle Roomy(Part p, RectangleF toward)
+        {
+            // First drawing: nothing moves yet
+            if (p.Room.IsEmpty) return p.Box;
+            var all = new Rectangle(Point.Empty, bounds.Size);
+            return Rectangle.Union(p.Box, toward.IsEmpty ? all : Rectangle.Intersect(Rectangle.Round(toward), all));
+        }
+
+        void Cover(Part p, Rectangle room)
+        {
+            p.Room = room;
+            p.Skin.Body.Size = new Vector2(room.Width, room.Height);
+            Hang(p);
+        }
+
+        // Area stays put, outline moves over it
+        void Hang(Part p)
+        {
+            p.Room.X = Math.Max(p.Box.Right - p.Room.Width, Math.Min(p.Box.X, p.Room.X));
+            p.Room.Y = Math.Max(p.Box.Bottom - p.Room.Height, Math.Min(p.Box.Y, p.Room.Y));
+            float x = p.Room.X - p.Box.X, y = p.Room.Y - p.Box.Y;
+            p.Skin.Body.Offset = new Vector3(x, y, 0);
+            p.Skin.Cut.Offset = new Vector2(-x, -y);
+        }
+
+        // Resting glass reads only what it covers
+        void Tighten()
+        {
+            if (!gone && Environment.TickCount - sizedAt < 260) return;
+            rest.Stop();
+            if (gone) return;
+            bool any = false;
+            foreach (var p in parts)
+            {
+                if (p.Room.Width - p.Box.Width < 8 && p.Room.Height - p.Box.Height < 8) continue;
+                Cover(p, p.Box);
+                any = true;
+            }
+            if (any) GlassHost.Push();
+        }
+
+        // Screen area the blur reads
+        public Rectangle Reads
+        {
+            get
+            {
+                var r = Rectangle.Empty;
+                if (gone || !shown) return r;
+                foreach (var p in parts) if (p.Shown && p.Alpha > 0) r = r.IsEmpty ? p.Box : Rectangle.Union(r, p.Box);
+                if (r.IsEmpty) return r;
+                int far = (int)Math.Ceiling(look.Blur * scale * 3);
+                r.Inflate(far, far);
+                r.Offset(bounds.Location);
+                return r;
+            }
+        }
+
+        public bool Calm
+        {
+            get { return calm; }
+            set
+            {
+                if (gone || value == calm) return;
+                calm = value;
+                foreach (var p in parts) Solid(p);
+                fade.Stop();
+                fade.Start();
+            }
+        }
+
+        // Plain tint and live body trade places
+        void Solid(Part p)
+        {
+            var s = p.Skin;
+            if (s.Still == null)
+            {
+                s.Still = comp.CreateContainerVisual();
+                s.Still.RelativeSizeAdjustment = Vector2.One;
+                s.Still.Opacity = 0;
+                var v = comp.CreateShapeVisual();
+                v.RelativeSizeAdjustment = Vector2.One;
+                v.Opacity = p.Alpha;
+                Fill(v, look.Ring ? p.Inner : p.Outer, comp.CreateColorBrush(Paint(look.Still, 1)));
+                s.Still.Children.InsertAtTop(v);
+                s.Leaves.Add(v);
+                s.Root.Children.InsertAbove(s.Still, s.Body);
+            }
+            s.Body.IsVisible = s.Still.IsVisible = true;
+            Slide(s.Still, calm ? 1 : 0);
+            Slide(s.Body, calm ? 0 : p.Alpha);
+        }
+
+        void Slide(Visual v, float to)
+        {
+            var ease = comp.CreateScalarKeyFrameAnimation();
+            ease.InsertKeyFrame(1, to);
+            ease.Duration = TimeSpan.FromMilliseconds(Anim.Reduced ? 1 : StillMs);
+            v.StartAnimation("Opacity", ease);
+        }
+
+        // Only one body stays in the tree
+        void Rest(Part p)
+        {
+            p.Skin.Body.IsVisible = !calm;
+            if (p.Skin.Still != null) p.Skin.Still.IsVisible = calm;
         }
 
         // Parts not drawn this frame disappear
@@ -218,9 +350,7 @@ namespace Tepi
 
         void Deepen(Part p)
         {
-            float v = p.Depth * look.Deep * p.Alpha;
-            p.Skin.Veil.IsVisible = v > 0.004f;
-            p.Skin.Veil.Opacity = v;
+            p.Skin.Veil.Color = Paint(look.Veil, p.Depth * look.Deep);
         }
 
         static void Reach(PathData d, float k, float dx, float dy, ref float x0, ref float y0, ref float x1, ref float y1)
@@ -254,12 +384,21 @@ namespace Tepi
             g.Dispose();
         }
 
+        // Half a stroke in: nothing spills outside
+        void RimLine(CompositionPathGeometry into, PathData a, PathData b, float k, float dx, float dy)
+        {
+            float d = RimWidth * scale / 2;
+            var g = GlassGeo.Within(a, k, dx, dy, d);
+            if (b != null) g = GlassGeo.Union(g, GlassGeo.Within(b, k, dx, dy, d));
+            into.Path = new CompositionPath(g);
+            g.Dispose();
+        }
+
         // Layers
 
         Part Make()
         {
-            var p = new Part { Root = comp.CreateContainerVisual(), Outer = comp.CreatePathGeometry(), Inner = comp.CreatePathGeometry() };
-            p.Root.Clip = comp.CreateGeometricClip(p.Outer);
+            var p = new Part { Root = comp.CreateContainerVisual(), Outer = comp.CreatePathGeometry(), Inner = comp.CreatePathGeometry(), Rim = comp.CreatePathGeometry() };
             p.Root.IsVisible = false;
             Dress(p);
             root.Children.InsertAtTop(p.Root);
@@ -270,16 +409,17 @@ namespace Tepi
         {
             var s = new Skin { Root = comp.CreateContainerVisual() };
             s.Root.RelativeSizeAdjustment = Vector2.One;
-            var core = look.Ring ? comp.CreateGeometricClip(p.Inner) : null;
-            if (look.Ring) Layer(s, look.Edge(comp, scale), null);
+            var core = look.Ring ? p.Inner : p.Outer;
+            // The screen is read once, for the body
+            if (look.Ring) Fill(Sheet(s), p.Outer, comp.CreateColorBrush(Paint(look.Tint, 1)));
             s.Core = look.Body(comp, scale);
-            Layer(s, s.Core, core);
-            s.Veil = comp.CreateSpriteVisual();
-            s.Veil.RelativeSizeAdjustment = Vector2.One;
-            s.Veil.Brush = comp.CreateColorBrush(Windows.UI.Color.FromArgb(255, look.Veil.R, look.Veil.G, look.Veil.B));
-            if (core != null) s.Veil.Clip = comp.CreateGeometricClip(p.Inner);
-            s.Veil.IsVisible = false;
-            s.Root.Children.InsertAtTop(s.Veil);
+            var body = s.Body = comp.CreateSpriteVisual();
+            body.Brush = s.Core;
+            body.Clip = s.Cut = comp.CreateGeometricClip(core);
+            s.Root.Children.InsertAtTop(body);
+            s.Leaves.Add(body);
+            var over = Sheet(s);
+            Fill(over, core, s.Veil = comp.CreateColorBrush(Paint(look.Veil, 0)));
             // Light from above, less from below
             var fall = comp.CreateLinearGradientBrush();
             fall.StartPoint = new Vector2(0, 0);
@@ -288,12 +428,8 @@ namespace Tepi
             fall.ColorStops.Add(s.SheenEnd = comp.CreateColorGradientStop(0.5f, White(0)));
             fall.ColorStops.Add(s.BounceStart = comp.CreateColorGradientStop(0.7f, White(0)));
             fall.ColorStops.Add(comp.CreateColorGradientStop(1, White(look.Bounce)));
-            Layer(s, fall, null);
-            var lines = comp.CreateShapeVisual();
-            lines.RelativeSizeAdjustment = Vector2.One;
-            s.Root.Children.InsertAtTop(lines);
-            s.Leaves.Add(lines);
-            if (look.Inner > 0) Stroke(lines, p.Inner, comp.CreateColorBrush(Windows.UI.Color.FromArgb((byte)look.Inner, 0, 0, 0)), 2.4f);
+            Fill(over, p.Outer, fall);
+            if (look.Inner > 0) Stroke(over, p.Inner, comp.CreateColorBrush(Windows.UI.Color.FromArgb((byte)look.Inner, 0, 0, 0)), 2.4f);
             // Rim: brightest where the light lands
             var rim = comp.CreateLinearGradientBrush();
             rim.StartPoint = new Vector2(0.12f, 0);
@@ -302,22 +438,30 @@ namespace Tepi
             rim.ColorStops.Add(comp.CreateColorGradientStop(0.36f, White((int)(look.RimSide * shine))));
             rim.ColorStops.Add(comp.CreateColorGradientStop(0.68f, White((int)(look.RimSide * 0.75f * shine))));
             rim.ColorStops.Add(comp.CreateColorGradientStop(1, White((int)(look.RimLip * shine))));
-            // Half the stroke falls outside the clip
-            Stroke(lines, p.Outer, rim, 2.3f);
+            Stroke(over, p.Rim, rim, RimWidth);
             Stops(s, p.Box.Height);
             p.Skin = s;
             p.Blur = 0;
+            p.Room = Rectangle.Empty;
             p.Root.Children.InsertAtTop(s.Root);
+            if (calm) { Solid(p); fade.Stop(); fade.Start(); }
         }
 
-        void Layer(Skin s, CompositionBrush brush, CompositionClip clip)
+        // Empty layer for fills and lines
+        ShapeVisual Sheet(Skin s)
         {
-            var v = comp.CreateSpriteVisual();
+            var v = comp.CreateShapeVisual();
             v.RelativeSizeAdjustment = Vector2.One;
-            v.Brush = brush;
-            if (clip != null) v.Clip = clip;
             s.Root.Children.InsertAtTop(v);
             s.Leaves.Add(v);
+            return v;
+        }
+
+        void Fill(ShapeVisual into, CompositionGeometry shape, CompositionBrush brush)
+        {
+            var f = comp.CreateSpriteShape(shape);
+            f.FillBrush = brush;
+            into.Shapes.Add(f);
         }
 
         void Stroke(ShapeVisual into, CompositionGeometry shape, CompositionBrush brush, float width)
@@ -328,7 +472,11 @@ namespace Tepi
             into.Shapes.Add(line);
         }
 
+        static Windows.UI.Color Paint(System.Drawing.Color c, float a) { return Windows.UI.Color.FromArgb((byte)Math.Round(c.A * a), c.R, c.G, c.B); }
+
         static Windows.UI.Color White(int a) { return Windows.UI.Color.FromArgb((byte)Math.Max(0, Math.Min(255, a)), 255, 255, 255); }
+
+        const float RimWidth = 1.15f;
 
         // Light bands keep their size
         void Stops(Skin s, int h)
@@ -396,10 +544,12 @@ namespace Tepi
                 s.Glow.RelativeSizeAdjustment = Vector2.One;
                 s.Glow.Brush = s.Spot = Lamp(look.Glow, 120);
                 s.Glow.Opacity = 0;
+                s.Glow.Clip = comp.CreateGeometricClip(p.Outer);
                 s.Root.Children.InsertAtTop(s.Glow);
                 s.Lit = comp.CreateShapeVisual();
                 s.Lit.RelativeSizeAdjustment = Vector2.One;
                 s.Lit.Opacity = 0;
+                s.Lit.Clip = comp.CreateGeometricClip(p.Outer);
                 Stroke(s.Lit, p.Outer, s.SpotRim = Lamp(235, 84), 2.8f);
                 s.Root.Children.InsertAtTop(s.Lit);
             }
@@ -461,6 +611,7 @@ namespace Tepi
             s.FlareInk = c;
             s.Flare = comp.CreateContainerVisual();
             s.Flare.RelativeSizeAdjustment = Vector2.One;
+            s.Flare.Clip = comp.CreateGeometricClip(p.Outer);
             s.Sparks = new[] { Lamp(c, 60, 90), Lamp(c, 60, 90), Lamp(c, 255, 84), Lamp(c, 255, 84), Lamp(230, 34), Lamp(230, 34) };
             for (int i = 0; i < 2; i++)
             {
@@ -481,6 +632,9 @@ namespace Tepi
         {
             if (gone) return;
             gone = true;
+            GlassCalm.Leave(this);
+            rest.Dispose();
+            fade.Dispose();
             if (target != null)
             {
                 try { target.Root = null; } catch (Exception) { }

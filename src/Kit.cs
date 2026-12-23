@@ -91,13 +91,13 @@ namespace Tepi
         {
             if (!live.Contains(step)) live.Add(step);
             if (timer.Enabled) return;
-            last = DateTime.UtcNow;
+            last = FineClock.Utc;
             timer.Start();
         }
 
         static void Tick(object sender, EventArgs e)
         {
-            var now = DateTime.UtcNow;
+            var now = FineClock.Utc;
             float dt = Math.Min(0.05f, (float)(now - last).TotalSeconds);
             last = now;
             for (int i = live.Count - 1; i >= 0; i--)
@@ -868,7 +868,7 @@ namespace Tepi
             fade.Tick += delegate
             {
                 if (IsDisposed) { fade.Stop(); fade.Dispose(); return; }
-                double k = Math.Min(1, (DateTime.UtcNow - start).TotalMilliseconds / 160);
+                double k = Math.Min(1, (FineClock.Utc - start).TotalMilliseconds / 160);
                 Opacity = 1 - (1 - k) * (1 - k);
                 if (k >= 1) { fade.Stop(); fade.Dispose(); }
             };
@@ -889,7 +889,7 @@ namespace Tepi
             fade.Tick += delegate
             {
                 if (IsDisposed) { fade.Stop(); fade.Dispose(); return; }
-                double k = Math.Min(1, (DateTime.UtcNow - start).TotalMilliseconds / 120);
+                double k = Math.Min(1, (FineClock.Utc - start).TotalMilliseconds / 120);
                 Opacity = from * (1 - k * k);
                 if (k < 1) return;
                 fade.Stop();

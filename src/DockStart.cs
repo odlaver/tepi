@@ -679,9 +679,9 @@ namespace Tepi
                 if (!Anim.Reduced) listUtc = DateTime.UtcNow;
             }
 
-            float ListK() { return Anim.Reduced ? 1 : Ease.OutCubic((float)(DateTime.UtcNow - listUtc).TotalSeconds / 0.12f); }
+            float ListK() { return Anim.Reduced ? 1 : Ease.OutCubic((float)(FineClock.Utc - listUtc).TotalSeconds / 0.12f); }
 
-            float BornK(AppEntry e) { return Anim.Reduced ? 1 : Ease.OutCubic((float)(DateTime.UtcNow - e.Born).TotalSeconds / 0.16f); }
+            float BornK(AppEntry e) { return Anim.Reduced ? 1 : Ease.OutCubic((float)(FineClock.Utc - e.Born).TotalSeconds / 0.16f); }
 
             float recentTop;
             readonly Spring recentRows = MakeRows();
@@ -695,7 +695,7 @@ namespace Tepi
                 return s;
             }
 
-            float IconK(AppEntry e) { return Ease.OutCubic((float)(DateTime.UtcNow - e.IconUtc).TotalSeconds / 0.16f); }
+            float IconK(AppEntry e) { return Ease.OutCubic((float)(FineClock.Utc - e.IconUtc).TotalSeconds / 0.16f); }
 
             // Where every tile sits, in content coordinates (before scrolling)
             float Arrange()

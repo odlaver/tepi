@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Numerics;
@@ -161,6 +162,104 @@ namespace Tepi
             s.Close();
             Marshal.ReleaseComObject(s);
             return g;
+        }
+
+        // The same outline moved inward by d
+        public static GlassGeo Within(PathData data, float k, float dx, float dy, float d)
+        {
+            var g = new GlassGeo { shape = Blank() };
+            ID2D1GeometrySink s;
+            g.shape.Open(out s);
+            s.SetFillMode(1);
+            var pts = data.Points;
+            var types = data.Types;
+            var loop = new List<GlassPoint>(pts.Length * 3 + 3);
+            var last = new GlassPoint();
+            for (int i = 0; i < pts.Length;)
+            {
+                int t = types[i] & 7;
+                var at = At(pts[i], k, dx, dy);
+                if (t == 0) { Shrink(s, loop, last, d); loop.Clear(); last = at; i++; }
+                else if (t == 1) { Straight(loop, last, at); last = at; i++; }
+                else
+                {
+                    loop.Add(last);
+                    loop.Add(at);
+                    loop.Add(At(pts[i + 1], k, dx, dy));
+                    last = At(pts[i + 2], k, dx, dy);
+                    i += 3;
+                }
+            }
+            Shrink(s, loop, last, d);
+            s.Close();
+            Marshal.ReleaseComObject(s);
+            return g;
+        }
+
+        // Lines as curves: one kind to move
+        static void Straight(List<GlassPoint> loop, GlassPoint a, GlassPoint b)
+        {
+            if (Far(a, b) < 0.01f) return;
+            loop.Add(a);
+            loop.Add(new GlassPoint { X = a.X + (b.X - a.X) / 3, Y = a.Y + (b.Y - a.Y) / 3 });
+            loop.Add(new GlassPoint { X = b.X + (a.X - b.X) / 3, Y = b.Y + (a.Y - b.Y) / 3 });
+        }
+
+        // Curve ends slide along their normals
+        static void Shrink(ID2D1GeometrySink s, List<GlassPoint> q, GlassPoint last, float d)
+        {
+            if (q.Count == 0) return;
+            Straight(q, last, q[0]);
+            int n = q.Count / 3;
+            float area = 0;
+            for (int i = 0; i < n; i++)
+            {
+                GlassPoint a = q[i * 3], b = q[(i + 1) % n * 3];
+                area += a.X * b.Y - b.X * a.Y;
+            }
+            if (area < 0) d = -d;
+            var head = new GlassPoint[n];
+            var tail = new GlassPoint[n];
+            for (int i = 0; i < n; i++)
+            {
+                GlassPoint a = q[i * 3], b = q[i * 3 + 1], c = q[i * 3 + 2], e = q[(i + 1) % n * 3];
+                head[i] = Normal(a, Far(a, b) > 0.01f ? b : Far(a, c) > 0.01f ? c : e, d);
+                tail[i] = Normal(Far(c, e) > 0.01f ? c : Far(b, e) > 0.01f ? b : a, e, d);
+            }
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + n - 1) % n;
+                GlassPoint u = tail[j], v = head[i];
+                float open = 1 + (u.X * v.X + u.Y * v.Y) / (d * d);
+                // Knife tips keep both ends
+                if (open > 0.3f) tail[j] = head[i] = new GlassPoint { X = (u.X + v.X) / open, Y = (u.Y + v.Y) / open };
+            }
+            var one = new GlassPoint[1];
+            var three = new GlassPoint[3];
+            var pen = new GlassPoint();
+            for (int i = 0; i < n; i++)
+            {
+                GlassPoint a = q[i * 3], b = q[i * 3 + 1], c = q[i * 3 + 2], e = q[(i + 1) % n * 3];
+                GlassPoint from = Plus(a, head[i]), to = Plus(e, tail[i]);
+                float chord = Far(a, e), f = chord > 0.01f ? Far(from, to) / chord : 1;
+                if (i == 0) s.BeginFigure(from, 0);
+                else if (Far(pen, from) > 0.01f) { one[0] = from; s.AddLines(one, 1); }
+                three[0] = new GlassPoint { X = from.X + (b.X - a.X) * f, Y = from.Y + (b.Y - a.Y) * f };
+                three[1] = new GlassPoint { X = to.X + (c.X - e.X) * f, Y = to.Y + (c.Y - e.Y) * f };
+                three[2] = pen = to;
+                s.AddBeziers(three, 1);
+            }
+            s.EndFigure(1);
+        }
+
+        static float Far(GlassPoint a, GlassPoint b) { return (float)Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y)); }
+
+        static GlassPoint Plus(GlassPoint a, GlassPoint b) { return new GlassPoint { X = a.X + b.X, Y = a.Y + b.Y }; }
+
+        static GlassPoint Normal(GlassPoint a, GlassPoint b, float d)
+        {
+            float far = Math.Max(1e-4f, Far(a, b));
+            return new GlassPoint { X = -(b.Y - a.Y) / far * d, Y = (b.X - a.X) / far * d };
         }
 
         // One outline, consumes both inputs

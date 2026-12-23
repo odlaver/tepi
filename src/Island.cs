@@ -854,7 +854,7 @@ namespace Tepi
         {
             while (animating && !IsDisposed && !Native.HasPendingMessage())
             {
-                double frameAt = clock.Elapsed.TotalMilliseconds;
+                double frameAt = clock.Elapsed.TotalMilliseconds, naps = Cadence.Naps;
                 int pf = Prof.Enter(Prof.PartIsland);
                 int mode = Frame();
                 Prof.Leave(pf);
@@ -867,12 +867,12 @@ namespace Tepi
                     break;
                 }
                 double before = clock.Elapsed.TotalMilliseconds;
-                if (mode == Motion) cadence.Spent(before - frameAt);
-                bool failed = Native.DwmFlush() != 0;
+                if (mode == Motion) cadence.Spent(before - frameAt, naps);
+                bool failed = !cadence.Wait();
                 // Fast screens: rest whole refreshes
                 int divisor = mode == Motion && !failed ? cadence.Divisor(before) : 1;
                 for (int n = 1; n < divisor && clock.Elapsed.TotalMilliseconds - frameAt < Cadence.Gap(cadence.Period, divisor); n++)
-                    if (Native.DwmFlush() != 0) break;
+                    if (!cadence.Wait()) break;
                 // Paced areas: skip vsyncs until due
                 if (mode == Paced && !failed) PaceToDue();
                 // Compositor stopped blocking: avoid spinning
@@ -913,10 +913,11 @@ namespace Tepi
 
         int Frame()
         {
-            var now = DateTime.UtcNow;
             double t = clock.Elapsed.TotalSeconds;
             float dt = animating ? cadence.Advance(t, ref lastT) : (float)Math.Min(0.05, Math.Max(0.001, t - lastT));
             if (!animating) lastT = t;
+            // Fades move by whole refreshes too
+            var now = FineClock.Utc.AddSeconds(lastT - t + cadence.Period / 1000);
             sw.Step(dt); sh.Step(dt); sr.Step(dt); bubble.Step(dt); opacity.Step(dt); topGap.Step(dt);
             StepPlace(dt);
             StepPanel(dt);
@@ -1118,6 +1119,7 @@ namespace Tepi
 
             t0 = Prof.T();
             g.Flush(FlushIntention.Sync);
+            Cadence.Land();
             // Glass and content share a frame
             if (paneFrame) GlassHost.Push();
             Present(frameLeft, frameTop, pxW, pxH);

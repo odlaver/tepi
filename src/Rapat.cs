@@ -316,7 +316,7 @@ namespace Tepi
             float cy = h / 2;
             if (rapatWriting)
             {
-                LiveRect(new RectangleF(11, cy - 9, 18, 18), LiveFps, t => p.Orbit(20, cy, 7.5f, orbitPhase, p.T.Text));
+                Spinner(20, cy, 7.5f, p.T.Text);
                 string s = rapatTotal > 0 ? Lang.F("Menulis transkrip {0}/{1}", Math.Min(rapatDone, rapatTotal), rapatTotal) : Lang.T("Menulis transkrip…");
                 p.Text(s, Ink.Semi(12.5f), p.T.Text, 38, cy, w - 52, StringAlignment.Near);
                 return;

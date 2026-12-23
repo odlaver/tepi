@@ -67,7 +67,7 @@ namespace Tepi
                     SideGlyph(w, Ink.IcoCalendar, c != null ? Fmt.Hm(c.End) : "");
                     break;
                 case View.Run:
-                    p.Orbit(w / 2, 22, 8f, orbitPhase, p.T.Text);
+                    CalmSpinner(w / 2, 22, 8f, p.T.Text);
                     p.Icon(Ink.IcoTerminal, 12f, p.T.Sub, w / 2, 48);
                     break;
                 case View.Activity: SideAct(w); break;

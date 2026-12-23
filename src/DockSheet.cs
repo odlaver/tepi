@@ -29,7 +29,7 @@ namespace Tepi
 
             float TipK()
             {
-                double t = (DateTime.UtcNow - tipSince).TotalSeconds - TipDelay;
+                double t = (FineClock.Utc - tipSince).TotalSeconds - TipDelay;
                 if (t < 0) return 0;
                 return Anim.Reduced ? 1 : Ease.OutCubic((float)(t / 0.12));
             }
@@ -380,6 +380,7 @@ namespace Tepi
                 if (isle.StageSheet) StageRing(r, radius);
                 g.Flush(FlushIntention.Sync);
                 if (!IsHandleCreated) return;
+                Cadence.Land();
                 // Glass, window and pixels in one go
                 if (onGlass) GlassHost.Push();
                 if (Location != spot) Location = spot;

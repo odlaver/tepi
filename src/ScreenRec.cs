@@ -193,7 +193,7 @@ namespace Tepi
             if (rec == null) return;
             if (rec.Stopping)
             {
-                LiveRect(new RectangleF(11, cy - 9, 18, 18), LiveFps, t => p.Orbit(20, cy, 7.5f, orbitPhase, p.T.Text));
+                Spinner(20, cy, 7.5f, p.T.Text);
                 p.Text(CaptureTitle(), Ink.Semi(12.5f), p.T.Text, 38, cy, w - 52, StringAlignment.Near);
                 return;
             }

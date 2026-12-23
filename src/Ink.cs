@@ -826,6 +826,7 @@ namespace Tepi
             glow.Dispose();
             lip.Dispose();
             split.Dispose();
+            if (ring != null) ring.Dispose();
         }
 
         // Typographic layout, ellipsis trimming
@@ -1089,17 +1090,56 @@ namespace Tepi
             }
         }
 
-        // Orbit: track plus comet-tail arc
+        Bitmap ring;
+        int[] ringRow = new int[0];
+
+        // Comet ring, worked out per pixel
         public void Orbit(float cx, float cy, float r, float phase, Color c)
         {
-            var rect = new RectangleF(cx - r, cy - r, r * 2, r * 2);
-            G.DrawEllipse(P(Ink.A(c, 0.22f), 1.8f), rect);
-            float start = phase * 360f - 90;
-            for (int i = 0; i < 6; i++)
+            float s, ox, oy;
+            using (var m = G.Transform)
             {
-                float a = 1f - i / 6f;
-                G.DrawArc(P(Ink.A(c, a), 2.2f), rect, start - i * 14, 16);
+                var e = m.Elements;
+                s = (float)Math.Sqrt(Math.Abs(e[0] * e[3] - e[1] * e[2]));
+                ox = cx * e[0] + cy * e[2] + e[4];
+                oy = cx * e[1] + cy * e[3] + e[5];
             }
+            const float tail = 0.72f, track = 0.2f;
+            float rad = r * s, half = 1.1f * s, full = c.A / 255f * Alpha;
+            double head = (phase - 0.25) * 2 * Math.PI;
+            float hx = rad * (float)Math.Cos(head), hy = rad * (float)Math.Sin(head);
+            int n = (int)Math.Ceiling(2 * (rad + half)) + 2, left = (int)Math.Round(ox - n / 2f), top = (int)Math.Round(oy - n / 2f);
+            if (full <= 0.004f || n > 512) return;
+            if (ring == null || ring.Width < n)
+            {
+                if (ring != null) ring.Dispose();
+                ring = new Bitmap(n + 8, n + 8, PixelFormat.Format32bppPArgb);
+            }
+            if (ringRow.Length < n) ringRow = new int[n];
+            var bits = ring.LockBits(new Rectangle(0, 0, n, n), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
+            for (int y = 0; y < n; y++)
+            {
+                float v = top + y + 0.5f - oy;
+                for (int x = 0; x < n; x++)
+                {
+                    float u = left + x + 0.5f - ox, on = half + 0.5f - Math.Abs((float)Math.Sqrt(u * u + v * v) - rad);
+                    if (on <= 0) { ringRow[x] = 0; continue; }
+                    // Turns behind the head
+                    float back = (float)((head - Math.Atan2(v, u)) / (2 * Math.PI));
+                    float k = Math.Max(0, 1 - (back - (float)Math.Floor(back)) / tail), du = u - hx, dv = v - hy;
+                    float arc = Math.Max(Ease.Clamp01(on) * k * (float)Math.Sqrt(k), Ease.Clamp01(half + 0.5f - (float)Math.Sqrt(du * du + dv * dv)));
+                    float lane = Ease.Clamp01(on - 0.2f * s) * track, a = (lane + (1 - lane) * arc) * full;
+                    ringRow[x] = (int)(a * 255 + 0.5f) << 24 | (int)(a * c.R + 0.5f) << 16 | (int)(a * c.G + 0.5f) << 8 | (int)(a * c.B + 0.5f);
+                }
+                Marshal.Copy(ringRow, 0, new IntPtr(bits.Scan0.ToInt64() + (long)y * bits.Stride), n);
+            }
+            ring.UnlockBits(bits);
+            var st = G.Save();
+            G.ResetTransform();
+            G.InterpolationMode = InterpolationMode.NearestNeighbor;
+            G.PixelOffsetMode = PixelOffsetMode.Half;
+            G.DrawImage(ring, new Rectangle(left, top, n, n), 0, 0, n, n, GraphicsUnit.Pixel);
+            G.Restore(st);
         }
 
         public void Check(float cx, float cy, float s, Color c, float progress)

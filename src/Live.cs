@@ -32,8 +32,10 @@ namespace Tepi
     {
         // Motion at 30 fps; times each second
         const float LiveFps = 30, TickFps = 1;
-        // Slow enough that the loop sleeps
-        const float SpinFps = 15;
+        // Loading rings: brief, every refresh
+        const float SpinFps = 60;
+        // Rings that may turn for hours
+        const float CalmFps = 30;
         // Bars at 24 fps, one FFT each
         const float BarsLiveFps = 24;
         readonly List<LiveSlot> slots = new List<LiveSlot>();
@@ -58,6 +60,17 @@ namespace Tepi
         {
             if (fps <= 0 || !inRender || inSlot || StageStill) { draw(frameNow); return; }
             Declare(local, 1.0 / fps, draw, null, sig);
+        }
+
+        void Spinner(float cx, float cy, float r, Color c)
+        {
+            LiveRect(new RectangleF(cx - r - 2, cy - r - 2, r * 2 + 4, r * 2 + 4), SpinFps, t => p.Orbit(cx, cy, r, orbitPhase, c));
+        }
+
+        // Half the frames, so a slower turn
+        void CalmSpinner(float cx, float cy, float r, Color c)
+        {
+            LiveRect(new RectangleF(cx - r - 2, cy - r - 2, r * 2 + 4, r * 2 + 4), CalmFps, t => p.Orbit(cx, cy, r, calmPhase, c));
         }
 
         // Draw returns seconds to next redraw
@@ -290,6 +303,7 @@ namespace Tepi
         // Whole surface; dirty-rect updates stop showing
         void PresentLive()
         {
+            Cadence.Land();
             if (Present(lastLeft, lastTop, framePxW, framePxH)) return;
             Log.Write("live present: " + Marshal.GetLastWin32Error());
             liveReady = false;
@@ -414,7 +428,7 @@ namespace Tepi
             {
                 double due = double.MaxValue;
                 for (int i = 0; i < slotCount; i++) if (slots[i].Due > 0) due = Math.Min(due, slots[i].Due - slots[i].Slack);
-                if (due - clock.Elapsed.TotalSeconds < 0.002 || Native.DwmFlush() != 0) return;
+                if (due - clock.Elapsed.TotalSeconds < 0.002 || !cadence.Wait()) return;
             }
         }
 
@@ -426,6 +440,12 @@ namespace Tepi
         }
 
         // Fast areas follow vsync, not timer
+        // One refresh later, once: films show up
+        void ShiftLive()
+        {
+            for (int i = 0; i < slotCount; i++) if (slots[i].Due > 0 && slots[i].Wait < 0.045) slots[i].Due += cadence.Period / 1000;
+        }
+
         int LiveMode()
         {
             if (!LiveDue()) return Stopped;

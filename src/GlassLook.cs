@@ -13,21 +13,23 @@ namespace Tepi
         static readonly float[] LightS = { 0.72f, 0.62f, 0.45f }, LightK = { 0.36f, 0.29f, 0.18f }, LightBase = { 0.62f, 0.69f, 0.8f };
         static readonly float[] Blurs = { 4.5f, 9, 16 }, Deeps = { 0.26f, 0.36f, 0.3f };
         // Edge ring keeps the backdrop nearly raw
-        const float EdgeS = 1.1f, EdgeK = 0.8f;
+        const float EdgeK = 0.8f, StillK = 0.95f;
 
         public readonly bool Dark, Ring;
         public readonly float Blur;
         // Tall surfaces take more of this
         public readonly float Deep;
-        public readonly Color Veil;
+        public readonly Color Veil, Tint;
+        // Plain tint while a film plays below
+        public readonly Color Still;
         // Alphas: top, bounce, inner line, rim
         public readonly int Sheen, Bounce, Inner, RimTop, RimSide, RimLip, Glow;
         // Drop shadow strength
         public readonly float Shade;
         // Worst grey the text can meet
         public readonly int Worst;
-        readonly float[] body, edge, plain;
-        CompositionEffectFactory bodyFx, edgeFx;
+        readonly float[] body, plain;
+        CompositionEffectFactory bodyFx;
 
         static readonly Dictionary<string, GlassLook> made = new Dictionary<string, GlassLook>();
         static GlassLook last;
@@ -52,11 +54,7 @@ namespace Tepi
         // Compiled effects die with their compositor
         public static void Forget()
         {
-            foreach (var g in made.Values)
-            {
-                if (g.bodyFx != null) g.bodyFx.Dispose();
-                if (g.edgeFx != null) g.edgeFx.Dispose();
-            }
+            foreach (var g in made.Values) if (g.bodyFx != null) g.bodyFx.Dispose();
             made.Clear();
             last = null;
         }
@@ -89,13 +87,17 @@ namespace Tepi
                 k *= 0.94f;
             }
             plain = Matrix(s, k, c);
+            // Same brightness over a middling backdrop
+            float mid = Dark ? 0.3f : 0.7f, lift = (k - 1 + StillK) * mid;
+            Still = Color.FromArgb(Byte(StillK), Byte((c[0] + lift) / StillK), Byte((c[1] + lift) / StillK), Byte((c[2] + lift) / StillK));
             float e = Dark ? 0.06f : 0.19f;
-            edge = Matrix(EdgeS, EdgeK, new[] { e, e, e });
+            int grey = Byte(e / (1 - EdgeK));
+            Tint = Color.FromArgb(Byte(1 - EdgeK), grey, grey, grey);
             if (ring)
             {
-                // Undo the ring's colours first
+                // Undo the ring's tint first
                 for (int i = 0; i < 3; i++) c[i] -= k * e / EdgeK;
-                s /= EdgeS;
+                s /= EdgeK;
                 k /= EdgeK;
             }
             body = Matrix(s, k, c);
@@ -143,13 +145,11 @@ namespace Tepi
             });
         }
 
-        public CompositionEffectBrush Body(Compositor comp, float scale) { return Brush(comp, ref bodyFx, body, Blur * scale); }
-        public CompositionEffectBrush Edge(Compositor comp, float scale) { return Brush(comp, ref edgeFx, edge, 0.8f * scale); }
-
-        static CompositionEffectBrush Brush(Compositor comp, ref CompositionEffectFactory fx, float[] m, float blur)
+        public CompositionEffectBrush Body(Compositor comp, float scale)
         {
-            if (fx == null) fx = GlassHost.Frost(blur, m);
-            var b = fx.CreateBrush();
+            float blur = Blur * scale;
+            if (bodyFx == null) bodyFx = GlassHost.Frost(blur, body);
+            var b = bodyFx.CreateBrush();
             b.SetSourceParameter("bd", comp.CreateBackdropBrush());
             b.Properties.InsertScalar("Soft.BlurAmount", blur);
             return b;

@@ -148,7 +148,7 @@ namespace Tepi
                     drawnMonth = month;
                     Animate();
                 }
-                float k = Ease.OutCubic((float)(DateTime.UtcNow - swapUtc).TotalSeconds / 0.22f), dir = Math.Sign(month - swapFrom), keep = p.Alpha;
+                float k = Ease.OutCubic((float)(FineClock.Utc - swapUtc).TotalSeconds / 0.22f), dir = Math.Sign(month - swapFrom), keep = p.Alpha;
                 var st = g.Save();
                 g.IntersectClip(new RectangleF(0, y - 2, W, 6 * CellH + 4));
                 if (k < 1)

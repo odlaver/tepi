@@ -109,10 +109,21 @@ namespace Tepi
                 float depth = Ease.Clamp01((Math.Min(shell.Width, shell.Height) - 64) / 180);
                 bool joined = dropOn && bridgeOn;
                 shellInner = ShellInner(shell, R, MaterialName == "liquid" ? RingInset(shell.Width, shell.Height) : 0);
-                pane.Add(path, shellInner, joined ? bridge : null, joined ? dropIn : null, scale, dx, dy, a, depth);
+                pane.Add(path, shellInner, joined ? bridge : null, joined ? dropIn : null, scale, dx, dy, a, depth, PaneToward());
                 if (dropOn && !joined) pane.Add(bridge, dropIn, null, null, scale, dx, dy, a * dropAlpha, 0);
             }
             pane.End();
+        }
+
+        // Where the outline ends up, pane pixels
+        RectangleF PaneToward()
+        {
+            float w = Math.Max(sw.Value, sw.Target), h = Math.Max(sh.Value, sh.Target);
+            var at = CanvasAt(snapPxW, w, h);
+            float cx = snapPxW / scale / 2f, more = dropOn ? BubbleGap + BubbleR * 2 : 0;
+            // Springs overshoot a little
+            var r = RectangleF.Inflate(new RectangleF(cx - w / 2, shell.Y, w, h), more + 6 + w * 0.02f, 6 + h * 0.03f);
+            return new RectangleF(r.X * scale + at.X - pane.Bounds.X, r.Y * scale + at.Y - pane.Bounds.Y, r.Width * scale, r.Height * scale);
         }
 
         // Clear hole over the glass, still clickable

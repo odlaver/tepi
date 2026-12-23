@@ -73,6 +73,7 @@ namespace Tepi
             void Present()
             {
                 g.Flush(FlushIntention.Sync);
+                Cadence.Land();
                 SetBed();
                 var at = WindowOrigin();
                 // Tucked away: window shrinks
@@ -406,7 +407,7 @@ namespace Tepi
                     a.BadgeUtc = Anim.Reduced ? DateTime.MinValue : DateTime.UtcNow;
                     Animate();
                 }
-                if (a.Badge > 0 && s.Show > 0.5f) Badge(V2R(icon), a.Badge, 0.6f + 0.4f * Ease.Pop((float)(DateTime.UtcNow - a.BadgeUtc).TotalSeconds / 0.3f));
+                if (a.Badge > 0 && s.Show > 0.5f) Badge(V2R(icon), a.Badge, 0.6f + 0.4f * Ease.Pop((float)(FineClock.Utc - a.BadgeUtc).TotalSeconds / 0.3f));
             }
 
             // Apps and system buttons sit on one tile shape

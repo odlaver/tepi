@@ -50,7 +50,7 @@ namespace Tepi
             readonly Spring slideX = new Spring(0, 1, 1, 0.5f);
             bool slid;
 
-            float BornK(Thumb t) { return Ease.OutCubic((float)(DateTime.UtcNow - t.Born).TotalSeconds / 0.16f); }
+            float BornK(Thumb t) { return Ease.OutCubic((float)(FineClock.Utc - t.Born).TotalSeconds / 0.16f); }
 
             bool ThumbsArriving()
             {
@@ -396,6 +396,7 @@ namespace Tepi
                 g.Flush(FlushIntention.Sync);
                 if (IsHandleCreated)
                 {
+                    Cadence.Land();
                     // Glass, window and pixels in one go
                     if (onGlass) GlassHost.Push();
                     if (Location != spot) Location = spot;

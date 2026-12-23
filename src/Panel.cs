@@ -56,7 +56,7 @@ namespace Tepi
         {
             if (lyrics == null || lyrics.Key != mediaInfo.Key || lyrics.State == LyricState.Loading)
             {
-                p.Orbit(box.X + 8, box.Y + 26, 6f, orbitPhase, p.T.Sub);
+                Spinner(box.X + 8, box.Y + 26, 6f, p.T.Sub);
                 p.Text(Lang.T("Mencari lirik…"), Ink.Text(12.5f), p.T.Sub, box.X + 22, box.Y + 26, box.Width - 22, StringAlignment.Near);
                 return;
             }
@@ -355,7 +355,7 @@ namespace Tepi
         {
             switch (s.State)
             {
-                case AgentState.Working: LiveRect(new RectangleF(cx - 10, cy - 10, 20, 20), SpinFps, t => p.Orbit(cx, cy, 8f, orbitPhase, p.T.Text)); break;
+                case AgentState.Working: CalmSpinner(cx, cy, 8f, p.T.Text); break;
                 case AgentState.Waiting: p.Icon(Ink.IcoTerminal, 14f, p.T.Text, cx, cy); break;
                 case AgentState.Done:
                     p.Circle(cx, cy, 10, p.T.Text);
@@ -401,7 +401,7 @@ namespace Tepi
                 // Spinner and line centred as one
                 string loading = OnlyKuliaTasks ? Lang.T("Memuat tugas dari Kulia…") : Lang.T("Memuat tugas…");
                 float lx = w / 2 - (p.Measure(loading, Ink.Text(13f)) + 24) / 2;
-                p.Orbit(lx + 7, cy, 7f, orbitPhase, p.T.Sub);
+                Spinner(lx + 7, cy, 7f, p.T.Sub);
                 p.Text(loading, Ink.Text(13f), p.T.Sub, lx + 24, cy, w - lx - 40, StringAlignment.Near);
                 return;
             }

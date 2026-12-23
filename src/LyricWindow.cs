@@ -317,6 +317,7 @@ namespace Tepi
                 using (var inner = Ink.Round(RectangleF.Inflate(r, -4, -4), Radius - 4))
                     live.Add(path, inner, null, null, scale, 0, 0, 1, Ease.Clamp01((Math.Min(r.Width, r.Height) - 64) / 180));
                 live.End();
+                Cadence.Land();
                 GlassHost.Push();
             }
 
@@ -498,7 +499,7 @@ namespace Tepi
             }
 
             // Fixed length, so a line change costs a known number of frames
-            float Since() { return switchUtc == DateTime.MinValue ? 99 : (float)(DateTime.UtcNow - switchUtc).TotalSeconds; }
+            float Since() { return switchUtc == DateTime.MinValue ? 99 : (float)(FineClock.Utc - switchUtc).TotalSeconds; }
             float SwitchK() { return Ease.Clamp01(Since() / SwitchSecs); }
             float RollK() { return Ease.OutCubic(Ease.Clamp01(Since() / RollSecs)); }
 

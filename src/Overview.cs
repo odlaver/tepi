@@ -600,7 +600,7 @@ namespace Tepi
             var w = weather;
             if (w == null || (DateTime.UtcNow - w.Utc).TotalHours > 3)
             {
-                p.Orbit(r.X + 23, r.Y + 58, 6.5f, orbitPhase, p.T.Sub);
+                Spinner(r.X + 23, r.Y + 58, 6.5f, p.T.Sub);
                 p.Text(Lang.T("Memuat cuaca…"), Ink.Text(12.5f), p.T.Sub, r.X + 38, r.Y + 58, r.Width - 52, StringAlignment.Near);
                 return;
             }

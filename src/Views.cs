@@ -9,7 +9,7 @@ namespace Tepi
         readonly float[] rawBands = new float[Spectrum.Bands], bands = new float[Spectrum.Bands];
         readonly Spring lyricScroll = new Spring(0, 240, 30, 0.01f);
         readonly Roller taskRoller = new Roller();
-        float orbitPhase;
+        float orbitPhase, calmPhase;
         const float LyricLineH = 30f;
 
         SizeF ViewSize(View v)
@@ -141,6 +141,7 @@ namespace Tepi
             lyricScroll.Step(dt);
             // Clock-based: same speed at any rate
             orbitPhase = StageStill ? 0.12f : (float)(clock.Elapsed.TotalSeconds / 1.15 % 1);
+            calmPhase = StageStill ? 0.12f : (float)(clock.Elapsed.TotalSeconds / 1.8 % 1);
             if (spectrum.Active) spectrum.CopyBands(rawBands);
             bool on = mediaInfo.Playing && spectrum.Active;
             for (int i = 0; i < bands.Length; i++)
@@ -179,7 +180,6 @@ namespace Tepi
             if (StageStill) return false;
             if (current == View.Approve || PrompterRunning()) return true;
             if (current == View.ShelfDrop && dropActive && !StageOn) return true;
-            if (current == View.Panel && page == PageClass && classSeg == 0 && tasksLoading) return true;
             return false;
         }
 
@@ -982,8 +982,8 @@ namespace Tepi
             p.Alpha = alpha;
             View kind = BubbleKind();
             var busy = kind == View.Agent ? BusySession() : null;
-            // Spinner 15 fps, timer ring each second
-            float fps = busy != null && busy.State != AgentState.Waiting ? SpinFps : kind == View.Timer && !timerPaused ? TickFps : 0;
+            // Ring at 30 fps, timer each second
+            float fps = busy != null && busy.State != AgentState.Waiting ? CalmFps : kind == View.Timer && !timerPaused ? TickFps : 0;
             LiveRect(new RectangleF(bx - br, cy - br, br * 2, br * 2), fps, t => PaintBubble(kind, cy, bx));
             p.Alpha = 1f;
         }
@@ -994,7 +994,7 @@ namespace Tepi
             {
                 var s = BusySession();
                 if (s != null && s.State == AgentState.Waiting) p.Icon(Ink.IcoTerminal, 12f, p.T.Text, bx, cy);
-                else p.Orbit(bx, cy, 7f, orbitPhase, p.T.Text);
+                else p.Orbit(bx, cy, 7f, calmPhase, p.T.Text);
             }
             else if (kind == View.Download) p.Icon(IcoDownload, 12f, p.T.Text, bx, cy);
             else if (kind == View.Activity) PaintActBubble(bx, cy);

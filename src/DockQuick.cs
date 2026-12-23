@@ -91,10 +91,10 @@ namespace Tepi
             protected override bool Animating(float dt) { return (DateTime.UtcNow - viewUtc).TotalSeconds < 0.24 || Spinning; }
 
             bool JoinBusy { get { return joinState == Busy || joinState == Dropping; } }
-            float JoinAge { get { return (float)(DateTime.UtcNow - joinUtc).TotalSeconds; } }
+            float JoinAge { get { return (float)(FineClock.Utc - joinUtc).TotalSeconds; } }
             // Spinner or check on screen
             bool Spinning { get { return wifiView ? scanning || JoinBusy || (joinState == Linked && JoinAge < 2.6f) : wantOn.Count > 0; } }
-            static float Phase { get { return (float)(DateTime.UtcNow.TimeOfDay.TotalSeconds % 1.0); } }
+            static float Phase { get { return (float)(FineClock.Utc.TimeOfDay.TotalSeconds % 1.0); } }
 
             void Expect(string id, bool on)
             {
@@ -121,7 +121,7 @@ namespace Tepi
                     viewUtc = Anim.Reduced ? DateTime.MinValue : DateTime.UtcNow;
                     Animate();
                 }
-                float k = Ease.OutCubic((float)(DateTime.UtcNow - viewUtc).TotalSeconds / 0.22f), keep = p.Alpha;
+                float k = Ease.OutCubic((float)(FineClock.Utc - viewUtc).TotalSeconds / 0.22f), keep = p.Alpha;
                 var st = g.Save();
                 g.TranslateTransform((wifiView ? 1 : -1) * 24 * (1 - k), 0);
                 p.Alpha = keep * k;

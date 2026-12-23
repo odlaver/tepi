@@ -5,6 +5,14 @@ using System.Threading;
 
 namespace Tepi
 {
+    // UtcNow moves in uneven steps; motion shows it
+    static class FineClock
+    {
+        [DllImport("kernel32.dll")] static extern void GetSystemTimePreciseAsFileTime(out long at);
+
+        public static DateTime Utc { get { long at; GetSystemTimePreciseAsFileTime(out at); return DateTime.FromFileTimeUtc(at); } }
+    }
+
     partial class Island
     {
         // Timer look-alike on the vsync pacer
@@ -89,7 +97,11 @@ namespace Tepi
             }
 
             // Decaying peak of recent frame times
-            public void Spent(double ms) { cost = Math.Max(ms, cost * 0.9); }
+            // Since: naps up to the frame's start
+            public void Spent(double ms, double since) { cost = Math.Max(ms - (Naps - since), cost * 0.9); }
+
+            // Time slept before presenting, never drawing
+            public static double Naps { get; private set; }
 
             // 1 while frames fit half a refresh
             public int Divisor(double nowMs)
@@ -98,10 +110,73 @@ namespace Tepi
                 {
                     readMs = nowMs;
                     double ms = RefreshMs();
-                    if (ms > 1 && ms < 100) Period = ms;
+                    if (ms > 1 && ms < 100) { Period = ms; safe = 2 + ms / 2; }
                 }
                 full = cost < Period * (full ? 0.5 : 0.4);
                 return full ? 1 : Whole(Period);
+            }
+
+            // Windows 11 wakes us right at the refresh
+            [DllImport("dcomp.dll")] static extern uint DCompositionWaitForCompositorClock(uint count, IntPtr[] handles, uint ms);
+            [DllImport("kernel32.dll")] static extern IntPtr CreateWaitableTimerExW(IntPtr security, IntPtr name, int flags, int access);
+            [DllImport("kernel32.dll")] static extern bool SetWaitableTimer(IntPtr timer, ref long due, int period, IntPtr done, IntPtr arg, bool resume);
+            [DllImport("kernel32.dll")] static extern int WaitForSingleObject(IntPtr handle, int ms);
+            static bool onClock = true;
+            static double clockFrom, beat = -1000, safe = 10;
+            [ThreadStatic] static IntPtr nap;
+            double woke, tick;
+            int rush;
+
+            static double Now { get { return Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency; } }
+
+            // DwmFlush comes back only after DWM draws
+            static bool Tick()
+            {
+                if (onClock && Now >= clockFrom)
+                    try
+                    {
+                        uint r = DCompositionWaitForCompositorClock(0, null, 100);
+                        if (r == 0) { beat = Now; return true; }
+                        // No beat: DwmFlush for a while
+                        if (r == uint.MaxValue) onClock = false;
+                        else clockFrom = Now + 5000;
+                    }
+                    catch (EntryPointNotFoundException) { onClock = false; }
+                return Native.DwmFlush() == 0;
+            }
+
+            // Next refresh; false when the compositor stands still
+            public bool Wait()
+            {
+                for (;;)
+                {
+                    if (!Tick()) return false;
+                    double now = Now, near = Period * 0.6;
+                    // A faster second screen ticks more often
+                    rush = Math.Max(0, Math.Min(6, rush + (now - tick < near ? 1 : -1)));
+                    tick = now;
+                    if (onClock && rush > 2 && now - woke < near) continue;
+                    woke = now;
+                    return true;
+                }
+            }
+
+            // Refreshes that carried our own frames
+            public static int Shown { get; private set; }
+            static double shownAt = -1000;
+
+            // DWM collects windows early in a refresh
+            // A frame landing right then gets lost
+            public static void Land()
+            {
+                double left = beat + safe - Now;
+                if (Now - shownAt > 5) { shownAt = Now; Shown++; }
+                if (left < 0.3 || left > safe) return;
+                if (nap == IntPtr.Zero) nap = CreateWaitableTimerExW(IntPtr.Zero, IntPtr.Zero, 2, 0x1F0003);
+                long due = -(long)(left * 10000);
+                double from = Now;
+                if (nap != IntPtr.Zero && SetWaitableTimer(nap, ref due, 0, IntPtr.Zero, IntPtr.Zero, false)) WaitForSingleObject(nap, 20);
+                Naps += Now - from;
             }
 
             public static double RefreshMs()
@@ -126,7 +201,7 @@ namespace Tepi
             int posted;
             readonly Stopwatch sw = Stopwatch.StartNew();
             readonly Cadence cadence = new Cadence();
-            double postedMs;
+            double postedMs, postedNaps;
 
             public DockPacer(IntPtr hwnd, int msg)
             {
@@ -152,7 +227,7 @@ namespace Tepi
             public void Done(bool more)
             {
                 // Frame time, queue wait included
-                cadence.Spent(sw.Elapsed.TotalMilliseconds - postedMs);
+                cadence.Spent(sw.Elapsed.TotalMilliseconds - postedMs, postedNaps);
                 DrawGate.Busy();
                 if (!more) want = false;
                 Interlocked.Exchange(ref posted, 0);
@@ -170,12 +245,13 @@ namespace Tepi
                 while (run)
                 {
                     if (!want) { wake.WaitOne(); continue; }
-                    if (Native.DwmFlush() != 0) Thread.Sleep(15);
+                    if (!cadence.Wait()) Thread.Sleep(15);
                     double now = sw.Elapsed.TotalMilliseconds;
                     int divisor = cadence.Divisor(now);
                     if (now - last < Cadence.Gap(cadence.Period, divisor)) continue;
                     if (Interlocked.CompareExchange(ref posted, 1, 0) != 0) continue;
                     last = postedMs = now;
+                    postedNaps = Cadence.Naps;
                     if (!PostMessage(hwnd, msg, IntPtr.Zero, IntPtr.Zero)) Interlocked.Exchange(ref posted, 0);
                 }
             }

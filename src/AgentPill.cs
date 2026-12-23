@@ -92,7 +92,7 @@ namespace Tepi
             var s = f.Session;
             float cy = h / 2;
             if (f.Waiting) p.Icon(Ink.IcoTerminal, 13f, p.T.Text, 20, cy);
-            else LiveRect(new RectangleF(11, cy - 9, 18, 18), SpinFps, t => p.Orbit(20, cy, 7.5f, orbitPhase, p.T.Text));
+            else CalmSpinner(20, cy, 7.5f, p.T.Text);
             agentTextW = w;
             agentTextCy = cy;
             // Text redraws alone while width holds

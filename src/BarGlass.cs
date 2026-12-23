@@ -24,6 +24,7 @@ namespace Tepi
             {
                 if (!onGlass) return;
                 const float b = GlassBed.Beyond;
+                Cadence.Land();
                 if (slide <= 0) bed.Clear();
                 else bed.Round(new RectangleF(-b, -b, cw / scale + b * 2, ch / scale + b), 0, new PointF(mon.Left, DockWindow.Dry ? -30000 : top), 1);
                 GlassHost.Push();
