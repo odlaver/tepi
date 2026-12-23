@@ -163,15 +163,24 @@
     "priv.restore": "Windows settings put back", "priv.restore.d": "The taskbar replacement and the top bar note your original Windows settings, then restore them when turned off or when Tepi quits. Banners turned off with Make Tepi first are turned back on with the Bring back Windows banners button in Settings › Notifications.",
     "priv.update": "Verified updates", "priv.update.d": "A new exe is downloaded only when you click Update, then its SHA-256 is checked against the digest from GitHub.",
     "priv.open": "Open", "priv.open.d": "Full source code on GitHub under the MIT license.",
-    "droid.title": "The island is on your phone too.", "droid.body": "For Android 8 and up, around the front camera, and it steps away during fullscreen video. Pairs with your laptop by scanning a QR code.",
-    "droid.cta": "Download APK", "droid.s1": "Home", "droid.s2": "Music and lyrics", "droid.s3": "Agents on the laptop",
+    "droid.title": "The island is on your phone too.", "droid.body": "For phones, tablets, and foldables on Android 8 or later. The island sits around the front camera, grows when something happens, and pairs with Tepi on your laptop by QR code.",
+    "droid.cta": "Download APK", "droid.film": "Short film, 64 seconds", "droid.film.alt": "A short film of Tepi Android 2.6.1",
+    "droid.s1": "Lyrics under the camera", "droid.s2": "Music player", "droid.s3": "Files from the laptop", "droid.s4": "Quick controls", "droid.s5": "Lyrics on the lock screen", "droid.s6": "Reply to a message",
     "droid.f1": "OTP codes and files straight to the laptop", "droid.f2": "Steps aside when a banking app opens", "droid.f3": "No server, just the same Wi-Fi",
-    "droid.alt": "Tepi Android on a phone: Home, Music with lyrics, and Agents", "droid.new": "What's new in Tepi Android",
-    "news.a1": "Fits sideways and on tablets", "news.a1.d": "The island floats exactly at the top centre instead of missing the camera.",
-    "news.a2": "Gone in fullscreen", "news.a2.d": "During videos and games the island disappears completely and lets your touches through. Messages wait and show afterwards, incoming calls still appear.",
-    "news.a3": "Your own colours and Liquid glass", "news.a3.d": "Pick any island and accent colour, Liquid glass gets a light along its edge, and the island responds to your touch.",
-    "news.a4": "On time while the phone sleeps", "news.a4.d": "Timers and prayer reminders ring on time, and verification codes appear in the island with a Copy button.",
-    "news.a5": "Lite and Full", "news.a5.d": "Lite is under 1 MB for Android 8 or later on any processor. Full adds on-device translation. Also new: Ask Tepi, a power saving mode, and update checks.",
+    "droid.alt": "Six views of Tepi Android: lyrics under the camera, the music player, the Shelf, Controls, lyrics on the lock screen, and an incoming message", "droid.new": "What's new in Tepi Android",
+    "news.a1": "Always in view", "news.a1.d": "The island shows on phones, tablets, and foldables, upright or sideways. It hides only while one of its hide switches is on, and Check Tepi names the reason.",
+    "news.a2": "Lyrics on the lock screen", "news.a2.d": "The line being sung shows large in the free space and stays clear of notification cards. It is off by default; the switch is in Music and lyrics.",
+    "news.a3": "A Shelf for laptop files", "news.a3.d": "Files to and from the laptop land in the Shelf on the island with their progress, and with cancel and retry buttons.",
+    "news.a4": "Pick the glass while you watch it", "news.a4.d": "Black, liquid glass, or frosted glass, in a dark or light theme. The real island previews each choice above Settings.",
+    "news.a5": "Settings in groups", "news.a5.d": "You can search Settings, every row states its current value, and a six-page tour teaches the gestures on the real island.",
+    "news.a6": "A Controls tab", "news.a6.d": "Volume, flashlight, ringer, stay awake, screenshot, QR scanner, camera, internet, and screen lock.",
+    "news.a7": "Lyrics that hold still", "news.a7.d": "The line changes without shaking the island.",
+    "news.a8": "Panels follow your finger", "news.a8.d": "You open, close, and switch tabs with your finger, and you can back out halfway.",
+    "news.a9": "A more private lock screen", "news.a9.d": "Tepi shows agent commands, file names from your laptop, and reminder text only after you unlock the phone.",
+    "news.a10": "Keeps running in the background", "news.a10.d": "Tepi reconnects on its own after the system stops it, tells you when Autostart is off, and timers still ring.",
+    "news.a11": "Lite and Full", "news.a11.d": "Lite is about 700 KB and runs on any processor. Full adds on-device translation and needs arm64.",
+    "alt.a.perangkat": "Tepi on a tablet, a foldable, and a phone held sideways", "alt.a.kunci": "Large lyrics between the clock and a message card on the lock screen", "alt.a.rak": "The Shelf on the island receiving a photo from the laptop",
+    "alt.a.kaca": "The Home panel in four looks: black, liquid glass, frosted glass, and the light theme", "alt.a.setelan": "The front page of Tepi Settings on a phone",
     "news.all.android": "Android release notes",
     "shot.film": "Short film", "shot.film.alt": "A short film of Tepi 2.6.6",
     "shots.lead": "How Tepi 2.6.6 looks, with sample content.",
@@ -1881,22 +1890,23 @@
   on($('.dk[data-panel="rak"]'), "click", function () { if (I.panel && pIdx === 4) panelClose(); else rakShow(0); });
   badge();
 
-  // Film shows only once its file exists
-  var film = $("#film");
-  if (film && window.IntersectionObserver) {
+  // Films show only once their file exists
+  if (window.IntersectionObserver) [["#film", "film-266"], ["#film-a", "film-android-261"]].forEach(function (pair) {
+    var film = $(pair[0]), file = "assets/img/" + pair[1];
+    if (!film) return;
     var seen = new IntersectionObserver(function (es) {
       if (!es.some(function (e) { return e.isIntersecting; })) return;
       seen.disconnect();
-      fetch("assets/img/film-266.mp4", { method: "HEAD" }).then(function (r) {
+      fetch(file + ".mp4", { method: "HEAD" }).then(function (r) {
         if (!r.ok) return;
         var v = film.querySelector("video");
-        v.poster = "assets/img/film-266.webp";
-        v.src = "assets/img/film-266.mp4";
+        v.poster = file + ".webp";
+        v.src = file + ".mp4";
         film.hidden = false;
       }).catch(function () { });
     });
     seen.observe(film.parentNode);
-  }
+  });
 
   // ---------- Screenshots folder ----------
   var shotImgs = $$("#shots img");

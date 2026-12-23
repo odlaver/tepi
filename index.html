@@ -71,9 +71,203 @@
   } catch (e) { }
 })(document.documentElement);
 </script>
-<link rel="stylesheet" href="assets/css/desk.css?v=266">
+<script>
+// Phones and tablets get their own page
+(function (d, q, u) {
+  var hp = /[?&]hp\b/.test(q) || (!/[?&]desktop\b/.test(q) && (/Android|iPhone|iPad|iPod|Mobile/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) || innerWidth < 720));
+  if (hp) {
+    d.documentElement.classList.add("hp");
+    d.querySelector('meta[name="theme-color"]').content = "#000000";
+  }
+  d.write('<link rel="stylesheet" href="assets/css/' + (hp ? "hp.css?v=261" : "desk.css?v=266") + '">');
+})(document, location.search, navigator.userAgent);
+</script>
+<noscript><link rel="stylesheet" href="assets/css/desk.css?v=266"></noscript>
 </head>
 <body>
+<div id="hp">
+  <div class="hp-walls" aria-hidden="true">
+    <div class="hp-w" data-w="0"></div>
+    <div class="hp-w" data-w="1"></div>
+    <div class="hp-w" data-w="2">
+      <svg viewBox="-700 -300 1400 1000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="hp-jalan" width="150" height="126" patternUnits="userSpaceOnUse">
+            <path d="M0 0H150V126H0z" fill="#fbfcfd"/>
+            <path d="M8 8H86V60H8zM94 8H142V60H94zM8 68H60V118H8zM68 68H142V118H68z" fill="#e4e7ec"/>
+            <path d="M14 14H44V38H14zM100 30H136V54H100zM14 92H40V112H14zM84 74H112V100H84z" fill="#d9dde4"/>
+          </pattern>
+        </defs>
+        <g transform="rotate(-13)">
+          <path d="M-1200-900H1200V1300H-1200z" fill="url(#hp-jalan)"/>
+          <path d="M94-370H292V-126H94zM-356 134H-158V252H-356z" fill="#dbe3dc"/>
+          <path d="M-1200 420C-700 330-420 470-60 392S560 330 1200 470V640C560 500 260 520-40 560S-700 500-1200 600z" fill="#cfd8e3"/>
+          <path d="M54-900V1300M-1200-122H1200M-1200 256H1200" fill="none" stroke="#fff" stroke-width="30"/>
+          <text x="-196" y="-142" fill="#4c515b" font-size="17" font-weight="600">Jalan Melati</text>
+        </g>
+      </svg>
+      <svg viewBox="-700 -300 1400 1000" preserveAspectRatio="xMidYMid slice">
+        <g transform="rotate(-13)">
+          <path id="hp-rute" d="M54 700V-98Q54-122 30-122H-900" fill="none" stroke="#0b0b0d" stroke-width="11" stroke-linecap="round"/>
+          <g id="hp-mobil"><circle r="19" fill="#fff"/><path d="M0-12 9 10 0 5-9 10z" fill="#0b0b0d"/></g>
+        </g>
+      </svg>
+      <i></i>
+    </div>
+    <div class="hp-w" data-w="3"></div>
+    <div class="hp-w" data-w="4"></div>
+    <div class="hp-w" data-w="5"></div>
+  </div>
+
+  <div class="hp-atas" aria-hidden="true"></div>
+  <div class="hp-bar" aria-hidden="true">
+    <span class="hp-jamkecil">06.30</span>
+    <svg class="hp-sinyal" width="50" height="14" viewBox="0 0 50 14"><path d="M8.5 12.6 0 3.9a12 12 0 0 1 17 0z"/><rect x="24" y="1.5" width="22" height="11" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".55"/><rect x="47.4" y="5" width="1.8" height="4" rx=".9" opacity=".55"/><rect class="hp-daya" x="26" y="3.5" width="18" height="7" rx="1.9"/></svg>
+  </div>
+
+  <div class="hp-isl" id="hp-isl" data-bahan="hitam" data-tema="gelap">
+    <button type="button" class="hp-pil" id="hp-pil" aria-expanded="false" aria-controls="hp-panel" aria-label="Island Tepi" data-en-label="Tepi island"></button>
+    <div class="hp-kulit"></div>
+    <svg class="hp-svg" width="1" height="1" aria-hidden="true"><defs><linearGradient id="hp-tepian" gradientUnits="userSpaceOnUse" x1="-190" y1="0" x2="190" y2="330"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient></defs><path id="hp-bentuk" d="M-36 9H36A15 15 0 0 1 36 39H-36A15 15 0 0 1-36 9z"/></svg>
+    <div class="hp-in" id="hp-panel">
+      <div class="hp-lay hp-mata on"><i></i><i></i></div>
+    </div>
+    <i class="hp-kamera"></i>
+  </div>
+  <p class="hp-petunjuk on" data-en="The island around this camera responds to taps.">Island di sekitar kamera ini bisa diketuk.</p>
+  <p class="hp-sr" id="hp-kabar" aria-live="polite"></p>
+
+  <div role="main">
+    <div class="hp-hari" id="hp-hari">
+      <div class="hp-panggung">
+        <svg class="hp-jam" width="1" height="1" aria-hidden="true"><text>06.30</text><text>06.30</text></svg>
+
+        <section class="hp-mo hp-awal">
+          <h1 data-en="Your front&#10;camera&#10;becomes&#10;the island.">Kamera&#10;depanmu&#10;jadi island.</h1>
+          <div>
+            <p class="hp-bukan-ios" data-en="Tepi uses the space around the camera for songs, messages, navigation, timers, and files from your laptop.">Tepi memakai ruang di sekitar kamera untuk lagu, pesan, navigasi, timer, dan file dari laptop.</p>
+            <p class="hp-ios" data-en="There is nothing to install on iPhone or iPad. Tepi is for Android 8 or later and Windows 10 and 11.">Di iPhone dan iPad belum ada yang bisa dipasang. Tepi ada untuk Android 8 ke atas serta Windows 10 dan 11.</p>
+            <a class="hp-btn hp-utama hp-bukan-ios js-apk" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.1/Tepi-android-2.6.1.apk" data-goatcounter-click="apk-android" data-en="Download APK">Unduh APK</a>
+            <p class="hp-kecil hp-bukan-ios"><span data-en="Version">Versi</span> <span class="js-apk-ver">2.6.1</span><span data-en=", free, around 700 KB, for Android 8 or later.">, gratis, sekitar 700 KB, untuk Android 8 ke atas.</span></p>
+            <p class="hp-dua hp-ios"><a class="hp-btn hp-utama js-win" href="?desktop" data-en="Tepi for Windows">Tepi untuk Windows</a><a class="hp-btn" href="https://github.com/odlaver/tepi-android" data-en="Source code">Kode sumber</a></p>
+          </div>
+        </section>
+
+        <section class="hp-mo" data-m="pesan">
+          <h2><time>08.20</time><span data-en="Rani asks, you answer from the card.">Rani bertanya, kamu menjawab dari kartunya.</span></h2>
+          <p data-en="The message drops from the camera. Your reply goes out from there, without opening the chat app.">Pesannya turun dari kamera. Balasanmu terkirim dari sana, tanpa membuka aplikasi chat.</p>
+          <div class="hp-ctl"><button type="button" class="hp-btn" data-a="ulangpesan" data-en="Show the message again">Munculkan lagi pesannya</button></div>
+        </section>
+
+        <section class="hp-mo" data-m="rute">
+          <h2><time>08.41</time><span data-en="The next turn sits beside the camera.">Belokan berikutnya tampil di samping kamera.</span></h2>
+          <p data-en="Tepi takes the direction and the distance from Google Maps and shows them on the island while you travel.">Tepi mengambil arah dan jarak dari Google Maps, lalu menampilkannya di island selama kamu di jalan.</p>
+          <div class="hp-ctl"><button type="button" class="hp-btn" data-a="kartu-rute"></button></div>
+        </section>
+
+        <section class="hp-mo" data-m="agen">
+          <h2><time>09.05</time><span data-en="The agent on your laptop asks your phone.">Agen di laptop minta izin ke HP-mu.</span></h2>
+          <p data-en="You approve or deny the coding agent's command from the island. In the app, Allow asks for your fingerprint.">Kamu mengizinkan atau menolak perintah agen coding dari island. Di aplikasinya, Izinkan memakai sidik jari.</p>
+          <div class="hp-ctl"><button type="button" class="hp-btn" data-a="ulangagen" data-en="Show the request again">Munculkan lagi izinnya</button></div>
+        </section>
+
+        <section class="hp-mo" data-m="fokus">
+          <h2><time>09.30</time><span data-en="25 minutes of focus run beside the camera.">Fokus 25 menit berjalan di samping kamera.</span></h2>
+          <p data-en="The ring shows how much time is left. Volume, flashlight, and ringer live in the Controls tab.">Cincinnya menunjukkan sisa waktu. Volume, senter, dan dering ada di tab Kontrol.</p>
+          <div class="hp-ctl"><button type="button" class="hp-btn" data-a="buka-kontrol" data-en="Open Controls">Buka Kontrol</button><button type="button" class="hp-btn" data-a="buka-timer" data-en="Open Timer">Buka Timer</button></div>
+        </section>
+
+        <section class="hp-mo" data-m="kirim">
+          <figure class="hp-foto" id="hp-foto"><img src="assets/img/hp-danau.webp" width="960" height="720" loading="lazy" decoding="async" alt="Foto danau dan bukit saat matahari terbit" data-en-alt="A lake and hills at sunrise"><figcaption data-en="Lake morning.jpg on the laptop, 2.8 MB">Danau pagi.jpg di laptop, 2,8 MB</figcaption></figure>
+          <h2><time>17.52</time><span data-en="A photo from the laptop lands in the Shelf.">Foto dari laptop masuk ke Rak.</span></h2>
+          <p data-en="Files travel encrypted over your own Wi‑Fi. A transfer that breaks off resumes where it stopped.">File terkirim terenkripsi lewat Wi‑Fi yang sama. Kiriman yang terputus dilanjutkan dari titik terakhir.</p>
+          <div class="hp-ctl"><button type="button" class="hp-btn" data-a="kirim"></button></div>
+        </section>
+
+        <section class="hp-mo" data-m="lagu">
+          <h2><time>19.42</time><span data-en="The lyric changes, the pill stays still.">Liriknya berganti, pilnya diam di tempat.</span></h2>
+          <p data-en="The line being sung shows under the camera, synced from LRCLIB.">Baris yang sedang dinyanyikan tampil di bawah kamera, tersinkron dari LRCLIB.</p>
+          <div class="hp-ctl"><button type="button" class="hp-btn" data-a="buka-musik" data-en="Open the player">Buka pemutar</button></div>
+        </section>
+
+        <section class="hp-mo" data-m="kunci">
+          <div class="hp-kunci" id="hp-kunci"><p class="hp-tanggal" id="hp-tanggal"></p><div class="hp-kartu2" id="hp-kartu2"></div><div class="hp-lirik" id="hp-lirik" aria-hidden="true"></div></div>
+          <h2><time>21.47</time><span data-en="Lyrics on the lock screen make room.">Lirik di layar kunci memberi tempat.</span></h2>
+          <p data-en="The line shows large in the free space and stays clear of notifications. When they fill the screen, the lyric moves to the island.">Barisnya tampil besar di ruang yang kosong dan menghindari notifikasi. Saat layar penuh, liriknya pindah ke island.</p>
+          <div class="hp-ctl"><button type="button" class="hp-btn" data-a="tambah" data-en="Add a notification">Tambah notifikasi</button><button type="button" class="hp-btn" data-a="hapus" data-en="Clear">Hapus</button></div>
+        </section>
+
+        <section class="hp-mo hp-bahan" data-m="bahan">
+          <h2 data-en="Pick what the island is made of.">Pilih bahan island.</h2>
+          <p data-en="The island above changes as you pick. In the app you also set how dense the glass is.">Island di atas berganti saat kamu memilih. Di aplikasinya, kepekatan kaca juga bisa diatur.</p>
+          <div class="hp-ctl">
+            <fieldset class="hp-seg"><legend class="hp-sr" data-en="Material">Bahan</legend><label><input type="radio" name="hp-bahan" value="hitam" checked><span id="hp-pekat">Hitam</span></label><label><input type="radio" name="hp-bahan" value="cair"><span data-en="Liquid glass">Kaca cair</span></label><label><input type="radio" name="hp-bahan" value="buram"><span data-en="Frosted glass">Kaca buram</span></label></fieldset>
+            <fieldset class="hp-seg"><legend class="hp-sr" data-en="Theme">Tema</legend><label><input type="radio" name="hp-tema" value="gelap" checked><span data-en="Dark">Gelap</span></label><label><input type="radio" name="hp-tema" value="terang"><span data-en="Light">Terang</span></label></fieldset>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="hp-lembar" id="hp-lembar">
+      <section class="hp-sec hp-film" id="hp-film" hidden>
+        <h2 data-en="The whole app in 64 seconds.">Isi aplikasinya dalam 64 detik.</h2>
+        <video controls muted playsinline preload="none" width="1080" height="1920" aria-label="Film singkat Tepi Android 2.6.1" data-en-label="A short film of Tepi Android 2.6.1"></video>
+      </section>
+
+      <section class="hp-sec hp-alat" id="hp-alat" hidden>
+        <h2 data-en="On phones, tablets, and foldables.">Di HP, tablet, dan HP lipat.</h2>
+        <p data-en="The island shows upright and sideways. It hides only while one of its hide switches is on.">Island tampil tegak maupun mendatar. Island sembunyi hanya selama sakelar sembunyinya menyala.</p>
+        <img width="1280" height="720" decoding="async" alt="Tepi di tablet, HP lipat, dan HP yang dimiringkan" data-en-alt="Tepi on a tablet, a foldable, and a phone turned sideways">
+      </section>
+
+      <section class="hp-sec" id="hp-pasang">
+        <div><h2 data-en="Install it from the APK.">Pasang dari APK.</h2>
+        <p data-en="R. Revaldo Vabiansyah signs every APK, so the next version installs on top of this one.">R. Revaldo Vabiansyah menandatangani setiap APK, jadi versi berikutnya terpasang di atas versi ini.</p></div>
+        <ol class="hp-baris">
+          <li><b data-en="Download the APK and open it">Unduh APK, lalu buka filenya</b><span data-en="Lite is around 700 KB and runs on any processor. Full adds on-phone translation and needs arm64.">Lite sekitar 700 KB dan jalan di prosesor apa pun. Full menambahkan terjemahan di HP dan khusus arm64.</span></li>
+          <li><b data-en="The first tour opens the permissions">Tur pertama membuka izinnya</b><span data-en="Display over other apps draws the island. Notification access reads the playing song, messages, and progress.">Tampil di atas aplikasi lain untuk menggambar island. Akses notifikasi untuk membaca lagu, pesan, dan progres.</span></li>
+          <li><b data-en="Android 13 or later locks two of them">Android 13 ke atas mengunci dua izin</b><span data-en="Notification access and accessibility unlock in App info › ⋮ › Allow restricted settings.">Akses notifikasi dan aksesibilitas dibuka kuncinya di Info aplikasi › ⋮ › Izinkan setelan terbatas.</span></li>
+          <li><b>Xiaomi, Oppo, Vivo, Huawei</b><span data-en="These phones stop Tepi in the background until Autostart and the battery permission are on.">HP ini menghentikan Tepi di latar sampai Autostart dan izin baterainya menyala.</span></li>
+          <li><b data-en="Banking apps still open">Aplikasi bank tetap terbuka</b><span data-en="Tepi turns off its own accessibility service when BCA mobile, Livin', BRImo, and six others open. For the rest, hold the island and pick Bank mode.">Tepi mematikan aksesibilitasnya sendiri saat BCA mobile, Livin', BRImo, dan enam lainnya dibuka. Untuk yang lain, tahan island lalu pilih Mode bank.</span></li>
+        </ol>
+      </section>
+
+      <section class="hp-sec" id="hp-privasi">
+        <div><h2 data-en="No account, no server, no analytics.">Tanpa akun, server, dan analitik.</h2>
+        <p data-en="Only this leaves the phone.">Yang keluar dari HP hanya ini.</p></div>
+        <ul class="hp-baris">
+          <li><b data-en="Song title and artist">Judul dan artis lagu</b><span data-en="To LRCLIB or NetEase, while online lyrics are on.">Ke LRCLIB atau NetEase, kalau lirik online menyala.</span></li>
+          <li><b data-en="Services you connect">Layanan yang kamu sambungkan</b><span data-en="Kulia, Todoist, Notion, or an iCal link.">Kulia, Todoist, Notion, atau tautan iCal.</span></li>
+          <li><b data-en="Version check">Cek versi baru</b><span data-en="To GitHub once a day, while the update notice is on.">Ke GitHub sekali sehari, kalau pemberitahuannya menyala.</span></li>
+          <li><b data-en="Data for your laptop">Data ke laptop</b><span data-en="AES-encrypted and HMAC-signed, on the local network only.">Terenkripsi AES dan ditandatangani HMAC, hanya di jaringan lokal.</span></li>
+          <li><b data-en="Translation model">Model terjemahan</b><span data-en="Full only. ML Kit downloads it once, after you agree.">Hanya di Full. ML Kit mengunduhnya sekali, setelah kamu setujui.</span></li>
+        </ul>
+      </section>
+
+      <section class="hp-sec hp-win" id="hp-windows">
+        <div><h2 data-en="Tepi also runs on Windows.">Tepi juga ada di Windows.</h2>
+        <p data-en="An island at the top edge for songs, messages, timers, and coding agents, a top bar, and a Dock that can replace the taskbar. One exe, free, for Windows 10 and 11.">Island di tepi atas untuk lagu, pesan, timer, dan agen coding, bar atas, dan Dock yang bisa menggantikan taskbar. Satu exe, gratis, untuk Windows 10 dan 11.</p>
+        <p data-en="Your phone and laptop pair with a QR code on the same Wi‑Fi.">HP dan laptop tersambung lewat kode QR di Wi‑Fi yang sama.</p>
+        <a class="hp-btn js-win" href="?desktop" data-en="Open the Windows page">Buka halaman Windows</a></div>
+        <img src="assets/img/b-kaca.webp" width="1088" height="611" loading="lazy" decoding="async" alt="Island Tepi di Windows: lagu, timer fokus, tenggat, dan agen coding" data-en-alt="The Tepi island on Windows: a song, a focus timer, a deadline, and a coding agent">
+      </section>
+
+      <footer class="hp-kaki">
+        <p class="hp-merek"><img src="assets/img/tepi-256.png" width="44" height="44" alt="">Tepi</p>
+        <nav aria-label="Tautan" data-en-label="Links">
+          <a href="https://github.com/odlaver/tepi-android" data-en="Source code">Kode sumber</a>
+          <a href="https://github.com/odlaver/tepi-android/releases/latest" data-en="Release notes">Catatan rilis</a>
+          <a href="https://github.com/odlaver/tepi-android/issues" data-en="Report a problem">Laporkan masalah</a>
+          <a href="assets/img/qris-revaldo.jpeg" data-en="Buy Tepi a coffee (QRIS)">Traktir Tepi kopi (QRIS)</a>
+          <button type="button" id="hp-bahasa" lang="en">English</button>
+        </nav>
+        <p class="hp-kecil hp-cipta"><a href="https://github.com/odlaver"><span data-en="Made by">Dibuat oleh</span> <u>R. Revaldo Vabiansyah</u></a><a href="https://github.com/odlaver/tepi-android/blob/main/LICENSE"><span data-en="Free and open source,">Gratis dan open source,</span> <u data-en="MIT License">lisensi MIT</u></a></p>
+      </footer>
+    </div>
+  </div>
+  <div class="hp-bawah" aria-hidden="true"></div>
+  <a class="hp-btn hp-utama hp-unduh hp-bukan-ios js-apk" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.1/Tepi-android-2.6.1.apk" data-goatcounter-click="apk-android" data-en="Download APK">Unduh APK</a>
+</div>
 <a class="skip" href="#unduh" data-i18n="skip">Langsung ke unduhan</a>
 
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -301,7 +495,7 @@
         <h2 class="df-h" data-i18n="df.h">Dynamic island untuk HP Android.</h2>
         <p class="lead" data-i18n="df.lead">Island duduk di sekitar kamera depan dan membesar saat ada yang terjadi: lagu, pesan, panggilan, timer, kelas berikutnya, dan waktu sholat. Island hilang sendiri selama video layar penuh.</p>
         <p class="df-ios" hidden data-i18n="df.ios">Di iPhone belum ada yang bisa dipasang. Tepi ada untuk Android 8 ke atas serta Windows 10 dan 11; buka halaman ini di HP Android atau laptopmu.</p>
-        <p class="meta df-meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-apk-ver">2.6.0.1</span> · <span data-i18n="df.meta">APK Lite di bawah 1 MB · Android 8 ke atas, prosesor apa pun</span> <a class="link js-coffee" href="assets/img/qris-revaldo.jpeg" aria-haspopup="dialog" data-i18n="kopi.s">Traktir kopi</a></p>
+        <p class="meta df-meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-apk-ver">2.6.1</span> · <span data-i18n="df.meta">APK Lite di bawah 1 MB · Android 8 ke atas, prosesor apa pun</span> <a class="link js-coffee" href="assets/img/qris-revaldo.jpeg" aria-haspopup="dialog" data-i18n="kopi.s">Traktir kopi</a></p>
         <ul class="facts df-does">
           <li data-i18n="df.d1">Lagu yang diputar, dengan lirik tersinkron</li>
           <li data-i18n="df.d2">Pesan masuk dengan balas cepat, panggilan, unduhan, dan navigasi</li>
@@ -317,7 +511,7 @@
       <p class="lead" data-i18n="hero.lead">Island di tepi atas untuk lagu, pesan, timer, dan agen coding. Bar atas dengan island sebagai notch. Dock di tepi bawah yang bisa menggantikan taskbar. Semuanya dari kaca Liquid yang bening.</p>
       <div class="cta-row">
         <a class="btn btn-main js-dl" data-goatcounter-click="unduh-hero" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe"><svg class="ic"><use href="#i-down"/></svg><span data-i18n="cta.download">Unduh untuk Windows</span></a>
-        <a class="btn btn-alt js-apk" data-goatcounter-click="apk-hero" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.0.1/Tepi-android-2.6.0.1.apk"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="cta.android">Unduh untuk Android</span></a>
+        <a class="btn btn-alt js-apk" data-goatcounter-click="apk-hero" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.1/Tepi-android-2.6.1.apk"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="cta.android">Unduh untuk Android</span></a>
       </div>
       <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-version">2.6.6</span> · <span class="js-size">3.256 KB</span> · <span data-i18n="meta.os">Windows 10 dan 11</span><span class="js-dl-win" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span> · <a class="link" href="https://github.com/odlaver/tepi" data-i18n="hero.source">Kode sumber</a> · <a class="link js-coffee" href="assets/img/qris-revaldo.jpeg" aria-haspopup="dialog" data-i18n="kopi.s">Traktir kopi</a></p>
       <p class="platform" hidden data-i18n="note.platform">Tepi tersedia untuk Windows 10 dan 11, serta Android 8 ke atas.</p>
@@ -586,30 +780,42 @@
     <header class="win-bar"><h2 class="win-t" id="android-t">Tepi Android</h2></header>
     <div class="win-body">
       <p class="lead-s" data-i18n="droid.title">Island-nya juga ada di HP.</p>
-      <p data-i18n="droid.body">Untuk Android 8 ke atas, di sekitar kamera depan, dan hilang sendiri saat video layar penuh. Nyambung ke laptop cukup pindai QR.</p>
+      <p data-i18n="droid.body">Untuk HP, tablet, dan HP lipat dengan Android 8 ke atas. Island duduk di sekitar kamera depan, membesar saat ada yang terjadi, dan tersambung ke Tepi di laptop lewat kode QR.</p>
       <div class="cta-row">
-        <a class="btn btn-main js-apk" data-goatcounter-click="apk-android" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.0.1/Tepi-android-2.6.0.1.apk"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="droid.cta">Unduh APK</span></a>
+        <a class="btn btn-main js-apk" data-goatcounter-click="apk-android" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.1/Tepi-android-2.6.1.apk"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="droid.cta">Unduh APK</span></a>
       </div>
-      <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-apk-ver">2.6.0.1</span><span class="js-dl-apk" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span></p>
-      <div class="phones" role="img" aria-label="Tepi Android di HP: Beranda, Musik dengan lirik, dan Agen" data-i18n-label="droid.alt">
-        <figure><img src="assets/img/a-beranda.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s1">Beranda</figcaption></figure>
-        <figure><img src="assets/img/a-musik.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s2">Musik dan lirik</figcaption></figure>
-        <figure><img src="assets/img/a-agen.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s3">Agen di laptop</figcaption></figure>
+      <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-apk-ver">2.6.1</span><span class="js-dl-apk" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span></p>
+      <figure class="film-a" id="film-a" hidden><video controls muted playsinline preload="none" width="1280" height="720" aria-label="Film singkat Tepi Android 2.6.1" data-i18n-label="droid.film.alt"></video><figcaption data-i18n="droid.film">Film singkat, 64 detik</figcaption></figure>
+      <div class="phones" role="img" aria-label="Enam tampilan Tepi Android: lirik di bawah kamera, pemutar musik, Rak, Kontrol, lirik di layar kunci, dan pesan masuk" data-i18n-label="droid.alt">
+        <figure><img src="assets/img/a-lirik.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s1">Lirik di bawah kamera</figcaption></figure>
+        <figure><img src="assets/img/a-musik.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s2">Pemutar musik</figcaption></figure>
+        <figure><img src="assets/img/a-rak.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s3">File dari laptop</figcaption></figure>
+        <figure><img src="assets/img/a-kontrol.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s4">Kontrol cepat</figcaption></figure>
+        <figure><img src="assets/img/a-kunci.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s5">Lirik di layar kunci</figcaption></figure>
+        <figure><img src="assets/img/a-pesan.webp" width="540" height="1200" loading="lazy" decoding="async" alt=""><figcaption data-i18n="droid.s6">Balas pesan</figcaption></figure>
       </div>
       <ul class="facts">
         <li data-i18n="droid.f1">Kode OTP dan berkas langsung ke laptop</li>
         <li data-i18n="droid.f2">Minggir sendiri saat aplikasi bank dibuka</li>
         <li data-i18n="droid.f3">Tanpa server, cukup Wi-Fi yang sama</li>
       </ul>
-      <h3><span data-i18n="droid.new">Yang baru di Tepi Android</span> 2.6.0</h3>
-      <ul class="feat">
-        <li><b data-i18n="news.a1">Pas saat HP dimiringkan dan di tablet</b><span data-i18n="news.a1.d">Island melayang tepat di tengah atas, tidak lagi meleset dari kamera.</span></li>
-        <li><b data-i18n="news.a2">Hilang di layar penuh</b><span data-i18n="news.a2.d">Selama video dan game, island hilang sepenuhnya dan tidak menghalangi sentuhan. Pesan menunggu lalu muncul sesudahnya, panggilan masuk tetap tampil.</span></li>
-        <li><b data-i18n="news.a3">Warna sendiri dan kaca Liquid</b><span data-i18n="news.a3.d">Pilih warna island dan aksen bebas, kaca Liquid dapat kilau di tepinya, dan island merespons sentuhan.</span></li>
-        <li><b data-i18n="news.a4">Tepat waktu saat HP tidur</b><span data-i18n="news.a4.d">Timer dan pengingat sholat berbunyi tepat waktu, dan kode verifikasi muncul di island dengan tombol Salin.</span></li>
-        <li><b data-i18n="news.a5">Lite dan Full</b><span data-i18n="news.a5.d">Lite di bawah 1 MB untuk Android 8 ke atas, prosesor apa pun. Full menambahkan terjemahan di HP. Ada juga Suruh Tepi, mode hemat, dan cek pembaruan.</span></li>
+      <h3><span data-i18n="droid.new">Yang baru di Tepi Android</span> 2.6.1</h3>
+      <ul class="news">
+        <li><img src="assets/img/a-perangkat.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Tepi di tablet, HP lipat, dan HP yang dimiringkan" data-i18n-alt="alt.a.perangkat"><b data-i18n="news.a1">Selalu terlihat</b><span data-i18n="news.a1.d">Island tampil di HP, tablet, dan HP lipat, tegak maupun mendatar. Island sembunyi hanya selama sakelar sembunyinya menyala, dan Periksa Tepi menyebutkan alasannya.</span></li>
+        <li><img src="assets/img/a-layarkunci.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Lirik besar di antara jam dan kartu pesan di layar kunci" data-i18n-alt="alt.a.kunci"><b data-i18n="news.a2">Lirik di layar kunci</b><span data-i18n="news.a2.d">Baris yang sedang dinyanyikan tampil besar di ruang yang kosong dan menghindari kartu notifikasi. Bawaannya mati, sakelarnya ada di Musik dan lirik.</span></li>
+        <li><img src="assets/img/a-kiriman.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Rak di island dengan foto dari laptop yang sedang diterima" data-i18n-alt="alt.a.rak"><b data-i18n="news.a3">Rak untuk kiriman laptop</b><span data-i18n="news.a3.d">File dari dan ke laptop masuk ke Rak di island beserta progresnya, dengan tombol batal dan ulangi.</span></li>
+        <li><img src="assets/img/a-kaca.webp" width="1280" height="1000" loading="lazy" decoding="async" alt="Panel Beranda dalam empat rupa: hitam, kaca cair, kaca buram, dan tema terang" data-i18n-alt="alt.a.kaca"><b data-i18n="news.a4">Pilih kaca sambil melihatnya</b><span data-i18n="news.a4.d">Hitam, kaca cair, atau kaca buram, dengan tema gelap atau terang. Pratinjaunya memakai island sungguhan di atas Pengaturan.</span></li>
+        <li><img src="assets/img/a-setelan.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Halaman depan Pengaturan Tepi di HP" data-i18n-alt="alt.a.setelan"><b data-i18n="news.a5">Pengaturan yang dikelompokkan</b><span data-i18n="news.a5.d">Pengaturan bisa dicari, tiap baris menyebut keadaannya sekarang, dan tur enam halaman mengajarkan gesturnya di island sungguhan.</span></li>
       </ul>
-      <p class="links"><a class="link" href="https://github.com/odlaver/tepi-android/releases/latest" data-i18n="news.all.android">Catatan rilis Android</a></p>
+      <ul class="feat">
+        <li><b data-i18n="news.a6">Tab Kontrol</b><span data-i18n="news.a6.d">Volume, senter, dering, tahan layar, screenshot, pindai QR, kamera, internet, dan kunci layar.</span></li>
+        <li><b data-i18n="news.a7">Lirik yang diam di tempat</b><span data-i18n="news.a7.d">Barisnya berganti tanpa menggoyang island.</span></li>
+        <li><b data-i18n="news.a8">Panel mengikuti jari</b><span data-i18n="news.a8.d">Kamu membuka, menutup, dan memindah tab dengan jari, dan bisa batal di tengah jalan.</span></li>
+        <li><b data-i18n="news.a9">Layar kunci lebih tertutup</b><span data-i18n="news.a9.d">Tepi menampilkan perintah agen, nama file dari laptop, dan isi pengingat hanya setelah HP dibuka.</span></li>
+        <li><b data-i18n="news.a10">Tetap jalan di latar</b><span data-i18n="news.a10.d">Tepi menyambung lagi sendiri setelah sistem menghentikannya, memberi tahu kalau Autostart mati, dan timer tetap berbunyi.</span></li>
+        <li><b data-i18n="news.a11">Lite dan Full</b><span data-i18n="news.a11.d">Lite sekitar 700 KB dan jalan di prosesor apa pun. Full menambahkan terjemahan di HP dan khusus arm64.</span></li>
+      </ul>
+      <p class="links"><a class="link" href="https://github.com/odlaver/tepi-android/releases/latest" data-i18n="news.all.android">Catatan rilis Android</a> <a class="link" href="https://github.com/odlaver/tepi-android" data-i18n="hero.source">Kode sumber</a></p>
     </div>
   </section>
 
@@ -647,7 +853,7 @@
       <p class="lead-s" data-i18n="dl.title">Satu exe. Gratis.</p>
       <div class="cta-row">
         <a class="btn btn-main js-dl" data-goatcounter-click="unduh-bawah" href="https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe"><svg class="ic"><use href="#i-down"/></svg><span data-i18n="cta.download">Unduh untuk Windows</span></a>
-        <a class="btn btn-alt js-apk" data-goatcounter-click="apk-bawah" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.0.1/Tepi-android-2.6.0.1.apk"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="cta.android">Unduh untuk Android</span></a>
+        <a class="btn btn-alt js-apk" data-goatcounter-click="apk-bawah" href="https://github.com/odlaver/tepi-android/releases/download/v2.6.1/Tepi-android-2.6.1.apk"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="cta.android">Unduh untuk Android</span></a>
       </div>
       <p class="meta"><span data-i18n="meta.free">Gratis</span> · v<span class="js-version">2.6.6</span> · <span class="js-size">3.256 KB</span><span class="js-dl-win" hidden> · <span class="js-n"></span> <span data-i18n="meta.dl">unduhan</span></span></p>
       <p data-i18n="dl.again">Sudah memasang Tepi? Klik kanan ikon Tepi, lalu Perbarui ke Tepi 2.6.6. Berikutnya cukup Pengaturan › Umum › Cek pembaruan.</p>
@@ -863,7 +1069,7 @@
   </form>
 </dialog>
 
-<script src="assets/js/desk.js?v=266" defer></script>
+<script>document.write('<script src="assets/js/' + (document.documentElement.classList.contains("hp") ? "hp.js?v=261" : "desk.js?v=266") + '" defer><\/script>');</script>
 <script data-goatcounter="https://tepi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
