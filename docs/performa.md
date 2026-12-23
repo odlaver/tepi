@@ -12,6 +12,30 @@ Ringan. Island tidak menggambar apa pun selama tidak ada yang bergerak; bagian k
 
 Persen CPU dihitung terhadap satu core; Task Manager membaginya lagi dengan jumlah thread, jadi angka di sana lebih kecil. Sejak 2.2, bagian yang hidup digambar tepat pada refresh layar, tanpa frame kosong di antaranya, jadi musik sekitar sepertiga lebih ringan. Di 2.5, visualizer turun ke 24 kali per detik dan penangkap suaranya hanya bangun sekali per frame. Diukur 2 November 2026 dengan menghitung siklus CPU, 2.5 dan 2.4 berjalan berdampingan: musik dengan visualizer 7% lebih ringan, island diam dengan musik 10% lebih ringan, panel terbuka sama, memori selisih 1 MB. Sambungan HP mati sampai dinyalakan; selama menyala, Tepi hanya menunggu pesan dari HP.
 
+## 2.6.6
+
+Diukur 23 Desember 2026 siang di laptop yang sama, saat laptop tidak dipakai. Perbaikan gerak, kaca, dan tata letak yang masuk sore harinya belum ikut terukur, jadi angka build yang dirilis bisa berbeda. 2.6.5 dan 2.6.6 berjalan berdampingan di luar layar dengan pengaturan sendiri dan lagu tiruan. Tiap kondisi dibiarkan tenang 15 detik lalu diukur 60 detik. Angkanya siklus CPU proses, median 3 ronde:
+
+| Kondisi | 2.6.5 | 2.6.6 | Selisih |
+|---|---|---|---|
+| Island diam | 1.438 juta/menit | 1.440 juta/menit | 0% |
+| Musik, lirik di island | 3.196 juta/menit | 3.200 juta/menit | 0% |
+| Musik, panel Musik terbuka | 6.666 juta/menit | 6.526 juta/menit | −2% |
+| Memori privat, panel Musik terbuka | 19 MB | 19 MB | 0 MB |
+| Puncak memori saat Tepi dibuka | 166 MB | 86 MB | −80 MB |
+
+Kaca hanya bisa dinilai di layar sungguhan, dan sejak 2.6.6 kacanya digambar Windows (DWM), jadi biaya Tepi dan DWM dijumlahkan lalu dikurangi beban layar yang sama tanpa Tepi. Persen dari satu core, median 5 ronde:
+
+| Di layar sungguhan, kaca Liquid | 2.6.5 | 2.6.6 |
+|---|---|---|
+| Diam, layar tidak bergerak | 5,6% | 2,2% |
+| Kursor menyapu Dock terus-menerus | 33,6% | 29,2% |
+| Panel island dibuka-tutup terus-menerus | 35,4% | 47,1% |
+
+Saat diam 2.6.6 lebih ringan. Selama panel membuka dan menutup 2.6.6 lebih berat, karena isi di balik kacanya sekarang ikut digambar di setiap frame. Menyapu Dock kira-kira sama.
+
+Exe 2.6.6 berukuran 3.256 KB, naik 748 KB dari 2.6.5.
+
 ## 2.6.5
 
 Diukur 2 Desember 2026 di laptop yang sama, saat laptop juga dipakai bekerja. Build sebelum paket 2.6.5 dan build 2.6.5 berjalan berdampingan di luar layar dengan pengaturan sendiri dan lagu tiruan, bergantian siapa yang menyala lebih dulu. Tiap kondisi dibiarkan tenang 15 detik lalu diukur 60 detik, 3 ronde. Angkanya siklus CPU proses, median 3 ronde:
@@ -123,4 +147,4 @@ Diukur 5 November 2026 dengan data asli (Kulia, lirik, naskah prompter): tiap ta
 
 Membuka Pengaturan sekitar 120 ms, berpindah halaman 18–66 ms. Menyalin screenshot 4K kini hanya menahan island kurang dari 1 ms (sebelumnya 165 ms): thumbnail dan berkasnya dibuat di belakang.
 
-Untuk mengukur sendiri, jalankan dengan `TEPI_FPS=1`: log mencatat fps, frame lambat beserta bagiannya, dan pembagian CPU antara thread UI dan kaca. Jangan pasang `TEPI_DUMP` saat mengukur, karena setiap frame yang bergerak ikut disimpan sebagai PNG dan angkanya jadi berlipat.
+Untuk mengukur sendiri, jalankan dengan `TEPI_FPS=1`: log mencatat fps, frame lambat beserta bagiannya, serta CPU thread UI dan seluruh proses. Jangan pasang `TEPI_DUMP` saat mengukur, karena setiap frame yang bergerak ikut disimpan sebagai PNG dan angkanya jadi berlipat.
