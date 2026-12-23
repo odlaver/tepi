@@ -74,7 +74,7 @@ namespace Tepi
                 int extra = 0;
                 // No note: the title sits lower
                 bool bare = head.Note.Length == 0;
-                var at = new Point(head.Width - bw, (int)((bare ? 16 : 4) * Ui));
+                var at = new Point(head.Width - bw - (int)(2 * Ui), (int)((bare ? 16 : 4) * Ui));
                 if (title * 1.08f + gap > at.X)
                 {
                     at.Y = (int)(32 * Ui);

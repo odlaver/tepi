@@ -785,7 +785,7 @@ namespace Tepi
                 int wide = rowW - (int)(14 * Ui);
                 var l = new Label { Text = text, Font = UiFont(12f), ForeColor = KitInk.Sub, BackColor = KitInk.Window, AutoSize = true, MaximumSize = new Size(wide, 0) };
                 // Ink lines up with the row icons
-                l.Location = new Point((int)(42 * Ui) - LabelPad(l), (int)y);
+                l.Location = new Point((int)(44 * Ui) - LabelPad(l), (int)y);
                 content.Controls.Add(l);
                 y += 24 * Ui + (LinesIn(text, l.Font, wide) - 1) * l.Font.Height;
             }
@@ -829,7 +829,7 @@ namespace Tepi
                 var fold = r as KitLipat;
                 if (kind != typeof(KitRow) && kind != typeof(NavRow) && kind != typeof(KitKaki) && (fold == null || fold.Guide) || r.Wraps) return;
                 bool tall = r.Height != (int)((two ? 62 : 52) * Ui);
-                float all = r.Width - TextLeft(r) - (16 + r.Trail) * Ui, beside = r.Field != null ? all - r.Field.Width + (r.Trail - 12) * Ui : all;
+                float all = r.Width - TextLeft(r) - (16 + r.Trail) * Ui, beside = r.Field != null ? all - r.Field.Width + Slack(r.Field) + (r.Trail - 12) * Ui : all;
                 using (var f = UiFont(13.5f))
                 using (var d = UiFont(12f))
                 {
@@ -883,10 +883,21 @@ namespace Tepi
                 f.Width = all;
             }
 
+            // Empty edge right of the drawn control
+            int Slack(Control f)
+            {
+                if (f is KitSwitch) return (int)(f.Width - 1 - 40 * f.Height / 24f);
+                if (f is KitSlider) return (int)Math.Round(2 * Ui);
+                if (f is PlacePicker) return (int)Math.Round(8 * Ui);
+                Control last = null;
+                if (f is Panel) foreach (Control c in f.Controls) if (last == null || c.Right > last.Right) last = c;
+                return last != null && last.Right >= f.Width - 1 ? Slack(last) : 0;
+            }
+
             void PlaceField(KitRow r)
             {
                 if (r.Field == null) return;
-                r.Field.Left = r.Band > 0 ? (int)TextLeft(r) : r.Width - r.Field.Width - (int)(16 * Ui);
+                r.Field.Left = r.Band > 0 ? (int)TextLeft(r) : r.Width - r.Field.Width - (int)(16 * Ui) + Slack(r.Field);
                 r.Field.Top = r.Band > 0 ? (int)r.Band : (r.Height - r.Field.Height) / 2;
                 if (!r.Controls.Contains(r.Field)) r.Controls.Add(r.Field);
             }

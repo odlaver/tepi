@@ -91,13 +91,15 @@ namespace Tepi
             KitInk.Smooth(g);
             // Chevron leans toward where the row goes
             float lean = Leans ? 3 * s * hot.Value + 2 * s * held.Value : 0;
+            // Its ink ends where other controls end
+            float half = Ink.IconHalf(Arrow[0], 12f * s), edge = Width - 17 * s - 2 * half;
             using (var icons = new Font(Ink.IconFamily, 12f * s, GraphicsUnit.Pixel))
-                KitInk.Draw(g, Arrow, icons, Ink.Mix(KitInk.Sub, KitInk.Text, hot.Value), new RectangleF(Width - 40 * s + lean, 0, 24 * s, Height), ContentAlignment.MiddleCenter);
+                KitInk.Draw(g, Arrow, icons, Ink.Mix(KitInk.Sub, KitInk.Text, hot.Value), new RectangleF(edge + half - 12 * s + lean, 0, 24 * s, Height), ContentAlignment.MiddleCenter);
             if (Focused && ShowFocusCues && !KitInk.ByMouse)
                 using (var path = Ink.Round(box, 9 * s)) using (var pen = new Pen(KitInk.Text, 2f)) g.DrawPath(pen, path);
             if (aside.Length > 0)
                 using (var f = new Font(Ink.MenuFamily, 12f * s, GraphicsUnit.Pixel))
-                    KitInk.Draw(g, aside, f, KitInk.Sub, new RectangleF(56 * s, 0, Width - 96 * s, Height), ContentAlignment.MiddleRight);
+                    KitInk.Draw(g, aside, f, KitInk.Sub, new RectangleF(56 * s, 0, edge - 64 * s, Height), ContentAlignment.MiddleRight);
         }
     }
 }

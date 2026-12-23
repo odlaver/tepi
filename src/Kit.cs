@@ -514,9 +514,11 @@ namespace Tepi
 
         float LabelW { get { return ShowValue ? 84 * Ui : 0; } }
 
-        RectangleF Track { get { float s = Ui, l = LabelW; return new RectangleF(l + 10 * s, Height / 2f - 3 * s, Width - l - 20 * s, 6 * s); } }
+        RectangleF Track { get { float s = Ui, l = LabelW; return new RectangleF(l + 10 * s, Height / 2f - 3 * s, Width - l - 12 * s, 6 * s); } }
+        // Resting knob ends flush with the track
+        float KnobR { get { return 8 * Ui; } }
 
-        int At(int x) { var t = Track; return Minimum + (int)Math.Round((Maximum - Minimum) * Ease.Clamp01((x - t.X) / Math.Max(1, t.Width))); }
+        int At(int x) { var t = Track; return Minimum + (int)Math.Round((Maximum - Minimum) * Ease.Clamp01((x - t.X - KnobR) / Math.Max(1, t.Width - 2 * KnobR))); }
 
         protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); dragging = true; Capture = true; Go(); Set(At(e.X)); }
         protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); if (dragging) Set(At(e.X)); }
@@ -543,8 +545,8 @@ namespace Tepi
             float s = Ui, f = shown.Value;
             var t = Track;
             Fill(g, t, t.Height / 2, KitInk.Line);
-            Fill(g, new RectangleF(t.X, t.Y, Math.Max(t.Height, t.Width * f), t.Height), t.Height / 2, Ink.Mix(KitInk.Faint, KitInk.Text, ena.Value));
-            float r = (8 + 2 * grow.Value) * s, cx = t.X + t.Width * f, cy = t.Y + t.Height / 2;
+            float r = (8 + 2 * grow.Value) * s, cx = t.X + KnobR + (t.Width - 2 * KnobR) * f, cy = t.Y + t.Height / 2;
+            Fill(g, new RectangleF(t.X, t.Y, cx - t.X, t.Height), t.Height / 2, Ink.Mix(KitInk.Faint, KitInk.Text, ena.Value));
             using (var b = new SolidBrush(KitInk.Text)) g.FillEllipse(b, cx - r, cy - r, r * 2, r * 2);
             using (var pen = new Pen(KitInk.Line, 1f)) g.DrawEllipse(pen, cx - r, cy - r, r * 2, r * 2);
             if (ShowValue)
@@ -631,13 +633,26 @@ namespace Tepi
             bg = Ink.Mix(KitInk.Line, bg, ena.Value);
             using (var path = Ink.Round(r, r.Height / 2f))
             using (var b = new SolidBrush(bg)) g.FillPath(b, path);
-            KitInk.Draw(g, Text, Font, Ink.Mix(KitInk.Faint, Primary ? KitInk.Window : KitInk.Text, ena.Value), r, ContentAlignment.MiddleCenter);
+            Caption(g, r, Ink.Mix(KitInk.Faint, Primary ? KitInk.Window : KitInk.Text, ena.Value));
             if (ringOn)
             {
                 var ring = new RectangleF(1, 1, Width - 2.5f, Height - 2.5f);
                 using (var path = Ink.Round(ring, ring.Height / 2f))
                 using (var pen = new Pen(KitInk.Text, 1.6f)) g.DrawPath(pen, path);
             }
+        }
+
+        // Label and arrow centred as one
+        void Caption(Graphics g, RectangleF r, Color ink)
+        {
+            if (!Text.EndsWith("  ▾", StringComparison.Ordinal)) { KitInk.Draw(g, Text, Font, ink, r, ContentAlignment.MiddleCenter); return; }
+            const TextFormatFlags tight = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter;
+            string label = Text.Substring(0, Text.Length - 3);
+            float s = Font.Size / 12.5f, arrow = 7 * s, gap = 8 * s;
+            float w = Math.Min(TextRenderer.MeasureText(g, label, Font, Size.Empty, tight).Width, r.Width - arrow - gap - 20 * s);
+            float x = r.X + (r.Width - w - gap - arrow) / 2, ax = x + w + gap, cy = r.Y + r.Height / 2;
+            TextRenderer.DrawText(g, label, Font, new Rectangle((int)Math.Round(x), (int)Math.Round(r.Y), (int)Math.Ceiling(w) + 1, (int)Math.Round(r.Height)), ink, tight | TextFormatFlags.EndEllipsis);
+            using (var b = new SolidBrush(ink)) g.FillPolygon(b, new[] { new PointF(ax, cy - 2 * s), new PointF(ax + arrow, cy - 2 * s), new PointF(ax + arrow / 2, cy + 2 * s) });
         }
     }
 
@@ -706,7 +721,8 @@ namespace Tepi
                     if (Controls[i] is Island.FiturIsi) continue;
                     int y = Controls[i].Top;
                     var row = Controls[i] as KitRow;
-                    float from = row != null && row.Glyph != '\0' ? (56 + row.Lead) * s : 16 * s;
+                    // Starts under the text, not the tile
+                    float from = row != null && (row.Glyph != '\0' || row is KitTurunan) ? (59 + row.Lead) * s : 16 * s;
                     g.DrawLine(pen, from, y, Width - 16 * s, y);
                 }
         }
@@ -757,7 +773,9 @@ namespace Tepi
             using (var d = new Font(Ink.MenuFamily, 12f * s, GraphicsUnit.Pixel))
             {
                 bool two = Detail.Length > 0;
-                var tr = new RectangleF(x, two ? 7 * s : 0, right - x, two ? 22 * s : room);
+                // Capitals to last baseline, centred on tile
+                float drop = Band > 0 ? 0 : 2.4f * s;
+                var tr = new RectangleF(x, two ? 7 * s + drop : 0, right - x, two ? 22 * s : room);
                 if (Wraps)
                 {
                     const TextFormatFlags wrap = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
@@ -767,11 +785,11 @@ namespace Tepi
                     box.Height = h;
                     TextRenderer.DrawText(g, Title, f, box, KitInk.Text, wrap);
                 }
-                else if (TitleLines > 1) Lines(g, Title, f, Enabled ? KitInk.Text : KitInk.Faint, x, two ? 8 * s : (room - 2 * f.Height) / 2, right - x, 2);
+                else if (TitleLines > 1) Lines(g, Title, f, Enabled ? KitInk.Text : KitInk.Faint, x, two ? 8 * s + drop : (room - 2 * f.Height) / 2, right - x, 2);
                 else KitInk.Draw(g, Title, f, Enabled ? KitInk.Text : KitInk.Faint, tr, ContentAlignment.MiddleLeft);
                 if (Suffix.Length > 0) DrawSuffix(g, f, tr, s);
-                if (two && DetailLines + TitleLines > 2) Lines(g, Detail, d, KitInk.Sub, x, 30 * s + (TitleLines - 1) * f.Height, right - x, DetailLines);
-                else if (two) KitInk.Draw(g, Detail, d, KitInk.Sub, new RectangleF(x, 28 * s, right - x, 20 * s), ContentAlignment.MiddleLeft);
+                if (two && DetailLines + TitleLines > 2) Lines(g, Detail, d, KitInk.Sub, x, 30 * s + drop + (TitleLines - 1) * f.Height, right - x, DetailLines);
+                else if (two) KitInk.Draw(g, Detail, d, KitInk.Sub, new RectangleF(x, 28 * s + drop, right - x, 20 * s), ContentAlignment.MiddleLeft);
             }
         }
 
@@ -784,7 +802,7 @@ namespace Tepi
         {
             KitInk.Smooth(g);
             // Tall rows keep the tile beside the title
-            var tile = new RectangleF((14 + Lead) * s, room > 80 * s ? 16 * s : (room - 30 * s) / 2, 30 * s, 30 * s);
+            var tile = new RectangleF((16 + Lead) * s, room > 80 * s ? 16 * s : (room - 30 * s) / 2, 30 * s, 30 * s);
             using (var path = Ink.Round(tile, 8 * s))
             using (var b = new SolidBrush(KitInk.Hover)) g.FillPath(b, path);
             // Mark glyph: Tepi's own pill
