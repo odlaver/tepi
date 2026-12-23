@@ -20,7 +20,7 @@ namespace Tepi
     // Phone side of the island: battery, codes, files
     partial class Island
     {
-        const char IcoPhone = '', IcoKey = '', IcoFile = '';
+        const char IcoPhone = '\uE8EA', IcoKey = '\uE8D7', IcoFile = '\uE8A5';
         int phoneBattery = -1;
         bool phoneCharging, phoneLowShown;
         string otpCode = "", otpApp = "";
@@ -352,7 +352,7 @@ namespace Tepi
                 var t = transfers[i];
                 float ry = r.Y + XferHeadH + i * XferRowH, cy = ry + XferRowH / 2;
                 if (ry + XferRowH > r.Bottom + 1) break;
-                p.Icon(t.Incoming ? '' : '', 13f, p.T.Sub, r.X + pad + 8, cy);
+                p.Icon(t.Incoming ? '\uE896' : '\uE898', 13f, p.T.Sub, r.X + pad + 8, cy);
                 float tx = r.X + pad + 26, right = r.Right - pad;
                 string state = t.Failed ? Lang.T("Gagal") : t.Done ? (t.Incoming ? Lang.T("Di Rak") : Lang.T("Terkirim")) : Fmt.Bytes(t.Got) + " / " + Fmt.Bytes(t.Size);
                 float sw = Math.Min(130, p.Measure(state, Ink.Small(11f))) + 4;

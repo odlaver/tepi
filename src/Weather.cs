@@ -136,7 +136,7 @@ namespace Tepi
                 var t = ShowToast(View.Info, 6, 2, false);
                 if (t != null)
                 {
-                    t.Glyph = '';
+                    t.Glyph = '\uE753';
                     t.Title = w.RainIn < 15 ? Lang.T("Sebentar lagi hujan") : Lang.F("Hujan sekitar {0} menit lagi", (w.RainIn + 7) / 15 * 15);
                     t.Detail = PrayCity().Name;
                 }

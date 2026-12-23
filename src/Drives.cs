@@ -17,7 +17,7 @@ namespace Tepi
             public bool Ejecting, Ejected;
         }
 
-        const char IcoDrive = '';
+        const char IcoDrive = '\uE88E';
         const float EjectW = 84;
         char ejectPending;
         DateTime ejectUtc;

@@ -354,7 +354,7 @@ namespace Tepi
             else
             {
                 p.FillRound(r, radius, p.T.Fill);
-                p.Icon('', r.Height * 0.42f, p.T.Sub, r.X + r.Width / 2, r.Y + r.Height / 2);
+                p.Icon('\uE8D6', r.Height * 0.42f, p.T.Sub, r.X + r.Width / 2, r.Y + r.Height / 2);
             }
         }
 

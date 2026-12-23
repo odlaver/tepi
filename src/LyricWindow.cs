@@ -18,7 +18,7 @@ namespace Tepi
         // Pill gives lyrics up while the window shows them
         bool LyricWinShown { get { return lyricWin != null && !lyricWin.IsDisposed && lyricWin.Visible; } }
 
-        // Background of the lyric window: album, kaca, tembus or live
+        // Background: album, kaca, tembus or live
         string LyricLook { get { string v = settings.Get("lyrics.win.look", "album"); return v == "liquid" ? "live" : v == "kaca" || v == "tembus" || v == "live" ? v : "album"; } }
 
         // The window style differs per look: rebuilt
@@ -37,7 +37,7 @@ namespace Tepi
             SyncLyricWin();
         }
 
-        // Windows can draw glass and is allowed to
+        // Glass is available and allowed
         bool LiveGlass { get { return !winPlainGlass && GlassHost.Unusable() == null; } }
 
         void ToggleLyricWin()
@@ -287,7 +287,7 @@ namespace Tepi
                 if (live != null) CaptureGuard.Exclude(live.Handle, isle.HideFromCapture);
             }
 
-            // Wallpaper glass takes over if it cannot be made
+            // Falls back to wallpaper glass
             void StartLive()
             {
                 try
@@ -778,7 +778,7 @@ namespace Tepi
             DibCanvas overlay;
             string overlayFor;
 
-            // Header over live glass, cached per size and song
+            // Glass header, cached per size, song
             void Overlay(MediaInfo m)
             {
                 string key = cw + "|" + ch + "|" + p.T.Sub.ToArgb() + "|" + Header + "|" + hover + "|" + m.Title + "|" + m.Artist + "|" + (m.Cover == null ? 0 : m.Cover.GetHashCode()) + "|" + Ink.Epoch;

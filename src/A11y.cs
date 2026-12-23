@@ -14,7 +14,7 @@ namespace Tepi
         // Older glass installs stay hidden
         void MigrateCapture()
         {
-            // Old Dock switch, now part of this one
+            // Old Dock switch, merged here
             bool dock = settings.GetBool("dockbar.capture", false);
             if (!dock && settings.Has("capture.show")) return;
             settings.Set("capture.show", dock || settings.Fresh || MaterialChoice == "solid" ? 1 : 0);

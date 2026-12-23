@@ -7,7 +7,7 @@ namespace Tepi
     {
         sealed partial class DockWindow
         {
-            // Under the bar; the outline moves, the glass window stays
+            // Outline moves, glass window stays
             readonly GlassBed bed;
             bool onGlass;
 
@@ -16,7 +16,7 @@ namespace Tepi
                 onGlass = bed.Ready(Glass, new Rectangle(WindowOrigin(), new Size(cw, ch)), isle.PaneLook, scale, isle.HideFromCapture);
             }
 
-            // Outline for this frame, committed with the content
+            // This frame's outline, committed together
             void SetBed()
             {
                 if (!onGlass) return;

@@ -10,7 +10,7 @@ namespace Tepi
     {
         PointF[] edgePts;
         float[] edgeLen;
-        // Distance from the middle to the screen edge
+        // Middle to screen edge
         float edgeReach;
         int edgeStart;
         string edgeKey;
@@ -94,7 +94,7 @@ namespace Tepi
                 edgeLen[i] = edgeLen[i - 1] + (float)Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
             }
             edgeReach = edgeLen[edgePts.Length] / 2;
-            // Docked: light stops where the outline meets the screen edge
+            // Docked: light ends at the screen edge
             for (int i = 1; Docked && i <= edgePts.Length; i++)
             {
                 var q = edgePts[(edgeStart + i) % edgePts.Length];
@@ -159,8 +159,8 @@ namespace Tepi
             bool sweep = since < 1 && !Anim.Reduced;
             if (f >= 0 || sweep)
             {
-                // Glass: along the body, where it reads on any backdrop.
-                // Solid: a little inside, clear of the hard clip
+                // Glass: along the body, readable anywhere
+                // Solid: slightly inside the clip
                 bool ring = paneFrame && PaneLook.Ring && shellInner != null;
                 EdgeShape(r, radius, ring ? RingInset(r.Width, r.Height) : 1.6f);
                 if (edgePts != null && f >= 0)
@@ -175,7 +175,7 @@ namespace Tepi
             DrawConfetti(now, r);
         }
 
-        // New message: light in its app's colour runs up both sides
+        // New message: app colour runs up
         void DrawComet(float t)
         {
             var brand = BrandInk(toast.Data as NotifItem);
@@ -190,7 +190,7 @@ namespace Tepi
                 pane.Flare(new PointF(a.X * scale + dx, a.Y * scale + dy), new PointF(b.X * scale + dx, b.Y * scale + dy), Color.FromArgb(c.R, c.G, c.B), strength, dark);
                 return;
             }
-            // No live glass: stacked runs fade the tail
+            // No live glass: stacked fading runs
             const int Steps = 12;
             for (int i = 0; i < Steps; i++) Glow(Math.Max(0, head - edgeReach * 0.5f * (Steps - i) / Steps), head, Ink.A(c, 0.2f * strength), 2.4f);
         }
@@ -230,7 +230,7 @@ namespace Tepi
             var t2 = ShowToast(View.Info, 4, 3, false, true);
             if (t2 != null)
             {
-                t2.Glyph = '';
+                t2.Glyph = '\uE73E';
                 t2.Title = Lang.T("Tugas hari ini beres");
                 t2.Detail = task.Title;
             }

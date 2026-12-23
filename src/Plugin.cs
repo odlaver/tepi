@@ -46,7 +46,7 @@ namespace Tepi
                     downloads.Remove(key);
                     if ((DateTime.UtcNow - lastPluginUtc).TotalSeconds >= 0.5) lastPluginUtc = DateTime.UtcNow;
                     else { Kick(); return; }
-                    ShowInfo('', title, detail.Length > 0 ? detail : Lang.T("selesai"), true);
+                    ShowInfo('\uE73E', title, detail.Length > 0 ? detail : Lang.T("selesai"), true);
                 }
                 if (downloads.Count > 0 && !downloadTimer.Enabled) downloadTimer.Start();
                 Kick();
@@ -55,7 +55,7 @@ namespace Tepi
             // One toast per half second, so a loop cannot flood
             if ((DateTime.UtcNow - lastPluginUtc).TotalSeconds < 0.5) return;
             lastPluginUtc = DateTime.UtcNow;
-            ShowInfo('', title, detail, true);
+            ShowInfo('\uE789', title, detail, true);
         }
     }
 

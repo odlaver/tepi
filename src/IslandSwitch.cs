@@ -35,7 +35,7 @@ namespace Tepi
             if (islandOff)
             {
                 expanded = false;
-                // Off replaces hidden, or the Dock hides too
+                // Off, not hidden: Dock stays
                 if (hiddenByUser)
                 {
                     hiddenByUser = false;

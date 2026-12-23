@@ -153,7 +153,7 @@ namespace Tepi
             }
         }
 
-        // Under the anchor, above it when there is no room
+        // Below the anchor, else above
         public void ShowAt(Rectangle anchor, IWin32Window owner)
         {
             var area = Screen.FromRectangle(anchor).WorkingArea;
@@ -165,7 +165,7 @@ namespace Tepi
             }
             int y = anchor.Bottom + gap;
             if (y + Height > area.Bottom) y = anchor.Top - gap - Height;
-            // Past the window's edge it lines up on the right
+            // Right-aligned when it would overflow
             var home = owner as Form;
             int x = home != null && anchor.Left + Width > home.Bounds.Right ? anchor.Right - Width : anchor.Left;
             Location = new Point(Math.Max(area.Left + gap, Math.Min(x, area.Right - gap - Width)), Math.Max(area.Top + gap, Math.Min(y, area.Bottom - gap - Height)));

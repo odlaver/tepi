@@ -71,7 +71,7 @@ namespace Tepi
             Kick();
         }
 
-        // Pointer near: the panel may open any moment
+        // Pointer near: panel may open
         DateTime openSoonUtc;
 
         void ReadyPanel()
@@ -81,7 +81,7 @@ namespace Tepi
             if (GrowCanvas()) Kick();
         }
 
-        // Hole over live glass, or the solid body
+        // Glass hole or solid body
         void FillSurface(GraphicsPath path, RectangleF bounds, Tone tone)
         {
             if (paneFrame)

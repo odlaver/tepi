@@ -461,7 +461,7 @@ namespace Tepi
 
             static readonly Dictionary<string, float> wordW = new Dictionary<string, float>();
 
-            // Widest of these, so the bar never resizes
+            // Widest one, so the bar stays put
             static float WordsW(params string[] words)
             {
                 float most = 0;

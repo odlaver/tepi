@@ -118,7 +118,7 @@ namespace Tepi
         void PointAt(string text, string qr)
         {
             text = (text ?? "").Trim();
-            if (text.Length == 0 && qr == null) { ShowWarn('', Lang.T("Tidak ada teks atau QR terbaca"), "", true); return; }
+            if (text.Length == 0 && qr == null) { ShowWarn('\uE8C8', Lang.T("Tidak ada teks atau QR terbaca"), "", true); return; }
             if (suruhBusy) { DictSay(Lang.T("Perintah sebelumnya masih jalan"), "", true); return; }
             if (text.Length > 4000) text = text.Substring(0, 4000);
             pointed = qr == null ? text : "QR code content: " + qr + (text.Length > 0 ? "\nText around it: " + text : "");

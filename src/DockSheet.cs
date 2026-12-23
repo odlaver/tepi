@@ -217,7 +217,7 @@ namespace Tepi
 
             bool down;
 
-            // Tallest height too: resizing never moves the glass
+            // Tallest height, so glass stays still
             Rectangle Room()
             {
                 int m = (int)Math.Ceiling(12 * scale);

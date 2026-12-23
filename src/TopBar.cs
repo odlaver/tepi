@@ -404,7 +404,7 @@ namespace Tepi
                 if (bed != null) bed.Follow(ref m);
             }
 
-            // Without live glass: the wallpaper behind the bar, lightly blurred
+            // No live glass: blurred wallpaper strip
             Bitmap wall;
             string wallKey;
             float veil = 0.3f;

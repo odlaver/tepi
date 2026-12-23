@@ -40,7 +40,7 @@ namespace Tepi
 
             void StartGuideChapter(string id) { StepAside("start", back => island.PlayChapter(id, back)); }
 
-            // Hidden, not closed: everything stays as it was
+            // Hidden, not closed, to keep state
             void StepAside(string focus, Action<Action<bool>> play)
             {
                 Control by;
@@ -53,7 +53,7 @@ namespace Tepi
                     Shown = guideShown, Scroll = -content.AutoScrollPosition.Y
                 };
                 play(setUp => StepBack(at, setUp));
-                // First step on a row: stays in view
+                // First step keeps the row visible
                 if (away == at && !island.RowWinShown) Hide();
             }
 

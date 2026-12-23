@@ -8,7 +8,7 @@ namespace Tepi
     // One glass recipe, readable over any backdrop
     sealed class GlassLook
     {
-        // Colour spread, brightness spread, base lift; per clarity
+        // Colour, brightness, lift per clarity
         static readonly float[] DarkS = { 0.84f, 0.76f, 0.5f }, DarkK = { 0.29f, 0.25f, 0.17f }, DarkLift = { 0.042f, 0.06f, 0.075f };
         static readonly float[] LightS = { 0.72f, 0.62f, 0.45f }, LightK = { 0.36f, 0.29f, 0.18f }, LightBase = { 0.62f, 0.69f, 0.8f };
         static readonly float[] Blurs = { 4.5f, 9, 16 }, Deeps = { 0.26f, 0.36f, 0.3f };
@@ -17,10 +17,10 @@ namespace Tepi
 
         public readonly bool Dark, Ring;
         public readonly float Blur;
-        // Tall surfaces take on more of this colour
+        // Tall surfaces take more of this
         public readonly float Deep;
         public readonly Color Veil;
-        // Alphas: top light, lower bounce, inner line, rim
+        // Alphas: top, bounce, inner line, rim
         public readonly int Sheen, Bounce, Inner, RimTop, RimSide, RimLip, Glow;
         // Drop shadow strength
         public readonly float Shade;
@@ -93,7 +93,7 @@ namespace Tepi
             edge = Matrix(EdgeS, EdgeK, new[] { e, e, e });
             if (ring)
             {
-                // The body reads the ring's colours: undo them first
+                // Undo the ring's colours first
                 for (int i = 0; i < 3; i++) c[i] -= k * e / EdgeK;
                 s /= EdgeS;
                 k /= EdgeK;
@@ -103,8 +103,8 @@ namespace Tepi
 
         static int Byte(float v) { return (int)Math.Round(Math.Max(0, Math.Min(1, v)) * 255); }
 
-        // Row per input channel, last row the offset.
-        // Alpha forced to one: blur fades past the screen edge
+        // Row per channel, offset last
+        // Alpha one: blur fades at edges
         static float[] Matrix(float s, float k, float[] c)
         {
             float r = (k - s) * 0.2126f, g = (k - s) * 0.7152f, b = (k - s) * 0.0722f;
@@ -132,7 +132,7 @@ namespace Tepi
             return worst;
         }
 
-        // Same recipe for GDI+ pictures laid on the glass
+        // Same recipe for GDI+ pictures
         public System.Drawing.Imaging.ColorMatrix Wash(float alpha)
         {
             var m = plain;
@@ -156,7 +156,7 @@ namespace Tepi
         }
     }
 
-    // Clarity and pointer light, as picked in Settings
+    // Clarity and pointer light settings
     static class LiquidLook
     {
         // 0 clear, 1 balanced, 2 dense

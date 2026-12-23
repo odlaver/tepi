@@ -157,7 +157,7 @@ namespace Tepi
                     var tryRow = Row(dictOn ? Lang.F("Coba tahan {0}, bicara, lalu lepas", key) : Lang.T("Nyalakan dikte untuk mulai"),
                         Lang.T("Layanan dan model bisa diganti di halaman AI"),
                         dictOn ? Button(Lang.T("Buka AI"), false, delegate { Go("ai"); }) : Button(Lang.T("Buka Dikte"), true, delegate { Go("dikte"); }));
-                    tryRow.Glyph = '';
+                    tryRow.Glyph = '\uE73E';
                     add(tryRow);
                     return;
                 }
@@ -165,7 +165,7 @@ namespace Tepi
                 cap(Lang.T("Siapkan dikte dan Suruh Tepi"));
                 if (siapPath < 0) siapPath = Ai.SttId == Ai.Offline && Speech.LastSetupError == null ? 1 : 0;
                 var paths = Row(Lang.T("Pilih cara"), PathNote(siapPath), Seg(new[] { "Groq", Lang.T("Offline"), "Ollama", Lang.T("Lainnya") }, siapPath, i => { siapPath = i; Rebuild(); }));
-                paths.Glyph = '';
+                paths.Glyph = '\uE8AB';
                 add(paths);
                 if (siapPath == 0) GroqSteps(add, sttOk, textOk);
                 else if (siapPath == 1) OfflineSteps(add, textOk);
@@ -191,7 +191,7 @@ namespace Tepi
                 else if (Needs.MicDenied()) r = Row(Lang.T("Mikrofon"), Lang.T("Windows menolak akses mikrofon untuk aplikasi desktop"), Button(Lang.T("Buka izin"), true, island.OpenMicPrivacy));
                 else if (island.micMuted) r = Row(Lang.T("Mikrofon"), Lang.T("Sedang dimatikan"), Button(Lang.T("Nyalakan"), true, delegate { island.ToggleMic(); Rebuild(); }));
                 else r = Row(Lang.T("Mikrofon"), Lang.T("Siap"), null);
-                r.Glyph = '';
+                r.Glyph = '\uE720';
                 return r;
             }
 
@@ -214,7 +214,7 @@ namespace Tepi
                     r = Row(Lang.T("Mesin dikte"), missing ?? Lang.F("{0}, key tersimpan", p != null ? Ai.Label(p) : "?"), null);
                     ok = missing == null;
                 }
-                r.Glyph = '';
+                r.Glyph = '\uE720';
                 add(r);
                 return ok;
             }
@@ -227,7 +227,7 @@ namespace Tepi
                 if (!ok) r = Row(Lang.T("Layanan teks"), p.Id == "custom" ? Lang.T("Alamat server belum diisi") : Lang.F("Key {0} belum diisi", Ai.Label(p)), null);
                 else if (p.NoKey) r = Row(Lang.T("Layanan teks"), Lang.F("{0}, dicek saat dipakai", Ai.Label(p)), TestButton(p, () => r));
                 else r = Row(Lang.T("Layanan teks"), Lang.F("{0}, key tersimpan", Ai.Label(p)), null);
-                r.Glyph = '';
+                r.Glyph = '\uE8F2';
                 add(r);
                 return ok;
             }
@@ -244,7 +244,7 @@ namespace Tepi
                     r = Row(title, note, Pair(Button(Lang.T("Pengaturan Windows"), false, delegate { island.OpenSettings("ms-settings:regionlanguage"); }),
                         Button(Lang.T("Pasang"), true, delegate { island.InstallSpeechPack(Rebuild); Rebuild(); })));
                 }
-                r.Glyph = '';
+                r.Glyph = '\uE774';
                 return r;
             }
 
@@ -253,12 +253,12 @@ namespace Tepi
             {
                 var groq = Ai.Find("groq");
                 var open = Row(Lang.T("1. Buat key gratis di Groq"), Lang.T("Masuk dengan Google atau email, lalu tekan Create API Key"), Button(Lang.T("Buka console.groq.com"), false, delegate { OpenUrl(groq.KeyUrl); }));
-                open.Glyph = '';
+                open.Glyph = '\uE774';
                 add(open);
                 if (Ai.Key(groq).Length > 0)
                 {
                     var use = Row(Lang.T("2. Key Groq sudah tersimpan"), Lang.T("Pakai untuk yang belum siap"), Button(Lang.T("Pakai Groq"), true, delegate { UseFor(groq, sttOk, textOk); Rebuild(); }));
-                    use.Glyph = '';
+                    use.Glyph = '\uE8D7';
                     add(use);
                     return;
                 }
@@ -270,7 +270,7 @@ namespace Tepi
                 bool vc = Needs.VcMissing();
                 var runtime = Row(Lang.T("1. Visual C++ runtime"), vc ? Lang.T("Dibutuhkan whisper.cpp. Pasang, lalu kembali ke halaman ini.") : Lang.T("Sudah terpasang"),
                     vc ? Button(Lang.T("Unduh runtime"), true, delegate { OpenUrl(Needs.VcUrl); }) : null);
-                runtime.Glyph = vc ? '' : '';
+                runtime.Glyph = vc ? '\uE896' : '\uE73E';
                 add(runtime);
                 OfflineRows(add, false, delegate
                 {
@@ -281,7 +281,7 @@ namespace Tepi
                 if (!textOk)
                 {
                     var note = Row(Lang.T("Suruh Tepi dan ringkasan rapat"), Lang.T("Tetap butuh layanan teks: pilih Groq gratis atau Ollama di atas"), null);
-                    note.Glyph = '';
+                    note.Glyph = '\uE946';
                     add(note);
                 }
             }
@@ -290,13 +290,13 @@ namespace Tepi
             {
                 var ollama = Ai.Find("ollama");
                 var install = Row(Lang.T("1. Pasang Ollama"), Lang.T("Gratis, menjalankan model AI di laptop ini"), Button(Lang.T("Buka ollama.com"), false, delegate { OpenUrl(Needs.OllamaUrl); }));
-                install.Glyph = '';
+                install.Glyph = '\uE896';
                 add(install);
                 var pull = Row(Lang.T("2. Unduh satu model"), Lang.F("Buka Terminal, jalankan {0}. Sekitar 2 GB.", Needs.OllamaPull), Button(Lang.T("Salin perintah"), false, delegate
                 {
                     try { Clipboard.SetText(Needs.OllamaPull); } catch (Exception ex) { Log.Write("salin ollama: " + ex.Message); }
                 }));
-                pull.Glyph = '';
+                pull.Glyph = '\uE756';
                 add(pull);
                 KitRow link = null;
                 KitButton go = null;
@@ -320,12 +320,12 @@ namespace Tepi
                     });
                 });
                 link = Row(Lang.T("3. Sambungkan"), Lang.T("Buka aplikasi Ollama dulu, lalu tes"), go);
-                link.Glyph = '';
+                link.Glyph = '\uE71B';
                 add(link);
                 if (!sttOk)
                 {
                     var note = Row(Lang.T("Dikte"), Lang.T("Ollama tidak mengubah suara jadi teks: pilih Groq gratis atau Offline untuk dikte"), null);
-                    note.Glyph = '';
+                    note.Glyph = '\uE946';
                     add(note);
                 }
             }
@@ -338,15 +338,15 @@ namespace Tepi
                 if (chosen == null || !list.Contains(chosen)) chosen = list[0];
                 var pick = Row(Lang.T("1. Pilih layanan"), chosen.Stt ? Lang.T("Bisa untuk dikte dan teks") : Lang.T("Hanya untuk teks, dikte tetap butuh Groq atau Offline"),
                     Popup(list.ConvertAll(Ai.Label).ToArray(), list.IndexOf(chosen), i => { siapOther = list[i].Id; Rebuild(); }));
-                pick.Glyph = '';
+                pick.Glyph = '\uE8F2';
                 add(pick);
                 var open = Row(Lang.F("2. Buat key {0}", Ai.Label(chosen)), new Uri(chosen.KeyUrl).Host, Button(Lang.T("Buka"), false, delegate { OpenUrl(chosen.KeyUrl); }));
-                open.Glyph = '';
+                open.Glyph = '\uE774';
                 add(open);
                 if (Ai.Key(chosen).Length > 0)
                 {
                     var use = Row(Lang.F("3. Key {0} sudah tersimpan", Ai.Label(chosen)), Lang.T("Pakai untuk yang belum siap"), Button(Lang.F("Pakai {0}", Ai.Label(chosen)), true, delegate { UseFor(chosen, sttOk, textOk); Rebuild(); }));
-                    use.Glyph = '';
+                    use.Glyph = '\uE8D7';
                     add(use);
                     return;
                 }

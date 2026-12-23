@@ -40,7 +40,7 @@ namespace Tepi
             bounds = new RectangleF(Math.Min(x0, x1), cy - maxT, Math.Abs(x1 - x0), maxT * 2);
             bridgeOn = true;
             if (!paneFrame) return true;
-            // Same field, both circles smaller: an even inset
+            // Same field, smaller circles: even inset
             float d = RingInset(br * 2, br * 2), t, u;
             mCapR = capR - d;
             mBr = br - d;

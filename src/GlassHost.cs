@@ -90,7 +90,7 @@ namespace Tepi
     // GDI+ outline handed to the compositor
     public sealed class GlassGeo : IGeometrySource2D, IGeometrySource2DInterop, IDisposable
     {
-        // Slots before the first used method only hold place
+        // Unused slots only hold place
         [ComImport, Guid("06152247-6f50-465a-9245-118bfd3b6007"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         interface ID2D1Factory
         {
@@ -163,7 +163,7 @@ namespace Tepi
             return g;
         }
 
-        // One outline around both; the inputs are consumed
+        // One outline, consumes both inputs
         public static GlassGeo Union(GlassGeo a, GlassGeo b)
         {
             var g = new GlassGeo { shape = Blank() };
@@ -215,7 +215,7 @@ namespace Tepi
         }
     }
 
-    // Compositor and commits shared by every glass; UI thread only
+    // Shared compositor, UI thread only
     static class GlassHost
     {
         [ComImport, Guid("29E691FA-4567-4DCA-B319-D0F207EB6807"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -282,7 +282,7 @@ namespace Tepi
             return SystemInformation.HighContrast ? "high contrast" : null;
         }
 
-        // A pane could not be made: solid until DWM returns
+        // Pane failed: solid until DWM returns
         public static bool Broke { get; private set; }
         public static event Action Failed;
 
@@ -324,7 +324,7 @@ namespace Tepi
             catch (Exception ex) { Log.Write("glass capabilities: " + ex.Message); return true; }
         }
 
-        // Bumped when DWM restarts; older panes are dead
+        // Bumped per DWM restart, kills old panes
         public static int Born { get; private set; }
 
         public static void Return(int born)
@@ -358,7 +358,7 @@ namespace Tepi
             return t;
         }
 
-        // Sends glass changes now; clicks and timers wait
+        // Commits glass changes now
         public static void Push()
         {
             if (comp == null) return;

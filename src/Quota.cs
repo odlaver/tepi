@@ -758,7 +758,7 @@ namespace Tepi
     partial class Island
     {
         // Toast marker: DrawInfo draws a ring
-        const char IcoGauge = '';
+        const char IcoGauge = '\uEC4A';
         const float QuotaRowH = 28, QuotaGlanceRowH = 32;
         static readonly string[] QuotaKeys = { "five_hour", "seven_day", "spend_limit" };
         static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);

@@ -49,7 +49,7 @@ namespace Tepi
             public System.Drawing.Color FlareInk;
         }
 
-        // One outline; its box moves without a redraw
+        // One outline, moves without redraw
         sealed class Part
         {
             public ContainerVisual Root;
@@ -136,7 +136,7 @@ namespace Tepi
             ShowWindow(pane.Handle, on ? 4 : 0);
         }
 
-        // Straight under the content, in the same band
+        // Directly under the content
         public void Restack()
         {
             if (gone || !shown) return;
@@ -160,7 +160,7 @@ namespace Tepi
             focus = k >= 1 ? 1 : 0.2f + 0.8f * Ease.OutCubic(k);
         }
 
-        // Backdrop slides out of focus as glass opens
+        // Backdrop blurs as glass opens
         public void Condense(int ms)
         {
             if (gone || Anim.Reduced) return;
@@ -173,8 +173,8 @@ namespace Tepi
         // Made before DWM restarted
         public bool Stale { get { return born != GlassHost.Born; } }
 
-        // Glass inside outer; the ring sits between both outlines.
-        // A second pair melts into the first. Depth 0 to 1 calms large glass
+        // Ring sits between both outlines
+        // Second pair merges; depth calms large glass
         public void Add(GraphicsPath outer, GraphicsPath inner, GraphicsPath outer2, GraphicsPath inner2, float k, float dx, float dy, float alpha, float depth)
         {
             if (gone) return;
@@ -280,7 +280,7 @@ namespace Tepi
             if (core != null) s.Veil.Clip = comp.CreateGeometricClip(p.Inner);
             s.Veil.IsVisible = false;
             s.Root.Children.InsertAtTop(s.Veil);
-            // Light from above, a little back from below
+            // Light from above, less from below
             var fall = comp.CreateLinearGradientBrush();
             fall.StartPoint = new Vector2(0, 0);
             fall.EndPoint = new Vector2(0, 1);
@@ -330,7 +330,7 @@ namespace Tepi
 
         static Windows.UI.Color White(int a) { return Windows.UI.Color.FromArgb((byte)Math.Max(0, Math.Min(255, a)), 255, 255, 255); }
 
-        // Light bands keep their size on any height
+        // Light bands keep their size
         void Stops(Skin s, int h)
         {
             if (h <= 0) return;
@@ -338,7 +338,7 @@ namespace Tepi
             s.BounceStart.Offset = 1 - Math.Min(0.36f, 26 * scale / h);
         }
 
-        // Swapped in one frame: the ink on top changes at once too
+        // Swapped together with the ink above
         public void Relook(GlassLook next)
         {
             if (gone || ReferenceEquals(next, look)) return;
@@ -428,8 +428,8 @@ namespace Tepi
 
         bool flaring;
 
-        // Two lights inside the first outline's rim; strength 0 ends it.
-        // Off: the sides resting on the screen edge stay dark
+        // Two rim lights, strength 0 ends
+        // Off: docked sides stay dark
         public void Flare(PointF a, PointF b, System.Drawing.Color c, float strength, Padding off)
         {
             if (gone || parts.Count == 0 || (strength <= 0 && !flaring)) return;
@@ -454,7 +454,7 @@ namespace Tepi
             }
         }
 
-        // Spill on the body, colour in the ring, white heart
+        // Body spill, ring colour, white core
         void Kindle(Part p, System.Drawing.Color c)
         {
             var s = p.Skin;

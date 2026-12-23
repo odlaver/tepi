@@ -51,7 +51,7 @@ namespace Tepi
         // Centred on the anchor, above or below it
         public void ShowAt(Rectangle anchor, bool above)
         {
-            // On the anchor's screen before it is measured
+            // Same screen as the anchor first
             Location = anchor.Location;
             CreateHandle();
             s = Native.ScaleOf(Handle);

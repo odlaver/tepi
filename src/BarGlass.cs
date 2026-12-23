@@ -6,7 +6,7 @@ namespace Tepi
     {
         sealed partial class TopBar
         {
-            // Under the bar; the outline slides with it
+            // Glass outline slides with the bar
             readonly GlassBed bed;
             bool onGlass;
 
@@ -19,7 +19,7 @@ namespace Tepi
                 return onGlass != was;
             }
 
-            // Three sides lie past the screen: only the bottom shows
+            // Only the bottom edge shows
             void SetBed(int top)
             {
                 if (!onGlass) return;

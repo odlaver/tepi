@@ -460,7 +460,7 @@ namespace Tepi
             finally { turLate = false; }
         }
 
-        // What a new tour would wait for, else null
+        // What blocks a new tour, or null
         string TourBlock()
         {
             if (approvals.Count > 0 || ActAsking) return "Ada permintaan izin yang menunggu jawabanmu.";

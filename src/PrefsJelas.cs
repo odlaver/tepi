@@ -128,13 +128,38 @@ namespace Tepi
                 jelasMuat = true;
                 Go(page);
                 jelasMuat = false;
-                jelasGrup = jelasGrup.FindAll(g => Cari(g).Count > 0);
+                jelasGrup = Berurutan(jelasGrup.FindAll(g => Cari(g).Count > 0));
                 if (jelasGrup.Count == 0) return false;
                 jelasAt = Math.Max(0, jelasGrup.FindIndex(g => g.Grup == grup));
                 CatatDi();
                 LightJelas();
                 jelas.FocusNext();
                 return true;
+            }
+
+            // Steps follow the page downwards
+            List<NaskahGrup> Berurutan(List<NaskahGrup> steps)
+            {
+                var sorted = new List<NaskahGrup>();
+                var tops = new List<int>();
+                foreach (var g in steps)
+                {
+                    int top = Puncak(Cari(g)), i = sorted.Count;
+                    while (i > 0 && tops[i - 1] > top) i--;
+                    sorted.Insert(i, g);
+                    tops.Insert(i, top);
+                }
+                return sorted;
+            }
+
+            // Folded rows count as their group's end
+            static int Puncak(List<Sasaran> targets)
+            {
+                var t = targets[0];
+                if (t.Rows == null) return t.Group.Top;
+                int top = t.Group.Height;
+                foreach (var r in t.Rows) if (r.Parent == t.Group) top = Math.Min(top, r.Top);
+                return t.Group.Top + top;
             }
 
             void CatatDi()
@@ -319,11 +344,11 @@ namespace Tepi
             {
                 foreach (var t in targets)
                 {
-                    if (t.Rows == null) continue;
                     foreach (Control c in t.Group.Controls)
                     {
                         var fold = c as KitLipat;
-                        if (fold == null || fold.Expanded || !t.Rows.Exists(r => fold.Body.Contains(r))) continue;
+                        if (fold == null || fold.Expanded || fold.Guide) continue;
+                        if (t.Rows == null ? t.Group.Controls.Count > 1 : !t.Rows.Exists(r => fold.Body.Contains(r))) continue;
                         jelasFold = fold.Id;
                         SetFold(fold, true, false);
                         return;
@@ -354,6 +379,8 @@ namespace Tepi
                 Awasi(null);
                 jelasArea = Rectangle.Empty;
                 jelasJeda = jelasFase != JelasAntara && section != jelasPage;
+                // Coming back scrolls to the step
+                if (jelasJeda) jelasScroll = true;
                 var targets = new List<Sasaran>();
                 if (jelasFase != JelasAntara && !jelasJeda)
                 {
@@ -373,29 +400,52 @@ namespace Tepi
                 }
                 TeksJelas();
                 if (targets.Count == 0) { if (redup != null) redup.Redakan(false); PlaceJelas(); return; }
+                PlaceJelas();
                 jelasArea = Daerah(targets);
-                if (jelasScroll)
-                {
-                    jelasScroll = false;
-                    content.AutoScrollPosition = new Point(0, Math.Max(0, jelasArea.Top - content.AutoScrollPosition.Y - (int)(46 * Ui)));
-                    jelasArea = Daerah(targets);
-                }
+                GulirJelas(jelasScroll);
+                jelasScroll = false;
+                jelasArea = Daerah(targets);
                 jelasSasaran = targets;
                 Awasi(targets[targets.Count - 1].Group);
-                PlaceJelas();
                 Redupkan(false);
+            }
+
+            // The card stays above a page change
+            KitVeil Selubung(KitVeil running)
+            {
+                var v = KitVeil.Begin(content, running);
+                if (jelas != null) jelas.BringToFront();
+                return v;
+            }
+
+            // Lit rows end up above the card
+            void GulirJelas(bool move)
+            {
+                int now = -content.AutoScrollPosition.Y, top = jelasArea.Top + now, high = jelasArea.Height;
+                int free = jelas.Top - content.Top - (int)(12 * Ui), to = 0;
+                if (top + high > free)
+                {
+                    to = top + high - free;
+                    // Barely too tall: drop the caption
+                    if (to > top - (int)(8 * Ui)) to = Math.Max(0, top - (int)((high - free < (int)(40 * Ui) ? 8 : 46) * Ui));
+                }
+                if (tail != null && !tail.IsDisposed)
+                    tail.Height = Math.Max(jelas.Height + (int)(40 * Ui), to + content.ClientSize.Height - (tail.Top + now));
+                content.AutoScrollPosition = new Point(0, move ? to : now);
+            }
+
+            static Rectangle Bagian(Sasaran t)
+            {
+                var r = t.Group.Mark;
+                if (r.IsEmpty) return t.Group.Bounds;
+                r.Offset(t.Group.Location);
+                return r;
             }
 
             static Rectangle Daerah(List<Sasaran> targets)
             {
                 var all = Rectangle.Empty;
-                foreach (var t in targets)
-                {
-                    var r = t.Group.Bounds;
-                    var mark = t.Group.Mark;
-                    if (!mark.IsEmpty) { r = mark; r.Offset(t.Group.Location); }
-                    all = all.IsEmpty ? r : Rectangle.Union(all, r);
-                }
+                foreach (var t in targets) all = all.IsEmpty ? Bagian(t) : Rectangle.Union(all, Bagian(t));
                 return all;
             }
 
@@ -420,23 +470,24 @@ namespace Tepi
             // Window dimmed around step and card
             void Redupkan(bool follow)
             {
-                if (jelas == null || jelasArea.IsEmpty || !KitRedup.Aktif || SystemInformation.HighContrast || !Visible) { if (redup != null) redup.Padam(); return; }
-                var hole = jelasArea;
-                hole.Intersect(new Rectangle(Point.Empty, content.ClientSize));
-                hole.Offset(content.Location);
-                KitRedup.Sorot(ref redup, this, hole, jelas.Bounds, (int)(12 * Ui), follow);
+                if (jelas == null || jelasSasaran == null || jelasArea.IsEmpty || !KitRedup.Aktif || SystemInformation.HighContrast || !Visible) { if (redup != null) redup.Padam(); return; }
+                var holes = jelasSasaran.ConvertAll(t =>
+                {
+                    var r = Rectangle.Intersect(Bagian(t), new Rectangle(Point.Empty, content.ClientSize));
+                    r.Offset(content.Location);
+                    return r;
+                });
+                holes.Add(jelas.Bounds);
+                KitRedup.Sorot(ref redup, this, holes.ToArray(), (int)(12 * Ui), follow);
             }
 
-            // Bottom right, else top right
+            // Bottom; over the sidebar if narrow
             void PlaceJelas()
             {
                 if (jelas == null) return;
-                int w = (int)(340 * Ui), m = (int)(16 * Ui), h = jelas.Wanted(w);
-                var r = new Rectangle(ClientSize.Width - w - m - SystemInformation.VerticalScrollBarWidth, ClientSize.Height - h - m, w, h);
-                var lit = jelasArea;
-                lit.Offset(content.Location);
-                if (!jelasArea.IsEmpty && r.IntersectsWith(lit) && lit.Top > m + h) r.Y = m;
-                jelas.Bounds = r;
+                int m = (int)(16 * Ui), right = content.Left + (int)(28 * Ui) + rowW;
+                int w = Math.Min(right - m, Math.Max((int)(560 * Ui), Math.Min((int)(720 * Ui), rowW))), h = jelas.Wanted(w);
+                jelas.Bounds = new Rectangle(right - w, ClientSize.Height - h - m, w, h);
             }
 
             protected override void OnMove(EventArgs e)
@@ -460,8 +511,9 @@ namespace Tepi
                 if (jelasBahasa != settings.Get("lang", ""))
                 {
                     jelasBahasa = settings.Get("lang", "");
-                    var ids = jelasGrup.ConvertAll(g => g.Grup);
-                    jelasGrup = Naskah.Halaman(IsGuide(jelasPage) ? "panduan" : jelasPage).FindAll(g => ids.Contains(g.Grup));
+                    var old = jelasGrup;
+                    var fresh = Naskah.Halaman(IsGuide(jelasPage) ? "panduan" : jelasPage);
+                    jelasGrup = old.ConvertAll(o => fresh.Find(g => g.Grup == o.Grup && string.Join(";", g.Rows) == string.Join(";", o.Rows)));
                 }
                 var v = new JelasView();
                 if (jelasFase == JelasAntara)
@@ -611,7 +663,8 @@ namespace Tepi
                 readonly PrefsWindow owner;
                 readonly KitButton left, back, next, first, second;
                 JelasView v = new JelasView();
-                const float Pad = 16;
+                // Two text columns from this width
+                const float Pad = 16, Wide = 520;
 
                 public JelasCard(PrefsWindow owner)
                 {
@@ -663,21 +716,29 @@ namespace Tepi
                 // Draws, or only measures, in DIPs
                 float Text_(Graphics g, bool draw, float w)
                 {
-                    float y = 14, inner = w - 2 * Pad;
+                    float x = Pad, y = 14, inner = w - 2 * Pad, col = inner;
+                    bool wide = w >= Wide;
                     Action<string, Font, Color, float> line = (s, f, c, gap) =>
                     {
                         if (string.IsNullOrEmpty(s)) return;
-                        float h = (float)Math.Ceiling(g.MeasureString(s, f, (int)inner).Height);
-                        if (draw) using (var br = new SolidBrush(c)) g.DrawString(s, f, br, new RectangleF(Pad, y, inner, h + 2));
+                        float h = (float)Math.Ceiling(g.MeasureString(s, f, (int)col).Height);
+                        if (draw) using (var br = new SolidBrush(c)) g.DrawString(s, f, br, new RectangleF(x, y, col, h + 2));
                         y += h + gap;
                     };
                     line(v.Count, Ink.Small(12f), KitInk.Sub, 4);
+                    if (wide) col = v.Rest != null ? inner * 0.62f - 14 : Math.Min(inner, 540);
+                    float head = y;
                     line(v.Title, Ink.Semi(15f), KitInk.Text, 6);
+                    float body = y;
                     line(v.Body, Ink.Text(12.5f), KitInk.Text, 8);
                     if (v.Rest != null)
                     {
+                        float left = y;
+                        if (wide) { x += inner * 0.62f + 14; col = inner * 0.38f - 14; y = head + 3; }
                         line(Lang.T("Kalau dibiarkan"), Ink.Small(12f), KitInk.Sub, 2);
+                        if (wide) y = Math.Max(y, body);
                         line(v.Rest, Ink.Text(12.5f), KitInk.Text, 8);
+                        if (wide) y = Math.Max(y, left);
                     }
                     return y;
                 }
@@ -687,7 +748,7 @@ namespace Tepi
                     float s = owner.Ui, y;
                     using (var bmp = new Bitmap(1, 1))
                     using (var g = Graphics.FromImage(bmp)) y = Text_(g, false, width / s);
-                    return (int)((y + (v.First != null ? 38 : 0) + 4 + 30 + 14) * s);
+                    return (int)((y + (v.First != null && width / s < Wide ? 38 : 0) + 4 + 30 + 14) * s);
                 }
 
                 void Place()
@@ -697,8 +758,12 @@ namespace Tepi
                     next.Location = new Point(Width - pad - next.Width, y);
                     back.Location = new Point(next.Left - gap - back.Width, y);
                     left.Location = new Point(pad, y);
-                    first.Location = new Point(pad, y - gap - first.Height);
+                    bool wide = Width / s >= Wide;
+                    first.Location = wide ? new Point(left.Right + 3 * gap, y) : new Point(pad, y - gap - first.Height);
                     second.Location = new Point(first.Right + gap, first.Top);
+                    // Tab follows the eye
+                    int at = 0;
+                    foreach (var b in wide ? new[] { left, first, second, back, next } : new[] { first, second, left, back, next }) b.TabIndex = at++;
                 }
 
                 protected override void OnResize(EventArgs e) { base.OnResize(e); Place(); Invalidate(); }

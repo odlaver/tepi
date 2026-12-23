@@ -37,7 +37,7 @@ namespace Tepi
     partial class Island
     {
         const int ChatKeep = 200, ChatContext = 16;
-        const char IcoNote = '', IcoFail = '', IcoDone = '', IcoCopy = '', IcoSend = '';
+        const char IcoNote = '\uE70B', IcoFail = '\uE783', IcoDone = '\uE73E', IcoCopy = '\uE8C8', IcoSend = '\uE724';
         List<ChatMsg> chat;
         // Cleared chat, back with Undo for a moment
         List<ChatMsg> chatCleared;
@@ -591,8 +591,8 @@ namespace Tepi
             const TextFormatFlags Single = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
             static readonly string[][] Ideas =
             {
-                new[] { "Ingetin minum 30 menit lagi", "" }, new[] { "Timer 25 menit", "" },
-                new[] { "15% dari 240.000", "" }, new[] { "Catat: beli kopi", "" },
+                new[] { "Ingetin minum 30 menit lagi", "\uEA8F" }, new[] { "Timer 25 menit", "\uE916" },
+                new[] { "15% dari 240.000", "\uE8EF" }, new[] { "Catat: beli kopi", "\uE70B" },
             };
             readonly Island island;
             readonly ChatWindow win;

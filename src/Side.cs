@@ -60,7 +60,7 @@ namespace Tepi
                     break;
                 case View.Task:
                     var task = SoonTask();
-                    SideGlyph(w, '', task != null ? ShortLeft(task.DeadlineUtc - DateTime.UtcNow) : "");
+                    SideGlyph(w, '\uE7BE', task != null ? ShortLeft(task.DeadlineUtc - DateTime.UtcNow) : "");
                     break;
                 case View.Class:
                     var c = ClassNow();

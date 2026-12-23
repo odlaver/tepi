@@ -32,7 +32,7 @@ namespace Tepi
         public bool Lost;
         // Add seen; answers TaskbarCreated
         public bool Added, Answers;
-        // Path came from the message: shown, never run
+        // Path from the message, never run
         public bool Claimed;
         // Set when clicks cannot reach the app
         public Action<bool> Stand;
@@ -125,14 +125,14 @@ namespace Tepi
         bool owed;
         // Diagnostics counters, read by the settings page
         public int Refused, Covered, Rebound, Broadcasts;
-        // Set by the UI, read by the watcher
+        // UI writes, watcher reads
         volatile bool want, settled;
         bool rechecked;
         DateTime startUtc;
         List<TrayIcon> lost = new List<TrayIcon>();
         // Programs that did send an icon
         readonly HashSet<string> heard = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        // Click on a stand-in; true asks for its menu
+        // Stand-in click; true opens its menu
         public event Action<TrayIcon, bool> Poked;
 
         // Stand-ins wanted, per Settings
@@ -335,7 +335,7 @@ namespace Tepi
                 startUtc = now;
                 settled = rechecked = false;
             }
-            // Apps had time to answer: fill the gaps
+            // Apps had their time: fill gaps
             if (!settled && (now - startUtc).TotalSeconds > 4)
             {
                 Restore();
@@ -457,7 +457,7 @@ namespace Tepi
             var b = new byte[TrayDataSize];
             Marshal.Copy(cds.lpData, b, 0, n);
             if (BitConverter.ToInt32(b, 0) != Signature) return Forward(msg, w, l);
-            // Adds carry the sender's exe path at the end
+            // Adds end with the sender's path
             string from = "";
             int more = Math.Min(cds.cbData - TrayDataSize, 520);
             if (more >= 2)
@@ -483,7 +483,7 @@ namespace Tepi
             return ok ? (IntPtr)1 : IntPtr.Zero;
         }
 
-        // Program name for the log, never a path
+        // Program name only, for the log
         static string Sender(string from, IntPtr window)
         {
             if (from.Length == 0 && window != IntPtr.Zero)
@@ -510,7 +510,7 @@ namespace Tepi
             return Apply(message, owner, uid, flags, callback, hicon, tip, state, mask, version, guid, from, out changed, out note);
         }
 
-        // Older than our broadcast: this add answers it
+        // This add answers our broadcast
         bool Answering(int pid)
         {
             if ((DateTime.UtcNow - sentUtc).TotalSeconds > 10) return false;
@@ -574,7 +574,7 @@ namespace Tepi
                             ic.Hidden = false;
                         }
                         if ((flags & NIF_MESSAGE) != 0) ic.Callback = callback;
-                        // Only changes seen: no way to click it
+                        // Only changes seen, so not clickable
                         ic.Stand = ic.Added || ic.Callback != 0 ? null : ic.Stand ?? Poke(ic);
                         if ((flags & NIF_ICON) != 0)
                         {
@@ -628,7 +628,7 @@ namespace Tepi
                 int was = 0;
                 if (IsWindow(ic.Hwnd)) GetWindowThreadProcessId(ic.Hwnd, out was);
                 if (was != 0 && was == ic.Pid) return false;
-                // Owner gone: an update may move the exe
+                // Owner gone, maybe moved by update
                 ic.Pid = pid;
                 ic.Exe = ShellApp.ProcessPath(pid);
                 ic.Claimed = false;
@@ -810,7 +810,7 @@ namespace Tepi
             return null;
         }
 
-        // Stored picture of any icon of this program
+        // Any stored icon of this program
         public static Bitmap ShotOf(string exe)
         {
             foreach (var e in entries)

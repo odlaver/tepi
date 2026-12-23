@@ -54,7 +54,7 @@ namespace Tepi
                     if (Full) DrawBar(V2R(new RectangleF(-1, barTop, AlongDip + 2, BarH + Edge + 2)), 0);
                     else
                     {
-                        // Gap to the screen edge keeps the pointer
+                        // Screen edge gap counts as hover
                         if (HideMode != "never") g.FillRectangle(p.B(GlassHold), V2R(new RectangleF(centerPill.X, centerPill.Bottom - 1, centerPill.Width, Edge + 3)));
                         Shadow(V2R(centerPill));
                         DrawBar(V2R(centerPill), Radius);
@@ -75,7 +75,7 @@ namespace Tepi
                 g.Flush(FlushIntention.Sync);
                 SetBed();
                 var at = WindowOrigin();
-                // Tucked away: no wide empty window over the desktop
+                // Tucked away: window shrinks
                 var part = Tucked ? SensorPx() : new Rectangle(0, 0, cw, ch);
                 skip = part.Location;
                 var dst = new Native.POINT(at.X + part.X, at.Y + part.Y);
@@ -97,7 +97,7 @@ namespace Tepi
                 catch (Exception ex) { Log.Write("dock dump: " + ex.Message); }
             }
 
-            // Slid away for good, not on its way back
+            // Fully hidden, not returning
             bool Tucked { get { return reveal.Value < 0.02f && reveal.Target == 0; } }
 
             // Hidden: a 2 px edge the pointer can still find
@@ -116,7 +116,7 @@ namespace Tepi
                 return px.IsEmpty ? new Rectangle(0, 0, cw, ch) : px;
             }
 
-            // Canvas spot of the window's corner; pointer input adds it
+            // Window corner on the canvas
             Point skip;
             Point OnCanvas(Point at) { return new Point(at.X + skip.X, at.Y + skip.Y); }
 

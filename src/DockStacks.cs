@@ -69,7 +69,7 @@ namespace Tepi
 
             void DrawDownloads(RectangleF r, float cx, float cy, float u, Color ink)
             {
-                p.Icon('', 16 * u, ink, cx, cy);
+                p.Icon('\uE896', 16 * u, ink, cx, cy);
                 float pr = DownloadProgress();
                 if (pr < 0) return;
                 // A thin ring fills as files arrive
@@ -80,7 +80,7 @@ namespace Tepi
 
             void DrawTrash(RectangleF r, float cx, float cy, float u, Color ink)
             {
-                p.Icon('', 16 * u, ink, cx, cy);
+                p.Icon('\uE74D', 16 * u, ink, cx, cy);
                 // Something inside: a small dot, not a count
                 if (binItems > 0) p.FillRound(new RectangleF(cx + 7 * u, cy - 12 * u, 6 * u, 6 * u), 3 * u, ink);
             }

@@ -563,7 +563,7 @@ namespace Tepi
         // Its confirmation prints 120 characters
         const int PhoneDetail = 1500, PhoneShown = 120, PhoneRows = 4, PhoneCols = 36;
 
-        // The phone shows less than all of it
+        // Phone shows only part
         static bool PhoneCut(Approval a, bool whole = false) { return a.Truncated || a.Detail.Length > PhoneDetail || (!whole && (a.Line.Length > PhoneShown || PhoneWrap(a.Line) > PhoneRows)); }
 
         // Rows on its narrowest card

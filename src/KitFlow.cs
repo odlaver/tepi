@@ -171,7 +171,17 @@ namespace Tepi
 
         public float Notch = 96;
 
+        [DllImport("user32.dll")] static extern bool ShowScrollBar(IntPtr hw, int bar, bool show);
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] static extern int GetWindowLong(IntPtr hw, int index);
+
         public SmoothPanel() { step = Step; }
+
+        // Hides a sideways bar Windows adds
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            base.OnLayout(e);
+            if (IsHandleCreated && !HorizontalScroll.Visible && (GetWindowLong(Handle, -16) & 0x100000) != 0) ShowScrollBar(Handle, 0, false);
+        }
 
         int Top0 { get { return -AutoScrollPosition.Y; } }
 

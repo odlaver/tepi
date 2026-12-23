@@ -36,7 +36,7 @@ namespace Tepi
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int value, int size);
 
         const int Max = 12, YoungSeconds = 15;
-        // Hosts run many programs; one match proves nothing
+        // Host processes prove nothing
         static readonly HashSet<string> Hosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "explorer.exe", "rundll32.exe", "svchost.exe", "dllhost.exe", "conhost.exe", "cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe",
@@ -89,7 +89,7 @@ namespace Tepi
 
         static string FileOf(string path) { return path.Substring(path.LastIndexOf('\\') + 1); }
 
-        // Pids in this session with one of these names
+        // Pids here with these names
         static List<int> Running(HashSet<string> files)
         {
             var list = new List<int>();
@@ -125,7 +125,7 @@ namespace Tepi
                 if (!c.Open && IsAppWindow(h)) c.Open = true;
             };
             EnumWindows(delegate (IntPtr h, IntPtr l) { look(h); return true; }, IntPtr.Zero);
-            // Message-only windows, bounded: the list can change underfoot
+            // Message-only windows; bounded, list may change
             IntPtr last = IntPtr.Zero;
             for (int i = 0; i < 4000; i++)
             {
@@ -144,7 +144,7 @@ namespace Tepi
             return DwmGetWindowAttribute(h, 14, out cloaked, 4) != 0 || cloaked == 0;
         }
 
-        // Its window comes forward, else it starts again
+        // Shows its window, else restarts it
         public static void Open(string exe, int pid)
         {
             IntPtr front = IntPtr.Zero;
@@ -160,7 +160,7 @@ namespace Tepi
                 return !ours;
             }, IntPtr.Zero);
             if (front != IntPtr.Zero) { ShellApp.Activate(front); return; }
-            // Packaged apps start by id, not by exe
+            // Packaged apps start by id
             string id = string.Equals(ShellApp.ProcessPath(pid), exe, StringComparison.OrdinalIgnoreCase) ? ShellApp.ProcessAppId(pid) : "";
             if (id.IndexOf('!') > 0) ShellApp.Launch(ShellApp.AppsFolderOf(id), false);
             else if (File.Exists(exe)) ShellApp.Launch(exe, false);

@@ -288,7 +288,10 @@ namespace Tepi
                 Relayout();
             }
 
-            protected override void OnResize(EventArgs e) { base.OnResize(e); if (IsHandleCreated) { Place(); Fill(); } }
+            protected override void OnResize(EventArgs e) { base.OnResize(e); jelasScroll = true; if (IsHandleCreated) { Place(); Fill(); } }
+
+            // Layout must not move the page
+            protected override void AdjustFormScrollbars(bool shown) { }
 
             public override void Relayout()
             {
@@ -357,7 +360,7 @@ namespace Tepi
             float y;
             int rowW;
 
-            // Pages named by the words, at most three
+            // Up to three pages by name
             int PageHits(CariBaris look)
             {
                 var rows = new List<KitRow>();
@@ -373,7 +376,7 @@ namespace Tepi
                 return rows.Count;
             }
 
-            // Row texts of every page, kept while searching
+            // Row texts, kept while searching
             List<KeyValuePair<string, List<CariBaris.Teks>>> indeks;
 
             void ReadRows()
@@ -388,7 +391,7 @@ namespace Tepi
                 }
             }
 
-            // Pages by best row; each step looks wider
+            // Best rows first, then wider
             int FindRows(string q)
             {
                 GuideData();
@@ -439,8 +442,9 @@ namespace Tepi
             {
                 if (!IsHandleCreated) return;
                 var keep = content.AutoScrollPosition;
+                int below = mode == Soft && tail != null ? tail.Height : 0;
                 KitVeil cover = null;
-                if (mode != Instant && content.Controls.Count > 0) cover = KitVeil.Begin(content, veil);
+                if (mode != Instant && content.Controls.Count > 0) cover = Selubung(veil);
                 else if (veil != null) veil.Finish();
                 veil = cover;
                 builtLight = Ink.Light;
@@ -479,12 +483,12 @@ namespace Tepi
                     Kaki();
                 }
                 // Room under the group, or tour card
-                int room = jelas != null ? jelas.Height + (int)(40 * Ui) : (int)(16 * Ui);
+                int room = jelas == null ? (int)(16 * Ui) : Math.Max(below, jelas.Height + (int)(40 * Ui));
                 var spacer = new Panel { Location = new Point(0, (int)y), Size = new Size(1, room), BackColor = KitInk.Window };
                 content.Controls.Add(spacer);
                 tail = spacer;
                 content.ResumeLayout();
-                // Hidden window: rows without a handle never scroll
+                // Rows without a handle never scroll
                 if (!Visible) foreach (Control c in content.Controls) GC.KeepAlive(c.Handle);
                 if (IsGuide(section)) GuideShown();
                 if (mode == Soft) content.AutoScrollPosition = new Point(-keep.X, -keep.Y);
@@ -817,7 +821,7 @@ namespace Tepi
                 return box.Width > w ? 99 : (int)Math.Round(box.Height / (float)f.Height);
             }
 
-            // Narrow window: text wraps, wide control goes below
+            // Narrow window: wide control goes below
             void Fit(KitRow r)
             {
                 bool two = r.Detail.Length > 0;

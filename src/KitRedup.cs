@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace Tepi
 {
-    // Window dimmer with a hole
+    // Window dimmer with holes
     sealed class KitRedup : Form
     {
         // False leaves the outline only
@@ -12,7 +12,7 @@ namespace Tepi
 
         const float Span = 0.2f;
         readonly Func<float, bool> step;
-        // Layer with the last hole, dissolving
+        // Layer with the last holes, dissolving
         KitRedup lama;
         float t;
         bool leaving, silang, ending;
@@ -45,18 +45,18 @@ namespace Tepi
 
         double Full { get { return Ink.Light ? 0.30 : 0.45; } }
 
-        // Hole and card in owner client coordinates
-        public static void Sorot(ref KitRedup now, Form owner, Rectangle hole, Rectangle card, int radius, bool follow)
+        // Holes in owner client coordinates
+        public static void Sorot(ref KitRedup now, Form owner, Rectangle[] holes, int radius, bool follow)
         {
             if (now == null) now = new KitRedup();
-            now = now.Ke(owner, hole, card, radius, follow);
+            now = now.Ke(owner, holes, radius, follow);
         }
 
         // Returns the layer now in charge
-        KitRedup Ke(Form owner, Rectangle hole, Rectangle card, int radius, bool follow)
+        KitRedup Ke(Form owner, Rectangle[] holes, int radius, bool follow)
         {
             var area = owner.RectangleToScreen(owner.ClientRectangle);
-            string want = area.Size + " " + hole + " " + card + " " + radius;
+            string want = area.Size + " " + string.Join(" ", holes) + " " + radius;
             if (Bounds != area) Bounds = area;
             if (lama != null && lama.Visible) lama.Bounds = area;
             if (Visible && want == shape && !leaving) return this;
@@ -67,12 +67,12 @@ namespace Tepi
                 var next = lama ?? new KitRedup();
                 lama = null;
                 next.lama = this;
-                next.Cut(area.Size, hole, card, radius, want);
+                next.Cut(area.Size, holes, radius, want);
                 next.silang = true;
                 next.Rise(owner, area);
                 return next;
             }
-            if (want != shape) { Settle(); Cut(area.Size, hole, card, radius, want); }
+            if (want != shape) { Settle(); Cut(area.Size, holes, radius, want); }
             leaving = false;
             if (!Visible) Rise(owner, area);
             else Go();
@@ -90,10 +90,10 @@ namespace Tepi
             Go();
         }
 
-        void Cut(Size size, Rectangle hole, Rectangle card, int radius, string want)
+        void Cut(Size size, Rectangle[] holes, int radius, string want)
         {
             var cut = new Region(new Rectangle(Point.Empty, size));
-            foreach (var r in new[] { hole, card })
+            foreach (var r in holes)
                 if (r.Width > 0 && r.Height > 0)
                     using (var path = Ink.Round(r, radius)) cut.Exclude(path);
             var old = Region;

@@ -72,7 +72,7 @@ namespace Tepi
                 Version = "2.6.3.1",
                 Items = new[]
                 {
-                    new[] { "Masuk ke Kulia lewat browser", "Tombol Masuk sekarang membuka kulia.live. Masuk di sana, lalu tekan Hubungkan Tepi. Cara lama dengan kode email gagal sejak kulia.live memakai verifikasi keamanan.", "" },
+                    new[] { "Masuk ke Kulia lewat browser", "Tombol Masuk sekarang membuka kulia.live. Masuk di sana, lalu tekan Hubungkan Tepi. Cara lama dengan kode email gagal sejak kulia.live memakai verifikasi keamanan.", "\uE77B" },
                 },
             },
             new Note
@@ -101,15 +101,15 @@ namespace Tepi
                 Version = "2.6.2",
                 Items = new[]
                 {
-                    new[] { "Siapkan suara dan AI", "Halaman baru di Pengaturan yang mengecek mikrofon, mesin dikte, layanan teks, dan pengenal ucapan, lalu memandu yang kurang: key Groq gratis, model offline, Ollama, atau layanan lain.", "" },
-                    new[] { "Dengarkan terus", "Ucapkan \"Tepi, pause\", \"Tepi, open Spotify\", atau \"Tepi, turn on wifi\" tanpa menekan tombol. Dikenali offline, dalam bahasa Inggris. Nyalakan di Pengaturan › Suara dan AI › Perintah suara.", "" },
-                    new[] { "Perintah perangkat dan lagu", "Suruh Tepi menyalakan Wi-Fi dan Bluetooth, mengatur kecerahan, membuka aplikasi, dan memutar lagu dari judulnya, misalnya \"putar Evaluasi dari Hindia\".", "" },
-                    new[] { "Lagu favorit", "Tempel tautan YouTube di Pengaturan › Suara dan AI › Perintah suara, lalu bilang \"putar lagu biasa\".", "" },
-                    new[] { "Pesan yang menunjukkan jalan", "Saat dikte, rapat, atau Dengarkan terus belum bisa jalan, notifikasinya menyebut sebabnya. Klik untuk membuka tempat memperbaikinya, misalnya izin mikrofon Windows.", "" },
-                    new[] { "Dock lebih lengkap", "Pengaturan cepat bergaya Windows 11, pencarian Start yang paham singkatan seperti \"wa\" untuk WhatsApp dan bisa mencari berkas, serta jendela yang mengecil masuk ke ikonnya saat diminimalkan.", "" },
-                    new[] { "Dari laporan pengguna", "Kirim saran terkirim lagi, Dock tetap di atas jendela lain, menu tertutup saat diklik di luar, klik ikon aplikasi yang di depan untuk meminimalkannya, dan tile Wi-Fi menyebut nama jaringan.", "" },
-                    new[] { "Coret di Edit gambar", "Coret bebas di atas screenshot dengan pilihan warna dan ketebalan, lalu urungkan per langkah. Kontribusi dari movlution.", "" },
-                    new[] { "Lebih halus", "Toggle dan Pengaturan bergerak lebih halus, lingkaran pengirim memakai warna aplikasinya, dan toast bisa digeser. Pesan, isi rak, dan tugas yang dihapus atau ditandai selesai bisa diurungkan selama 5 detik.", "" },
+                    new[] { "Siapkan suara dan AI", "Halaman baru di Pengaturan yang mengecek mikrofon, mesin dikte, layanan teks, dan pengenal ucapan, lalu memandu yang kurang: key Groq gratis, model offline, Ollama, atau layanan lain.", "\uE9D5" },
+                    new[] { "Dengarkan terus", "Ucapkan \"Tepi, pause\", \"Tepi, open Spotify\", atau \"Tepi, turn on wifi\" tanpa menekan tombol. Dikenali offline, dalam bahasa Inggris. Nyalakan di Pengaturan › Suara dan AI › Perintah suara.", "\uE720" },
+                    new[] { "Perintah perangkat dan lagu", "Suruh Tepi menyalakan Wi-Fi dan Bluetooth, mengatur kecerahan, membuka aplikasi, dan memutar lagu dari judulnya, misalnya \"putar Evaluasi dari Hindia\".", "\uE765" },
+                    new[] { "Lagu favorit", "Tempel tautan YouTube di Pengaturan › Suara dan AI › Perintah suara, lalu bilang \"putar lagu biasa\".", "\uE734" },
+                    new[] { "Pesan yang menunjukkan jalan", "Saat dikte, rapat, atau Dengarkan terus belum bisa jalan, notifikasinya menyebut sebabnya. Klik untuk membuka tempat memperbaikinya, misalnya izin mikrofon Windows.", "\uE946" },
+                    new[] { "Dock lebih lengkap", "Pengaturan cepat bergaya Windows 11, pencarian Start yang paham singkatan seperti \"wa\" untuk WhatsApp dan bisa mencari berkas, serta jendela yang mengecil masuk ke ikonnya saat diminimalkan.", "\uE90E" },
+                    new[] { "Dari laporan pengguna", "Kirim saran terkirim lagi, Dock tetap di atas jendela lain, menu tertutup saat diklik di luar, klik ikon aplikasi yang di depan untuk meminimalkannya, dan tile Wi-Fi menyebut nama jaringan.", "\uE90F" },
+                    new[] { "Coret di Edit gambar", "Coret bebas di atas screenshot dengan pilihan warna dan ketebalan, lalu urungkan per langkah. Kontribusi dari movlution.", "\uE70F" },
+                    new[] { "Lebih halus", "Toggle dan Pengaturan bergerak lebih halus, lingkaran pengirim memakai warna aplikasinya, dan toast bisa digeser. Pesan, isi rak, dan tugas yang dihapus atau ditandai selesai bisa diurungkan selama 5 detik.", "\uE7AD" },
                 },
             },
             new Note
@@ -118,7 +118,7 @@ namespace Tepi
                 Items = new[]
                 {
                     new[] { "Island di mana saja", "Atas tengah, pojok atas, atau sisi kiri dan kanan layar dengan island berdiri tegak. Saat diam, island bisa menampilkan jam, tanggal, baterai, atau suhu di sampingnya.", "\uE759" },
-                    new[] { "Dock", "Bar kaca di tepi bawah berisi aplikasi, pratinjau jendela, dan widget, yang bisa menggantikan taskbar Windows sepenuhnya. Nyalakan di Pengaturan › Dock.", "" },
+                    new[] { "Dock", "Bar kaca di tepi bawah berisi aplikasi, pratinjau jendela, dan widget, yang bisa menggantikan taskbar Windows sepenuhnya. Nyalakan di Pengaturan › Dock.", "\uE90E" },
                     new[] { "Ringkasan pilihanmu", "Pilih dan urutkan kartunya, termasuk cuaca, baterai, clipboard, dan sholat. Panel yang lebar memakai tiga kolom.", "\uE80F" },
                     new[] { "Ngobrol dengan Tepi", "Suruh Tepi punya jendela obrolan yang ingat percakapannya, dan bisa memakai Groq, OpenAI, Claude, Gemini, OpenRouter, DeepSeek, Mistral, AI lokal di laptop sendiri, atau server sendiri.", "\uE8F2" },
                     new[] { "Perbaiki dan terjemahkan teks", "Blok teks di aplikasi apa pun, tekan pintasannya, dan teks itu diganti versi yang sudah diperbaiki atau diterjemahkan.", "\uE8AC" },
@@ -155,11 +155,11 @@ namespace Tepi
                 Version = "2.5.2",
                 Items = new[]
                 {
-                    new[] { "Ibadah sendiri", "Tambahkan doa, kebaktian, meditasi, atau waktu ibadah lain dengan jam, hari, dan suaranya sendiri, di samping jadwal sholat.", "" },
-                    new[] { "Suara pengingat", "Minum, Istirahat mata, dan Peregangan kini berbunyi, dan tiap pengingat bisa diberi suara sendiri, misalnya berkas adzan untuk waktu sholat.", "" },
-                    new[] { "Pengingat yang benar-benar terbaca", "Selama pengingat tampil, notifikasi lain menunggu dan musik dikecilkan sebentar.", "" },
-                    new[] { "Mata saat diam", "Island yang diam menampilkan mata, jam tetap bisa dipilih.", "" },
-                    new[] { "Mini lebih mudah dibuka", "Cukup diamkan kursor di dekat tepi atas, tidak harus tepat di piksel teratas.", "" },
+                    new[] { "Ibadah sendiri", "Tambahkan doa, kebaktian, meditasi, atau waktu ibadah lain dengan jam, hari, dan suaranya sendiri, di samping jadwal sholat.", "\uE708" },
+                    new[] { "Suara pengingat", "Minum, Istirahat mata, dan Peregangan kini berbunyi, dan tiap pengingat bisa diberi suara sendiri, misalnya berkas adzan untuk waktu sholat.", "\uE767" },
+                    new[] { "Pengingat yang benar-benar terbaca", "Selama pengingat tampil, notifikasi lain menunggu dan musik dikecilkan sebentar.", "\uEA8F" },
+                    new[] { "Mata saat diam", "Island yang diam menampilkan mata, jam tetap bisa dipilih.", "\uE890" },
+                    new[] { "Mini lebih mudah dibuka", "Cukup diamkan kursor di dekat tepi atas, tidak harus tepat di piksel teratas.", "\uE898" },
                 },
             },
         };

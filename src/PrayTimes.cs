@@ -6,7 +6,7 @@ namespace Tepi
     sealed class PrayMethod
     {
         public readonly string Id, Name;
-        // Degrees under the horizon; zero Maghrib means sunset
+        // Degrees below horizon; Maghrib 0 = sunset
         public readonly double Subuh, Isya, Maghrib;
         // Minutes after Maghrib instead of an angle
         public readonly int IsyaAfter;
@@ -91,7 +91,7 @@ namespace Tepi
 
         public static DateTime[] For(DateTime day, double lat, double lng, double tz, PrayMethod m, bool hanafi)
         {
-            // Hours from local mean time, past date line
+            // Local mean time offset, date line safe
             double lead = tz - lng / 15, turn = lead >= 12 ? -24 : lead < -12 ? 24 : 0;
             lead += turn;
             double jd0 = DayNumber(day) - lng / 360.0 + turn / 24;
@@ -105,7 +105,7 @@ namespace Tepi
             }
             double maghrib = m.Maghrib > 0 ? Cross(jd0, lat, -m.Maghrib, 1) : set;
             if (double.IsNaN(maghrib)) maghrib = set;
-            // Bright nights: a share of the night, by angle
+            // Bright nights: angle share of night
             double night = 24 - (set - rise);
             double subuh = Cross(jd0, lat, -m.Subuh, -1), isya = m.IsyaAfter > 0 ? maghrib + m.IsyaAfter / 60.0 : Cross(jd0, lat, -m.Isya, 1);
             double early = rise - night * m.Subuh / 60, late = set + night * m.Isya / 60;
@@ -123,7 +123,7 @@ namespace Tepi
             return times;
         }
 
-        // Julian day at 0h UT, Meeus chapter 7
+        // Julian day 0h UT, Meeus 7
         static double DayNumber(DateTime d)
         {
             int y = d.Year, m = d.Month;
@@ -159,7 +159,7 @@ namespace Tepi
         // Local mean hour of solar noon
         static double Transit(double jd0, double fraction) { return 12 - Sun(jd0 + fraction).EqHours; }
 
-        // Hours from noon to that altitude, NaN when never
+        // Noon to altitude, NaN when never
         static double HalfArc(double lat, double decl, double altitude)
         {
             double c = (Math.Sin(altitude * ToRad) - Math.Sin(decl * ToRad) * Math.Sin(lat * ToRad)) / (Math.Cos(decl * ToRad) * Math.Cos(lat * ToRad));
@@ -179,7 +179,7 @@ namespace Tepi
             return hour;
         }
 
-        // Shadow of one or two objects, plus noon's
+        // Shadow factor plus the noon shadow
         static double Ashar(double jd0, double lat, int shadow)
         {
             double hour = 15;

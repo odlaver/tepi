@@ -199,7 +199,7 @@ namespace Tepi
             }
         }
 
-        // Dropdowns reset their padding, so the end rows carry it
+        // End rows carry the dropdown padding
         static void Space(ToolStripDropDown menu)
         {
             ToolStripItem first = null, last = null;

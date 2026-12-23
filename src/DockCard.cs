@@ -316,7 +316,7 @@ namespace Tepi
                 Render();
             }
 
-            // Every spot this card slides or rises through
+            // Every spot the card passes
             Rectangle Room()
             {
                 int m = (int)Math.Ceiling(12 * scale);

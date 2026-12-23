@@ -127,7 +127,7 @@ namespace Tepi
             gaveBack = true;
         }
 
-        // After Tepi's last window: Explorer still settles its tray
+        // Explorer settles its tray after us
         public static void LastLook()
         {
             if (!gaveBack) return;

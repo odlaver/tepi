@@ -116,7 +116,7 @@ namespace Tepi
                 if (animate)
                 {
                     if (veil != null) veil.Finish();
-                    cover = veil = KitVeil.Begin(content, null);
+                    cover = veil = Selubung(null);
                 }
                 int was = group.Top + row.Top;
                 content.SuspendLayout();

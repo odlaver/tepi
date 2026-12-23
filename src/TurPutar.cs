@@ -25,7 +25,7 @@ namespace Tepi
         public Action Do { get; set; }
         // Why its feature is off, else null
         public string Off { get; set; }
-        // Off by a switch, shown as if on
+        // Switched off, shown as if on
         public bool Lent { get; set; }
         // Other words for Lanjut and Tutup
         public string Next { get; set; }

@@ -147,7 +147,7 @@ namespace Tepi
             g.TransformPoints(CoordinateSpace.Device, CoordinateSpace.World, pts);
             var dst = new Rectangle((int)Math.Round(pts[0].X), (int)Math.Round(pts[0].Y), pw, ph);
             float a = p.Alpha * alpha;
-            // Glass keeps its clear edge: colour stays on the body
+            // Colour stays off the clear edge
             if (paneFrame && shellInner != null) { WashRows(baked, dst.X, dst.Y, a); return; }
             var st = g.Save();
             g.ResetTransform();
@@ -208,7 +208,7 @@ namespace Tepi
             return null;
         }
 
-        // Cover colours through the glass recipe: same contrast bound
+        // Cover colours within the glass contrast
         static Bitmap BakeWash(Bitmap src, int pw, int ph, GlassLook look)
         {
             var baked = new Bitmap(pw, ph, PixelFormat.Format32bppPArgb);

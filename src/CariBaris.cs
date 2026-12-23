@@ -7,7 +7,7 @@ namespace Tepi
     // Settings search: rows by everyday words
     sealed class CariBaris
     {
-        // Everyday word, then what the rows call it
+        // Everyday word to row wording
         static readonly string[] Sama =
         {
             "font|huruf", "tulisan|huruf|teks", "solat|sholat", "shalat|sholat", "salat|sholat", "azan|adzan|sholat|adhan", "adzan|sholat", "adhan|prayer",
@@ -45,7 +45,7 @@ namespace Tepi
             }
         }
 
-        // Tier 0 sees the row, 1 its words, 2 typos
+        // Tiers: row, its words, typos
         public CariBaris For(string query, int level)
         {
             var all = CariFitur.Split(CariFitur.Norm(query));

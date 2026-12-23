@@ -19,7 +19,7 @@ namespace Tepi
                 var guide = Row(ready ? Lang.T("Panduan langkah demi langkah") : Lang.T("Belum siap"),
                     ready ? Lang.T("Cek mikrofon, mesin dikte, dan pengenal ucapan") : Lang.T("Key gratis, model offline, atau Ollama, dipandu satu per satu"),
                     Button(Lang.T("Buka panduan"), !ready, delegate { Go("siap"); }));
-                guide.Glyph = ready ? '' : '';
+                guide.Glyph = ready ? '\uE73E' : '\uE946';
                 add(guide);
                 cap(Lang.T("Teks"));
                 add(Row(Lang.T("Layanan teks"), Lang.T("Ringkasan rapat, Suruh Tepi, dan perbaiki teks terpilih"),

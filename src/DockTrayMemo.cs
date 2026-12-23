@@ -10,7 +10,7 @@ using System.Text;
 
 namespace Tepi
 {
-    // One tray log line per program, reason, day
+    // Logged once per program, reason, day
     static class TrayOnce
     {
         const int Max = 128;
@@ -45,7 +45,7 @@ namespace Tepi
         }
     }
 
-    // Icons kept while the Dock tray is off
+    // Icons kept with the tray off
     static class TrayMemo
     {
         const int MaxBytes = 512 * 1024, MaxPicture = 256 * 1024, MaxIcons = 40;
@@ -59,7 +59,7 @@ namespace Tepi
 
         static string FilePath { get { return Path.Combine(Settings.Dir, "tray.txt"); } }
 
-        // Start time; with the pid it names one process
+        // Start time plus pid names a process
         public static long Born(int pid)
         {
             IntPtr h = OpenProcess(0x1000, false, pid);
@@ -72,7 +72,7 @@ namespace Tepi
             finally { CloseHandle(h); }
         }
 
-        // Only apps not known to add icons again
+        // Apps not seen re-adding icons
         public static void Save(TrayHost host)
         {
             try
@@ -123,7 +123,7 @@ namespace Tepi
             return list;
         }
 
-        // Same window of the same process, or nothing
+        // Same window, same process, or nothing
         static TrayIcon Parse(string[] p)
         {
             var inv = CultureInfo.InvariantCulture;

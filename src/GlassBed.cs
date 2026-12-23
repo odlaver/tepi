@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Tepi
 {
-    // Live glass kept under one window: Dock, card, sheet, bar, menu
+    // Live glass under one window
     sealed class GlassBed : IDisposable
     {
         // Clear edge around the frosted body, DIP
@@ -31,10 +31,10 @@ namespace Tepi
         public GlassPane Pane { get { return pane; } }
         public bool Moving { get { return pane != null && pane.Moving; } }
 
-        // Bigger glass holds more of its own colour
+        // Bigger glass keeps more own colour
         public static float DepthOf(float w, float h) { return Ease.Clamp01((Math.Min(w, h) - 64) / 180); }
 
-        // True when this frame lies on glass. The box holds every spot the outline visits
+        // True on glass; box covers all outlines
         public bool Ready(bool wanted, Rectangle box, GlassLook look, float scale, bool hidden)
         {
             if (!wanted || GlassHost.Broke || !win.IsHandleCreated || box.Width < 1 || box.Height < 1) { Drop(); return false; }
@@ -66,14 +66,14 @@ namespace Tepi
             }
         }
 
-        // Next opening: the backdrop slides out of focus
+        // Backdrop blurs in on next opening
         public void Condense()
         {
             if (pane != null) pane.Condense(260);
             else condense = true;
         }
 
-        // Rounded outline r, in the window's DIPs; at is where the window lands
+        // r in DIPs, at = window position
         public void Round(RectangleF r, float radius, PointF at, float alpha)
         {
             using (var outer = Outline(r, radius))
@@ -98,7 +98,7 @@ namespace Tepi
             }
         }
 
-        // Inside the clear edge: where tinted content may go
+        // Area for tinted content
         public static GraphicsPath Body(RectangleF r, float radius) { return Outline(RectangleF.Inflate(r, -Ring, -Ring), radius - Ring); }
 
         static GraphicsPath Outline(RectangleF r, float radius)

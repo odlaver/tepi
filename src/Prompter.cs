@@ -509,7 +509,7 @@ namespace Tepi
             p.Text(Lang.F("{0} kata/menit", PrompterWpm), Ink.Small(11f), p.T.Sub, fast.Right + 10, cy, bar.Right - fast.Right - 52, StringAlignment.Near);
             var close = new RectangleF(bar.Right - 36, cy - 15, bw, bw);
             RoundButton(close, "pClose", delegate { StopPrompter(); });
-            p.Icon('', 10f, p.T.Text, close.X + bw / 2, cy);
+            p.Icon('\uE711', 10f, p.T.Text, close.X + bw / 2, cy);
         }
 
         void RoundButton(RectangleF r, string id, Action act)

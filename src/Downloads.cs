@@ -20,7 +20,7 @@ namespace Tepi
         }
 
         static readonly string[] PartialExt = { ".crdownload", ".part", ".partial", ".download", ".opdownload" };
-        const char IcoDownload = '';
+        const char IcoDownload = '\uE896';
 
         Dictionary<string, Download> downloads = new Dictionary<string, Download>(StringComparer.OrdinalIgnoreCase);
         readonly System.Windows.Forms.Timer downloadTimer = new System.Windows.Forms.Timer { Interval = 700 };

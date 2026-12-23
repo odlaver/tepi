@@ -74,7 +74,7 @@ namespace Tepi
     partial class Island
     {
         const int MicHotkey = 12;
-        const char IcoMicOff = '';
+        const char IcoMicOff = '\uF781';
         bool micMuted, micPresent;
         Action actMic;
 

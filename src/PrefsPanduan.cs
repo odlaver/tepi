@@ -22,7 +22,7 @@ namespace Tepi
 
             const int GuidePageSize = 12;
 
-            // Loaded on first use, freed with the window
+            // Loaded on demand, freed with window
             List<Fitur> guideAll;
             CariFitur guideCari;
             CariBaris cariBaris;

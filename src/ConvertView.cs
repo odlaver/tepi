@@ -9,7 +9,7 @@ namespace Tepi
     // Ubah: drop into the box, pick a format
     partial class Island
     {
-        const char IcoConvert = '', IcoAlert = '';
+        const char IcoConvert = '\uE8AB', IcoAlert = '\uE783';
         const float ConvertW = 420, ConvPad = 18, ConvChipH = 34, ConvGap = 8, ConvHead = 72;
         const int ConvCols = 4;
         List<ShelfItem> convItems;

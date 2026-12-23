@@ -115,7 +115,7 @@ namespace Tepi
                 return lyric && isle.LyricWinWanted ? "" : Lang.T("Coba ini");
             }
 
-            // Asked for by the step, or its feature is off
+            // Step asks, or its feature is off
             bool CanSet
             {
                 get { return !Solo && (step.Need.Length > 0 || (step.Isi.Do != null && (step.Off || step.Isi.Act == TurTombol.SetUp || (step.Isi.Off != null && step.Kind != TurKind.Row)))); }

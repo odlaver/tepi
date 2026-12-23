@@ -13,7 +13,7 @@ namespace Tepi
         // Extra spelling the search accepts
         public string Alias = "";
         public readonly double Lat, Lon;
-        // Hours from UTC when the zone is unknown
+        // UTC offset for unknown zones
         readonly double offset;
         TimeZoneInfo zone;
         bool looked;
@@ -85,7 +85,7 @@ namespace Tepi
             return sb.ToString().Trim();
         }
 
-        // Null for anything malformed or out of range
+        // Null when malformed or out of range
         public static City Parse(string text)
         {
             var p = (text ?? "").Split('|');
@@ -249,7 +249,7 @@ namespace Tepi
             return sb.ToString().Trim();
         }
 
-        // Worker thread only; null when the network failed
+        // Worker thread; null when offline
         public static List<City> Search(string query, bool english, string country = "")
         {
             string url = "https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language=" + (english ? "en" : "id") + "&name=" + Uri.EscapeDataString(query.Trim()) +

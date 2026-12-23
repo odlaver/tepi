@@ -25,7 +25,7 @@ namespace Tepi
         }
 
         const float ShotThumbH = 48, ShotThumbW = 85;
-        const char IcoShelf = '';
+        const char IcoShelf = '\uE896';
         Shot shot;
         System.Windows.Forms.Timer shotFind;
 
@@ -247,7 +247,7 @@ namespace Tepi
             ShowOk('\uE8C8', Lang.T("Teks disalin"), Lang.F("{0} baris", lines), true);
         }
 
-        const char IcoQr = '';
+        const char IcoQr = '\uED14';
 
         // Only http and https count as links
         static Uri QrUrl(string qr)

@@ -186,7 +186,7 @@ namespace Tepi
         void OpenShelfItem(ShelfItem item)
         {
             try { ShellApp.Open(item.Path); }
-            catch (Exception ex) { Log.Write("shelf open: " + ex.Message); ShowFail('', Lang.T("Berkas tidak bisa dibuka"), item.Name, true); }
+            catch (Exception ex) { Log.Write("shelf open: " + ex.Message); ShowFail('\uE7B8', Lang.T("Berkas tidak bisa dibuka"), item.Name, true); }
         }
 
         void RevealShelfItem(ShelfItem item)
@@ -245,13 +245,13 @@ namespace Tepi
         {
             if (!ShelfOn)
             {
-                float by = Empty(w, '', Lang.T("Rak mati"), Lang.T("Berkas yang diseret ke island tidak ditahan"));
+                float by = Empty(w, '\uE7B8', Lang.T("Rak mati"), Lang.T("Berkas yang diseret ke island tidak ditahan"));
                 Button(new RectangleF(w / 2 - 74, by, 148, 34), "shelfOn", Lang.T("Nyalakan"), true, delegate { SetFlag("shelf", true); });
                 return;
             }
             if (shelf.Count == 0)
             {
-                float by = Empty(w, '', Lang.T("Rak kosong"), Lang.T("Seret berkas ke island, atau pilih dari folder"));
+                float by = Empty(w, '\uE7B8', Lang.T("Rak kosong"), Lang.T("Seret berkas ke island, atau pilih dari folder"));
                 if (KirimStart(w, by)) return;
                 if (shelfPaste)
                 {
@@ -443,7 +443,7 @@ namespace Tepi
                 var target = new RectangleF(10 - breath, 8 - breath, w - 20 + breath * 2, h - 16 + breath * 2);
                 using (var pen = new Pen(Ink.A(p.T.Text, 0.55f * p.Alpha), 1.4f) { DashPattern = new[] { 4f, 3f } })
                 using (var path = Ink.Round(target, (h - 16) / 2)) g.DrawPath(pen, path);
-                p.Icon(ShelfOn ? '' : IcoConvert, 16f, p.T.Text, 34, cy);
+                p.Icon(ShelfOn ? '\uE896' : IcoConvert, 16f, p.T.Text, 34, cy);
                 p.Text(ShelfOn ? Lang.T("Lepas untuk menaruh di rak") : Lang.T("Lepas untuk mengubah format"), Ink.Semi(13f), p.T.Text, 54, cy, w - 70, StringAlignment.Near);
                 return;
             }

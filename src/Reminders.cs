@@ -35,7 +35,7 @@ namespace Tepi
         City cityNow;
         string placeName = "", placeMore = "";
 
-        // Chosen city: from the list or from search
+        // Chosen city, listed or searched
         public City PrayCity()
         {
             string name = settings.Get("pray.city", ""), more = settings.Get("pray.place", "");
@@ -187,7 +187,7 @@ namespace Tepi
             else snoozeUntilUtc = DateTime.UtcNow.AddMinutes(minutes);
         }
 
-        // Due again then, not a full turn later
+        // Due again at that time
         void Snooze(int minutes, RemindKind k)
         {
             snoozeUntilUtc = DateTime.UtcNow.AddMinutes(minutes);
@@ -257,7 +257,7 @@ namespace Tepi
 
         // Compact views
 
-        const char IcoPray = '';
+        const char IcoPray = '\uE708';
         static readonly string[] Secs = MakeSecs();
         readonly Roller prayRoller = new Roller(), eyesRoller = new Roller();
         Action actCity, actPraySwitch, actDrinkPlus, actLater, actRemindOk, actRemindDone;
@@ -426,7 +426,7 @@ namespace Tepi
             return Lang.T("berdiri dan regangkan badan");
         }
 
-        static char RemindGlyph(RemindKind k) { return k == RemindKind.Drink ? '' : k == RemindKind.Eyes ? '' : ''; }
+        static char RemindGlyph(RemindKind k) { return k == RemindKind.Drink ? '\uEB42' : k == RemindKind.Eyes ? '\uE7B3' : '\uE805'; }
 
         float remindCy, remindRight;
 
@@ -613,7 +613,7 @@ namespace Tepi
             return prayAbroad.Length > 0 ? text + ", " + prayAbroad : text;
         }
 
-        // Picking a city here also turns the reminder on
+        // Picking a city enables the reminder
         void CityMenu()
         {
             var at = MenuAt("prayCity");

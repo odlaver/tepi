@@ -28,7 +28,7 @@ namespace Tepi
         public int Port;
         public string Device = "", Error, Inbox;
         public DateTime SeenUtc;
-        // Last: the phone showed all of the detail
+        // Last: phone showed every detail
         public event Action<int, string, bool> Decided;
         public event Action Paired;
         public event Action<Dictionary<string, object>> Pushed;

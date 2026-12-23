@@ -33,7 +33,7 @@ namespace Tepi
             return menu != null && watched.TryGetValue(menu, out w) && w.On;
         }
 
-        // Menu and its submenus. Menus of a normal window stay in recordings
+        // Menu and submenus; window menus stay recorded
         static void Watch(ToolStripDropDown menu, bool recorded)
         {
             Watcher w;
@@ -57,7 +57,7 @@ namespace Tepi
             if (dd != null) dd.DropDownOpening += delegate { Watch(dd.DropDown, recorded); Space(dd.DropDown); };
         }
 
-        // GDI text has no alpha, so glass draws its own
+        // GDI text has no alpha
         static void GlassText(ToolStripItemTextRenderEventArgs e)
         {
             if (string.IsNullOrEmpty(e.Text)) return;
@@ -89,7 +89,7 @@ namespace Tepi
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hw, int attr, ref int value, int size);
         [DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(IntPtr hw, ref Margins m);
 
-        // Lays the glass just before the menu shows
+        // Glass laid before the menu shows
         sealed class Watcher : NativeWindow
         {
             // Matches the Windows 11 round corner

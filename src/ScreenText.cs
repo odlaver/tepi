@@ -40,7 +40,7 @@ namespace Tepi
             {
                 Log.Write("screenclip: " + ex.Message);
                 DisarmScreenText();
-                ShowFail('', Lang.T("Alat potong layar tidak terbuka"), "", true);
+                ShowFail('\uE8C8', Lang.T("Alat potong layar tidak terbuka"), "", true);
             }
         }
 
@@ -86,7 +86,7 @@ namespace Tepi
                 Post(() =>
                 {
                     ocrBusy = false;
-                    if (!ocr && qr == null) ShowWarn('', Lang.T("OCR Windows belum tersedia"), Lang.T("Tambahkan bahasa di Pengaturan Windows"), true);
+                    if (!ocr && qr == null) ShowWarn('\uE8C8', Lang.T("OCR Windows belum tersedia"), Lang.T("Tambahkan bahasa di Pengaturan Windows"), true);
                     else if (qr != null && OpenQr(qr)) { }
                     else if (ask) PointAt(text, qr);
                     else if (qr != null) CopyQr(qr);

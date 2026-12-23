@@ -18,7 +18,7 @@ namespace Tepi
             public bool Done;
         }
 
-        // Switches the stage itself shows, on or off
+        // Switches the stage shows itself
         static readonly string[] ShownLive = { "dnd", "drink", "eyes", "stretch", "pray" };
 
         // Progress: finished ids, and "chapter:step" where stopped
@@ -33,7 +33,7 @@ namespace Tepi
             return null;
         }
 
-        // Step number to go on from, 0 when none
+        // Step to resume, 0 when none
         internal int ChapterAt(string id)
         {
             string stop = ChapterStop(id);
@@ -113,7 +113,7 @@ namespace Tepi
             else PlayStep(isi, delegate { closed(false); });
         }
 
-        // Null when only a Settings row shows it
+        // Null when only Settings shows it
         static NaskahLangkah StepShowing(Fitur f)
         {
             return Naskah.Tur(f.Bab).Find(s => !OnRow(s) && Array.IndexOf(s.Fitur, f.Id) >= 0);
@@ -150,7 +150,7 @@ namespace Tepi
             FinishChapter(main.Ids[main.At]);
         }
 
-        // Past the last step: true when one follows
+        // True when another step follows
         bool NextChapter(BabMain main)
         {
             ChapterPassed(main);
@@ -244,7 +244,7 @@ namespace Tepi
             return delegate { OpenSetting(page, row); };
         }
 
-        // "Atur": the row, or what turns it on
+        // "Atur" opens the row or its switch
         void OpenSetting(string page, string row)
         {
             string title = row.Length > 0 ? Lang.T(row) : "";

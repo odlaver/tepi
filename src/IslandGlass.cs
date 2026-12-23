@@ -6,13 +6,13 @@ using System.Runtime.InteropServices;
 
 namespace Tepi
 {
-    // Island glass: outlines go to the compositor, content stays here
+    // Island glass outlines, for the compositor
     partial class Island
     {
-        // Alpha 1 keeps clicks and hides the shadow beneath
+        // Alpha 1 keeps clicks, hides shadow
         static readonly Color GlassHold = Color.FromArgb(1, 0, 0, 0);
         GlassPane pane;
-        // Why Windows can't draw glass; null when it can
+        // Why glass is unavailable, else null
         string paneWhy = "not checked";
         // This frame's surfaces sit on live glass
         bool paneFrame;
@@ -61,7 +61,7 @@ namespace Tepi
             pane = null;
         }
 
-        // One fixed box per place: a moving window would trail its glass
+        // Fixed box: moving windows trail glass
         Rectangle PaneBox()
         {
             var mon = monitorPx;
@@ -83,10 +83,10 @@ namespace Tepi
         // Ring width; thinner on slivers
         static float RingInset(float w, float h) { return Math.Min(4, Math.Min(w, h) * 0.2f); }
 
-        // Thin bottom lines stay off the clear edge
+        // Bottom lines avoid the clear edge
         float LineFoot(float solid) { return paneFrame && PaneLook.Ring ? 7.5f : solid; }
 
-        // Shell outline moved inward; screen edges stay put
+        // Shell inset, screen edges kept
         GraphicsPath ShellInner(RectangleF r, float radius, float d)
         {
             float q = Math.Max(0, radius - d);
@@ -96,7 +96,7 @@ namespace Tepi
             return Ink.Notch(new RectangleF(r.X + d, r.Y, r.Width - 2 * d, r.Height - d), q, 10 + d);
         }
 
-        // This frame's outlines, one commit with the content
+        // Outlines, committed with the content
         void SetPane(GraphicsPath path, float R)
         {
             pane.Place(PaneBox());
@@ -124,7 +124,7 @@ namespace Tepi
             g.CompositingMode = was;
         }
 
-        // Moving lower edge: words fade into it, no hard cut
+        // Words fade at the moving edge
         int[] footRow = new int[0];
         const float FootBand = 18f;
 
@@ -167,7 +167,7 @@ namespace Tepi
             }
         }
 
-        // Cover colour on the body, row by row: a texture fill takes 15 ms
+        // Cover colour, faster row by row
         const int WashSub = 4;
         float[] washL = new float[0], washR = new float[0];
         int[] washRow = new int[0];
@@ -198,7 +198,7 @@ namespace Tepi
                     if (r <= l) continue;
                     int x0 = Math.Max(from, (int)Math.Floor(l)), x1 = Math.Min(to, (int)Math.Ceiling(r)), n = x1 - x0;
                     if (n <= 0) continue;
-                    // Between m0 and m1 every pixel is covered
+                    // m0 to m1 is fully covered
                     int m0 = inL >= x1 ? x1 : Math.Max(x0, (int)Math.Ceiling(inL)), m1 = inR <= m0 ? m0 : Math.Max(m0, (int)Math.Floor(Math.Min(inR, x1)));
                     var at = new IntPtr(surface.Bits.ToInt64() + ((long)y * surface.Width + x0) * 4);
                     Marshal.Copy(new IntPtr(bits.Scan0.ToInt64() + (long)(y - top) * bits.Stride + (x0 - left) * 4), washRow, 0, n);
@@ -261,7 +261,7 @@ namespace Tepi
             using (var b = new LinearGradientBrush(RectangleF.Inflate(r, 1, 1), Color.FromArgb(0, bg), bg, LinearGradientMode.Vertical)) g.FillRectangle(b, r);
         }
 
-        // Inverted card: nearly solid paint over the glass
+        // Inverted card: nearly solid paint
         void FillOver(GraphicsPath path, RectangleF bounds, Tone tone)
         {
             bool light = tone.Bg.R > 128;
@@ -270,7 +270,7 @@ namespace Tepi
             DrawRim(path, bounds, light, false);
         }
 
-        // Pointer light, drawn without a frame of ours
+        // Pointer light, no extra frame
         void PaneLight()
         {
             if (pane == null || !LiquidLook.CursorOn || Anim.Reduced) return;

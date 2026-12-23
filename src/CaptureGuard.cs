@@ -4,14 +4,14 @@ using System.Runtime.InteropServices;
 
 namespace Tepi
 {
-    // Windows kept out of recordings, even after DWM restarts
+    // Windows hidden from recordings, DWM restarts included
     static class CaptureGuard
     {
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowW(string cls, string title);
         [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
         [DllImport("user32.dll")] static extern bool GetWindowDisplayAffinity(IntPtr h, out uint affinity);
         const uint Hidden = Native.WDA_EXCLUDEFROMCAPTURE;
-        // A new DWM needs a moment before latches hold
+        // A new DWM needs a moment
         const int SettleMs = 1500;
 
         static readonly HashSet<IntPtr> hidden = new HashSet<IntPtr>();
@@ -43,7 +43,7 @@ namespace Tepi
             }
         }
 
-        // Cleared first: a stale latch records as black
+        // A stale latch records as black
         static bool Latch(IntPtr h)
         {
             Native.SetWindowDisplayAffinity(h, 0);
@@ -59,7 +59,7 @@ namespace Tepi
             }
         }
 
-        // Each second: DWM's own window tells when it restarted
+        // Checks for a DWM restart
         public static void Tick()
         {
             if (!lost)

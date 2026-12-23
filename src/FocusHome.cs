@@ -121,7 +121,7 @@ namespace Tepi
             AttachThreadInput(mine, theirs, false);
         }
 
-        // Destroyed while still active, Windows picks a stray window
+        // Otherwise Windows activates a stray window
         public static void Drop(NativeWindow w)
         {
             Native.MSG m;
@@ -133,7 +133,7 @@ namespace Tepi
             w.DestroyHandle();
         }
 
-        // Icons added again while the popup is closed focus it
+        // Re-adding icons focuses the closed popup
         public static bool Astray(IntPtr h)
         {
             if (h == IntPtr.Zero || IsWindowVisible(h)) return false;
@@ -141,7 +141,7 @@ namespace Tepi
             return cls == TrayPopup || cls == "NotifyIconOverflowWindow";
         }
 
-        // Its icon label, left over an empty corner
+        // Leftover icon label
         public static bool StrayLabel(IntPtr h) { return ClassOf(h) == Label && Astray(GetWindow(h, Owner)); }
 
         // Hidden popup in front: typing goes back

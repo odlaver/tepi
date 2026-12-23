@@ -97,7 +97,7 @@ namespace Tepi
             HushRow(false);
             turRowWin = null;
             w.FormClosed -= RowWinClosed;
-            // The lit switch when the row is hidden
+            // Lit switch for a hidden row
             string title = w.StageSwitch.Length > 0 ? w.StageSwitch : w.StageTitle;
             w.StageDone();
             BeginInvoke(new Action(delegate { if (!w.IsDisposed) { w.Activate(); w.Spot(title); } }));
@@ -190,7 +190,7 @@ namespace Tepi
                 StageDim();
             }
 
-            // Rest of the window dimmed around the row
+            // Dims the window around the row
             public void StageDim(bool follow = false)
             {
                 if (jelas != null) return;
@@ -204,7 +204,7 @@ namespace Tepi
                     hole.Offset(content.Location);
                 }
                 if (hole.Width < 1 || hole.Height < 1 || !KitRedup.Aktif || SystemInformation.HighContrast || !Visible) { if (redup != null) redup.Redakan(false); return; }
-                KitRedup.Sorot(ref redup, this, hole, hole, (int)(12 * Ui), follow);
+                KitRedup.Sorot(ref redup, this, new[] { hole }, (int)(12 * Ui), follow);
             }
 
             // Lit row on screen, or empty

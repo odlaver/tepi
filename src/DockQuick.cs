@@ -268,7 +268,7 @@ namespace Tepi
                 g.DrawEllipse(p.P(p.T.Line, 1f), at - ro, cy - ro, ro * 2, ro * 2);
                 p.Circle(at, cy, 5 + 1.5f * hk - 2f * dk, p.T.Accent);
                 p.Text(tail, Ink.Callout, p.T.Sub, tailRight, cy, 40, StringAlignment.Far);
-                if (devices) Button(chev, "device", '', DeviceName(), 12f);
+                if (devices) Button(chev, "device", '\uE76C', DeviceName(), 12f);
                 return track;
             }
 

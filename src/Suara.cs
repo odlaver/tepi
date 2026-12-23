@@ -90,9 +90,9 @@ namespace Tepi
                 !DictOn ? Lang.T("Nyalakan") : missing ?? Lang.F("Tahan {0}", keyName), false,
                 delegate { if (!DictOn) OpenPrefs("dikte"); else if (missing != null) OpenPrefs("ai"); else BeginDictate(true); }, !DictOn);
             string rec = RapatOn ? Lang.F("Merekam {0}", Clock((DateTime.UtcNow - rapatStartUtc).TotalSeconds)) : rapatWriting ? Lang.T("Menulis transkrip") : HotkeyText(RapatHotkey).Length > 0 ? HotkeyText(RapatHotkey) : Lang.T("Mulai rekam");
-            VoiceTile(new RectangleF(16 + tw + gap, y, tw, VoiceTileH), "vRec", '', RapatOn ? Lang.T("Hentikan") : Lang.T("Rekam rapat"), rec, RapatOn,
+            VoiceTile(new RectangleF(16 + tw + gap, y, tw, VoiceTileH), "vRec", '\uE7C8', RapatOn ? Lang.T("Hentikan") : Lang.T("Rekam rapat"), rec, RapatOn,
                 delegate { if (!rapatWriting) ToggleRapat(); });
-            VoiceTile(new RectangleF(16 + 2 * (tw + gap), y, tw, VoiceTileH), "vAsk", '', Lang.T("Suruh Tepi"), Lang.F("Shift+{0}", keyName), false, OpenSuruh);
+            VoiceTile(new RectangleF(16 + 2 * (tw + gap), y, tw, VoiceTileH), "vAsk", '\uE765', Lang.T("Suruh Tepi"), Lang.F("Shift+{0}", keyName), false, OpenSuruh);
             DrawVoiceList(w, h);
         }
 
@@ -128,10 +128,10 @@ namespace Tepi
             switch (kind)
             {
                 case "dikte": return Ink.IcoMic;
-                case "rapat": return '';
+                case "rapat": return '\uE7C8';
                 case "nanti":
                 case "pengingat": return Ink.IcoBell;
-                default: return '';
+                default: return '\uE73E';
             }
         }
 
@@ -258,7 +258,7 @@ namespace Tepi
         {
             try { Clipboard.SetText(VoiceFull(e)); }
             catch (Exception) { return; }
-            ShowOk('', Lang.T("Disalin"), "", true);
+            ShowOk('\uE8C8', Lang.T("Disalin"), "", true);
         }
 
         // Log rows go; reminders cancel; transcripts to the Recycle Bin
@@ -267,7 +267,7 @@ namespace Tepi
             if (e.Kind == "nanti") { CancelOneShot(e.Reminder); return; }
             if (e.Kind == "rapat")
             {
-                if (!Recycle(e.Path)) { ShowFail('', Lang.T("Transkrip tidak bisa dihapus"), Path.GetFileName(e.Path), true); return; }
+                if (!Recycle(e.Path)) { ShowFail('\uE783', Lang.T("Transkrip tidak bisa dihapus"), Path.GetFileName(e.Path), true); return; }
                 transcriptsReadUtc = DateTime.MinValue;
             }
             else voiceLog.Remove(e);

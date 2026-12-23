@@ -55,7 +55,7 @@ namespace Tepi
             int h = int.Parse(c.Groups[4].Value), min = c.Groups[5].Success && c.Groups[5].Value.Length > 0 ? int.Parse(c.Groups[5].Value) : 0;
             string part = c.Groups[6].Value.ToLowerInvariant();
             if (h > 23 || min > 59) return null;
-            // "jam 12 malam" is midnight, "jam 2 malam" is 02.00
+            // 12 malam is 00.00, 2 malam 02.00
             if (part == "malam" && h == 12) h = 0;
             else if ((part == "sore" || part == "pm" || (part == "malam" && h > 4)) && h < 12) h += 12;
             else if (part == "siang" && h < 11) h += 12;

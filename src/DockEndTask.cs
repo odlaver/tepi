@@ -76,7 +76,7 @@ namespace Tepi
                 };
             }
 
-            // False when Windows refuses, as with elevated processes
+            // False when Windows refuses (elevated apps)
             static bool EndProcess(int pid)
             {
                 IntPtr h = OpenProcess(0x0001, false, pid);

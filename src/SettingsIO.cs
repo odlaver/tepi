@@ -47,7 +47,7 @@ namespace Tepi
         static bool IsPortable(string key) { return Portable.Contains(key) || key.StartsWith("key.", StringComparison.OrdinalIgnoreCase) || key.StartsWith("ibadah.", StringComparison.OrdinalIgnoreCase) || key.StartsWith("tanggal.", StringComparison.OrdinalIgnoreCase)
 ; }
 
-        // Lists of app paths, folders written by role
+        // App paths, folders written by role
         static readonly string[] PathLists = { "dockbar.pins", "dockbar.groups", "dockbar.trayicons", "start.pins" };
         const int ValueMax = 2000, ListMax = 16000;
 
@@ -87,7 +87,7 @@ namespace Tepi
             return value;
         }
 
-        // Null when none of its apps are here
+        // Null when no app exists here
         static string UnpackPaths(string key, string value)
         {
             value = UnpackRoots(value);
@@ -109,7 +109,7 @@ namespace Tepi
             return keep.Count > 0 ? string.Join("|", keep.ToArray()) : null;
         }
 
-        // Null when missing; network paths are never touched
+        // Null when missing; skips network paths
         static string AppHere(string path)
         {
             if (ShellApp.IsAppsFolder(path)) return ShellApp.DisplayName(path).Length > 0 ? path : null;
@@ -138,7 +138,7 @@ namespace Tepi
             return null;
         }
 
-        // The undo copy keeps folders as they are
+        // Undo copy keeps folders as is
         public int ExportSettings(string path, bool pack = true)
         {
             var keys = settings.Keys();

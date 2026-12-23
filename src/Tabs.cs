@@ -745,7 +745,7 @@ namespace Tepi
                             using (var tile = Ink.Round(new RectangleF(cx - 7.5f + gx * 8.5f, cy - 7.5f + gy * 8.5f, 6.5f, 6.5f), 2f)) g.DrawPath(p.P(c, 1.5f), tile);
                     break;
                 case PageClass:
-                    p.Icon('', 16f, c, cx, cy);
+                    p.Icon('\uE7BE', 16f, c, cx, cy);
                     break;
                 case PageShelf:
                     // Tray with a lip
@@ -857,7 +857,7 @@ namespace Tepi
             var r = new RectangleF(w - 52, TabY, 34, TabH);
             AddHit(r, "prefsOpen", openPrefsAct ?? (openPrefsAct = delegate { BeginInvoke(new Action(OpenPrefs)); }));
             if (HoverK("prefsOpen") > 0 || Pressed("prefsOpen")) p.FillRound(r, TabH / 2, SoftFill("prefsOpen"));
-            p.Icon('', 13f, SoftInk("prefsOpen"), r.X + 17, r.Y + TabH / 2);
+            p.Icon('\uE713', 13f, SoftInk("prefsOpen"), r.X + 17, r.Y + TabH / 2);
         }
 
         Action openPrefsAct;
@@ -916,15 +916,15 @@ namespace Tepi
                 else TabButton("refresh", Ink.IcoRefresh, delegate { if (!tasksLoading) RefreshAll(what); }, false);
             }
             else if (page == PageMessages && notifs.Count > 0)
-                TabButton("clearAll", '', delegate { Vanish(RowRects("notif", "notifDel"), true); notifScroll.Snap(0); RemoveNotifsLater(new List<NotifItem>(ShownNotifs()), Lang.T("Semua pesan dihapus")); }, true);
+                TabButton("clearAll", '\uE74D', delegate { Vanish(RowRects("notif", "notifDel"), true); notifScroll.Snap(0); RemoveNotifsLater(new List<NotifItem>(ShownNotifs()), Lang.T("Semua pesan dihapus")); }, true);
             else if (page == PageShelf && shelfSeg == 1 && clips.Exists(c => !c.Pinned))
-                TabButton("clearClips", '', delegate { Vanish(RowRects("clip", null), true); clipScroll.Snap(0); ClearClipsLater(); }, true);
+                TabButton("clearClips", '\uE74D', delegate { Vanish(RowRects("clip", null), true); clipScroll.Snap(0); ClearClipsLater(); }, true);
             else if (page == PageShelf && shelfSeg == 0 && shelf.Count > 0)
-                TabButton("clearShelf", '', delegate { Vanish(new List<RectangleF>(shelfCells.Values), true); shelfScroll.Snap(0); RemoveShelfLater(new List<ShelfItem>(shelf), Lang.T("Rak dikosongkan")); }, true);
+                TabButton("clearShelf", '\uE74D', delegate { Vanish(new List<RectangleF>(shelfCells.Values), true); shelfScroll.Snap(0); RemoveShelfLater(new List<ShelfItem>(shelf), Lang.T("Rak dikosongkan")); }, true);
             else if (page == PageVoice)
                 TabButton("voiceFolder", '\uE8B7', OpenRapatFolder, false);
             else if (page == PageConvert && ConvertSetting && convHistory.Count > 0)
-                TabButton("clearConv", '', ClearConvertHistory, true);
+                TabButton("clearConv", '\uE74D', ClearConvertHistory, true);
         }
     }
 }

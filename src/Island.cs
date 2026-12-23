@@ -211,7 +211,7 @@ namespace Tepi
                 fsTimer.Stop(); fsTimer.Start(); NudgeDock();
             };
             winHook = Native.SetWinEventHook(3, 3, IntPtr.Zero, winProc, 0, 0, 0);
-            // Moved, resized or minimized: Dock and fullscreen look again
+            // Window changed: Dock and fullscreen recheck
             moveHook = Native.SetWinEventHook(0x0B, 0x0B, IntPtr.Zero, winProc, 0, 0, 0);
             minHook = Native.SetWinEventHook(0x16, 0x17, IntPtr.Zero, winProc, 0, 0, 0);
             powerSrc = PowerNotice(AcDcGuid);
@@ -1118,7 +1118,7 @@ namespace Tepi
 
             t0 = Prof.T();
             g.Flush(FlushIntention.Sync);
-            // Glass and content land in the same composed frame
+            // Glass and content share a frame
             if (paneFrame) GlassHost.Push();
             Present(frameLeft, frameTop, pxW, pxH);
             Prof.Add("present", t0);
@@ -1488,7 +1488,7 @@ namespace Tepi
         {
             p.T = tone;
             TrackPress();
-            // Clock set back: fade in now, not hours later
+            // Clock set back: fade in now
             if (viewSinceUtc > now) viewSinceUtc = now;
             float t = (float)(now - viewSinceUtc).TotalSeconds;
             // New view follows 50 ms later
@@ -1498,7 +1498,7 @@ namespace Tepi
             DrawViewAt(current, inA, 1 + 0.04f * grow, registerHits && inA > 0.8f && grow < 0.15f, now);
             if (registerHits) DrawFocusRing();
             if (!registerHits || stage == null) return;
-            // Tour ring comes in once the view has settled
+            // Tour ring waits for the view
             p.Alpha = Ease.OutCubic((t - 0.18f) / 0.24f);
             if (p.Alpha > 0.01f) DrawStageRing();
             p.Alpha = 1f;
@@ -1936,7 +1936,7 @@ namespace Tepi
         void ShowWarn(char glyph, string title, string detail, bool force = false) { ShowKind(2, glyph, title, detail, force); }
         void ShowFail(char glyph, string title, string detail, bool force = false) { ShowKind(3, glyph, title, detail, force); }
 
-        const char IcoCheck = '';
+        const char IcoCheck = '\uE73E';
 
         void ShowKind(int kind, char glyph, string title, string detail, bool force)
         {

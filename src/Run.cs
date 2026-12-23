@@ -44,7 +44,7 @@ namespace Tepi
             var t = ShowToast(View.Info, 4, 2, false, true);
             if (t != null)
             {
-                t.Glyph = code == 0 ? '' : '';
+                t.Glyph = code == 0 ? '\uE73E' : '\uE711';
                 t.Title = code == 0 ? Lang.F("Selesai dalam {0}", took) : Lang.F("Gagal, kode {0}", code);
                 t.Detail = r.Command;
             }

@@ -135,7 +135,7 @@ namespace Tepi
     {
         string cue = "";
 
-        // Readable placeholder; the system one is too dim
+        // Placeholder brighter than the system's
         public string Cue { get { return cue; } set { cue = value ?? ""; Invalidate(); } }
 
         protected override void OnTextChanged(EventArgs e)

@@ -26,7 +26,7 @@ namespace Tepi
             "Saat pemakaian 70% ke atas", "Saat musik diputar", "Sesi agen dan izin yang menunggu", "Saat timer berjalan", "Kelas dan tenggat terdekat",
             "Pesan yang belum dibuka", "Berkas di Rak", "Suhu dan peringatan hujan", "Laptop dan perangkat Bluetooth", "Teks terakhir yang disalin", "Waktu sholat berikutnya"
         };
-        static readonly char[] HomeGlyphs = { '', '', '', '', '', '', '', '', '', '', '' };
+        static readonly char[] HomeGlyphs = { '\uEC4A', '\uE8D6', '\uE756', '\uE916', '\uE7BE', '\uE8BD', '\uE7B8', '\uE753', '\uE83F', '\uE77F', '\uE708' };
         const string DefaultHome = "quota,media,agents,timer,class,messages,shelf";
 
         HomeCard[] homeCards = new HomeCard[0];
@@ -109,7 +109,7 @@ namespace Tepi
                     foreach (var px in new[] { 11.5f, 12f, 12.5f, 13f, 13.5f, 14f, 15f }) p.Text(sample, Ink.Text(px), p.T.Text, 0, 20);
                     foreach (var px in new[] { 11.5f, 12f }) p.Text(sample, Ink.Mono(px), p.T.Text, 0, 20);
                     char[] glyphs = { Ink.IcoVol0, Ink.IcoVol1, Ink.IcoVol2, Ink.IcoVol3, Ink.IcoMute, Ink.IcoBolt, Ink.IcoWifi, Ink.IcoGlobe, Ink.IcoCam, Ink.IcoMic,
-                                      Ink.IcoTerminal, Ink.IcoCalendar, Ink.IcoRefresh, Ink.IcoLock, Ink.IcoBell, IcoMicOff, '', '', '', '', '' };
+                                      Ink.IcoTerminal, Ink.IcoCalendar, Ink.IcoRefresh, Ink.IcoLock, Ink.IcoBell, IcoMicOff, '\uE73E', '\uE711', '\uE74D', '\uE8D6', '\uE7BE' };
                     foreach (var px in new[] { 10f, 12f, 13f, 14f, 15f, 16f, 20f })
                         foreach (var c in glyphs) p.Icon(c, px, p.T.Text, 20, 20);
                 }
@@ -515,7 +515,7 @@ namespace Tepi
                 return;
             }
             CardBase(r, "homeTask", HomeCard.Class, delegate { ShowTasks(); });
-            ExamCaption(r, '', task.Kind == "ujian" ? Lang.T("Ujian terdekat") : Lang.T("Tenggat terdekat"), task.Kind != "ujian");
+            ExamCaption(r, '\uE7BE', task.Kind == "ujian" ? Lang.T("Ujian terdekat") : Lang.T("Tenggat terdekat"), task.Kind != "ujian");
             bool urgent = (task.DeadlineUtc - DateTime.UtcNow).TotalHours < 24;
             p.Text(Relative(task, DateTime.UtcNow), Ink.Display(20f), urgent ? p.T.AccentText : p.T.Text, r.X + 16, r.Y + 50, r.Width - 30, StringAlignment.Near);
             p.Text(task.Title, Ink.Small(11.5f), p.T.Sub, r.X + 16, r.Y + 72, r.Width - 30, StringAlignment.Near);
@@ -571,7 +571,7 @@ namespace Tepi
         void DrawTimerCard(RectangleF r, DateTime now)
         {
             CardBase(r, "homeTimer", HomeCard.Timer, delegate { SetPage(PageControl, false); });
-            CardCaption(r, '', timerPaused ? TimerLabel() + Lang.T(" · dijeda") : TimerLabel());
+            CardCaption(r, '\uE916', timerPaused ? TimerLabel() + Lang.T(" · dijeda") : TimerLabel());
             LiveRect(new RectangleF(r.X + 15, r.Y + 47, 26, 26), timerPaused ? 0 : TickFps, t => DrawTimerRing(r.X + 28, r.Y + 60, 11f));
             LiveTimer(Ink.Display(22f), timerPaused ? p.T.Sub : p.T.Text, r.X + 48, r.Y + 60, StringAlignment.Near, r.Right - r.X - 58);
         }
@@ -579,7 +579,7 @@ namespace Tepi
         void DrawShelfCard(RectangleF r)
         {
             CardBase(r, "homeShelf", HomeCard.Shelf, delegate { shelfSeg = 0; shelfSegX.Snap(0); SetPage(PageShelf, false); });
-            CardCaption(r, '', Lang.F("{0} berkas di rak", shelf.Count));
+            CardCaption(r, '\uE7B8', Lang.F("{0} berkas di rak", shelf.Count));
             int show = Math.Min(Math.Max(1, (int)((r.Width - 24) / 40)), shelf.Count);
             for (int i = 0; i < show; i++) DrawShelfThumb(shelf[i], new RectangleF(r.X + 14 + i * 40, r.Y + 40, 34, 34), 9);
         }
@@ -590,13 +590,13 @@ namespace Tepi
             if (!WeatherOn)
             {
                 CardBase(r, "homeWeather", HomeCard.Weather, delegate { BeginInvoke(new Action(delegate { OpenPrefs("remind"); })); });
-                CardCaption(r, '', Lang.T("Cuaca"));
+                CardCaption(r, '\uE753', Lang.T("Cuaca"));
                 CardSetup(r, Lang.T("Pilih kota"), Lang.T("Untuk cuaca dan peringatan hujan"));
                 return;
             }
             CardBase(r, "homeWeather", HomeCard.Weather, null);
             var city = PrayCity();
-            CardCaption(r, '', city != null ? city.Name : Lang.T("Cuaca"));
+            CardCaption(r, '\uE753', city != null ? city.Name : Lang.T("Cuaca"));
             var w = weather;
             if (w == null || (DateTime.UtcNow - w.Utc).TotalHours > 3)
             {
@@ -618,7 +618,7 @@ namespace Tepi
         void DrawBatteryCard(RectangleF r)
         {
             CardBase(r, "homeBattery", HomeCard.Battery, null);
-            CardCaption(r, onAc && hasBattery ? Ink.IcoPlug : '', Lang.T("Baterai"));
+            CardCaption(r, onAc && hasBattery ? Ink.IcoPlug : '\uE83F', Lang.T("Baterai"));
             var tail = new System.Text.StringBuilder();
             int shownBt = 0;
             string lead = null;
@@ -660,12 +660,12 @@ namespace Tepi
             if (!ClipsOn)
             {
                 CardBase(r, "homeClips", HomeCard.Clips, delegate { SetFlag("clipboard", true); });
-                CardCaption(r, '', Lang.T("Clipboard"));
+                CardCaption(r, '\uE77F', Lang.T("Clipboard"));
                 CardSetup(r, Lang.T("Riwayat clipboard mati"), Lang.T("Klik untuk menyalakan"));
                 return;
             }
             CardBase(r, "homeClips", HomeCard.Clips, delegate { ShowClips(); });
-            CardCaption(r, '', Lang.T("Clipboard"));
+            CardCaption(r, '\uE77F', Lang.T("Clipboard"));
             var c = clips[0];
             foreach (var x in clips) if (x.Utc > c.Utc) c = x;
             p.TextBox(c.Kind == ClipKind.Text ? Preview(c.Text, 160) : ClipTitle(c), Ink.Text(12.5f), p.T.Text, new RectangleF(r.X + 16, r.Y + 36, r.Width - 30, 36), StringAlignment.Near);

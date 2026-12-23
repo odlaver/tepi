@@ -68,10 +68,10 @@ namespace Tepi
         {
             switch (form)
             {
-                case 3: return '';  // headphones
-                case 5: return '';  // headset
-                case 9: return '';  // display
-                default: return ''; // speakers
+                case 3: return '\uE7F6';  // headphones
+                case 5: return '\uE95B';  // headset
+                case 9: return '\uE7F4';  // display
+                default: return '\uE7F5'; // speakers
             }
         }
 
@@ -410,7 +410,7 @@ namespace Tepi
             float bx = r.Right - pad - 20;
             IconButton(bx, cy, 40, "tmStop", Sym.Stop, actTmStop, false);
             bx -= 48;
-            if (timerKind == TimerKind.Stopwatch) IconButton(bx, cy, 40, "tmLap", '', actTmLap, false);
+            if (timerKind == TimerKind.Stopwatch) IconButton(bx, cy, 40, "tmLap", '\uE781', actTmLap, false);
             else IconButton(bx, cy, 40, "tmAdd", Sym.Plus, actTmAdd, false);
             bx -= 50;
             IconButton(bx, cy, 44, "tmPause", timerPaused ? Sym.Play : Sym.Pause, actTmPause, true);
