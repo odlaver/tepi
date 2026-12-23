@@ -109,7 +109,7 @@ namespace Tepi
             if (hash != digest) return "SHA-256 tidak cocok";
 
             string exe = Application.ExecutablePath, dir = Path.GetDirectoryName(exe);
-            string fresh = Path.Combine(dir, "Tepi.new.exe"), old = Path.Combine(dir, "Tepi.old.exe");
+            string fresh = Path.Combine(dir, "Tepi.new.exe"), old = SpareName(dir);
             File.WriteAllBytes(fresh, data);
             // Once releases are signed, the next one must be signed by the same publisher
             string mine = Signature.Signer(exe);
@@ -118,7 +118,6 @@ namespace Tepi
                 try { File.Delete(fresh); } catch (IOException) { }
                 return "tanda tangan tidak cocok";
             }
-            if (File.Exists(old)) File.Delete(old);
             // A running exe can be renamed, not overwritten
             MoveRetry(exe, old);
             try { MoveRetry(fresh, exe); }
@@ -155,11 +154,28 @@ namespace Tepi
             }
         }
 
+        // An agent may still run older copies
+        static readonly string[] OldNames = { "Tepi.old.exe", "Tepi.old2.exe", "Tepi.old3.exe" };
+
+        static string SpareName(string dir)
+        {
+            foreach (var name in OldNames)
+                try
+                {
+                    string old = Path.Combine(dir, name);
+                    if (File.Exists(old)) File.Delete(old);
+                    return old;
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            throw new IOException("Tepi.old.exe masih dipakai");
+        }
+
         // Leftover from the previous version
         static void CleanUpdate()
         {
             string dir = Path.GetDirectoryName(Application.ExecutablePath);
-            foreach (var name in new[] { "Tepi.old.exe", "Tepi.new.exe" })
+            foreach (var name in OldNames.Concat(new[] { "Tepi.new.exe" }))
                 try
                 {
                     string leftover = Path.Combine(dir, name);
