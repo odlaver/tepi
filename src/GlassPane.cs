@@ -83,10 +83,14 @@ namespace Tepi
         // Outlines stopped changing size
         readonly Timer rest = new Timer { Interval = 120 };
         int sizedAt;
-        // Plain tint instead of blur, over a film
-        readonly Timer fade = new Timer { Interval = StillMs + 60 };
-        const int StillMs = 420;
-        bool calm;
+        // Plain tint instead of blur, over moving content
+        readonly Timer fade = new Timer();
+        const int ToPlain = 240, ToLive = 420;
+        const float Unseen = 0.01f;
+        bool calm, peek, seated, front;
+        int frontAt;
+        // Opening runs on the light tint
+        const int Unfold = 900;
 
         public Rectangle Bounds { get { return bounds; } }
         public IntPtr Handle { get { return pane == null ? IntPtr.Zero : pane.Handle; } }
@@ -101,7 +105,7 @@ namespace Tepi
             comp = GlassHost.Rent();
             born = GlassHost.Born;
             rest.Tick += delegate { Tighten(); };
-            fade.Tick += delegate { fade.Stop(); if (!gone) { foreach (var p in parts) Rest(p); GlassHost.Push(); } };
+            fade.Tick += delegate { fade.Stop(); if (!gone && !Stale) { foreach (var p in parts) Rest(p); } };
             try
             {
                 pane = new Pane();
@@ -146,6 +150,8 @@ namespace Tepi
         {
             if (gone || on == shown) return;
             shown = on;
+            seated = false;
+            Seat();
             if (on) Restack();
             ShowWindow(pane.Handle, on ? 4 : 0);
         }
@@ -220,7 +226,7 @@ namespace Tepi
                 RimLine(p.Rim, a, b, k, ox, oy);
                 if (look.Ring) Outline(p.Inner, inner.PathData, inner2 == null ? null : inner2.PathData, k, ox, oy);
             }
-            if (alpha != p.Alpha) { p.Alpha = alpha; foreach (var v in p.Skin.Leaves) v.Opacity = alpha; p.Depth = -1; }
+            if (alpha != p.Alpha) { p.Alpha = alpha; foreach (var v in p.Skin.Leaves) v.Opacity = alpha; p.Skin.Body.Opacity = BodyAlpha(p); p.Depth = -1; }
             if (depth != p.Depth) { p.Depth = depth; Deepen(p); }
             float blur = look.Blur * scale * (1 + 0.7f * depth) * focus;
             if (Math.Abs(blur - p.Blur) > (focusMs != 0 ? 0.2f : 0.05f)) { p.Blur = blur; p.Skin.Core.Properties.InsertScalar("Soft.BlurAmount", blur); }
@@ -263,15 +269,12 @@ namespace Tepi
         {
             if (!gone && Environment.TickCount - sizedAt < 260) return;
             rest.Stop();
-            if (gone) return;
-            bool any = false;
+            if (gone || Stale) return;
             foreach (var p in parts)
             {
                 if (p.Room.Width - p.Box.Width < 8 && p.Room.Height - p.Box.Height < 8) continue;
                 Cover(p, p.Box);
-                any = true;
             }
-            if (any) GlassHost.Push();
         }
 
         // Screen area the blur reads
@@ -295,49 +298,98 @@ namespace Tepi
             get { return calm; }
             set
             {
-                if (gone || value == calm) return;
+                if (gone || Stale || value == calm) return;
                 calm = value;
-                foreach (var p in parts) Solid(p);
+                peek = false;
+                int ms = Anim.Reduced ? 1 : calm ? ToPlain : ToLive;
                 fade.Stop();
+                fade.Interval = ms + 60;
                 fade.Start();
+                // Whole glass below, or the screen shines through
+                foreach (var p in parts)
+                {
+                    Plate(p);
+                    p.Skin.Body.Opacity = BodyAlpha(p);
+                    p.Skin.Body.IsVisible = p.Skin.Still.IsVisible = true;
+                    Slide(p.Skin.Still, calm ? 1 : 0, ms);
+                }
+                GlassCalm.Own(ms + 100);
             }
         }
 
-        // Plain tint and live body trade places
-        void Solid(Part p)
+        // Same, before anyone has seen it
+        public void Start(bool plain)
+        {
+            if (gone || Stale || plain == calm) return;
+            calm = plain;
+            peek = false;
+            fade.Stop();
+            foreach (var p in parts)
+            {
+                if (calm) Plate(p);
+                if (p.Skin.Still != null) p.Skin.Still.StopAnimation("Opacity");
+                Rest(p);
+            }
+        }
+
+        // The panel is up front
+        public bool Front
+        {
+            set
+            {
+                if (value == front) return;
+                front = value;
+                frontAt = Environment.TickCount;
+                if (!front) GlassCalm.Shut();
+            }
+        }
+
+        public bool Open { get { return front && Environment.TickCount - frontAt >= Unfold; } }
+
+        // Live body back, too faint to see
+        public void Peek(bool on)
+        {
+            if (gone || Stale || !calm || on == peek) return;
+            peek = on;
+            foreach (var p in parts) Rest(p);
+        }
+
+        float BodyAlpha(Part p) { return !calm || fade.Enabled ? p.Alpha : peek ? Unseen : 0; }
+
+        // Plain tint in the glass outline
+        void Plate(Part p)
         {
             var s = p.Skin;
-            if (s.Still == null)
-            {
-                s.Still = comp.CreateContainerVisual();
-                s.Still.RelativeSizeAdjustment = Vector2.One;
-                s.Still.Opacity = 0;
-                var v = comp.CreateShapeVisual();
-                v.RelativeSizeAdjustment = Vector2.One;
-                v.Opacity = p.Alpha;
-                Fill(v, look.Ring ? p.Inner : p.Outer, comp.CreateColorBrush(Paint(look.Still, 1)));
-                s.Still.Children.InsertAtTop(v);
-                s.Leaves.Add(v);
-                s.Root.Children.InsertAbove(s.Still, s.Body);
-            }
-            s.Body.IsVisible = s.Still.IsVisible = true;
-            Slide(s.Still, calm ? 1 : 0);
-            Slide(s.Body, calm ? 0 : p.Alpha);
+            if (s.Still != null) return;
+            s.Still = comp.CreateContainerVisual();
+            s.Still.RelativeSizeAdjustment = Vector2.One;
+            s.Still.Opacity = 0;
+            var v = comp.CreateShapeVisual();
+            v.RelativeSizeAdjustment = Vector2.One;
+            v.Opacity = p.Alpha;
+            Fill(v, look.Ring ? p.Inner : p.Outer, comp.CreateColorBrush(Paint(look.Still, 1)));
+            s.Still.Children.InsertAtTop(v);
+            s.Leaves.Add(v);
+            s.Root.Children.InsertAbove(s.Still, s.Body);
         }
 
-        void Slide(Visual v, float to)
+        void Slide(Visual v, float to, int ms)
         {
             var ease = comp.CreateScalarKeyFrameAnimation();
             ease.InsertKeyFrame(1, to);
-            ease.Duration = TimeSpan.FromMilliseconds(Anim.Reduced ? 1 : StillMs);
+            ease.Duration = TimeSpan.FromMilliseconds(ms);
             v.StartAnimation("Opacity", ease);
         }
 
         // Only one body stays in the tree
         void Rest(Part p)
         {
-            p.Skin.Body.IsVisible = !calm;
-            if (p.Skin.Still != null) p.Skin.Still.IsVisible = calm;
+            var s = p.Skin;
+            s.Body.Opacity = BodyAlpha(p);
+            s.Body.IsVisible = !calm || peek;
+            if (s.Still == null) return;
+            s.Still.Opacity = calm ? 1 : 0;
+            s.Still.IsVisible = calm;
         }
 
         // Parts not drawn this frame disappear
@@ -346,6 +398,15 @@ namespace Tepi
             for (int i = used; i < parts.Count; i++)
                 if (parts[i].Shown) { parts[i].Shown = false; parts[i].Root.IsVisible = false; }
             if (lit) Aim();
+            Seat();
+        }
+
+        // First sight: plain or live, no fade
+        void Seat()
+        {
+            if (seated || !shown || Reads.IsEmpty) return;
+            seated = true;
+            GlassCalm.Seat(this);
         }
 
         void Deepen(Part p)
@@ -444,7 +505,9 @@ namespace Tepi
             p.Blur = 0;
             p.Room = Rectangle.Empty;
             p.Root.Children.InsertAtTop(s.Root);
-            if (calm) { Solid(p); fade.Stop(); fade.Start(); }
+            if (!calm) return;
+            Plate(p);
+            Rest(p);
         }
 
         // Empty layer for fills and lines
@@ -496,6 +559,7 @@ namespace Tepi
                 var old = p.Skin;
                 Dress(p);
                 foreach (var v in p.Skin.Leaves) v.Opacity = p.Alpha;
+                p.Skin.Body.Opacity = BodyAlpha(p);
                 p.Depth = -1;
                 p.Sum = 0;
                 p.Root.Children.Remove(old.Root);
@@ -510,6 +574,7 @@ namespace Tepi
         public void Light(PointF at)
         {
             if (gone || !GlassHost.CanLight || (lit && at == light)) return;
+            GlassCalm.Own(150);
             light = at;
             if (!lit) { lit = true; foreach (var p in parts) Fade(p, true); }
             Aim();
@@ -518,6 +583,7 @@ namespace Tepi
         public void Dim()
         {
             if (gone || !lit) return;
+            GlassCalm.Own(300);
             lit = false;
             foreach (var p in parts) Fade(p, false);
         }

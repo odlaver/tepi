@@ -103,6 +103,7 @@ namespace Tepi
             pane.Relook(PaneLook);
             float dx = frameLeft - pane.Bounds.X, dy = frameTop - pane.Bounds.Y, a = Ease.Clamp01(opacity.Value);
             if (shellInner != null) { shellInner.Dispose(); shellInner = null; }
+            pane.Front = expanded;
             pane.Begin();
             if (current != View.Prompter)
             {

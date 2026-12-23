@@ -440,12 +440,6 @@ namespace Tepi
         }
 
         // Fast areas follow vsync, not timer
-        // One refresh later, once: films show up
-        void ShiftLive()
-        {
-            for (int i = 0; i < slotCount; i++) if (slots[i].Due > 0 && slots[i].Wait < 0.045) slots[i].Due += cadence.Period / 1000;
-        }
-
         int LiveMode()
         {
             if (!LiveDue()) return Stopped;
