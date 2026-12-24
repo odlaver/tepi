@@ -70,10 +70,6 @@ Catatan lengkapnya ada di [halaman rilis](https://github.com/odlaver/tepi/releas
 
 Daftar fitur lengkap dan cara pakainya ada di [Fitur dan cara pakai](docs/fitur.md).
 
-## Unduh
-
-Build fork Pejuang Teknologi Digital ada di [Releases](https://github.com/Pejuang-Teknologi-Digital/tepi/releases): `Tepi.exe`, zip berisi exe + lisensi, dan `SHA256SUMS.txt` untuk cek keaslian (`Get-FileHash Tepi.exe`). Exe dibangun otomatis oleh GitHub Actions dari tag `v*`. Untuk HP: [tepi-android Releases](https://github.com/Pejuang-Teknologi-Digital/tepi-android/releases).
-
 ## Pasang
 
 1. Unduh [**Tepi.exe**](https://github.com/odlaver/tepi/releases/latest/download/Tepi.exe), lalu jalankan.
