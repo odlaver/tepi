@@ -12,6 +12,13 @@ Setelah tersambung ke Tepi di laptop:
 - Berkas dari HP (menu Bagikan › **Kirim ke laptop**, tombol **Kirim file** di tab Rak, atau tombol kirim di samping isi Rak) masuk ke `Downloads\Tepi` dan Rak. Berkas di laptop dikirim ke HP lewat **Kirim berkas** di tab HP atau klik kanan berkas di Rak.
 - Permintaan izin agen bisa dijawab dari HP selama HP dan laptop di Wi-Fi yang sama. Kalau isinya (perintah, tautan, atau isian alat) tidak muat di kartu HP, ketuk **Baca semua**, lalu **Izinkan** di halaman itu. Permintaan yang lebih dari 1.500 karakter hanya bisa ditolak dari HP dan diizinkan di laptop. Tepi Android sebelum 2.6.1 belum punya **Baca semua**, jadi dari sana hanya permintaan yang muat di kartu, paling banyak 120 karakter, yang bisa diizinkan. Untuk perubahan berkas, yang tampil di HP adalah lokasi berkas dan jumlah barisnya; isi perubahannya hanya terlihat di laptop.
 - Tab HP menampilkan nama HP, status, dan baterainya.
+- Saat agen di laptop selesai (20 detik ke atas), HP menampilkan kartu dan notifikasi berisi agen, proyek, ringkasan, dan lamanya. Diatur di HP: Tepi > **Laptop** > **Saat agen selesai**.
+- Opsional, mati sampai dinyalakan di laptop: **Tunggu balasan dari HP saat agen selesai**. Claude Code menunggu balasanmu dari HP (paling lama 10 menit), lalu lanjut dengan isinya. Mengirim balasan meminta sidik jari atau kunci layar. Lihat [Membalas agen dari HP](agen.md#membalas-agen-dari-hp).
+- **Izinkan sejenis 10 menit** di kartu izin HP: mengizinkan permintaan sejenis di sesi itu selama 10 menit, setelah sidik jari atau kunci layar. Lihat [Menjawab izin](agen.md#menjawab-izin).
+- Clipboard, hanya saat diminta, tidak pernah sinkron sendiri, teks saja, paling banyak 64 KB:
+  - HP ke laptop: Tepi > **Laptop** > **Kirim clipboard ke laptop**, atau menu island **Kirim clipboard ke laptop**. Android 10 ke atas hanya mengizinkan aplikasi yang sedang di depan membaca clipboard, jadi Tepi membuka halaman transparan sesaat untuk membacanya. Laptop langsung menyalinnya dan menampilkan toast. Bisa dimatikan di laptop: **Clipboard dari HP**.
+  - Laptop ke HP: klik kanan ikon Tepi › **Kirim clipboard ke HP**, atau **Clipboard** di tab HP. HP langsung menyalinnya dan menampilkan kartu; kalau island tidak tampil (layar mati), notifikasi **Clipboard dari laptop** menyalinnya lagi saat diketuk. Menunggu paling lama 2 menit sampai HP tersambung.
+- Menu Bagikan › **Kirim ke laptop** juga menerima teks dan tautan: isinya masuk ke clipboard laptop dengan toast, tautan tidak dibuka.
 
 ## Menyambungkan
 

@@ -98,6 +98,9 @@ namespace Tepi
             if (n != null && settings.GetBool("phone.notifs", true)) AddPhoneNotif(n);
             string gone = Json.Str(req, "removed");
             if (gone.Length > 0) RemovePhoneNotif(gone);
+            // Protocol 3: clipboard or shared text from the phone
+            var clip = Json.Obj(req, "clip");
+            if (clip != null) PhoneClip(clip);
             Kick();
         }
 
@@ -344,8 +347,15 @@ namespace Tepi
             string label = Lang.T("Kirim berkas");
             float bw = p.Measure(label, Ink.Semi(13f)) + 32;
             var pill = new RectangleF(r.Right - pad - bw, hy - 15, bw, 30);
-            TextLead(Lang.T("Berkas"), Ink.Headline, p.T.Text, r.X + pad, hy - 8, pill.X - r.X - pad - 10);
-            TextLead(Lang.T("Dari HP masuk ke Downloads\\Tepi dan Rak"), Ink.Small(11f), p.T.Sub, r.X + pad, hy + 9, pill.X - r.X - pad - 10);
+            // Clipboard text, sent only on this click
+            string clipLabel = Lang.T("Clipboard");
+            float cw = p.Measure(clipLabel, Ink.Semi(13f)) + 32;
+            var clipPill = new RectangleF(pill.X - 8 - cw, hy - 15, cw, 30);
+            bool real = phone != null && phone.IsPaired;
+            float textEnd = (real ? clipPill.X : pill.X) - r.X - pad - 10;
+            TextLead(Lang.T("Berkas"), Ink.Headline, p.T.Text, r.X + pad, hy - 8, textEnd);
+            TextLead(Lang.T("Dari HP masuk ke Downloads\\Tepi dan Rak"), Ink.Small(11f), p.T.Sub, r.X + pad, hy + 9, textEnd);
+            if (real) Pill(clipPill, "phoneClip", clipLabel, PillKind.Secondary, delegate { BeginInvoke(new Action(SendClipToPhone)); });
             Pill(pill, "phoneSend", label, PillKind.Secondary, delegate { BeginInvoke(new Action(PickForPhone)); });
             for (int i = 0; i < transfers.Count; i++)
             {

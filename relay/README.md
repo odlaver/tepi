@@ -31,7 +31,7 @@ Ganti `relay.domainmu.com` di bawah dengan domainmu.
 git clone https://github.com/Pejuang-Teknologi-Digital/tepi.git
 cd tepi/relay
 docker compose up -d --build
-curl http://127.0.0.1:8787/healthz     # {"ok":true,"laptops":0}
+curl http://127.0.0.1:8787/healthz     # {"ok":true,"laptops":0,"uptime":3}
 ```
 
 Tanpa Docker: `npm install && npm start` (Node.js 18+). Uji lokal: `npm test`.
@@ -113,12 +113,35 @@ services:
 | `RATE_LINK` | `20` | Percobaan sambung laptop per IP per menit |
 | `RELAY_IDS` | kosong | Daftar id laptop (dipisah koma) yang boleh tersambung. Kosong = semua |
 | `RELAY_LOG` | `1` | `0` mematikan catatan endpoint dan status per request |
+| `RELAY_ADMIN` | kosong | Kunci admin untuk `GET /stats`. Kosong = `/stats` tidak ada (404). Pakai string acak panjang, simpan di `docker-compose.override.yml`, jangan di-commit |
+
+### Statistik pemakaian
+
+Relay menghitung pemakaian di memori (hilang saat relay restart): per laptop (8 karakter awal id) jumlah request, byte masuk (HP → laptop) dan keluar (laptop → HP), terakhir terlihat, link naik sejak kapan, jumlah sambungan, dan total byte per hari untuk 7 hari terakhir. Isi body, id lengkap, dan secret tidak pernah disimpan.
+
+```sh
+# di server: buat kunci sekali, taruh di override sebagai RELAY_ADMIN=...
+openssl rand -hex 24
+
+curl -s -H "X-Relay-Admin: $RELAY_ADMIN" https://relay.domainmu.com/stats
+```
+
+```jsonc
+{"ok":true,"startedAt":"2026-12-24T08:00:00.000Z","uptime":7200,"laptops":1,
+ "totals":{"requests":812,"bytesIn":1048576,"bytesOut":5242880,"links":3},
+ "perLaptop":{"905a5487":{"online":true,"requests":812,"bytesIn":1048576,"bytesOut":5242880,
+   "lastSeen":"2026-12-24T09:59:58.000Z","linkUpSince":"2026-12-24T08:01:10.000Z","links":3,
+   "bytesPerDay":{"2026-12-24":6291456}}}}
+```
+
+Kunci salah atau tidak ada dapat 403, paling banyak 30 percobaan per IP per menit.
 
 ## Endpoint
 
 | Metode dan path | Siapa | Arti |
 | --- | --- | --- |
-| `GET /healthz` | siapa saja | `{"ok":true,"laptops":N}` |
+| `GET /healthz` | siapa saja | `{"ok":true,"laptops":N,"uptime":detik}` |
+| `GET /stats` + header `X-Relay-Admin: <RELAY_ADMIN>` | admin | Statistik pemakaian (lihat di atas). 404 kalau `RELAY_ADMIN` kosong, 403 kalau kunci salah |
 | `GET /link?id=<laptopId>` (upgrade WebSocket) + header `X-Tepi-Link: <linkSecret>` | laptop | Daftarkan laptop |
 | `POST /x/<laptopId>/phone/<nama>` | HP | Diteruskan ke laptop sebagai `/phone/<nama>` |
 

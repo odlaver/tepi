@@ -680,10 +680,14 @@ namespace Tepi
 
             // Plan: approve, or keep planning with feedback
             string allowText = plan ? Lang.T("Setujui rencana") : Lang.T("Izinkan"), denyText = plan ? Lang.T("Lanjut rencanakan") : Lang.T("Tolak");
-            float allowW = plan ? Math.Max(112, p.Measure(allowText, Ink.Semi(13f)) + 28) : 112, denyW = plan ? Math.Max(92, p.Measure(denyText, Ink.Semi(13f)) + 28) : 92;
+            // "Similar" needs room: the other buttons get narrower
+            bool offer = !plan && a.Similar != null;
+            float allowW = plan ? Math.Max(112, p.Measure(allowText, Ink.Semi(13f)) + 28) : offer ? 100 : 112, denyW = plan ? Math.Max(92, p.Measure(denyText, Ink.Semi(13f)) + 28) : offer ? 80 : 92;
+            float alwaysW = offer ? 72 : 84, similarW = offer ? Math.Max(76, p.Measure(Lang.T("Sejenis"), Ink.Semi(13f)) + 24) : 0;
             var allow = new RectangleF(w - 16 - allowW, y, allowW, 32);
             var deny = new RectangleF(allow.X - 8 - denyW, y, denyW, 32);
-            var always = plan ? new RectangleF(deny.X - 8, y, 0, 32) : new RectangleF(deny.X - 8 - 84, y, 84, 32);
+            var always = plan ? new RectangleF(deny.X - 8, y, 0, 32) : new RectangleF(deny.X - 8 - alwaysW, y, alwaysW, 32);
+            var similar = offer ? new RectangleF(always.X - 8 - similarW, y, similarW, 32) : new RectangleF(always.X, y, 0, 32);
             // Unseen text is never allowed here
             bool locked = (clipped && !a.ReadAll) || !armed || a.Truncated;
             float sa = Squish("allow", allow, 0.95f);
@@ -715,12 +719,24 @@ namespace Tepi
                 p.TextCenter(Lang.T("Selalu"), Ink.Semi(13f), once ? p.T.Faint : p.T.Text, always.X + always.Width / 2, always.Y + 16);
                 Unsquish(always, sw2);
             }
-            var term = new RectangleF(16, y, always.X - 8 - 16, 32);
+            // Same tool and pattern for 10 minutes, this session only
+            if (offer)
+            {
+                float sw3 = once ? 1 : Squish("similar", similar, 0.95f);
+                if (!once && (HoverK("similar") > 0 || Pressed("similar"))) p.FillRound(similar, 10, SoftFill("similar"));
+                p.StrokeRound(similar, 10, once ? p.T.Faint : p.T.Sub, 1.2f);
+                p.TextCenter(Lang.T("Sejenis"), Ink.Semi(13f), once ? p.T.Faint : p.T.Text, similar.X + similar.Width / 2, similar.Y + 16);
+                Unsquish(similar, sw3);
+            }
+            var term = new RectangleF(16, y, (offer ? similar.X : always.X) - 8 - 16, 32);
             if (HoverK("term") > 0 || Pressed("term")) p.FillRound(term, 10, SoftFill("term"));
             p.Icon(Ink.IcoTerminal, 12f, p.T.Sub, term.X + 17.2f, term.Y + 16);
-            p.Text(Lang.T("Terminal"), Ink.Small(12f), (clipped && !scrollable) || a.Truncated ? p.T.Text : SoftInk("term"), term.X + 31.2f, term.Y + 16, term.Width - 33, StringAlignment.Near);
+            // Narrow: icon only
+            if (term.Width - 33 >= p.Measure(Lang.T("Terminal"), Ink.Small(12f)))
+                p.Text(Lang.T("Terminal"), Ink.Small(12f), (clipped && !scrollable) || a.Truncated ? p.T.Text : SoftInk("term"), term.X + 31.2f, term.Y + 16, term.Width - 33, StringAlignment.Near);
             if (!locked) AddHit(allow, "allow", delegate { Decide(a, "allow"); });
             if (!once) AddHit(always, "always", delegate { AllowAlways(a); });
+            if (!once && offer) AddHit(similar, "similar", delegate { AllowSimilar(a); });
             if (plan) AddHit(deny, "deny", delegate { AskPlanFeedback(a); });
             else AddHit(deny, "deny", delegate { Decide(a, "deny"); });
             AddHit(new RectangleF(14, y, term.Right - 14, 32), "term", delegate

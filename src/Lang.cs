@@ -2195,6 +2195,7 @@ namespace Tepi
             Merge(enBatas);
             Merge(enRelay);
             Merge(enTanya);
+            Merge(enBalas);
 
         }
 

@@ -29,7 +29,7 @@ Cara kerjanya:
 - Saat agen minta izin, island berbalik warna (putih di tema Gelap) dan menahan permintaan itu sampai kamu memilih. Kalau tidak dijawab dalam 110 detik, atau kamu memilih **Terminal**, keputusan kembali ke prompt biasa di terminal.
 - Kalau Tepi sedang tidak jalan, agen tetap bekerja seperti biasa tanpa pesan galat.
 - Hook menyimpan lokasi `Tepi.exe`. Kalau exe dipindah, lepas lalu hubungkan lagi dari menu.
-- Hook `Stop` dan `SessionEnd` Claude Code memakai `curl` lewat Git Bash, yang memang dibutuhkan Claude Code di Windows.
+- Hook `Stop` dan `SessionEnd` Claude Code memakai `curl` lewat Git Bash, yang memang dibutuhkan Claude Code di Windows. Hook `Stop` boleh menunggu sampai 640 detik, hanya terpakai kalau [Membalas agen dari HP](#membalas-agen-dari-hp) dinyalakan.
 
 ## Agen di WSL
 
@@ -84,6 +84,12 @@ Kuota Codex dan Copilot dibaca saat Tepi dibuka dan setiap kali agennya selesai 
 
 - **Izinkan** dan **Tolak** menjawab permintaan itu saja.
 - **Selalu** mengizinkan permintaan itu, lalu mengizinkan otomatis permintaan yang persis sama di sesi yang sama. "Persis sama" dicocokkan lewat sidik SHA-256 atas seluruh isi permintaan, termasuk opsi seperti jalan di latar atau tanpa sandbox. Ingatan ini hilang saat sesi selesai.
+- **Sejenis** (di island dan HP: **Izinkan sejenis 10 menit**) mengizinkan permintaan itu, lalu selama 10 menit mengizinkan otomatis permintaan *sejenis* dari agen dan sesi yang sama. Hanya di memori, tidak pernah disimpan, hilang saat sesi selesai atau Tepi ditutup. Sisa waktunya tampil di tab **Agen** ("izin sejenis 7 mnt") dan di tab laptop di HP. "Sejenis" berarti alat yang sama dan:
+  - `Bash`/`PowerShell`: kata pertama perintah, ditambah kata kedua kalau bukan opsi (`git status` mencakup `git status -s`, tapi tidak `git push`; `ls -la` dicocokkan sebagai `ls` dengan opsi). Opsi selain `command`, `description`, dan `timeout` (misalnya jalan di latar atau tanpa sandbox) harus sama persis. Perintah dengan `;`, `&`, `|`, `` ` ``, `$(`, `${`, `>`, `<`, baris baru, tab, karakter tak terlihat, atau diawali `VAR=` tidak pernah punya pola, jadi tidak bisa diizinkan sejenis.
+  - `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Read`: folder yang sama persis (bukan subfolder); jalur dengan `..` tidak punya pola.
+  - `WebFetch`: skema dan host yang sama.
+  - Alat lain (misalnya MCP): nama alat yang sama.
+  - Permintaan berisiko, terpotong, pertanyaan (`AskUserQuestion`), dan rencana (`ExitPlanMode`) tidak pernah diizinkan sejenis, juga tidak diizinkan otomatis oleh aturan yang sudah ada.
 - **Terminal** mengembalikan keputusan ke prompt di terminal dan membawa jendela terminalnya ke depan.
 - Diff atau perintah yang lebih dari 10 baris bisa digulir di dalam kartu. **Izinkan** dan **Selalu** baru terbuka setelah digulir sampai akhir. Yang lebih dari 300 baris, atau teks perintah yang terlalu panjang untuk island, tetap dijawab di terminal.
 - Opsi perintah yang mengubah cara jalannya (misalnya jalan di latar, batas waktu, tanpa sandbox) tampil di samping nama alat.
@@ -98,6 +104,22 @@ Saat Claude Code bertanya lewat `AskUserQuestion` atau minta persetujuan rencana
 - Jawaban dikirim lewat `updatedInput` dengan `answers` berisi teks pertanyaan → label pilihan. Pilihan ganda digabung dengan `, `; teks **Lainnya** dipakai apa adanya.
 - Tepi menahan hook `PreToolUse` hanya untuk dua alat ini (hook lain dijawab saat itu juga). Selama ditahan, prompt terminal belum muncul; tidak dijawab dalam `agent.wait` detik (bawaan 110) atau **Jawab di terminal** mengembalikannya ke terminal. Kalau Claude Code memakai `PermissionRequest` untuk alat ini, kartu yang sama muncul di sana. `agent.ask.pre` = `false` mematikan penahanan di `PreToolUse`, jadi kartu hanya muncul lewat `PermissionRequest`.
 - Hook lama (sebelum fitur ini) memakai batas waktu 5 detik untuk `PreToolUse`. Lepas lalu hubungkan lagi Claude Code di Pengaturan supaya batasnya jadi 130 detik.
+
+## Agen selesai di HP
+
+Kalau HP tersambung, setiap kali agen yang terhubung (Claude Code, Codex, dan lainnya) selesai bekerja, HP menampilkan kartu di island dan notifikasi: nama agen, proyek, ringkasan singkat (pesan terakhir agen kalau hook mengirimnya, kalau tidak berkas dan perintah giliran itu atau aktivitas terakhir), dan lamanya. Giliran yang lebih pendek dari 20 detik (`AgentReply.ShortTurn`) tidak dikabarkan, kecuali giliran itu lanjutan dari balasan HP. Di HP bisa dimatikan: Tepi > **Laptop** > **Saat agen selesai** (bawaannya nyala). Laptop menyimpan paling banyak 4 giliran selesai, paling lama 15 menit, hanya di memori.
+
+## Membalas agen dari HP
+
+**Pengaturan › HP dan akun › HP › Tunggu balasan dari HP saat agen selesai** (`agent.reply`), bawaannya **mati**. Hanya untuk Claude Code.
+
+- Saat nyala, Tepi menahan hook `Stop` Claude Code paling lama **Batas tunggu balasan** (`agent.reply.wait`, bawaan 10 menit, 60 sampai 600 detik), selama HP sedang tersambung dan giliran itu paling sedikit 20 detik. Selama ditahan, terminal tampak sibuk menjalankan hook `Stop`.
+- Di HP, kartu dan notifikasi **Selesai** punya **Balas**. Halaman balasan berisi ringkasan, kotak balasan, **Selesai saja**, dan **Kirim**. **Kirim** meminta sidik jari atau kunci layar dulu, karena balasan membuat agen bekerja lagi.
+- Balasan dikirim ke Claude Code sebagai jawaban hook `Stop`: `{"decision":"block","reason":"<balasan>"}`, jadi Claude melanjutkan dengan balasan itu sebagai instruksi. Balasan dibersihkan (karakter kendali dan tak terlihat dibuang, baris baru tetap) dan paling banyak 4.000 karakter. Tepi tidak pernah mengetik ke terminal dan tidak menjalankan apa pun dari HP.
+- **Selesai saja**, batas waktu habis, mematikan setelan ini, mematikan **Hubungkan HP**, sesi berakhir, Claude Code membatalkan hook-nya (sambungan `curl` putus), atau membawa terminal sesi itu ke depan dari Tepi: hook dijawab kosong dan Claude berhenti seperti biasa.
+- `stop_hook_active`: kalau Claude sedang lanjut karena hook `Stop` (milik Tepi atau orang lain), Tepi tidak menahan lagi, kecuali giliran itu memang dimulai dari balasan HP. Jadi percakapan dari HP bisa berlanjut, tapi Tepi tidak pernah membuat putaran sendiri: setiap lanjutan butuh balasan yang diketik dan dikonfirmasi di HP. Mengetik prompt baru di terminal memutus rantai ini.
+- Codex dan agen lain tidak ditahan; mereka hanya dikabarkan.
+- Hook `Stop` dari versi sebelum fitur ini memakai batas 5 detik. Setelah memperbarui Tepi, **lepas lalu hubungkan lagi Claude Code** sekali supaya hook `Stop` memakai `curl -m 630` dan `timeout` 640 detik. Selama setelan mati, Tepi menjawab hook `Stop` saat itu juga seperti sebelumnya.
 
 ## Chat ke agen
 

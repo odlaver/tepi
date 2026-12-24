@@ -604,14 +604,31 @@ namespace Tepi
                 }
                 // Meaningless until a phone is linked
                 bool linked = island.phone != null;
-                if (!linked && !listing) { add(Turunan("Notifikasi HP", "Kode OTP", "Sambung dari mana saja (relay)")); return; }
+                if (!linked && !listing) { add(Turunan("Notifikasi HP", "Kode OTP", "Clipboard dari HP", "Tunggu balasan dari HP saat agen selesai", "Sambung dari mana saja (relay)")); return; }
                 cap(Lang.T("Dari HP"));
                 var fromNotifs = Switch("phone.notifs", true, null);
                 var fromOtp = Switch("phone.otp", true, null);
-                fromNotifs.Enabled = fromOtp.Enabled = linked;
+                var fromClip = Switch("phone.clip", true, null);
+                fromNotifs.Enabled = fromOtp.Enabled = fromClip.Enabled = linked;
                 add(Row(Lang.T("Notifikasi HP"), linked ? Lang.T("Pesan dari HP ikut masuk ke Pesan. Filter aplikasi diatur di HP") : Lang.T("Nyalakan Hubungkan HP dulu"), fromNotifs));
                 add(Row(Lang.T("Kode OTP"), linked ? Lang.T("Di island; hilang dari clipboard 1 menit kemudian") : Lang.T("Nyalakan Hubungkan HP dulu"), fromOtp));
+                add(Row(Lang.T("Clipboard dari HP"), linked ? Lang.T("Teks yang kamu kirim atau bagikan dari HP masuk ke clipboard laptop") : Lang.T("Nyalakan Hubungkan HP dulu"), fromClip));
+                AgentReplyRows(cap, add, linked);
                 RelayRows(cap, add, linked);
+            }
+
+            // Opt-in: Claude Code's Stop waits for a reply typed on the phone
+            void AgentReplyRows(Action<string> cap, Action<KitRow> add, bool linked)
+            {
+                cap(Lang.T("Agen dan HP"));
+                var replySw = Switch("agent.reply", false, on => { island.SetReply(on); BeginInvoke(new Action(Relayout)); });
+                replySw.Enabled = linked;
+                var row = Row(Lang.T("Tunggu balasan dari HP saat agen selesai"), linked ? Lang.T("Claude Code menunggu balasanmu dari HP, lalu lanjut dengan isinya. Terminal tampak sibuk selama menunggu. Lepas lalu hubungkan lagi Claude Code sekali") : Lang.T("Nyalakan Hubungkan HP dulu"), replySw);
+                row.Glyph = '\uE8BD';
+                add(row);
+                if (!settings.GetBool("agent.reply", false) && !listing) { add(Turunan("Batas tunggu balasan")); return; }
+                add(Row(Lang.T("Batas tunggu balasan"), Lang.T("Lewat batas ini, agen berhenti seperti biasa"),
+                    Slider(AgentReply.WaitMin, AgentReply.WaitMax, 60, AgentReply.Wait(settings.GetInt("agent.reply.wait", AgentReply.WaitDefault)), v => (v / 60) + Lang.T(" mnt"), v => island.SetReplyWait(v))));
             }
 
             KitRow relayRow;

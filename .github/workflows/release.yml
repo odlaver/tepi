@@ -1,0 +1,79 @@
+name: Release
+
+# Push a tag v* (or run by hand with an existing tag) -> build Tepi.exe and publish it on a GitHub Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)release, e.g. v2.6.6-ptd.1"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check tag
+        shell: pwsh
+        run: |
+          if ($env:TAG -notmatch '^v[0-9A-Za-z._-]+$') { throw "Bad tag: $env:TAG" }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Build Tepi.exe from source
+        shell: cmd
+        run: |
+          if not exist build mkdir build
+          call build.cmd "%GITHUB_WORKSPACE%\build\Tepi.exe"
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $out = "dist"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item build\Tepi.exe "$out\Tepi.exe"
+          $zip = "Tepi-$env:TAG-win-x64.zip"
+          $stage = "build\zip"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item build\Tepi.exe, LICENSE, README.md, README.en.md $stage
+          Compress-Archive -Path "$stage\*" -DestinationPath "$out\$zip" -Force
+          # sha256sum format: "<hash>  <name>", check with: sha256sum -c SHA256SUMS.txt
+          $lines = Get-ChildItem $out -File | Sort-Object Name | ForEach-Object {
+            (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + "  " + $_.Name
+          }
+          [IO.File]::WriteAllText("$PWD\$out\SHA256SUMS.txt", (($lines -join "`n") + "`n"))
+          Get-Content "$out\SHA256SUMS.txt"
+
+      - name: Create or update release
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $files = Get-ChildItem dist -File | ForEach-Object { $_.FullName }
+          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG @files --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create $env:TAG @files --repo $env:GITHUB_REPOSITORY --title "Tepi $env:TAG" --generate-notes --verify-tag
+          }
+          if ($LASTEXITCODE -ne 0) { throw "gh release failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tepi-${{ env.TAG }}
+          path: dist/*
+          if-no-files-found: error

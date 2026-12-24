@@ -87,11 +87,40 @@ async function main() {
   assert.strictEqual(r.status, 403);
   console.log('ok replace + status passthrough');
 
+  // /stats: hidden without RELAY_ADMIN, 403 on a wrong key, counters on the right one
+  delete process.env.RELAY_ADMIN;
+  r = await fetch(base + '/stats', { headers: { 'X-Relay-Admin': 'anything' } });
+  assert.strictEqual(r.status, 404);
+  process.env.RELAY_ADMIN = 'admin-' + crypto.randomBytes(8).toString('hex');
+  r = await fetch(base + '/stats');
+  assert.strictEqual(r.status, 403);
+  r = await fetch(base + '/stats', { headers: { 'X-Relay-Admin': 'wrong' } });
+  assert.strictEqual(r.status, 403);
+  r = await fetch(base + '/stats', { headers: { 'X-Relay-Admin': process.env.RELAY_ADMIN } });
+  assert.strictEqual(r.status, 200);
+  const st = await r.json();
+  const raw = JSON.stringify(st);
+  assert.ok(!raw.includes(id) && !raw.includes(secret), 'no full id or secret in stats');
+  const mine = st.perLaptop[id.substring(0, 8)];
+  assert.ok(mine && mine.online && mine.links === 2 && st.laptops === 1);
+  // events, decide, put, pair (413 and bad paths never reach the laptop)
+  assert.strictEqual(mine.requests, 4);
+  assert.strictEqual(mine.bytesIn, 4 + 5 + big.length + 1);
+  assert.ok(mine.bytesOut > 0 && st.totals.requests === 4 && st.uptime >= 0);
+  assert.strictEqual(Object.values(mine.bytesPerDay).reduce((a, b) => a + b, 0), mine.bytesIn + mine.bytesOut);
+  r = await fetch(base + '/healthz');
+  const hz = await r.json();
+  assert.ok(hz.ok && hz.laptops === 1 && !('perLaptop' in hz));
+  console.log('ok stats guarded + counts');
+
   ws2.close();
   await new Promise((res) => ws2.once('close', res));
   await new Promise((res) => setTimeout(res, 50));
   r = await post('/x/' + id + '/phone/events', 'x');
   assert.strictEqual(r.status, 503);
+  r = await fetch(base + '/stats', { headers: { 'X-Relay-Admin': process.env.RELAY_ADMIN } });
+  const after = (await r.json()).perLaptop[id.substring(0, 8)];
+  assert.ok(!after.online && after.linkUpSince === null && after.requests === 4);
   console.log('ok offline after close');
 
   console.log('ALL OK');

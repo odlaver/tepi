@@ -347,6 +347,34 @@ Isi `s` di `/phone/events` membawa `"pv":2`. Tiap item `approvals` punya `kind`:
 - `{id, terminal:true}`: kembali ke prompt terminal.
 - `{id, decision:"allow"}` dari HP lama untuk `question` dikembalikan ke terminal, bukan dikirim kosong.
 
+## Tautan HP: protokol 3
+
+Isi `s` di `/phone/events` membawa `"pv":3`. Semua tambahan opsional: HP lama mengabaikannya, laptop lama tidak mengirimnya, dan HP memakai fitur protokol 3 hanya kalau `pv` ≥ 3.
+
+| Tempat | Kunci | Isi |
+|---|---|---|
+| item `approvals` | `similar` | Teks yang dicakup **Izinkan sejenis 10 menit**, misalnya `Bash: git status …`. Hanya ada kalau ditawarkan (bukan pertanyaan, rencana, permintaan berisiko, atau terpotong, dan permintaannya punya pola). |
+| item `sessions` | `similar` | `[{label, until}]`: aturan sejenis yang masih berlaku; `until` waktu habis dalam milidetik Unix. |
+| `s` | `finished` | `[{id, agent, project, summary, secs, failed, at, hold, until}]`, terbaru dulu, paling banyak 4, paling lama 15 menit. `summary` paling banyak 300 karakter; `secs` lama giliran; `at` milidetik Unix saat selesai (HP memakainya supaya setiap giliran dikabarkan sekali); `hold` `true` selama hook `Stop` menunggu balasan, sampai `until` (milidetik Unix, `0` kalau tidak menunggu). Giliran di bawah 20 detik tidak masuk, kecuali lanjutan dari balasan HP. |
+| balasan `/phone/events` | `c` | `{id, text}`: clipboard laptop yang dikirim lewat **Kirim clipboard ke HP**. Ada 2 menit setelah diminta. `id` 12 karakter heksadesimal acak; HP menyalin setiap `id` sekali. `text` paling banyak 64 KB UTF-8. |
+
+`/phone/decide` menerima juga:
+
+- `{id, decision:"allow", similar:true}` (bisa bersama `seen:"all"`): izinkan, lalu izinkan otomatis yang sejenis selama 10 menit di sesi itu. Laptop lama mengabaikan `similar` dan mengizinkan sekali. Aturan potong sama dengan **Izinkan** biasa.
+- `{done:<id finished>, reply:"<teks>"}`: balasan untuk giliran yang `hold`. Laptop membersihkannya, memotongnya ke 4.000 karakter, lalu menjawab hook `Stop` dengan `{"decision":"block","reason":"<teks>"}`. Balasan kosong, atau untuk giliran yang tidak menunggu, diabaikan.
+- `{done:<id finished>, dismiss:true}`: hook `Stop` dijawab kosong (berhenti biasa) dan giliran itu hilang dari `finished`.
+
+`/phone/push` menerima juga `{clip:{text, from}}`: teks ke clipboard laptop, lalu toast. `from` `clip` (tombol kirim clipboard) atau `share` (menu Bagikan di HP). Paling banyak 65.536 karakter; tautan tidak pernah dibuka. Diabaikan kalau `phone.clip` mati.
+
+### Hook `Stop` Claude Code
+
+Hanya kalau `agent.reply` nyala. `POST /hook` dengan `hook_event_name` `Stop` ditahan di Tepi sampai HP membalas, HP menekan **Selesai saja**, `agent.reply.wait` habis, atau `curl` memutus sambungan. Keputusan menahan dibuat saat itu juga di UI: tidak ditahan kalau HP tidak tersambung, giliran di bawah 20 detik, atau `stop_hook_active` `true` tanpa balasan HP sebelumnya; jawabannya langsung kosong. Jawaban:
+
+- Ada balasan: `{"decision":"block","reason":"<balasan>"}`.
+- Selain itu: badan kosong.
+
+Hook yang dipasang mulai versi ini: `curl -s -m 630 ... ; exit 0` dengan `timeout` 640. Hook lama (`-m 3`, `timeout` 5) tetap bekerja, hanya tidak bisa menunggu balasan; hubungkan lagi Claude Code untuk memakainya.
+
 ## Paket tema
 
 Satu folder per paket di `%APPDATA%\Tepi\themes\<nama>\`. Folder hanya terdaftar kalau berisi `theme.ini`. Rincian setiap berkas dan contoh ada di [Paket tema](paket-tema.md); ringkasnya:

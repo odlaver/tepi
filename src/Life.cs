@@ -531,8 +531,9 @@ namespace Tepi
         {
             if (phone != null) return;
             phone = new PhoneLink();
-            phone.Decided += (id, d, whole) => Post(() => PhoneAnswer(id, d, whole));
+            phone.Decided += (id, d, whole, similar) => Post(() => PhoneAnswer(id, d, whole, similar));
             phone.Replied += (id, req) => Post(() => PhoneReply(id, req));
+            phone.DoneReplied += (id, text) => Post(() => PhoneDoneReply(id, text));
             phone.Paired += () => Post(() => { ShowOk(IcoPhone, Lang.T("HP tersambung"), phone.Device, true); PublishPhone(); });
             WirePhone();
             phone.Start(settings.GetInt("phone.port", 0));
@@ -546,6 +547,7 @@ namespace Tepi
         {
             if (phone == null) return;
             StopRelay();
+            ReleaseHolds(null);
             phone.Stop();
             phone = null;
             if (Array.IndexOf(tabs, PagePhone) >= 0 && tabs.Length > 1)
@@ -605,13 +607,15 @@ namespace Tepi
         }
 
         // Cut requests are never allowed remotely
-        void PhoneAnswer(int id, string decision, bool whole)
+        void PhoneAnswer(int id, string decision, bool whole, bool similar)
         {
             var a = approvals.Find(x => x.Id == id);
             if (a == null) return;
             // Old phone "Allow" on a question: never an empty submit, the terminal asks
             if (a.Kind == "question" && decision == "allow") { Decide(a, null); return; }
-            if (!(decision == "allow" && PhoneCut(a, whole))) Decide(a, decision);
+            if (decision == "allow" && PhoneCut(a, whole)) return;
+            if (decision == "allow" && similar && a.Similar != null) AllowSimilar(a);
+            else Decide(a, decision);
         }
 
         // Protocol 2: answers, plan approval or feedback, back to terminal
@@ -676,13 +680,15 @@ namespace Tepi
                     { "note", a.Note }, { "detail", a.Detail.Length > PhoneDetail ? a.Detail.Substring(0, PhoneDetail) + "…" : a.Detail },
                     { "flags", new List<object>(a.Flags) }, { "truncated", question || PhoneCut(a) }, { "cut", question || PhoneCut(a, true) }, { "risk", a.Risk ?? "" } };
                 AgentAsk.Phone(a, o);
+                // Protocol 3: "allow similar" offered, with what it covers
+                if (!a.Rich && !a.Truncated && a.Risk == null && a.Similar != null) o["similar"] = Similar.Label(a.Similar);
                 list.Add(o);
             }
             var ss = new List<object>();
             foreach (var s in sessions.Values)
                 if (s.State != AgentState.Ended)
-                    ss.Add(new Dictionary<string, object> { { "project", s.Project }, { "state", s.State.ToString().ToLowerInvariant() }, { "activity", Fmt.OneLine(s.Activity, 160) } });
-            phone.Publish(Json.Encode(new Dictionary<string, object> { { "pv", AgentAsk.Protocol }, { "approvals", list }, { "sessions", ss } }));
+                    ss.Add(new Dictionary<string, object> { { "project", s.Project }, { "state", s.State.ToString().ToLowerInvariant() }, { "activity", Fmt.OneLine(s.Activity, 160) }, { "similar", SimilarJson(s) } });
+            phone.Publish(Json.Encode(new Dictionary<string, object> { { "pv", AgentAsk.Protocol }, { "approvals", list }, { "sessions", ss }, { "finished", FinishedJson() } }));
         }
 
         void StartHub()
@@ -690,7 +696,11 @@ namespace Tepi
             hub = new AgentHub(settings.GetInt("agent.port", 47821), settings.Get("agent.token", ""), settings.GetInt("agent.wait", 110));
             hub.Received += ev => Post(() => OnHook(ev));
             hub.Expired += a => Post(() => DropApproval(a));
+            hub.HoldEnded += h => Post(() => HoldOver(h));
             hub.HoldAsks = settings.GetBool("agent.ask.pre", true);
+            // Off until chosen: a held Stop keeps the terminal waiting
+            hub.ReplyOn = settings.GetBool("agent.reply", false);
+            hub.ReplyWait = AgentReply.Wait(settings.GetInt("agent.reply.wait", AgentReply.WaitDefault));
             hub.Scripts = OnScript;
             hub.Start();
         }
@@ -806,6 +816,7 @@ namespace Tepi
             catch (Exception ex)
             {
                 Log.Write("hook event " + ev.Name + ": " + ex);
+                if (ev.Hold != null) ev.Hold.Answer(null);
                 if (ev.Approval != null)
                 {
                     ev.Approval.Answer(null);
@@ -822,6 +833,7 @@ namespace Tepi
             if ((ev.Agent != "claude" && !AgentAdapters.Normalize(ev)) || ev.SessionId.Length == 0)
             {
                 if (ev.Approval != null) ev.Approval.Answer(null);
+                if (ev.Hold != null) ev.Hold.Answer(null);
                 return;
             }
             var s = SessionFor(ev);
@@ -838,6 +850,8 @@ namespace Tepi
                     break;
                 case "UserPromptSubmit":
                     SettleApprovals(s.Id, null, null);
+                    // Typed at the terminal: no phone conversation now
+                    s.PhoneChain = false;
                     s.State = AgentState.Working;
                     s.TurnStartedUtc = DateTime.UtcNow;
                     s.Tool = "";
@@ -884,6 +898,8 @@ namespace Tepi
                     if (ev.Agent == "codex" || ev.Agent == "copilot") LogQuota(ev.Agent);
                     s.Failed = ev.Name == "StopFailure";
                     s.LastMessage = Fmt.OneLine(Json.Str(ev.Data, "last_assistant_message"), 600);
+                    // Phone card; a held Stop is answered in there
+                    AgentFinished(ev, s);
                     SoundCue(s.Failed ? CueFail : CueDone);
                     PulseAgents(s.Failed ? 3 : 1);
                     var t = ShowToast(View.Done, 6, 2, false);
@@ -891,6 +907,8 @@ namespace Tepi
                     break;
                 case "SessionEnd":
                     SettleApprovals(s.Id, null, null);
+                    ReleaseHolds(s.Id);
+                    s.Similar.Clear();
                     s.State = AgentState.Ended;
                     break;
             }
@@ -908,7 +926,7 @@ namespace Tepi
             else FillApproval(a, tool, input);
             a.Key = AgentHub.Describe(tool, input);
             // Questions and plans are never trusted ahead
-            if (!a.Rich && !a.Truncated && a.Risk == null && s.Trusted.Contains(a.Trust))
+            if (!a.Rich && !a.Truncated && a.Risk == null && (s.Trusted.Contains(a.Trust) || Similar.Live(s.Similar, a.Similar, DateTime.UtcNow)))
             {
                 a.Answer("allow");
                 s.State = AgentState.Working;
@@ -972,6 +990,8 @@ namespace Tepi
                 parts.Add(Lang.T("sesi ") + (min < 1 ? Lang.T("baru") : min < 60 ? min + Lang.T(" mnt") : (min / 60) + Lang.T(" j ") + (min % 60) + Lang.T(" mnt")));
             if (s.Files.Count > 0) parts.Add(s.Files.Count + Lang.T(" berkas"));
             if (s.Commands > 0) parts.Add(s.Commands + Lang.T(" perintah"));
+            int similar = SimilarLeft(s);
+            if (similar > 0) parts.Add(Lang.F("izin sejenis {0} mnt", similar));
             return string.Join(" · ", parts);
         }
 
@@ -979,6 +999,8 @@ namespace Tepi
         bool FocusTerminal(AgentSession s)
         {
             if (s == null) return false;
+            // At the laptop now: a Stop held for the phone ends
+            ReleaseHolds(s.Id);
             if (!TerminalFinder.Focus(s.Window))
             {
                 s.Window = TerminalFinder.ForPid(s.Pid);
@@ -996,6 +1018,7 @@ namespace Tepi
             a.Note = Fmt.Visible(Fmt.OneLine(Json.Str(input, "description"), 160));
             if (a.Note.Length == 0) a.Note = ChangeSummary(tool, input);
             a.Trust = Json.Sha256(tool + "\n" + Json.Canonical(input));
+            a.Similar = Similar.Pattern(tool, input);
             a.Risk = AgentRisk.Of(tool, input);
             a.Flags.Clear();
             if (input != null && (tool == "Bash" || tool == "PowerShell"))

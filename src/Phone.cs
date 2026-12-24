@@ -30,8 +30,10 @@ namespace Tepi
         // Relay address for this laptop; null when off
         public volatile string RelayBase;
         public DateTime SeenUtc;
-        // Last: phone showed every detail
-        public event Action<int, string, bool> Decided;
+        // Phone showed every detail; allow similar for 10 minutes
+        public event Action<int, string, bool, bool> Decided;
+        // Finished agent: id, reply text (null = let it stop)
+        public event Action<int, string> DoneReplied;
         // Rich answer: id, the whole request
         public event Action<int, Dictionary<string, object>> Replied;
         public event Action Paired;
@@ -50,6 +52,11 @@ namespace Tepi
         readonly List<Offer> offers = new List<Offer>();
         readonly Dictionary<string, Incoming> incoming = new Dictionary<string, Incoming>();
         int offerIds;
+
+        // Clipboard text for the phone, once, for two minutes
+        public const int ClipMax = 64 * 1024;
+        string clipId, clipText;
+        DateTime clipUntilUtc;
 
         public PhoneLink()
         {
@@ -121,7 +128,7 @@ namespace Tepi
 
         public void Forget()
         {
-            lock (sync) { key = null; Device = ""; offers.Clear(); }
+            lock (sync) { key = null; Device = ""; offers.Clear(); clipId = clipText = null; }
             Vault.Delete(KeyFile);
             DropIncoming(TimeSpan.Zero);
         }
@@ -144,6 +151,46 @@ namespace Tepi
                 Monitor.PulseAll(sync);
             }
             return true;
+        }
+
+        // Laptop clipboard to the phone: never on its own, only when asked
+        public bool OfferClip(string text)
+        {
+            if (key == null || string.IsNullOrEmpty(text)) return false;
+            text = CutUtf8(text, ClipMax);
+            var b = new byte[6];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(b);
+            lock (sync)
+            {
+                clipId = Hex(b);
+                clipText = text;
+                clipUntilUtc = DateTime.UtcNow.AddMinutes(2);
+                version++;
+                Monitor.PulseAll(sync);
+            }
+            return true;
+        }
+
+        // At most max UTF-8 bytes, never half a character
+        internal static string CutUtf8(string s, int max)
+        {
+            if (Encoding.UTF8.GetByteCount(s) <= max) return s;
+            // Longest prefix that fits
+            int lo = 0, hi = Math.Min(s.Length, max);
+            while (lo < hi)
+            {
+                int mid = (lo + hi + 1) / 2;
+                if (Encoding.UTF8.GetByteCount(s.Substring(0, mid)) <= max) lo = mid; else hi = mid - 1;
+            }
+            if (lo > 0 && char.IsHighSurrogate(s[lo - 1])) lo--;
+            return s.Substring(0, lo);
+        }
+
+        // Under sync
+        string ClipJson()
+        {
+            if (clipId == null || DateTime.UtcNow > clipUntilUtc) return "";
+            return ",\"c\":" + Json.Encode(new Dictionary<string, object> { { "id", clipId }, { "text", clipText } });
         }
 
         string OffersJson()
@@ -523,7 +570,8 @@ namespace Tepi
                     while (version == since && DateTime.UtcNow < until && listener != null)
                         Monitor.Wait(sync, 1000);
                     // r: relay base, so a phone paired on Wi-Fi learns it
-                    reply = "{\"v\":" + version + ",\"s\":" + state + ",\"o\":" + OffersJson() + (relay != null ? ",\"r\":" + Json.Encode(relay) : "") + "}";
+                    // c: laptop clipboard, asked for on the laptop
+                    reply = "{\"v\":" + version + ",\"s\":" + state + ",\"o\":" + OffersJson() + ClipJson() + (relay != null ? ",\"r\":" + Json.Encode(relay) : "") + "}";
                 }
             }
             else if (path == "/phone/push")
@@ -537,8 +585,15 @@ namespace Tepi
             else if (path == "/phone/decide")
             {
                 string d = Json.Str(req, "decision");
+                // Protocol 3: reply to a finished agent, or let it stop
+                if (req.ContainsKey("done"))
+                {
+                    var dr = DoneReplied;
+                    string said = Json.Str(req, "dismiss") == "True" ? null : Json.Str(req, "reply");
+                    if (dr != null) dr((int)Json.Num(req, "done", 0), said);
+                }
                 // Protocol 2: question answers, plan approve/feedback, terminal
-                if (req.ContainsKey("answers") || req.ContainsKey("approve") || req.ContainsKey("terminal"))
+                else if (req.ContainsKey("answers") || req.ContainsKey("approve") || req.ContainsKey("terminal"))
                 {
                     var rv = Replied;
                     if (rv != null) rv((int)Json.Num(req, "id", 0), req);
@@ -546,7 +601,7 @@ namespace Tepi
                 else
                 {
                     var ev = Decided;
-                    if ((d == "allow" || d == "deny") && ev != null) ev((int)Json.Num(req, "id", 0), d, Json.Str(req, "seen") == "all");
+                    if ((d == "allow" || d == "deny") && ev != null) ev((int)Json.Num(req, "id", 0), d, Json.Str(req, "seen") == "all", Json.Str(req, "similar") == "True");
                 }
                 reply = "{\"ok\":true}";
             }

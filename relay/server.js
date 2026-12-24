@@ -26,6 +26,10 @@ const PASS_HEADERS = ['content-type', 'x-tepi-mac', 'x-tepi-time', 'x-tepi-nonce
 const laptops = new Map();
 let ridSeq = 0;
 
+// Optional admin key for GET /stats; unset = endpoint hidden (404)
+const adminKey = () => process.env.RELAY_ADMIN || '';
+const STARTED = Date.now();
+
 const ALLOW = (process.env.RELAY_IDS || '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^[0-9a-f]{8,32}$/.test(s));
 
 function idOf(secret) {
@@ -50,6 +54,53 @@ setInterval(() => {
   const now = Date.now();
   for (const [k, b] of buckets) if (now - b.start >= 60000) buckets.delete(k);
 }, 60000).unref();
+
+// Usage counters, memory only (reset on restart). Keyed by the 8-char id prefix, never the full id.
+const DAYS = 7;
+const usage = new Map();
+const totals = { requests: 0, bytesIn: 0, bytesOut: 0, links: 0 };
+function dayKey(t) { return new Date(t).toISOString().substring(0, 10); }
+function useOf(id) {
+  const k = id.substring(0, 8);
+  let u = usage.get(k);
+  if (!u) { u = { requests: 0, bytesIn: 0, bytesOut: 0, lastSeen: 0, linkSince: 0, links: 0, days: new Map() }; usage.set(k, u); }
+  return u;
+}
+// bytesIn = phone -> laptop body, bytesOut = laptop -> phone body
+function count(id, bytesIn, bytesOut, isReq) {
+  const u = useOf(id);
+  const now = Date.now();
+  if (isReq) { u.requests++; totals.requests++; }
+  u.bytesIn += bytesIn; u.bytesOut += bytesOut;
+  totals.bytesIn += bytesIn; totals.bytesOut += bytesOut;
+  u.lastSeen = now;
+  const d = dayKey(now);
+  u.days.set(d, (u.days.get(d) || 0) + bytesIn + bytesOut);
+  if (u.days.size > DAYS) for (const k of [...u.days.keys()].sort().slice(0, u.days.size - DAYS)) u.days.delete(k);
+}
+function isAdmin(req) {
+  const got = req.headers['x-relay-admin'];
+  if (typeof got !== 'string' || !got) return false;
+  // Hash both sides so lengths match and the compare stays constant time
+  const a = crypto.createHash('sha256').update(got, 'utf8').digest();
+  const b = crypto.createHash('sha256').update(adminKey(), 'utf8').digest();
+  return crypto.timingSafeEqual(a, b);
+}
+function iso(t) { return t ? new Date(t).toISOString() : null; }
+function stats() {
+  const laps = {};
+  for (const [k, u] of usage) {
+    const days = {};
+    for (const d of [...u.days.keys()].sort()) days[d] = u.days.get(d);
+    laps[k] = {
+      online: u.linkSince > 0,
+      requests: u.requests, bytesIn: u.bytesIn, bytesOut: u.bytesOut,
+      lastSeen: iso(u.lastSeen), linkUpSince: iso(u.linkSince), links: u.links,
+      bytesPerDay: days,
+    };
+  }
+  return { ok: true, startedAt: iso(STARTED), uptime: Math.floor((Date.now() - STARTED) / 1000), laptops: laptops.size, totals: Object.assign({}, totals), perLaptop: laps };
+}
 
 // Debug trail: endpoint + status only, never bodies
 function trail(id, path, status) {
@@ -92,6 +143,7 @@ async function forward(req, res, id, path) {
   if (!cur || cur.ws.readyState !== 1) return json(res, 503, { ok: false, error: 'offline' });
   const headers = {};
   for (const h of PASS_HEADERS) if (typeof req.headers[h] === 'string') headers[h] = req.headers[h];
+  count(id, body.length, 0, true);
   const rid = (++ridSeq).toString(36);
   const msg = JSON.stringify({ t: 'req', rid, method: req.method, path: '/' + path, headers, bodyBase64: body.toString('base64') });
   const timer = setTimeout(() => {
@@ -132,6 +184,7 @@ function answer(lap, data) {
     }
   }
   trail(p.id, p.path, status);
+  count(p.id, 0, body.length, false);
   p.res.writeHead(status, out);
   p.res.end(body);
 }
@@ -144,7 +197,13 @@ function dropLaptop(id, lap, why) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://relay');
-  if (url.pathname === '/healthz') return json(res, 200, { ok: true, laptops: laptops.size });
+  if (url.pathname === '/healthz') return json(res, 200, { ok: true, laptops: laptops.size, uptime: Math.floor((Date.now() - STARTED) / 1000) });
+  if (url.pathname === '/stats') {
+    if (!adminKey() || req.method !== 'GET') return json(res, 404, { ok: false, error: 'path' });
+    if (!allowed('admin', ipOf(req), 30)) return json(res, 429, { ok: false, error: 'rate' });
+    if (!isAdmin(req)) return json(res, 403, { ok: false, error: 'forbidden' });
+    return json(res, 200, stats());
+  }
   const m = /^\/x\/([^/]+)\/(.+)$/.exec(url.pathname);
   if (m) {
     if (!ID_RE.test(m[1]) || !PATH_RE.test(m[2])) return json(res, 404, { ok: false, error: 'path' });
@@ -176,6 +235,8 @@ server.on('upgrade', (req, socket, head) => {
     const old = laptops.get(id);
     const lap = { ws, pending: new Map(), alive: true };
     laptops.set(id, lap);
+    const u = useOf(id);
+    u.linkSince = u.lastSeen = Date.now(); u.links++; totals.links++;
     // Newer replaces older
     if (old) { dropLaptop(id, old, 'replaced'); try { old.ws.close(4000, 'replaced'); } catch (e) { /* gone */ } }
     console.log(new Date().toISOString(), 'link up', id.substring(0, 8), 'laptops', laptops.size);
@@ -183,6 +244,7 @@ server.on('upgrade', (req, socket, head) => {
     ws.on('message', (data, isBinary) => { lap.alive = true; if (!isBinary) answer(lap, data.toString('utf8')); });
     ws.on('close', () => {
       dropLaptop(id, lap, 'offline');
+      if (!laptops.has(id)) useOf(id).linkSince = 0;
       console.log(new Date().toISOString(), 'link down', id.substring(0, 8), 'laptops', laptops.size);
     });
     ws.on('error', () => { /* close follows */ });

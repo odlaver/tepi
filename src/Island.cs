@@ -2101,10 +2101,12 @@ namespace Tepi
             var pickerItem = new ToolStripMenuItem(Lang.T("Ambil warna"), null, delegate { BeginInvoke(new Action(OpenPicker)); });
             var screenTextItem = new ToolStripMenuItem(Lang.T("Salin teks dari layar"), null, delegate { BeginInvoke(new Action(ReadScreenText)); });
             var askItem = new ToolStripMenuItem(Lang.T("Tunjuk lalu tanya"), null, delegate { BeginInvoke(new Action(AskScreen)); });
+            // Only on this click, never synced on its own
+            var clipPhoneItem = new ToolStripMenuItem(Lang.T("Kirim clipboard ke HP"), null, delegate { BeginInvoke(new Action(SendClipToPhone)); }) { Visible = false };
             var exit = new ToolStripMenuItem(Lang.T("Keluar"), null, delegate { Close(); });
             var prefsItem = new ToolStripMenuItem(Lang.T("Pengaturan…"), null, delegate { OpenPrefs(); });
             var guideItem = new ToolStripMenuItem(Lang.T("Panduan"), null, delegate { OpenPrefs("panduan"); });
-            menu.Items.AddRange(new ToolStripItem[] { title, new ToolStripSeparator(), updateItem, miniItem, hideItem, keysItem, focusItem, noteItem, suruhItem, rapatItem, mirrorItem, TerimaTrayItem(), pickerItem, screenTextItem, askItem });
+            menu.Items.AddRange(new ToolStripItem[] { title, new ToolStripSeparator(), updateItem, miniItem, hideItem, keysItem, focusItem, noteItem, suruhItem, rapatItem, mirrorItem, TerimaTrayItem(), clipPhoneItem, pickerItem, screenTextItem, askItem });
             menu.Items.AddRange(CaptureMenu());
             menu.Items.AddRange(new ToolStripItem[] { prompterItem, lyricWinItem, islandItem, barItem, hookItem, kuliaItem, new ToolStripSeparator(), prefsItem, guideItem, dataItem, exit });
             menu.Opening += delegate
@@ -2125,6 +2127,7 @@ namespace Tepi
                 screenTextItem.ShortcutKeyDisplayString = HotkeyText(ScreenTextHotkey);
                 askItem.ShortcutKeyDisplayString = HotkeyText(AskHotkey);
                 SyncCaptureMenu();
+                clipPhoneItem.Visible = phone != null && phone.IsPaired;
                 hideItem.Checked = hiddenByUser;
                 miniItem.Checked = MiniWanted();
                 // Island off: its own items rest

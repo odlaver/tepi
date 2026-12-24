@@ -160,6 +160,7 @@ namespace Tepi
                 case "allow": return Lang.T("Izinkan");
                 case "deny": return Lang.T("Tolak");
                 case "always": return Lang.T("Selalu");
+                case "similar": return Lang.F("Izinkan sejenis {0} menit", Similar.Minutes);
                 case "term": return Lang.T("Terminal");
                 case "toMini": return Lang.T("Mini");
                 case "prefsOpen": return Lang.T("Pengaturan");

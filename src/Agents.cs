@@ -23,6 +23,10 @@ namespace Tepi
         public readonly HashSet<string> Files = new HashSet<string>();
         // Requests the user chose to always allow, this session only
         public readonly HashSet<string> Trusted = new HashSet<string>();
+        // "Allow similar": pattern to end time, this session only
+        public readonly Dictionary<string, DateTime> Similar = new Dictionary<string, DateTime>();
+        // This turn came from a phone reply: its Stop may be held again
+        public bool PhoneChain;
         public int Commands;
         // This turn only, for the finish recap
         public readonly HashSet<string> TurnFiles = new HashSet<string>();
@@ -38,6 +42,8 @@ namespace Tepi
         public string Line = "";
         // Hash of the full request, for "Always"
         public string Trust = "";
+        // Pattern for "Allow similar", null when none is safe
+        public string Similar;
         public int Lines, Scroll;
         // Truncated: never allowed from the island
         public bool ReadAll, Truncated;
@@ -91,6 +97,8 @@ namespace Tepi
         public string Agent = "claude", Name = "", SessionId = "";
         public Dictionary<string, object> Data;
         public Approval Approval;
+        // Claude Code Stop waiting for a phone reply
+        public StopHold Hold;
         public IntPtr Window;
         public int Pid;
     }
@@ -100,6 +108,8 @@ namespace Tepi
     {
         public event Action<HookEvent> Received;
         public event Action<Approval> Expired;
+        // Held Stop over: timeout, gone, or answered
+        public event Action<StopHold> HoldEnded;
         // /activity, /item, /mcp, answered on the hub thread
         public Func<string, Dictionary<string, object>, Socket, string> Scripts;
 
@@ -245,6 +255,13 @@ namespace Tepi
                         try { ev.Window = TerminalFinder.ForConnection((IPEndPoint)client.Client.RemoteEndPoint, port, out ev.Pid); }
                         catch (Exception ex) { Log.Write("terminal lookup: " + ex.Message); }
 
+                    // Opt-in: Stop waits for a phone reply; the UI says at once if it holds
+                    if (agent == "claude" && ev.Name == "Stop" && ReplyOn)
+                    {
+                        HoldStop(ev, client, stream);
+                        return;
+                    }
+
                     string tool = Json.Str(data, "tool_name");
                     var input = Json.Obj(data, "tool_input");
                     // Claude Code only: questions and plans get real answers
@@ -300,6 +317,32 @@ namespace Tepi
 
         // PreToolUse questions and plans: off sends them to PermissionRequest only
         public volatile bool HoldAsks = true;
+
+        // Stop held for a phone reply (agent.reply), seconds (agent.reply.wait)
+        public volatile bool ReplyOn;
+        public volatile int ReplyWait = AgentReply.WaitDefault;
+
+        // Never keystrokes: the reply goes back as {"decision":"block","reason":...}
+        void HoldStop(HookEvent ev, TcpClient client, NetworkStream stream)
+        {
+            var h = new StopHold { SessionId = ev.SessionId, Active = Json.Str(ev.Data, "stop_hook_active") == "True" };
+            h.UntilUtc = DateTime.UtcNow.AddSeconds(AgentReply.Wait(ReplyWait));
+            ev.Hold = h;
+            try
+            {
+                Raise(ev);
+                while (!h.Answered.WaitOne(250))
+                    if (DateTime.UtcNow > h.UntilUtc || Gone(client)) { h.Answer(null); break; }
+                Reply(stream, 200, AgentReply.Output(h.Reply));
+            }
+            finally
+            {
+                h.Answer(null);
+                h.Answered.Close();
+                var end = HoldEnded;
+                if (end != null) end(h);
+            }
+        }
 
         // Rich asks settled at PreToolUse, by AgentAsk.Key
         readonly Dictionary<string, AskSettled> settled = new Dictionary<string, AskSettled>();
