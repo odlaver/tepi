@@ -193,7 +193,9 @@ namespace Tepi
                     stale.Add(s.Id);
                 }
             }
-            if (stale != null) foreach (var id in stale) { sessions.Remove(id); redraw = true; }
+            if (stale != null) { foreach (var id in stale) { sessions.Remove(id); redraw = true; } MarkSessions(); }
+            // sessions.json: transcript liveness, debounced write
+            if (KeepTick(now)) redraw = true;
             // Phone commands: expired after 30 minutes, gone with their session
             if (minute && agentQueue.Sweep(sessions.Keys)) { PublishPhone(); redraw = true; }
             if (kulia != null && kulia.SignedIn && now >= nextTasksUtc) RefreshTasks(false);
@@ -518,6 +520,8 @@ namespace Tepi
                 if (!settings.Has("agent.port")) settings.Set("agent.port", AgentHub.FreePort());
                 settings.Save();
             }
+            // Sessions from before a restart, then the hooks
+            RestoreSessions();
             StartHub();
             AgentSetup.Refresh();
             CheckLinks();
@@ -694,7 +698,7 @@ namespace Tepi
             foreach (var s in sessions.Values)
                 if (s.State != AgentState.Ended)
                     // Protocol 4: handle, agent, commands (Claude Code only), queue oldest first
-                    ss.Add(new Dictionary<string, object> { { "project", s.Project }, { "state", s.State.ToString().ToLowerInvariant() }, { "activity", Fmt.OneLine(s.Activity, 160) }, { "similar", SimilarJson(s) },
+                    ss.Add(new Dictionary<string, object> { { "project", s.Project }, { "state", PhoneState(s) }, { "activity", PhoneActivity(s) }, { "similar", SimilarJson(s) },
                         { "id", s.Handle }, { "agent", AgentAdapters.Label(s.Agent) }, { "commands", TakesCommands(s) }, { "queue", QueueJson(s) } });
             phone.Publish(Json.Encode(new Dictionary<string, object> { { "pv", AgentAsk.Protocol }, { "approvals", list }, { "sessions", ss }, { "finished", FinishedJson() }, { "queueOn", agentQueue.On } }));
         }
@@ -814,8 +818,12 @@ namespace Tepi
                 string name = AgentHub.LastPart(cwd);
                 s.Project = name.Length > 0 ? name : cwd;
             }
-            string profile = AgentHub.ProfileOf(Json.Str(ev.Data, "transcript_path"));
+            string transcript = Json.Str(ev.Data, "transcript_path");
+            string profile = AgentHub.ProfileOf(transcript);
             if (profile.Length > 0 || s.Profile.Length == 0) s.Profile = profile;
+            if (SessionStore.LocalFile(transcript)) s.Transcript = transcript;
+            // A hook: the session is live again
+            s.Dormant = false;
             s.LastUtc = DateTime.UtcNow;
             return s;
         }
@@ -823,7 +831,7 @@ namespace Tepi
         // Failed event must not strand agent
         void OnHook(HookEvent ev)
         {
-            try { OnHookCore(ev); PublishPhone(); }
+            try { OnHookCore(ev); PublishPhone(); MarkSessions(); }
             catch (Exception ex)
             {
                 Log.Write("hook event " + ev.Name + ": " + ex);
@@ -936,6 +944,8 @@ namespace Tepi
                     agentQueue.Clear(s.Id);
                     s.Similar.Clear();
                     s.State = AgentState.Ended;
+                    // Not stored, and never found again on disk
+                    endedIds[s.Id] = DateTime.UtcNow;
                     break;
             }
             AgentKick();

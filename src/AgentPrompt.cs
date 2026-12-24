@@ -595,6 +595,7 @@ namespace Tepi
 
             static string StateName(AgentSession s)
             {
+                if (s.Dormant && s.State == AgentState.Ready) return Lang.T("Diam");
                 switch (s.State)
                 {
                     case AgentState.Working: return Lang.T("Bekerja");

@@ -547,6 +547,29 @@ namespace Tepi
             if (!ok) SwitchToThisWindow(h, true);
         }
 
+        [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint flags);
+        [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+
+        // Some windows (elevated, cloaked mid-animation, focus-locked) ignore the first try:
+        // check shortly after and fall back to what Alt+Tab uses
+        public static void EnsureFront(IntPtr h)
+        {
+            var t = new System.Windows.Forms.Timer { Interval = 450 };
+            t.Tick += delegate
+            {
+                t.Stop();
+                t.Dispose();
+                if (!IsWindow(h)) return;
+                IntPtr fg = GetForegroundWindow();
+                if (!IsIconic(h) && (fg == h || GetAncestor(fg, 3) == h)) return;
+                Log.Write("dock: window not in front after click, retrying");
+                if (IsIconic(h)) ShowWindowAsync(h, 9);
+                SwitchToThisWindow(h, true);
+                SetForegroundWindow(h);
+            };
+            t.Start();
+        }
+
         public static void Close(IntPtr h) { PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); }
 
         // SC_MINIMIZE; admin windows block posts

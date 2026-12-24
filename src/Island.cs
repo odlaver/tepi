@@ -353,6 +353,7 @@ namespace Tepi
             foreach (var reg in new[] { powerSrc, powerPct, powerDisplay, powerSaverRg })
                 if (reg != IntPtr.Zero) Native.UnregisterPowerSettingNotification(reg);
             ReleaseApprovals();
+            SaveSessionsNow();
             // Bar first: its strip of screen goes back before the dock's
             if (topBar != null) { topBar.Shutdown(); topBar = null; }
             if (dockWin != null) { dockWin.Shutdown(); dockWin = null; }

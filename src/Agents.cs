@@ -15,9 +15,19 @@ namespace Tepi
         public string Id = "", Project = "", Cwd = "", Profile = "";
         // Hook source: claude, codex, gemini...; only claude takes phone commands
         public string Agent = "claude";
-        // Opaque handle for the phone (sessions[].id), unique per run
+        // Opaque handle for the phone (sessions[].id); restored sessions keep theirs (sessions.json)
         static int nextHandle;
-        public readonly int Handle = Interlocked.Increment(ref nextHandle);
+        public int Handle = Interlocked.Increment(ref nextHandle);
+        // New handles start above every restored one
+        public static void Reserve(int handle)
+        {
+            int cur;
+            while ((cur = Volatile.Read(ref nextHandle)) < handle && Interlocked.CompareExchange(ref nextHandle, handle, cur) != cur) { }
+        }
+        // Claude Code transcript (hook transcript_path or found on disk), for liveness without hooks
+        public string Transcript = "";
+        // Restored or found at start, no hook since: shown as "diam"; a hook makes it live again
+        public bool Dormant;
         public AgentState State;
         public string Tool = "", Activity = "", LastMessage = "";
         // Latest TodoWrite / update_plan / write_todos

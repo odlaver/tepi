@@ -173,7 +173,9 @@ namespace Tepi
         string QueueNote(AgentSession s)
         {
             int n = agentQueue.Count(s.Id);
-            return n == 0 ? "" : Lang.F("{0} perintah HP antre", n);
+            if (n == 0) return "";
+            // Restored: only a Stop hook takes it, when the terminal is used again
+            return s.Dormant ? Lang.F("{0} perintah HP antre · diam — dikirim saat sesi dipakai lagi", n) : Lang.F("{0} perintah HP antre", n);
         }
 
         // Hub thread said the hold is over

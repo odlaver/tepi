@@ -43,6 +43,12 @@ namespace Tepi
             "Skrip relay dan perintah ssh -R ke port {0}", "Relay script and ssh -R command for port {0}",
             "Buat skrip", "Make script",
             "Skrip gagal dibuat", "Could not make the script",
+            "Temukan sesi Claude yang sudah berjalan", "Find Claude sessions already running",
+            "Saat Tepi mulai, sesi Claude Code yang aktif 30 menit terakhir muncul sebagai diam. Hanya dibaca di laptop ini, tidak dikirim", "When Tepi starts, Claude Code sessions active in the last 30 minutes show as idle. Read on this laptop only, never sent",
+            "diam", "idle",
+            "Diam", "Idle",
+            "diam — dikirim saat sesi dipakai lagi", "idle — sent when the session is used again",
+            "{0} perintah HP antre · diam — dikirim saat sesi dipakai lagi", "{0} phone commands queued · idle — sent when the session is used again",
         };
     }
 }

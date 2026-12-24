@@ -713,6 +713,11 @@ namespace Tepi
                 quota.CheckedChanged += delegate { if (building) return; island.SetQuota(quota.Checked); Relayout(); };
                 add(Row(Lang.T("Kuota agen"), island.QuotaNote(), quota));
                 add(Row(Lang.T("Suara agen"), Lang.T("Saat agen minta izin atau selesai, dan saat --run selesai"), Switch("sound.agent", false, null)));
+                // Read-only, local: transcripts touched in the last 30 minutes, tail only
+                var discover = Row(Lang.T("Temukan sesi Claude yang sudah berjalan"), Lang.T("Saat Tepi mulai, sesi Claude Code yang aktif 30 menit terakhir muncul sebagai diam. Hanya dibaca di laptop ini, tidak dikirim"),
+                    Switch("agent.discover", true, on => island.SetDiscover(on)));
+                discover.Glyph = '\uE721';
+                add(discover);
                 AgentHistoryRows(add);
                 cap(Lang.T("Lanjutan"));
                 add(SubRow("agents-skrip"));
