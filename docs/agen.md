@@ -121,6 +121,19 @@ Kalau HP tersambung, setiap kali agen yang terhubung (Claude Code, Codex, dan la
 - Codex dan agen lain tidak ditahan; mereka hanya dikabarkan.
 - Hook `Stop` dari versi sebelum fitur ini memakai batas 5 detik. Setelah memperbarui Tepi, **lepas lalu hubungkan lagi Claude Code** sekali supaya hook `Stop` memakai `curl -m 630` dan `timeout` 640 detik. Selama setelan mati, Tepi menjawab hook `Stop` saat itu juga seperti sebelumnya.
 
+## Perintah dari HP (antrean)
+
+**Pengaturan › HP dan akun › HP › Antrean perintah dari HP** (`agent.queue`), bawaannya **nyala**, karena perintah hanya datang dari HP yang sudah dipasangkan dan setiap kiriman diminta sidik jari atau kunci layar di HP. Hanya untuk Claude Code.
+
+- Di HP: island › tab **Agen** atau baris agen di Beranda, atau Tepi › **Laptop** › **Sesi agen**. Tiap sesi Claude Code punya kotak **Kirim perintah**. **Kirim** meminta sidik jari atau kunci layar dulu.
+- Kalau sesi itu sedang ditahan menunggu balasan HP (`agent.reply`), perintah langsung jadi balasannya.
+- Kalau tidak, perintah masuk antrean sesi itu: paling banyak 5, tiap perintah paling banyak 4.000 karakter (dibersihkan seperti balasan), hilang setelah 30 menit, hanya di memori, dan dihapus saat sesi berakhir (`SessionEnd`). Di HP, perintah yang antre tampil di halaman sesi dengan **Batal** (tanpa sidik jari, karena hanya membatalkan).
+- Saat Claude Code selesai giliran berikutnya, hook `Stop` langsung dijawab `{"decision":"block","reason":"<perintah tertua>"}` dan Claude lanjut mengerjakannya. Tidak perlu menahan, dan tetap jalan walau **Tunggu balasan dari HP** mati. Island menampilkan **Perintah dari HP dikirim**; aktivitas sesi menjadi **Perintah dari HP**. Perintah berikutnya menunggu `Stop` sesudahnya.
+- `stop_hook_active`: perintah yang antre tetap dikirim (masing-masing perintah eksplisit dari kamu), tapi antrean kosong tidak pernah membuat Claude lanjut sendiri, jadi tidak ada putaran.
+- Di laptop, baris sesi di tab **Agen** menulis `2 perintah HP antre` selama ada antrean, dan island memberi tahu setiap perintah yang masuk.
+- Mematikan setelan ini menghapus semua antrean. Tidak ada yang pernah diketik ke terminal. Codex dan agen lain tidak menerima perintah.
+- Format kabelnya (protokol HP 4) sama dengan agent-bridge: lihat [Protokol](protokol.md#tautan-hp-protokol-4-antrean-perintah).
+
 ## Chat ke agen
 
 Di tab **Agen**, arahkan kursor ke sebuah sesi lalu klik **Chat**. Jendelanya menampilkan status sesi, rencana kerja, dan kuota Claude. Tulis prompt, tekan Enter (Shift+Enter untuk baris baru). Prompt yang pernah dikirim ada di **Riwayat** per proyek, dan prompt yang sering dipakai bisa disimpan sebagai **Templat** di `%APPDATA%\Tepi\templat-chat.txt`. Tepi membawa terminal sesi itu ke depan, lalu mengetik prompt dan menekan Enter. Kalau terminalnya tidak bisa dibawa ke depan, tidak ada yang diketik.

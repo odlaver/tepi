@@ -34,6 +34,9 @@ namespace Tepi
         public event Action<int, string, bool, bool> Decided;
         // Finished agent: id, reply text (null = let it stop)
         public event Action<int, string> DoneReplied;
+        // Protocol 4: command for session handle, text; cancel by item id
+        public event Action<int, string> Queued;
+        public event Action<int> QueueCancelled;
         // Rich answer: id, the whole request
         public event Action<int, Dictionary<string, object>> Replied;
         public event Action Paired;
@@ -591,6 +594,18 @@ namespace Tepi
                     var dr = DoneReplied;
                     string said = Json.Str(req, "dismiss") == "True" ? null : Json.Str(req, "reply");
                     if (dr != null) dr((int)Json.Num(req, "done", 0), said);
+                }
+                // Protocol 4: command for a session (held Stop now, else its next Stop), or take one back
+                else if (req.ContainsKey("queue"))
+                {
+                    var q = Json.Obj(req, "queue");
+                    var qe = Queued;
+                    if (q != null && qe != null) qe((int)Json.Num(q, "session", 0), Json.Str(q, "text"));
+                }
+                else if (req.ContainsKey("queue_cancel"))
+                {
+                    var qc = QueueCancelled;
+                    if (qc != null) qc((int)Json.Num(req, "queue_cancel", 0));
                 }
                 // Protocol 2: question answers, plan approve/feedback, terminal
                 else if (req.ContainsKey("answers") || req.ContainsKey("approve") || req.ContainsKey("terminal"))

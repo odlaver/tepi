@@ -91,20 +91,89 @@ namespace Tepi
             if (reply.Length == 0 || d.Hold == null || !d.Hold.Answer(reply)) return;
             finished.Remove(d);
             AgentSession s;
-            if (sessions.TryGetValue(d.SessionId, out s))
-            {
-                s.PhoneChain = true;
-                s.State = AgentState.Working;
-                s.TurnStartedUtc = DateTime.UtcNow;
-                s.Failed = false;
-                s.TurnFiles.Clear();
-                s.TurnCommands = s.TurnFailed = 0;
-                s.Tool = "";
-                s.Activity = Lang.T("Balasan dari HP");
-            }
+            if (sessions.TryGetValue(d.SessionId, out s)) ContinueFromPhone(s, Lang.T("Balasan dari HP"));
             ShowInfo(IcoPhone, Lang.F("Balasan dari HP ke {0}", d.Agent), Fmt.Visible(Fmt.OneLine(reply, 120)), true);
             PublishPhone();
             AgentKick();
+        }
+
+        // A new turn that came from the phone; its Stop may be held again
+        static void ContinueFromPhone(AgentSession s, string activity)
+        {
+            s.PhoneChain = true;
+            s.State = AgentState.Working;
+            s.TurnStartedUtc = DateTime.UtcNow;
+            s.Failed = false;
+            s.TurnFiles.Clear();
+            s.TurnCommands = s.TurnFailed = 0;
+            s.Tool = "";
+            s.Activity = activity;
+        }
+
+        // Phone commands for Claude Code sessions (agent.queue), protocol 4
+        readonly AgentQueue agentQueue = new AgentQueue();
+
+        // Claude Code only: it continues from a Stop hook
+        static bool TakesCommands(AgentSession s) { return s != null && s.Agent == "claude" && s.State != AgentState.Ended; }
+
+        // From /phone/decide {queue:{session, text}}: a held Stop takes it now, else the session's next Stop
+        void PhoneQueue(int handle, string text)
+        {
+            if (!agentQueue.On) return;
+            AgentSession s = null;
+            foreach (var x in sessions.Values) if (x.Handle == handle) s = x;
+            if (!TakesCommands(s)) return;
+            string t;
+            var routed = agentQueue.Route(finished, s.Id, text, out t);
+            if (routed == AgentQueue.Routed.Dropped) return;
+            if (routed == AgentQueue.Routed.Held)
+            {
+                ContinueFromPhone(s, Lang.T("Perintah dari HP"));
+                ShowInfo(IcoPhone, Lang.T("Perintah dari HP dikirim"), Fmt.Visible(Fmt.OneLine(t, 120)), true);
+            }
+            else ShowInfo(IcoPhone, Lang.F("Perintah dari HP antre · {0}", s.Project), Fmt.Visible(Fmt.OneLine(t, 120)), true);
+            PublishPhone();
+            AgentKick();
+        }
+
+        // From /phone/decide {queue_cancel:id}
+        void PhoneQueueCancel(int id)
+        {
+            if (!agentQueue.Cancel(id)) return;
+            PublishPhone();
+            AgentKick();
+        }
+
+        // Stop answered with a queued command (hub thread already replied)
+        void QueueDelivered(HookEvent ev, AgentSession s)
+        {
+            ContinueFromPhone(s, Lang.T("Perintah dari HP"));
+            ShowInfo(IcoPhone, Lang.T("Perintah dari HP dikirim"), Fmt.Visible(Fmt.OneLine(ev.Delivered, 120)), true);
+        }
+
+        internal void SetQueue(bool on)
+        {
+            settings.Set("agent.queue", on);
+            settings.Save();
+            agentQueue.On = on;
+            if (!on) agentQueue.Clear(null);
+            PublishPhone();
+        }
+
+        // Queued commands of a session, for the phone, oldest first
+        List<object> QueueJson(AgentSession s)
+        {
+            var list = new List<object>();
+            foreach (var q in agentQueue.Items(s.Id))
+                list.Add(new Dictionary<string, object> { { "id", q.Id }, { "text", q.Text }, { "at", UnixMs(q.AtUtc) } });
+            return list;
+        }
+
+        // Island line: "2 perintah HP antre"
+        string QueueNote(AgentSession s)
+        {
+            int n = agentQueue.Count(s.Id);
+            return n == 0 ? "" : Lang.F("{0} perintah HP antre", n);
         }
 
         // Hub thread said the hold is over
@@ -194,6 +263,8 @@ namespace Tepi
             string text = Json.Str(clip, "text");
             if (text.Length == 0 || text.Length > PhoneLink.ClipMax) return;
             string win = text.Replace("\r\n", "\n").Replace("\n", "\r\n");
+            // Never offered back to the phone
+            clipFromPhone = win;
             try { Clipboard.SetText(win, TextDataFormat.UnicodeText); }
             catch (Exception ex)
             {
@@ -217,10 +288,7 @@ namespace Tepi
             try { if (Clipboard.ContainsText()) text = Clipboard.GetText(TextDataFormat.UnicodeText); }
             catch (Exception ex) { Log.Write("clip to phone: " + ex.Message); }
             if (string.IsNullOrEmpty(text)) { ShowWarn(IcoPhone, Lang.T("Clipboard kosong"), Lang.T("Hanya teks yang bisa dikirim ke HP"), true); return; }
-            bool cut = Encoding.UTF8.GetByteCount(text) > PhoneLink.ClipMax;
-            if (!phone.OfferClip(text)) { ShowFail(IcoPhone, Lang.T("Clipboard tidak bisa dikirim"), "", true); return; }
-            if (!phone.Online) ShowWarn(IcoPhone, Lang.T("Menunggu HP"), Lang.T("Clipboard menunggu 2 menit sampai HP tersambung"), true);
-            else ShowOk(IcoPhone, Lang.T("Clipboard dikirim ke HP"), cut ? Lang.T("Dipotong jadi 64 KB") : Fmt.Visible(Fmt.OneLine(text, 80)), true);
+            SendClipText(text);
         }
     }
 }

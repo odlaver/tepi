@@ -17,8 +17,9 @@ namespace Tepi
     // AskUserQuestion and ExitPlanMode: real answers, not allow/deny
     static class AgentAsk
     {
-        // Phone protocol: 2 = kind, questions, plan, answers; 3 = finished, reply, similar, clipboard
-        public const int Protocol = 3;
+        // Phone protocol: 2 = kind, questions, plan, answers; 3 = finished, reply, similar, clipboard;
+        // 4 = command queue (sessions[].id/agent/commands/queue, queueOn)
+        public const int Protocol = 4;
         // Plan text sent to the phone
         public const int PlanPhoneMax = 6 * 1024;
         // Free text answer, feedback

@@ -89,7 +89,7 @@ namespace Tepi
             else if (key == "lyrics.win") { SyncLyricWin(); Kick(); }
             else if (key == "lyrics.latin") { if (lyricWin != null && !lyricWin.IsDisposed) lyricWin.Changed(); Kick(); }
             else if (key == "lyrics.translate") { if (on) MaybeTranslate(lyrics); if (lyricWin != null && !lyricWin.IsDisposed) lyricWin.Changed(); Kick(); }
-            else if (key == "shots") ApplyClips();
+            else if (key == "shots" || key == "phone.clip.offer") ApplyClips();
             else if (key == "clipboard")
             {
                 ApplyClips();

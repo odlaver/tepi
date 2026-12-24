@@ -13,6 +13,11 @@ namespace Tepi
     class AgentSession
     {
         public string Id = "", Project = "", Cwd = "", Profile = "";
+        // Hook source: claude, codex, gemini...; only claude takes phone commands
+        public string Agent = "claude";
+        // Opaque handle for the phone (sessions[].id), unique per run
+        static int nextHandle;
+        public readonly int Handle = Interlocked.Increment(ref nextHandle);
         public AgentState State;
         public string Tool = "", Activity = "", LastMessage = "";
         // Latest TodoWrite / update_plan / write_todos
@@ -99,6 +104,8 @@ namespace Tepi
         public Approval Approval;
         // Claude Code Stop waiting for a phone reply
         public StopHold Hold;
+        // Stop answered at once with a command queued from the phone
+        public string Delivered;
         public IntPtr Window;
         public int Pid;
     }
@@ -255,6 +262,18 @@ namespace Tepi
                         try { ev.Window = TerminalFinder.ForConnection((IPEndPoint)client.Client.RemoteEndPoint, port, out ev.Pid); }
                         catch (Exception ex) { Log.Write("terminal lookup: " + ex.Message); }
 
+                    // Command queued from the phone: Claude continues with it at once, stop_hook_active or not
+                    // (each item is an explicit command; an empty queue answers as before, so no loop)
+                    var queue = Queue;
+                    string next = agent == "claude" && ev.Name == "Stop" && queue != null ? queue.Take(ev.SessionId) : null;
+                    if (next != null)
+                    {
+                        ev.Delivered = next;
+                        Reply(stream, 200, AgentReply.Output(next));
+                        Raise(ev);
+                        return;
+                    }
+
                     // Opt-in: Stop waits for a phone reply; the UI says at once if it holds
                     if (agent == "claude" && ev.Name == "Stop" && ReplyOn)
                     {
@@ -321,6 +340,8 @@ namespace Tepi
         // Stop held for a phone reply (agent.reply), seconds (agent.reply.wait)
         public volatile bool ReplyOn;
         public volatile int ReplyWait = AgentReply.WaitDefault;
+        // Phone commands (agent.queue), taken at Stop
+        public volatile AgentQueue Queue;
 
         // Never keystrokes: the reply goes back as {"decision":"block","reason":...}
         void HoldStop(HookEvent ev, TcpClient client, NetworkStream stream)

@@ -375,6 +375,29 @@ Hanya kalau `agent.reply` nyala. `POST /hook` dengan `hook_event_name` `Stop` di
 
 Hook yang dipasang mulai versi ini: `curl -s -m 630 ... ; exit 0` dengan `timeout` 640. Hook lama (`-m 3`, `timeout` 5) tetap bekerja, hanya tidak bisa menunggu balasan; hubungkan lagi Claude Code untuk memakainya.
 
+## Tautan HP: protokol 4 (antrean perintah)
+
+Isi `s` membawa `"pv":4`. Format kabelnya sama persis dengan agent-bridge (`docs/protocol.md` di sana), jadi satu aplikasi HP bekerja untuk keduanya. HP di protokol 3 mengabaikan kunci baru ini.
+
+| Tempat | Kunci | Isi |
+|---|---|---|
+| `s` | `queueOn` | `true` kalau setelan laptop **Antrean perintah dari HP** (`agent.queue`) nyala. |
+| item `sessions` | `id` | Pegangan int positif untuk sesi itu, tetap selama sesi, unik per jalannya Tepi. Bukan `session_id` agen. |
+| item `sessions` | `agent` | `Claude`, `Codex`, `Gemini`, … |
+| item `sessions` | `commands` | `true` kalau sesi bisa menerima perintah: hanya Claude Code (lewat hook `Stop`). |
+| item `sessions` | `queue` | `[{id, text, at}]`, terlama dulu; `at` milidetik Unix saat masuk antrean. |
+
+`/phone/decide` menerima juga:
+
+- `{queue:{session:<sessions[].id>, text:"<teks>"}}`: teks dibersihkan seperti balasan (spasi tepi, karakter tersembunyi), dipotong ke 4.000 karakter; teks kosong diabaikan. Diabaikan juga kalau `queueOn` mati, sesinya tidak dikenal atau sudah berakhir, atau `commands` `false`.
+  - Sesi sedang ditahan di `Stop` menunggu HP (ada item `finished` dengan `hold:true` untuk sesi itu): langsung dikirim, sama seperti `{done, reply}`, dan kartunya hilang.
+  - Selain itu masuk `queue` sesi itu: paling banyak 5 (lebihnya dibuang), tiap item hilang 30 menit setelah `at`. Hanya di memori: hilang kalau Tepi dimulai ulang, dan dihapus saat `SessionEnd`.
+- `{queue_cancel:<queue[].id>}`: hapus item itu (sesi mana pun). Id tak dikenal: tidak ada apa-apa.
+
+Di `Stop` berikutnya sesi itu, laptop mengambil item tertua yang masih berlaku dan langsung menjawab hook dengan `{"decision":"block","reason":"<teks>"}`: tanpa menahan, tetap jalan walau `agent.reply` mati, dan juga saat `stop_hook_active` `true` (tiap item perintah eksplisit). Antrean kosong menjawab seperti biasa (ditahan kalau `agent.reply` menahan, selain itu kosong), jadi tidak pernah berputar. Sesi kembali `working` dengan aktivitas `Perintah dari HP`; item berikutnya menunggu `Stop` sesudahnya. `StopFailure` dan agen lain tidak pernah mengambil antrean. Tidak ada yang pernah diketik ke terminal.
+
+HP sebaiknya meminta sidik jari atau kunci layar sebelum mengirim `queue` (Tepi Android begitu); `queue_cancel` tidak perlu. Setiap jawaban decide tetap `{"ok":true}` walau diabaikan; baca state berikutnya untuk hasilnya.
+
 ## Paket tema
 
 Satu folder per paket di `%APPDATA%\Tepi\themes\<nama>\`. Folder hanya terdaftar kalau berisi `theme.ini`. Rincian setiap berkas dan contoh ada di [Paket tema](paket-tema.md); ringkasnya:

@@ -604,15 +604,17 @@ namespace Tepi
                 }
                 // Meaningless until a phone is linked
                 bool linked = island.phone != null;
-                if (!linked && !listing) { add(Turunan("Notifikasi HP", "Kode OTP", "Clipboard dari HP", "Tunggu balasan dari HP saat agen selesai", "Sambung dari mana saja (relay)")); return; }
+                if (!linked && !listing) { add(Turunan("Notifikasi HP", "Kode OTP", "Clipboard dari HP", "Tawarkan kirim ke HP saat menyalin", "Tunggu balasan dari HP saat agen selesai", "Antrean perintah dari HP", "Sambung dari mana saja (relay)")); return; }
                 cap(Lang.T("Dari HP"));
                 var fromNotifs = Switch("phone.notifs", true, null);
                 var fromOtp = Switch("phone.otp", true, null);
                 var fromClip = Switch("phone.clip", true, null);
-                fromNotifs.Enabled = fromOtp.Enabled = fromClip.Enabled = linked;
+                var offerClip = Switch("phone.clip.offer", true, null);
+                fromNotifs.Enabled = fromOtp.Enabled = fromClip.Enabled = offerClip.Enabled = linked;
                 add(Row(Lang.T("Notifikasi HP"), linked ? Lang.T("Pesan dari HP ikut masuk ke Pesan. Filter aplikasi diatur di HP") : Lang.T("Nyalakan Hubungkan HP dulu"), fromNotifs));
                 add(Row(Lang.T("Kode OTP"), linked ? Lang.T("Di island; hilang dari clipboard 1 menit kemudian") : Lang.T("Nyalakan Hubungkan HP dulu"), fromOtp));
                 add(Row(Lang.T("Clipboard dari HP"), linked ? Lang.T("Teks yang kamu kirim atau bagikan dari HP masuk ke clipboard laptop") : Lang.T("Nyalakan Hubungkan HP dulu"), fromClip));
+                add(Row(Lang.T("Tawarkan kirim ke HP saat menyalin"), linked ? Lang.T("Setelah kamu menyalin teks, island bertanya 4 detik; klik untuk kirim. Kata sandi dan token tidak ditawarkan") : Lang.T("Nyalakan Hubungkan HP dulu"), offerClip));
                 AgentReplyRows(cap, add, linked);
                 RelayRows(cap, add, linked);
             }
@@ -626,9 +628,16 @@ namespace Tepi
                 var row = Row(Lang.T("Tunggu balasan dari HP saat agen selesai"), linked ? Lang.T("Claude Code menunggu balasanmu dari HP, lalu lanjut dengan isinya. Terminal tampak sibuk selama menunggu. Lepas lalu hubungkan lagi Claude Code sekali") : Lang.T("Nyalakan Hubungkan HP dulu"), replySw);
                 row.Glyph = '\uE8BD';
                 add(row);
-                if (!settings.GetBool("agent.reply", false) && !listing) { add(Turunan("Batas tunggu balasan")); return; }
-                add(Row(Lang.T("Batas tunggu balasan"), Lang.T("Lewat batas ini, agen berhenti seperti biasa"),
-                    Slider(AgentReply.WaitMin, AgentReply.WaitMax, 60, AgentReply.Wait(settings.GetInt("agent.reply.wait", AgentReply.WaitDefault)), v => (v / 60) + Lang.T(" mnt"), v => island.SetReplyWait(v))));
+                if (settings.GetBool("agent.reply", false) || listing)
+                    add(Row(Lang.T("Batas tunggu balasan"), Lang.T("Lewat batas ini, agen berhenti seperti biasa"),
+                        Slider(AgentReply.WaitMin, AgentReply.WaitMax, 60, AgentReply.Wait(settings.GetInt("agent.reply.wait", AgentReply.WaitDefault)), v => (v / 60) + Lang.T(" mnt"), v => island.SetReplyWait(v))));
+                else add(Turunan("Batas tunggu balasan"));
+                // Phone commands into a running Claude Code session, at its next Stop; on by default
+                var queueSw = Switch("agent.queue", true, on => island.SetQueue(on));
+                queueSw.Enabled = linked;
+                var qrow = Row(Lang.T("Antrean perintah dari HP"), linked ? Lang.T("Dari HP kamu bisa kirim perintah ke sesi Claude Code yang sedang jalan. Dikirim saat agen selesai giliran (atau langsung bila sedang menunggu balasan), maksimal 5 antre, hilang setelah 30 menit. Tidak pernah diketik ke terminal") : Lang.T("Nyalakan Hubungkan HP dulu"), queueSw);
+                qrow.Glyph = '\uE756';
+                add(qrow);
             }
 
             KitRow relayRow;

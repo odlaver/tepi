@@ -179,6 +179,7 @@ Kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `agent.wait` | `110` | Detik menahan permintaan izin |
 | `agent.reply` | `0` | Tahan hook `Stop` Claude Code supaya bisa dibalas dari HP. Lihat [Agen coding](agen.md#membalas-agen-dari-hp) |
 | `agent.reply.wait` | `600` | Detik menunggu balasan dari HP, 60 sampai 600 |
+| `agent.queue` | `1` | Antrean perintah dari HP untuk sesi Claude Code yang sedang jalan, dikirim di hook `Stop` berikutnya. Lihat [Agen coding](agen.md#perintah-dari-hp-antrean) |
 | `sound.agent` | `0` | Suara saat agen minta izin atau selesai, dan saat `--run` selesai |
 | `activity.on` | `0` | `Tepi.exe --activity` dan `POST /activity`: aktivitas dari skrip di island, paling banyak 5 |
 | `items.on` | `0` | `Tepi.exe --item` dan `POST /item`: teks dan ikon dari skrip di bar atas atau Dock, paling banyak 3 |
@@ -300,6 +301,7 @@ Kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `weather` | `0` | Cuaca dan peringatan hujan, memakai kota `pray.city` |
 | `phone`, `phone.notifs`, `phone.otp` | `0`, `1`, `1` | Sambungan HP, notifikasi pesan dari HP, kode OTP dari HP |
 | `phone.clip` | `1` | Teks yang dikirim atau dibagikan dari HP masuk ke clipboard laptop |
+| `phone.clip.offer` | `1` | Setelah menyalin teks di laptop, island menawarkan **Kirim ke HP?** selama 4 detik (hanya saat HP tersambung) |
 | `phone.port` | acak | Port sambungan HP, dipilih saat pertama dinyalakan |
 | `key.hide`, `key.nav`, `key.mini`, `key.mic`, `key.note`, `key.mirror`, `key.picker` | `Ctrl+Alt+H`, `I`, `K`, `M`, `N`, `C`, kosong | Pintasan global, misalnya `Ctrl+Shift+F10` atau `Win+Alt+H`; `none` mematikannya |
 | `key.prompter.pause`, `.restart`, `.back`, `.ahead`, `.faster`, `.slower`, `.setup`, `.stop` | `Ctrl+Alt+Space`, `R`, `Left`, `Right`, `=`, `-`, `P`, `X` | Pintasan teleprompter, hanya terpakai selama naskah berjalan |
