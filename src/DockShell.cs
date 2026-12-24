@@ -312,6 +312,13 @@ namespace Tepi
                 var b = FileIcon(item, 0, px);
                 if (b != null) return b;
             }
+            // Store apps: the shell hands out the plated tile (tiny logo on the
+            // accent colour); the package ships an unplated asset, use that
+            if (item.StartsWith(AppsFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                var b = PackagedIcon(item.Substring(AppsFolder.Length), px);
+                if (b != null) return b;
+            }
             IImageFactory f = null;
             IntPtr hbmp = IntPtr.Zero;
             try
@@ -327,6 +334,96 @@ namespace Tepi
             {
                 if (hbmp != IntPtr.Zero) Native.DeleteObject(hbmp);
                 if (f != null) Marshal.ReleaseComObject(f);
+            }
+        }
+
+        static readonly Dictionary<string, string> pkgRoots = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        // "Name_PublisherId!AppId" → unplated Square44x44Logo asset at or above px
+        static Bitmap PackagedIcon(string aumid, int px)
+        {
+            try
+            {
+                int bang = aumid.IndexOf('!');
+                if (bang <= 0) return null;
+                string family = aumid.Substring(0, bang), appId = aumid.Substring(bang + 1);
+                string root = PackageRoot(family);
+                if (root == null) return null;
+                string manifest = Path.Combine(root, "AppxManifest.xml");
+                if (!File.Exists(manifest)) return null;
+                string xml = File.ReadAllText(manifest);
+                // The Application element with this Id, then its VisualElements logo
+                var app = System.Text.RegularExpressions.Regex.Match(xml, "<Application\\b[^>]*\\bId=\"" + System.Text.RegularExpressions.Regex.Escape(appId) + "\"[\\s\\S]*?</Application>");
+                if (!app.Success) return null;
+                var logo = System.Text.RegularExpressions.Regex.Match(app.Value, "Square44x44Logo=\"([^\"]+)\"");
+                if (!logo.Success) return null;
+                string rel = logo.Groups[1].Value.Replace('/', '\\');
+                string dir = Path.Combine(root, Path.GetDirectoryName(rel) ?? "");
+                string stem = Path.GetFileNameWithoutExtension(rel), ext = Path.GetExtension(rel);
+                if (!Directory.Exists(dir)) return null;
+                string best = null;
+                int bestN = 0;
+                // Prefer unplated target sizes; the smallest at or above px, else the largest
+                foreach (string kind in new[] { "_altform-unplated", "" })
+                {
+                    foreach (var file in Directory.GetFiles(dir, stem + ".targetsize-*" + ext))
+                    {
+                        string name = Path.GetFileNameWithoutExtension(file);
+                        var m = System.Text.RegularExpressions.Regex.Match(name, "\\.targetsize-(\\d+)" + System.Text.RegularExpressions.Regex.Escape(kind) + "$");
+                        if (!m.Success) continue;
+                        int n = int.Parse(m.Groups[1].Value);
+                        bool better = best == null || (bestN < px ? n > bestN : n >= px && n < bestN);
+                        if (better) { best = file; bestN = n; }
+                    }
+                    if (best != null) break;
+                }
+                if (best == null) return null;
+                using (var ms = new MemoryStream(File.ReadAllBytes(best)))
+                using (var img = Image.FromStream(ms))
+                {
+                    var bmp = new Bitmap(px, px, PixelFormat.Format32bppPArgb);
+                    using (var g = Graphics.FromImage(bmp))
+                    {
+                        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                        g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                        g.DrawImage(img, new Rectangle(0, 0, px, px));
+                    }
+                    return bmp;
+                }
+            }
+            catch (Exception) { return null; }
+        }
+
+        // Install folder of a package family, from the per-user AppModel repository
+        static string PackageRoot(string family)
+        {
+            lock (pkgRoots)
+            {
+                string cached;
+                if (pkgRoots.TryGetValue(family, out cached)) return cached;
+                string found = null;
+                int us = family.LastIndexOf('_');
+                if (us > 0)
+                {
+                    string name = family.Substring(0, us), pub = family.Substring(us + 1);
+                    using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages"))
+                    {
+                        if (key != null)
+                            foreach (var full in key.GetSubKeyNames())
+                            {
+                                if (!full.StartsWith(name + "_", StringComparison.OrdinalIgnoreCase) || !full.EndsWith("_" + pub, StringComparison.OrdinalIgnoreCase)) continue;
+                                using (var sub = key.OpenSubKey(full))
+                                {
+                                    var dir = sub == null ? null : sub.GetValue("PackageRootFolder") as string;
+                                    // Resource packs have no manifest application; main package wins
+                                    if (dir != null && File.Exists(Path.Combine(dir, "AppxManifest.xml")) && full.IndexOf("_neutral_split", StringComparison.OrdinalIgnoreCase) < 0) found = dir;
+                                }
+                                if (found != null && full.IndexOf("_neutral_", StringComparison.OrdinalIgnoreCase) < 0) break;
+                            }
+                    }
+                }
+                pkgRoots[family] = found;
+                return found;
             }
         }
 

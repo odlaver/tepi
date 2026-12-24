@@ -400,6 +400,7 @@ namespace Tepi
             {
                 var keep = new Dictionary<string, DockApp>();
                 foreach (var a in apps) if (!a.Leaving) keep[a.Key] = a;
+                AppWatch.ByExe = S.GetBool("dockbar.groupexe", true);
                 var next = watch.Arrange(isle.DockPins(), keep);
                 var result = new List<DockApp>(next);
                 var inNext = new HashSet<DockApp>(next);
@@ -509,6 +510,7 @@ namespace Tepi
                 if (item.Length > 0) bmp = ShellApp.Icon(item, px);
                 if (bmp == null && a.Exe.Length > 0 && !a.Exe.EndsWith("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)) bmp = ShellApp.Icon(a.Exe, px);
                 if (bmp == null && a.Wins.Count > 0) bmp = WindowIcon(a.Wins[0].H);
+                if (S.GetBool("dockbar.neaticons", true)) bmp = NeatIcon(bmp);
                 icons[a.Key] = bmp;
             }
 

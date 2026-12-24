@@ -532,17 +532,20 @@ namespace Tepi
             if (phone != null) return;
             phone = new PhoneLink();
             phone.Decided += (id, d, whole) => Post(() => PhoneAnswer(id, d, whole));
+            phone.Replied += (id, req) => Post(() => PhoneReply(id, req));
             phone.Paired += () => Post(() => { ShowOk(IcoPhone, Lang.T("HP tersambung"), phone.Device, true); PublishPhone(); });
             WirePhone();
             phone.Start(settings.GetInt("phone.port", 0));
             if (phone.Port > 0 && settings.GetInt("phone.port", 0) != phone.Port) { settings.Set("phone.port", phone.Port); settings.Save(); }
             PublishPhone();
+            StartRelay();
             if (Array.IndexOf(tabs, PagePhone) < 0) SetLayout("panel.tabs", TabIds(tabs) + ",phone");
         }
 
         void StopPhone()
         {
             if (phone == null) return;
+            StopRelay();
             phone.Stop();
             phone = null;
             if (Array.IndexOf(tabs, PagePhone) >= 0 && tabs.Length > 1)
@@ -553,11 +556,81 @@ namespace Tepi
             }
         }
 
+        PhoneRelay phoneRelay;
+
+        // Relay: phone reaches the laptop from any network; off by default
+        void StartRelay()
+        {
+            if (phone == null || phoneRelay != null || !settings.GetBool("phone.relay.on", false)) return;
+            string url = settings.Get("phone.relay", PhoneRelay.DefaultUrl).Trim();
+            if (url.Length == 0) { Log.Write("phone relay: alamat relay belum diisi"); return; }
+            if (!PhoneRelay.UrlOk(url)) { Log.Write("phone relay: alamat tidak sah"); return; }
+            var r = new PhoneRelay(phone, url, RelaySecret());
+            phoneRelay = r;
+            phone.RelayBase = r.Base;
+            r.Changed += () => Post(() => { if (prefs != null && !prefs.IsDisposed) prefs.RelayStatus(); });
+            r.Start();
+        }
+
+        void StopRelay()
+        {
+            if (phoneRelay == null) return;
+            phoneRelay.Stop();
+            phoneRelay = null;
+            if (phone != null) phone.RelayBase = null;
+        }
+
+        // Setting changed: start over with the new one
+        internal void ApplyRelay()
+        {
+            StopRelay();
+            StartRelay();
+        }
+
+        // 32 random bytes, kept on this laptop only (DPAPI); its hash is the relay id
+        string RelaySecret()
+        {
+            string saved = settings.Get("phone.relay.secret", "");
+            if (saved.Length > 0)
+            {
+                try { return System.Text.Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(saved), null, DataProtectionScope.CurrentUser)); }
+                catch (Exception ex) { Log.Write("phone relay secret: " + ex.Message); }
+            }
+            var b = new byte[32];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(b);
+            string secret = Convert.ToBase64String(b);
+            settings.Set("phone.relay.secret", Convert.ToBase64String(ProtectedData.Protect(System.Text.Encoding.UTF8.GetBytes(secret), null, DataProtectionScope.CurrentUser)));
+            settings.Save();
+            return secret;
+        }
+
         // Cut requests are never allowed remotely
         void PhoneAnswer(int id, string decision, bool whole)
         {
             var a = approvals.Find(x => x.Id == id);
-            if (a != null && !(decision == "allow" && PhoneCut(a, whole))) Decide(a, decision);
+            if (a == null) return;
+            // Old phone "Allow" on a question: never an empty submit, the terminal asks
+            if (a.Kind == "question" && decision == "allow") { Decide(a, null); return; }
+            if (!(decision == "allow" && PhoneCut(a, whole))) Decide(a, decision);
+        }
+
+        // Protocol 2: answers, plan approval or feedback, back to terminal
+        void PhoneReply(int id, Dictionary<string, object> req)
+        {
+            var a = approvals.Find(x => x.Id == id);
+            if (a == null) return;
+            if (Json.Str(req, "terminal") == "True") { Decide(a, null); return; }
+            if (a.Kind == "question")
+            {
+                var answers = AgentAsk.FromPhone(a, Json.Obj(req, "answers"));
+                if (answers != null) Decide(a, "allow", answers);
+            }
+            else if (a.Kind == "plan")
+            {
+                // Approve only what the phone could show whole
+                if (Json.Str(req, "approve") == "True") { if (!a.Truncated && a.Plan.Length <= AgentAsk.PlanPhoneMax) Decide(a, "allow"); }
+                else Decide(a, "deny", null, AgentAsk.CleanFeedback(Json.Str(req, "feedback")));
+            }
         }
 
         // Its confirmation prints 120 characters
@@ -595,15 +668,21 @@ namespace Tepi
             if (phone == null) return;
             var list = new List<object>();
             foreach (var a in approvals)
-                list.Add(new Dictionary<string, object> {
+            {
+                // Old phones: a question is read-only there (cut), Deny still works
+                bool question = a.Kind == "question";
+                var o = new Dictionary<string, object> {
                     { "id", a.Id }, { "agent", a.Agent }, { "project", a.Project }, { "tool", a.Tool }, { "key", Fmt.OneLine(a.Line.Length > 0 ? a.Line : a.Key, 300) },
                     { "note", a.Note }, { "detail", a.Detail.Length > PhoneDetail ? a.Detail.Substring(0, PhoneDetail) + "…" : a.Detail },
-                    { "flags", new List<object>(a.Flags) }, { "truncated", PhoneCut(a) }, { "cut", PhoneCut(a, true) }, { "risk", a.Risk ?? "" } });
+                    { "flags", new List<object>(a.Flags) }, { "truncated", question || PhoneCut(a) }, { "cut", question || PhoneCut(a, true) }, { "risk", a.Risk ?? "" } };
+                AgentAsk.Phone(a, o);
+                list.Add(o);
+            }
             var ss = new List<object>();
             foreach (var s in sessions.Values)
                 if (s.State != AgentState.Ended)
                     ss.Add(new Dictionary<string, object> { { "project", s.Project }, { "state", s.State.ToString().ToLowerInvariant() }, { "activity", Fmt.OneLine(s.Activity, 160) } });
-            phone.Publish(Json.Encode(new Dictionary<string, object> { { "approvals", list }, { "sessions", ss } }));
+            phone.Publish(Json.Encode(new Dictionary<string, object> { { "pv", AgentAsk.Protocol }, { "approvals", list }, { "sessions", ss } }));
         }
 
         void StartHub()
@@ -611,6 +690,7 @@ namespace Tepi
             hub = new AgentHub(settings.GetInt("agent.port", 47821), settings.Get("agent.token", ""), settings.GetInt("agent.wait", 110));
             hub.Received += ev => Post(() => OnHook(ev));
             hub.Expired += a => Post(() => DropApproval(a));
+            hub.HoldAsks = settings.GetBool("agent.ask.pre", true);
             hub.Scripts = OnScript;
             hub.Start();
         }
@@ -772,6 +852,8 @@ namespace Tepi
                     s.Activity = AgentHub.Describe(tool, input);
                     // Codex has no PostToolUse hook here
                     if (AgentKinds.TallyPre(ev.Agent)) { Tally(s, tool, input); TakePlan(s, tool, input); }
+                    // Question or plan held at PreToolUse
+                    if (ev.Approval != null) TakeApproval(ev, s, tool, input);
                     break;
                 case "PostToolUse":
                 case "PostToolUseFailure":
@@ -785,28 +867,7 @@ namespace Tepi
                     }
                     break;
                 case "PermissionRequest":
-                    var a = ev.Approval;
-                    a.Agent = AgentAdapters.Label(ev.Agent);
-                    a.Project = s.Project;
-                    a.Profile = s.Profile;
-                    a.Tool = tool;
-                    FillApproval(a, tool, input);
-                    a.Key = AgentHub.Describe(tool, input);
-                    if (!a.Truncated && a.Risk == null && s.Trusted.Contains(a.Trust))
-                    {
-                        a.Answer("allow");
-                        s.State = AgentState.Working;
-                        s.Tool = tool;
-                        s.Activity = a.Key;
-                        break;
-                    }
-                    approvals.Add(a);
-                    SoundCue(CueAsk);
-                    s.State = AgentState.Waiting;
-                    s.Tool = tool;
-                    s.Activity = AgentHub.Describe(tool, input);
-                    expanded = false;
-                    if (!Anim.Reduced) topGap.Velocity += 90;
+                    TakeApproval(ev, s, tool, input);
                     break;
                 case "Notification":
                     if (Json.Str(ev.Data, "notification_type") == "permission_prompt" && !HasApproval(s.Id))
@@ -835,6 +896,59 @@ namespace Tepi
             }
             AgentKick();
         }
+
+        void TakeApproval(HookEvent ev, AgentSession s, string tool, Dictionary<string, object> input)
+        {
+            var a = ev.Approval;
+            a.Agent = AgentAdapters.Label(ev.Agent);
+            a.Project = s.Project;
+            a.Profile = s.Profile;
+            a.Tool = tool;
+            if (a.Rich) FillAsk(a);
+            else FillApproval(a, tool, input);
+            a.Key = AgentHub.Describe(tool, input);
+            // Questions and plans are never trusted ahead
+            if (!a.Rich && !a.Truncated && a.Risk == null && s.Trusted.Contains(a.Trust))
+            {
+                a.Answer("allow");
+                s.State = AgentState.Working;
+                s.Tool = tool;
+                s.Activity = a.Key;
+                return;
+            }
+            approvals.Add(a);
+            SoundCue(CueAsk);
+            s.State = AgentState.Waiting;
+            s.Tool = tool;
+            s.Activity = a.Key;
+            expanded = false;
+            if (!Anim.Reduced) topGap.Velocity += 90;
+        }
+
+        // Questions: summary for old phones; plans: the plan to read
+        static void FillAsk(Approval a)
+        {
+            a.Flags.Clear();
+            a.Risk = null;
+            a.Diff = null;
+            if (a.Kind == "question")
+            {
+                int n = a.Questions.Count;
+                a.Note = n > 1 ? Lang.F("{0} pertanyaan", n) : "";
+                a.Detail = Fmt.Visible(AgentAsk.Summary(a));
+                a.Truncated = false;
+                a.Line = Fmt.OneLine(a.Questions[0].Question, 300);
+                return;
+            }
+            string plan = a.Plan.Trim();
+            a.Note = Lang.F("{0} baris", LineCount(plan));
+            // Island scrolls up to the cap; longer: read in the terminal
+            a.Truncated = plan.Length > PlanMax;
+            a.Detail = Fmt.Visible(a.Truncated ? plan.Substring(0, PlanMax) + "…" : plan);
+            a.Line = Fmt.OneLine(plan.Split('\n')[0].TrimStart('#', ' '), 300);
+        }
+
+        const int PlanMax = 30000;
 
         // Everything that will run or be written
         // Counts behind the session summary
@@ -985,9 +1099,9 @@ namespace Tepi
             Decide(a, "allow");
         }
 
-        void Decide(Approval a, string decision)
+        void Decide(Approval a, string decision, Dictionary<string, string> answers = null, string feedback = null)
         {
-            a.Answer(decision);
+            a.Answer(decision, answers, feedback);
             approvals.Remove(a);
             PublishPhone();
             AgentSession s;

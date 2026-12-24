@@ -322,6 +322,31 @@ Kesalahan yang bisa diperbaiki model, seperti argumen salah, fitur mati, Tepi ti
 
 Jalur internal antara `Tepi.exe --mcp` dan Tepi, bukan untuk plugin. Aturan HTTP, token, dan batas badan 16 KB sama dengan `/activity`. Badannya berisi `op` (`notify`, `progress`, `ask`, `end`, `clear`, `timer`, `remind`), `session` (4 karakter heksadesimal, dibuat acak per proses), dan argumen alatnya. Tepi memeriksa ulang semua argumen. Id aktivitas di island menjadi `mcp<session>.<id>` untuk `progress` dan `mcp<session>-<nomor>` untuk `ask`. Saat **Server MCP** mati, jawabannya `{"ok":false,"error":"off"}`.
 
+## Hook Claude Code: pertanyaan dan rencana
+
+Untuk `tool_name` `AskUserQuestion` dan `ExitPlanMode`, Tepi menahan `PreToolUse` (dan `PermissionRequest`) sampai dijawab, paling lama `agent.wait` detik. Alat lain di `PreToolUse` dijawab kosong saat itu juga. Jawabannya:
+
+- Pertanyaan, `PreToolUse`: `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","updatedInput":{...tool_input asli...,"answers":{"<teks pertanyaan>":"<label>"}}}}`
+- Pertanyaan, `PermissionRequest`: `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow","updatedInput":{...}}}}`
+- Rencana disetujui: `allow` dengan `updatedInput` = `tool_input` asli. Lanjut rencanakan: `deny` dengan `permissionDecisionReason` (atau `message`) berisi masukan.
+- Tidak dijawab, **Jawab di terminal**, atau izinkan tanpa jawaban: badan kosong, Claude Code memakai prompt terminalnya. Jawaban kosong tidak pernah dikirim.
+- Pilihan ganda: label digabung `, `. Aturan ini ada di satu fungsi (`AgentAsk.Joined`).
+- Kalau `PreToolUse` sudah dijawab atau dikembalikan ke terminal, `PermissionRequest` untuk permintaan yang sama (dicocokkan tanpa `answers`, 10 menit) langsung mendapat jawaban yang sama tanpa kartu baru.
+
+## Tautan HP: protokol 2
+
+Isi `s` di `/phone/events` membawa `"pv":2`. Tiap item `approvals` punya `kind`: `permission`, `question`, atau `plan`.
+
+- `question`: `questions` = `[{question, header, multiSelect, options:[{label, description}]}]`. Untuk HP lama, `truncated` dan `cut` bernilai `true` dan `detail` berisi ringkasan, jadi HP lama hanya bisa **Tolak**.
+- `plan`: `plan` (paling banyak 6 KB) dan `planCut`.
+
+`/phone/decide` menerima, selain `{id, decision}` lama:
+
+- `{id, answers:{"<teks pertanyaan>":"<jawaban>"}}`: semua pertanyaan harus terjawab, kalau tidak diabaikan.
+- `{id, approve:true}` atau `{id, approve:false, feedback}`: rencana. Setuju hanya untuk rencana yang tampil utuh di HP.
+- `{id, terminal:true}`: kembali ke prompt terminal.
+- `{id, decision:"allow"}` dari HP lama untuk `question` dikembalikan ke terminal, bukan dikirim kosong.
+
 ## Paket tema
 
 Satu folder per paket di `%APPDATA%\Tepi\themes\<nama>\`. Folder hanya terdaftar kalau berisi `theme.ini`. Rincian setiap berkas dan contoh ada di [Paket tema](paket-tema.md); ringkasnya:

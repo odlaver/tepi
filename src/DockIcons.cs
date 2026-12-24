@@ -78,6 +78,83 @@ namespace Tepi
             catch (Exception ex) { Log.Write("icon load: " + ex.Message); return null; }
         }
 
+        // dockbar.neaticons: square icons get rounded corners matching the plate,
+        // and icons drawn small inside a big canvas are trimmed and scaled up
+        internal static Bitmap NeatIcon(Bitmap src)
+        {
+            if (src == null || src.Width < 8 || src.Height < 8) return src;
+            try
+            {
+                int w = src.Width, h = src.Height;
+                int[] px = new int[w * h];
+                using (var copy = new Bitmap(w, h, PixelFormat.Format32bppArgb))
+                {
+                    using (var cg = Graphics.FromImage(copy)) cg.DrawImage(src, new Rectangle(0, 0, w, h));
+                    var bd = copy.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+                    System.Runtime.InteropServices.Marshal.Copy(bd.Scan0, px, 0, px.Length);
+                    copy.UnlockBits(bd);
+                }
+                // Visible content box
+                int l = w, t = h, r = -1, b = -1;
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                        if (((px[y * w + x] >> 24) & 0xFF) > 24) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; }
+                if (r < l || b < t) return src;
+                int cw = r - l + 1, ch = b - t + 1;
+                // Full tile: content is square-ish and opaque near all four corners
+                Func<int, int, bool> solid = (x, y) => ((px[y * w + x] >> 24) & 0xFF) > 200;
+                int ix = Math.Max(1, cw / 10), iy = Math.Max(1, ch / 10);
+                bool squareish = Math.Abs(cw - ch) <= Math.Max(2, Math.Max(cw, ch) / 12);
+                bool tile = squareish && solid(l + ix, t + iy) && solid(r - ix, t + iy) && solid(l + ix, b - iy) && solid(r - ix, b - iy);
+                bool roundedAlready = tile && !solid(l, t) && !solid(r, t) && !solid(l, b) && !solid(r, b);
+                bool small = Math.Max(cw, ch) < Math.Min(w, h) * 0.8f;
+                if (!tile && !small) return src;
+                int size = Math.Max(w, h);
+                var outBmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+                using (var g = Graphics.FromImage(outBmp))
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    // Tiles fill a bit less, so the plate shows an even rim; shapes fill more
+                    float fill = tile ? 0.9f : 0.88f;
+                    float k = size * fill / Math.Max(cw, ch);
+                    float dw = cw * k, dh = ch * k;
+                    var dst = new RectangleF((size - dw) / 2, (size - dh) / 2, dw, dh);
+                    var srcRect = new Rectangle(l, t, cw, ch);
+                    if (tile && !roundedAlready)
+                    {
+                        using (var tmp = new Bitmap((int)Math.Ceiling(dw), (int)Math.Ceiling(dh), PixelFormat.Format32bppArgb))
+                        {
+                            using (var tg = Graphics.FromImage(tmp))
+                            {
+                                tg.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                                tg.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                                tg.DrawImage(src, new Rectangle(0, 0, tmp.Width, tmp.Height), srcRect, GraphicsUnit.Pixel);
+                            }
+                            float rad = Math.Min(dw, dh) * 0.24f;
+                            using (var path = new GraphicsPath())
+                            using (var brush = new TextureBrush(tmp, WrapMode.Clamp))
+                            {
+                                float d = rad * 2;
+                                path.AddArc(dst.X, dst.Y, d, d, 180, 90);
+                                path.AddArc(dst.Right - d, dst.Y, d, d, 270, 90);
+                                path.AddArc(dst.Right - d, dst.Bottom - d, d, d, 0, 90);
+                                path.AddArc(dst.X, dst.Bottom - d, d, d, 90, 90);
+                                path.CloseFigure();
+                                brush.TranslateTransform(dst.X, dst.Y);
+                                g.FillPath(brush, path);
+                            }
+                        }
+                    }
+                    else g.DrawImage(src, dst, srcRect, GraphicsUnit.Pixel);
+                }
+                src.Dispose();
+                return outBmp;
+            }
+            catch (Exception ex) { Log.Write("icon neat: " + ex.Message); return src; }
+        }
+
         internal static string AskIconFile(Form owner)
         {
             using (var d = new OpenFileDialog { Title = Lang.T("Pilih ikon"), Filter = Lang.T(IconFilter), CheckFileExists = true, DereferenceLinks = false })

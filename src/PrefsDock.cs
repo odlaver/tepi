@@ -139,6 +139,16 @@ namespace Tepi
                 flyRow.Glyph = (char)0xE7C4;
                 add(flyRow);
                 cap(Lang.T("Lanjutan"));
+                var groupExe = Switch("dockbar.groupexe", true, null);
+                groupExe.Enabled = on;
+                var groupExeRow = Row(Lang.T("Gabungkan jendela satu aplikasi"), Lang.T("Semua jendela dari aplikasi yang sama jadi satu ikon, termasuk profil Chrome atau Edge yang berbeda"), groupExe);
+                groupExeRow.Glyph = (char)0xE7C4;
+                add(groupExeRow);
+                var neat = Switch("dockbar.neaticons", true, null);
+                neat.Enabled = on;
+                var neatRow = Row(Lang.T("Rapikan ikon"), Lang.T("Ikon kotak diberi sudut bulat dan ikon kecil diperbesar supaya seragam. Berlaku setelah Tepi dibuka ulang"), neat);
+                neatRow.Glyph = (char)0xE91B;
+                add(neatRow);
                 var allDesks = Switch("dockbar.alldesktops", false, null);
                 allDesks.Enabled = on;
                 var allDesksRow = Row(Lang.T("Jendela dari semua desktop"), Lang.T("Klik hanya memilih jendela di desktop ini. Jendela di desktop lain lewat pratinjau atau klik kanan"), allDesks);

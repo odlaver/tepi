@@ -174,6 +174,8 @@ namespace Tepi
                 case "shuffle": return Lang.T(mediaInfo.Shuffle ? "Acak nyala" : "Acak mati");
                 case "repeat": return Lang.T(mediaInfo.Repeat == 1 ? "Ulang satu lagu" : mediaInfo.Repeat == 2 ? "Ulang semua" : "Ulang mati");
             }
+            string ask = AskLabel(id);
+            if (ask != null) return ask;
             string clip = ClipLabel(id);
             if (clip != null) return clip;
             string kirimName = KirimLabel(id);

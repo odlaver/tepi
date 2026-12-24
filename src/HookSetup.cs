@@ -99,7 +99,8 @@ namespace Tepi
                 { "type", "http" },
                 { "url", Url(port) },
                 { "headers", new Dictionary<string, object> { { "X-Tepi-Token", token } } },
-                { "timeout", ev == "PermissionRequest" ? 130 : 5 },
+                // PreToolUse: Tepi holds only AskUserQuestion/ExitPlanMode, the rest answer at once
+                { "timeout", ev == "PermissionRequest" || ev == "PreToolUse" ? 130 : 5 },
             };
         }
 

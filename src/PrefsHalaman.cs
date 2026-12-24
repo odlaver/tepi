@@ -593,7 +593,7 @@ namespace Tepi
                     if (pair != null)
                     {
                         var link = island.phone;
-                        var qr = new KitQr(PhoneLink.PairLink(link.Port, pair)) { Size = new Size((int)(168 * Ui), (int)(168 * Ui)), AccessibleName = Lang.T("Kode QR pasangan") };
+                        var qr = new KitQr(PhoneLink.PairLink(link.Port, pair, island.phoneRelay != null ? island.phoneRelay.Base : null)) { Size = new Size((int)(168 * Ui), (int)(168 * Ui)), AccessibleName = Lang.T("Kode QR pasangan") };
                         // Paired, expired, or replaced: rebuild
                         qr.StillValid = () => link.Code == pair;
                         qr.Expired += () => BeginInvoke(new Action(Relayout));
@@ -604,14 +604,66 @@ namespace Tepi
                 }
                 // Meaningless until a phone is linked
                 bool linked = island.phone != null;
-                if (!linked && !listing) { add(Turunan("Notifikasi HP", "Kode OTP")); return; }
+                if (!linked && !listing) { add(Turunan("Notifikasi HP", "Kode OTP", "Sambung dari mana saja (relay)")); return; }
                 cap(Lang.T("Dari HP"));
                 var fromNotifs = Switch("phone.notifs", true, null);
                 var fromOtp = Switch("phone.otp", true, null);
                 fromNotifs.Enabled = fromOtp.Enabled = linked;
-                add(Row(Lang.T("Notifikasi HP"), linked ? Lang.T("Pesan dari HP ikut masuk ke Pesan") : Lang.T("Nyalakan Hubungkan HP dulu"), fromNotifs));
+                add(Row(Lang.T("Notifikasi HP"), linked ? Lang.T("Pesan dari HP ikut masuk ke Pesan. Filter aplikasi diatur di HP") : Lang.T("Nyalakan Hubungkan HP dulu"), fromNotifs));
                 add(Row(Lang.T("Kode OTP"), linked ? Lang.T("Di island; hilang dari clipboard 1 menit kemudian") : Lang.T("Nyalakan Hubungkan HP dulu"), fromOtp));
+                RelayRows(cap, add, linked);
             }
+
+            KitRow relayRow;
+
+            // Phone off the home Wi-Fi: through the relay server
+            void RelayRows(Action<string> cap, Action<KitRow> add, bool linked)
+            {
+                cap(Lang.T("Di luar Wi-Fi"));
+                var relaySw = Switch("phone.relay.on", false, on =>
+                {
+                    settings.Set("phone.relay.on", on);
+                    settings.Save();
+                    island.ApplyRelay();
+                    BeginInvoke(new Action(Relayout));
+                });
+                relaySw.Enabled = linked;
+                var swRow = Row(Lang.T("Sambung dari mana saja (relay)"), linked ? Lang.T("Tanpa Wi-Fi yang sama, lewat server relay; isi tetap terenkripsi") : Lang.T("Nyalakan Hubungkan HP dulu"), relaySw);
+                swRow.Glyph = '\uE774';
+                add(swRow);
+                if (!settings.GetBool("phone.relay.on", false) && !listing) { add(Turunan("Alamat relay", "Status relay")); return; }
+                var f = new KitField(Ui, false, PhoneRelay.Example, 200);
+                f.Box.Text = settings.Get("phone.relay", PhoneRelay.DefaultUrl);
+                var row = Row(Lang.T("Alamat relay"), Lang.T("Server relay milikmu sendiri, lihat relay/README.md. Enter menyimpan; HP pindai QR lagi"), f);
+                row.Glyph = '\uE71B';
+                Action save = delegate
+                {
+                    string v = f.Box.Text.Trim().TrimEnd('/');
+                    if (v.Length > 0 && !PhoneRelay.UrlOk(v)) { Say(row, Lang.T("Pakai https, atau http untuk localhost")); return; }
+                    if (v == settings.Get("phone.relay", PhoneRelay.DefaultUrl)) return;
+                    settings.Set("phone.relay", v);
+                    settings.Save();
+                    island.ApplyRelay();
+                    Say(row, Lang.T("Tersimpan"));
+                    RelayStatus();
+                };
+                f.Submit = save;
+                f.Box.LostFocus += delegate { save(); };
+                add(row);
+                relayRow = Row(Lang.T("Status relay"), RelayText(), null);
+                relayRow.Glyph = '\uE701';
+                add(relayRow);
+            }
+
+            string RelayText()
+            {
+                var r = island.phoneRelay;
+                if (r == null) return Lang.T("Mati");
+                return r.Connected ? Lang.T("Tersambung") : Lang.T("Terputus, mencoba lagi");
+            }
+
+            // Link went up or down
+            internal void RelayStatus() { Say(relayRow, RelayText()); }
 
             void AgentRows(Action<string> cap, Action<KitRow> add)
             {

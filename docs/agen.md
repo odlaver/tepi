@@ -89,6 +89,16 @@ Kuota Codex dan Copilot dibaca saat Tepi dibuka dan setiap kali agennya selesai 
 - Opsi perintah yang mengubah cara jalannya (misalnya jalan di latar, batas waktu, tanpa sandbox) tampil di samping nama alat.
 - Karakter tak terlihat dan pembalik arah teks (bidi, zero-width) tampil sebagai kode seperti `<U+202E>`, supaya isi perintah tidak bisa disamarkan.
 
+### Pertanyaan dan rencana (Claude Code)
+
+Saat Claude Code bertanya lewat `AskUserQuestion` atau minta persetujuan rencana lewat `ExitPlanMode`, kartu island dan HP menampilkan pertanyaan aslinya, bukan Izinkan/Tolak.
+
+- **Pertanyaan**: tiap pertanyaan tampil dengan judul singkatnya. Pilih satu tampil sebagai tombol bulat, pilih beberapa sebagai kotak centang. **Lainnya…** membuka isian teks; untuk pilih satu, teks itu menggantikan pilihan. Lebih dari satu pertanyaan: **Lanjut** dan panah ‹ › berpindah halaman, **Kirim** terbuka setelah semua terjawab. **Tolak** menolak pertanyaannya, **Jawab di terminal** mengembalikannya ke prompt terminal.
+- **Rencana**: rencana bisa digulir sampai 900 baris. **Setujui rencana** baru terbuka setelah digulir sampai akhir. **Lanjut rencanakan** membuka isian masukan (boleh kosong) yang dikirim ke Claude sebagai alasan penolakan.
+- Jawaban dikirim lewat `updatedInput` dengan `answers` berisi teks pertanyaan → label pilihan. Pilihan ganda digabung dengan `, `; teks **Lainnya** dipakai apa adanya.
+- Tepi menahan hook `PreToolUse` hanya untuk dua alat ini (hook lain dijawab saat itu juga). Selama ditahan, prompt terminal belum muncul; tidak dijawab dalam `agent.wait` detik (bawaan 110) atau **Jawab di terminal** mengembalikannya ke terminal. Kalau Claude Code memakai `PermissionRequest` untuk alat ini, kartu yang sama muncul di sana. `agent.ask.pre` = `false` mematikan penahanan di `PreToolUse`, jadi kartu hanya muncul lewat `PermissionRequest`.
+- Hook lama (sebelum fitur ini) memakai batas waktu 5 detik untuk `PreToolUse`. Lepas lalu hubungkan lagi Claude Code di Pengaturan supaya batasnya jadi 130 detik.
+
 ## Chat ke agen
 
 Di tab **Agen**, arahkan kursor ke sebuah sesi lalu klik **Chat**. Jendelanya menampilkan status sesi, rencana kerja, dan kuota Claude. Tulis prompt, tekan Enter (Shift+Enter untuk baris baru). Prompt yang pernah dikirim ada di **Riwayat** per proyek, dan prompt yang sering dipakai bisa disimpan sebagai **Templat** di `%APPDATA%\Tepi\templat-chat.txt`. Tepi membawa terminal sesi itu ke depan, lalu mengetik prompt dan menekan Enter. Kalau terminalnya tidak bisa dibawa ke depan, tidak ada yang diketik.
