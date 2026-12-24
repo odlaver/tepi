@@ -277,8 +277,17 @@ namespace Tepi
             return t;
         }
 
+        // dockbar.groupexe: windows of one desktop exe share a tile even when their AppIds differ (e.g. Chrome profiles)
+        public static bool ByExe = true;
+
+        static bool ExeGroupable(string exe, bool packaged)
+        {
+            return ByExe && !packaged && exe.Length > 0 && !exe.EndsWith("applicationframehost.exe", StringComparison.OrdinalIgnoreCase);
+        }
+
         static string KeyOf(DockWin w)
         {
+            if (ExeGroupable(w.Exe, w.Packaged)) return "exe:" + w.Exe.ToLowerInvariant();
             if (w.AppId.Length > 0) return "id:" + w.AppId.ToLowerInvariant();
             if (w.Exe.Length > 0) return "exe:" + w.Exe.ToLowerInvariant();
             return "win:" + w.H.ToInt64();
@@ -346,6 +355,7 @@ namespace Tepi
 
         static bool Matches(PinInfo p, DockWin w)
         {
+            if (ExeGroupable(p.Exe, p.Packaged) && string.Equals(p.Exe, w.Exe, StringComparison.OrdinalIgnoreCase)) return true;
             if (p.AppId.Length > 0 && w.AppId.Length > 0) return string.Equals(p.AppId, w.AppId, StringComparison.OrdinalIgnoreCase);
             return p.Exe.Length > 0 && string.Equals(p.Exe, w.Exe, StringComparison.OrdinalIgnoreCase);
         }

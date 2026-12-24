@@ -82,6 +82,52 @@ namespace Tepi
             return e;
         }
 
+        // Bare key with a known start
+        static readonly Regex Prefixed = new Regex(
+            @"^(sk-|sk_|rk_|pk_live_|gh[pousr]_|github_pat_|glpat-|xox[a-z]?-|AKIA|ASIA|eyJ|AIza|ya29\.|hf_|npm_|gsk_)[A-Za-z0-9_\-.=+/]{8,}$", Opt);
+        static readonly char[] Blank = { ' ', '\t', '\r', '\n' };
+
+        // Stricter than history: anything key shaped stays on the laptop
+        public static bool Risky(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            if (Secret(text)) return true;
+            string t = text.Trim();
+            if (t.Length < 8 || t.Length > 128 || t.IndexOfAny(Blank) >= 0) return false;
+            if (Prefixed.IsMatch(t)) return true;
+            if (t.Length < 16) return false;
+            if (t.Contains("://") || t.Contains("\\") || t.StartsWith("/") || t.StartsWith("~") || t.StartsWith("www.", StringComparison.OrdinalIgnoreCase) || Email.IsMatch(t)) return false;
+            if (t.Length > 2 && t[1] == ':') return false;
+            int lower = 0, upper = 0, digit = 0, hex = 0;
+            foreach (char ch in t)
+            {
+                if (ch >= 'a' && ch <= 'z') lower++;
+                else if (ch >= 'A' && ch <= 'Z') upper++;
+                else if (ch >= '0' && ch <= '9') digit++;
+                if ((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F') || ch == '-') hex++;
+            }
+            // Long hex: keys, UUIDs
+            if (hex == t.Length) return t.Length >= 32 && digit > 0;
+            if (lower + upper == 0 || digit == 0) return false;
+            double e = Entropy(t);
+            if (lower > 0 && upper > 0) return e >= 3.0;
+            return t.Length >= 24 && e >= 3.5;
+        }
+
+        public const int OfferMax = 64 * 1024;
+
+        static string Same(string s) { return s == null ? null : s.Replace("\r\n", "\n").Trim(); }
+
+        // Worth offering to the phone: text, not too big, new, not a secret, not what came from it
+        public static bool Offerable(string text, string lastOffered, string fromPhone)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            if (text.Length > OfferMax || System.Text.Encoding.UTF8.GetByteCount(text) > OfferMax) return false;
+            string s = Same(text);
+            if (s == Same(lastOffered) || s == Same(fromPhone)) return false;
+            return !Risky(text);
+        }
+
         // Password managers mark their copies
         public static bool Excluded(IDataObject data)
         {

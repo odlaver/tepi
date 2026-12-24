@@ -541,7 +541,10 @@ namespace Tepi
         readonly StringFormat approveMeasure = new StringFormat(StringFormat.GenericTypographic);
 
         // Diffs get room; no bubble beside approvals
-        float ApproveWidth() { return approvals.Count > 0 && approvals[0].Diff != null ? ApproveDiffW : ApproveW; }
+        float ApproveWidth() { return approvals.Count == 0 ? ApproveW : approvals[0].Kind == "question" ? AskW : approvals[0].Diff != null ? ApproveDiffW : ApproveW; }
+
+        // Plans scroll further than commands
+        static int ScrollMax(Approval a) { return a.Kind == "plan" ? 900 : ApproveScrollMax; }
 
         string ApproveText(Approval a) { return a.Detail.Length > 0 ? a.Detail : a.Tool; }
 
@@ -578,10 +581,10 @@ namespace Tepi
 
         bool ScrollApproval(int delta)
         {
-            if (approvals.Count == 0) return false;
+            if (approvals.Count == 0 || approvals[0].Kind == "question") return false;
             var a = approvals[0];
             int total = ApproveLines(a), shown = Math.Min(total, ApproveMaxLines);
-            if (total <= shown || total > ApproveScrollMax) return false;
+            if (total <= shown || total > ScrollMax(a)) return false;
             int step = delta / 40;
             if (step == 0) step = Math.Sign(delta);
             a.Scroll = Math.Max(0, Math.Min(total - shown, a.Scroll - step));
@@ -594,6 +597,7 @@ namespace Tepi
         float ApproveHeight()
         {
             if (approvals.Count == 0) return 172;
+            if (approvals[0].Kind == "question") return AskHeight(approvals[0]);
             int total = ApproveLines(approvals[0]), shown = Math.Min(total, ApproveMaxLines);
             return 64 + shown * ApproveLineH() + 20 + (total > shown || approvals[0].Truncated ? 22 : 0) + 10 + 32 + 16;
         }
@@ -602,11 +606,13 @@ namespace Tepi
         {
             if (approvals.Count == 0) return;
             var a = approvals[0];
+            if (a.Kind == "question") { DrawAsk(a, w, h); return; }
+            bool plan = a.Kind == "plan";
             if (a.ShownUtc == default(DateTime)) a.ShownUtc = DateTime.UtcNow;
             bool armed = (DateTime.UtcNow - a.ShownUtc).TotalSeconds >= ArmSeconds;
             string who = a.Project + (a.Profile.Length > 0 ? " · " + a.Profile : "");
             if (approvals.Count > 1) who = "1/" + approvals.Count + " · " + who;
-            p.Text(a.Agent + Lang.T(" minta izin"), Ink.Semi(14.5f), p.T.Text, 28, 28, w - 204, StringAlignment.Near);
+            p.Text(a.Agent + (plan ? Lang.T(" punya rencana") : Lang.T(" minta izin")), Ink.Semi(14.5f), p.T.Text, 28, 28, w - 204, StringAlignment.Near);
             p.TextRight(who, Ink.Small(11.5f), p.T.Sub, w - 28, 28);
             string label = AgentHub.ToolLabel(a.Tool);
             p.Text(label, Ink.Semi(12f), p.T.Text, 28, 51, 140, StringAlignment.Near);
@@ -638,7 +644,7 @@ namespace Tepi
 
             // Whole command readable before allowing; long ones scroll
             int total = ApproveLines(a), shown = Math.Min(total, ApproveMaxLines);
-            bool clipped = total > shown, scrollable = clipped && total <= ApproveScrollMax;
+            bool clipped = total > shown, scrollable = clipped && total <= ScrollMax(a);
             float lineH = ApproveLineH();
             var box = new RectangleF(16, 64, w - 32, shown * lineH + 20);
             p.FillRound(box, 12, p.T.Fill);
@@ -672,9 +678,16 @@ namespace Tepi
             }
             else if (clipped) y += 22;
 
-            var allow = new RectangleF(w - 16 - 112, y, 112, 32);
-            var deny = new RectangleF(allow.X - 8 - 92, y, 92, 32);
-            var always = new RectangleF(deny.X - 8 - 84, y, 84, 32);
+            // Plan: approve, or keep planning with feedback
+            string allowText = plan ? Lang.T("Setujui rencana") : Lang.T("Izinkan"), denyText = plan ? Lang.T("Lanjut rencanakan") : Lang.T("Tolak");
+            // "Similar" needs room: the other buttons get narrower
+            bool offer = !plan && a.Similar != null;
+            float allowW = plan ? Math.Max(112, p.Measure(allowText, Ink.Semi(13f)) + 28) : offer ? 100 : 112, denyW = plan ? Math.Max(92, p.Measure(denyText, Ink.Semi(13f)) + 28) : offer ? 80 : 92;
+            float alwaysW = offer ? 72 : 84, similarW = offer ? Math.Max(76, p.Measure(Lang.T("Sejenis"), Ink.Semi(13f)) + 24) : 0;
+            var allow = new RectangleF(w - 16 - allowW, y, allowW, 32);
+            var deny = new RectangleF(allow.X - 8 - denyW, y, denyW, 32);
+            var always = plan ? new RectangleF(deny.X - 8, y, 0, 32) : new RectangleF(deny.X - 8 - alwaysW, y, alwaysW, 32);
+            var similar = offer ? new RectangleF(always.X - 8 - similarW, y, similarW, 32) : new RectangleF(always.X, y, 0, 32);
             // Unseen text is never allowed here
             bool locked = (clipped && !a.ReadAll) || !armed || a.Truncated;
             float sa = Squish("allow", allow, 0.95f);
@@ -690,26 +703,42 @@ namespace Tepi
                 float lit = Ease.Clamp01(((float)(DateTime.UtcNow - a.ShownUtc).TotalSeconds - (float)ArmSeconds) / 0.15f);
                 p.FillRound(allow, 10, Pressed("allow") ? Ink.A(p.T.Text, 0.68f) : Ink.A(p.T.Text, (1 - 0.18f * HoverK("allow")) * (Anim.Reduced ? 1 : 0.16f + 0.84f * lit)));
             }
-            p.TextCenter(Lang.T("Izinkan"), Ink.Semi(13f), locked ? p.T.Faint : p.T.Bg, allow.X + allow.Width / 2, allow.Y + 16);
+            p.TextCenter(allowText, Ink.Semi(13f), locked ? p.T.Faint : p.T.Bg, allow.X + allow.Width / 2, allow.Y + 16);
             Unsquish(allow, sa);
             float sd = Squish("deny", deny, 0.95f);
             if (HoverK("deny") > 0 || Pressed("deny")) p.FillRound(deny, 10, SoftFill("deny"));
             p.StrokeRound(deny, 10, p.T.Sub, 1.2f);
-            p.TextCenter(Lang.T("Tolak"), Ink.Semi(13f), p.T.Text, deny.X + deny.Width / 2, deny.Y + 16);
+            p.TextCenter(denyText, Ink.Semi(13f), p.T.Text, deny.X + deny.Width / 2, deny.Y + 16);
             Unsquish(deny, sd);
-            bool once = locked || a.Risk != null;
-            float sw2 = once ? 1 : Squish("always", always, 0.95f);
-            if (!once && (HoverK("always") > 0 || Pressed("always"))) p.FillRound(always, 10, SoftFill("always"));
-            p.StrokeRound(always, 10, once ? p.T.Faint : p.T.Sub, 1.2f);
-            p.TextCenter(Lang.T("Selalu"), Ink.Semi(13f), once ? p.T.Faint : p.T.Text, always.X + always.Width / 2, always.Y + 16);
-            Unsquish(always, sw2);
-            var term = new RectangleF(16, y, always.X - 8 - 16, 32);
+            bool once = locked || a.Risk != null || plan;
+            if (!plan)
+            {
+                float sw2 = once ? 1 : Squish("always", always, 0.95f);
+                if (!once && (HoverK("always") > 0 || Pressed("always"))) p.FillRound(always, 10, SoftFill("always"));
+                p.StrokeRound(always, 10, once ? p.T.Faint : p.T.Sub, 1.2f);
+                p.TextCenter(Lang.T("Selalu"), Ink.Semi(13f), once ? p.T.Faint : p.T.Text, always.X + always.Width / 2, always.Y + 16);
+                Unsquish(always, sw2);
+            }
+            // Same tool and pattern for 10 minutes, this session only
+            if (offer)
+            {
+                float sw3 = once ? 1 : Squish("similar", similar, 0.95f);
+                if (!once && (HoverK("similar") > 0 || Pressed("similar"))) p.FillRound(similar, 10, SoftFill("similar"));
+                p.StrokeRound(similar, 10, once ? p.T.Faint : p.T.Sub, 1.2f);
+                p.TextCenter(Lang.T("Sejenis"), Ink.Semi(13f), once ? p.T.Faint : p.T.Text, similar.X + similar.Width / 2, similar.Y + 16);
+                Unsquish(similar, sw3);
+            }
+            var term = new RectangleF(16, y, (offer ? similar.X : always.X) - 8 - 16, 32);
             if (HoverK("term") > 0 || Pressed("term")) p.FillRound(term, 10, SoftFill("term"));
             p.Icon(Ink.IcoTerminal, 12f, p.T.Sub, term.X + 17.2f, term.Y + 16);
-            p.Text(Lang.T("Terminal"), Ink.Small(12f), (clipped && !scrollable) || a.Truncated ? p.T.Text : SoftInk("term"), term.X + 31.2f, term.Y + 16, term.Width - 33, StringAlignment.Near);
+            // Narrow: icon only
+            if (term.Width - 33 >= p.Measure(Lang.T("Terminal"), Ink.Small(12f)))
+                p.Text(Lang.T("Terminal"), Ink.Small(12f), (clipped && !scrollable) || a.Truncated ? p.T.Text : SoftInk("term"), term.X + 31.2f, term.Y + 16, term.Width - 33, StringAlignment.Near);
             if (!locked) AddHit(allow, "allow", delegate { Decide(a, "allow"); });
             if (!once) AddHit(always, "always", delegate { AllowAlways(a); });
-            AddHit(deny, "deny", delegate { Decide(a, "deny"); });
+            if (!once && offer) AddHit(similar, "similar", delegate { AllowSimilar(a); });
+            if (plan) AddHit(deny, "deny", delegate { AskPlanFeedback(a); });
+            else AddHit(deny, "deny", delegate { Decide(a, "deny"); });
             AddHit(new RectangleF(14, y, term.Right - 14, 32), "term", delegate
             {
                 // Back to the terminal, and show it

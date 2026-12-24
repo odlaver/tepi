@@ -24,7 +24,7 @@ namespace Tepi
             "a11y.announce", "clipboard", "clip.save", "downloads", "class.island", "shelf", "shelf.keep", "shelf.expire", "convert", "shots", "drives",
             "meeting", "keys.caps", "keys.num", "keys.lang", "battery.unplug", "note.to", "dnd", "dnd.follow", "motion.reduce", "motion.feel",
             "pray", "pray.city", "pray.place", "pray.method", "pray.asr", "pray.before", "drink", "drink.every", "drink.goal", "eyes", "stretch", "stretch.every", "theme.pack",
-            "theme.voice", "weather", "clock.24", "look.custom", "look.bg", "look.text", "look.accent", "sound.agent", "phone.notifs", "phone.otp",
+            "theme.voice", "weather", "clock.24", "look.custom", "look.bg", "look.text", "look.accent", "sound.agent", "phone.notifs", "phone.otp", "phone.clip", "phone.clip.offer", "agent.reply", "agent.reply.wait", "agent.queue", "agent.chat",
             "sound.drink", "sound.eyes", "sound.stretch", "sound.pray", "sound.pray.before", "ibadah.count", "tanggal.count",
             "notif.banner", "share.mode", "idle.left", "idle.right", "tidy", "tidy.layout", "tidy.nudge", "ai.text", "ai.stt",
             "dictate", "dictate.key", "dictate.lang", "dictate.model", "dictate.engine", "dictate.fillers", "dictate.commands", "dictate.style", "dictate.duck",
@@ -42,7 +42,7 @@ namespace Tepi
         };
 
         // Kept on reset: identity, links, internal state
-        static readonly string[] KeepOnReset = { "agent.token", "agent.port", "phone", "phone.port", "kulia.url", "kulia.key", "settings.v", "tabs.convert", "whatsnew.seen", "tour.done", "support.asked", "support.row", "prefs.tour", "prefs.tour.bab", "prefs.tour.di", "tour.step", "tour.bab", "tour.di", "profile.offered" };
+        static readonly string[] KeepOnReset = { "agent.token", "agent.port", "phone", "phone.port", "phone.relay", "phone.relay.on", "phone.relay.secret", "kulia.url", "kulia.key", "settings.v", "tabs.convert", "whatsnew.seen", "tour.done", "support.asked", "support.row", "prefs.tour", "prefs.tour.bab", "prefs.tour.di", "tour.step", "tour.bab", "tour.di", "profile.offered" };
 
         static bool IsPortable(string key) { return Portable.Contains(key) || key.StartsWith("key.", StringComparison.OrdinalIgnoreCase) || key.StartsWith("ibadah.", StringComparison.OrdinalIgnoreCase) || key.StartsWith("tanggal.", StringComparison.OrdinalIgnoreCase)
 ; }

@@ -48,7 +48,7 @@ namespace Tepi
 
         void ApplyClips()
         {
-            bool want = ClipsOn || ShotsOn || ScreenTextArmed;
+            bool want = ClipsOn || ShotsOn || ScreenTextArmed || ClipOfferOn;
             if (!ClipsOn && clips.Count > 0) DropClips();
             ApplyClipSave();
             if (want == clipListening) return;
@@ -66,6 +66,7 @@ namespace Tepi
             if (!clipListening) return;
             ReadClipboard(true);
             if (expanded && page == PageShelf) ShelfClipCheck();
+            ClipOfferSoon();
         }
 
         void ReadClipboard(bool retry)

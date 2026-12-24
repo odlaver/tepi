@@ -292,6 +292,8 @@ namespace Tepi
                     var nh = next.H;
                     // Minimized: grows out of its icon first
                     if (!fly || fromCard || !WinFly.Restore(nh, IconScreenRect(a), delegate { ShellApp.Activate(nh); })) ShellApp.Activate(nh);
+                    // The animation or focus lock can swallow it: make sure it really came up
+                    ShellApp.EnsureFront(nh);
                 }
                 if (!fromCard) CloseCard();
             }
@@ -324,7 +326,9 @@ namespace Tepi
                         if (wins.Count == 0) { Launch(a, false); break; }
                         IntPtr fg = GetForegroundWindow();
                         int at = wins.FindIndex(w => w.H == fg);
-                        ShellApp.Activate(wins[at < 0 ? 0 : (at + 1) % wins.Count].H);
+                        var cyc = wins[at < 0 ? 0 : (at + 1) % wins.Count].H;
+                        ShellApp.Activate(cyc);
+                        ShellApp.EnsureFront(cyc);
                         break;
                     default: OpenApp(a, false); break;
                 }

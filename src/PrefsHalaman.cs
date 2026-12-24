@@ -593,7 +593,7 @@ namespace Tepi
                     if (pair != null)
                     {
                         var link = island.phone;
-                        var qr = new KitQr(PhoneLink.PairLink(link.Port, pair)) { Size = new Size((int)(168 * Ui), (int)(168 * Ui)), AccessibleName = Lang.T("Kode QR pasangan") };
+                        var qr = new KitQr(PhoneLink.PairLink(link.Port, pair, island.phoneRelay != null ? island.phoneRelay.Base : null)) { Size = new Size((int)(168 * Ui), (int)(168 * Ui)), AccessibleName = Lang.T("Kode QR pasangan") };
                         // Paired, expired, or replaced: rebuild
                         qr.StillValid = () => link.Code == pair;
                         qr.Expired += () => BeginInvoke(new Action(Relayout));
@@ -604,14 +604,92 @@ namespace Tepi
                 }
                 // Meaningless until a phone is linked
                 bool linked = island.phone != null;
-                if (!linked && !listing) { add(Turunan("Notifikasi HP", "Kode OTP")); return; }
+                if (!linked && !listing) { add(Turunan("Notifikasi HP", "Kode OTP", "Clipboard dari HP", "Tawarkan kirim ke HP saat menyalin", "Tunggu balasan dari HP saat agen selesai", "Antrean perintah dari HP", "Sambung dari mana saja (relay)")); return; }
                 cap(Lang.T("Dari HP"));
                 var fromNotifs = Switch("phone.notifs", true, null);
                 var fromOtp = Switch("phone.otp", true, null);
-                fromNotifs.Enabled = fromOtp.Enabled = linked;
-                add(Row(Lang.T("Notifikasi HP"), linked ? Lang.T("Pesan dari HP ikut masuk ke Pesan") : Lang.T("Nyalakan Hubungkan HP dulu"), fromNotifs));
+                var fromClip = Switch("phone.clip", true, null);
+                var offerClip = Switch("phone.clip.offer", true, null);
+                fromNotifs.Enabled = fromOtp.Enabled = fromClip.Enabled = offerClip.Enabled = linked;
+                add(Row(Lang.T("Notifikasi HP"), linked ? Lang.T("Pesan dari HP ikut masuk ke Pesan. Filter aplikasi diatur di HP") : Lang.T("Nyalakan Hubungkan HP dulu"), fromNotifs));
                 add(Row(Lang.T("Kode OTP"), linked ? Lang.T("Di island; hilang dari clipboard 1 menit kemudian") : Lang.T("Nyalakan Hubungkan HP dulu"), fromOtp));
+                add(Row(Lang.T("Clipboard dari HP"), linked ? Lang.T("Teks yang kamu kirim atau bagikan dari HP masuk ke clipboard laptop") : Lang.T("Nyalakan Hubungkan HP dulu"), fromClip));
+                add(Row(Lang.T("Tawarkan kirim ke HP saat menyalin"), linked ? Lang.T("Setelah kamu menyalin teks, island bertanya 4 detik; klik untuk kirim. Kata sandi dan token tidak ditawarkan") : Lang.T("Nyalakan Hubungkan HP dulu"), offerClip));
+                AgentReplyRows(cap, add, linked);
+                RelayRows(cap, add, linked);
             }
+
+            // Opt-in: Claude Code's Stop waits for a reply typed on the phone
+            void AgentReplyRows(Action<string> cap, Action<KitRow> add, bool linked)
+            {
+                cap(Lang.T("Agen dan HP"));
+                var replySw = Switch("agent.reply", false, on => { island.SetReply(on); BeginInvoke(new Action(Relayout)); });
+                replySw.Enabled = linked;
+                var row = Row(Lang.T("Tunggu balasan dari HP saat agen selesai"), linked ? Lang.T("Claude Code menunggu balasanmu dari HP, lalu lanjut dengan isinya. Terminal tampak sibuk selama menunggu. Lepas lalu hubungkan lagi Claude Code sekali") : Lang.T("Nyalakan Hubungkan HP dulu"), replySw);
+                row.Glyph = '\uE8BD';
+                add(row);
+                if (settings.GetBool("agent.reply", false) || listing)
+                    add(Row(Lang.T("Batas tunggu balasan"), Lang.T("Lewat batas ini, agen berhenti seperti biasa"),
+                        Slider(AgentReply.WaitMin, AgentReply.WaitMax, 60, AgentReply.Wait(settings.GetInt("agent.reply.wait", AgentReply.WaitDefault)), v => (v / 60) + Lang.T(" mnt"), v => island.SetReplyWait(v))));
+                else add(Turunan("Batas tunggu balasan"));
+                // Phone commands into a running Claude Code session, at its next Stop; on by default
+                var queueSw = Switch("agent.queue", true, on => island.SetQueue(on));
+                queueSw.Enabled = linked;
+                var qrow = Row(Lang.T("Antrean perintah dari HP"), linked ? Lang.T("Dari HP kamu bisa kirim perintah ke sesi Claude Code yang sedang jalan. Dikirim saat agen selesai giliran (atau langsung bila sedang menunggu balasan), maksimal 5 antre, hilang setelah 30 menit. Tidak pernah diketik ke terminal") : Lang.T("Nyalakan Hubungkan HP dulu"), queueSw);
+                qrow.Glyph = '\uE756';
+                add(qrow);
+            }
+
+            KitRow relayRow;
+
+            // Phone off the home Wi-Fi: through the relay server
+            void RelayRows(Action<string> cap, Action<KitRow> add, bool linked)
+            {
+                cap(Lang.T("Di luar Wi-Fi"));
+                var relaySw = Switch("phone.relay.on", false, on =>
+                {
+                    settings.Set("phone.relay.on", on);
+                    settings.Save();
+                    island.ApplyRelay();
+                    BeginInvoke(new Action(Relayout));
+                });
+                relaySw.Enabled = linked;
+                var swRow = Row(Lang.T("Sambung dari mana saja (relay)"), linked ? Lang.T("Tanpa Wi-Fi yang sama, lewat server relay; isi tetap terenkripsi") : Lang.T("Nyalakan Hubungkan HP dulu"), relaySw);
+                swRow.Glyph = '\uE774';
+                add(swRow);
+                if (!settings.GetBool("phone.relay.on", false) && !listing) { add(Turunan("Alamat relay", "Status relay")); return; }
+                var f = new KitField(Ui, false, PhoneRelay.Example, 200);
+                f.Box.Text = settings.Get("phone.relay", PhoneRelay.DefaultUrl);
+                var row = Row(Lang.T("Alamat relay"), Lang.T("Server relay milikmu sendiri, lihat relay/README.md. Enter menyimpan; HP pindai QR lagi"), f);
+                row.Glyph = '\uE71B';
+                Action save = delegate
+                {
+                    string v = f.Box.Text.Trim().TrimEnd('/');
+                    if (v.Length > 0 && !PhoneRelay.UrlOk(v)) { Say(row, Lang.T("Pakai https, atau http untuk localhost")); return; }
+                    if (v == settings.Get("phone.relay", PhoneRelay.DefaultUrl)) return;
+                    settings.Set("phone.relay", v);
+                    settings.Save();
+                    island.ApplyRelay();
+                    Say(row, Lang.T("Tersimpan"));
+                    RelayStatus();
+                };
+                f.Submit = save;
+                f.Box.LostFocus += delegate { save(); };
+                add(row);
+                relayRow = Row(Lang.T("Status relay"), RelayText(), null);
+                relayRow.Glyph = '\uE701';
+                add(relayRow);
+            }
+
+            string RelayText()
+            {
+                var r = island.phoneRelay;
+                if (r == null) return Lang.T("Mati");
+                return r.Connected ? Lang.T("Tersambung") : Lang.T("Terputus, mencoba lagi");
+            }
+
+            // Link went up or down
+            internal void RelayStatus() { Say(relayRow, RelayText()); }
 
             void AgentRows(Action<string> cap, Action<KitRow> add)
             {
@@ -635,6 +713,16 @@ namespace Tepi
                 quota.CheckedChanged += delegate { if (building) return; island.SetQuota(quota.Checked); Relayout(); };
                 add(Row(Lang.T("Kuota agen"), island.QuotaNote(), quota));
                 add(Row(Lang.T("Suara agen"), Lang.T("Saat agen minta izin atau selesai, dan saat --run selesai"), Switch("sound.agent", false, null)));
+                // Read-only, local: transcripts touched in the last 30 minutes, tail only
+                var discover = Row(Lang.T("Temukan sesi Claude yang sudah berjalan"), Lang.T("Saat Tepi mulai, sesi Claude Code yang aktif 30 menit terakhir muncul sebagai diam. Hanya dibaca di laptop ini, tidak dikirim"),
+                    Switch("agent.discover", true, on => island.SetDiscover(on)));
+                discover.Glyph = '\uE721';
+                add(discover);
+                // Phone protocol 5: the session page on the phone reads the conversation, on request only
+                var chatRow = Row(Lang.T("Tampilkan percakapan di HP"), Lang.T("Halaman sesi di HP menampilkan pesanmu, balasan Claude, dan nama alat yang dipakai, dibaca dari transkrip saat halaman itu dibuka. Hanya ke HP yang terhubung, terenkripsi"),
+                    Switch("agent.chat", true, on => island.SetChat(on)));
+                chatRow.Glyph = '\uE8BD';
+                add(chatRow);
                 AgentHistoryRows(add);
                 cap(Lang.T("Lanjutan"));
                 add(SubRow("agents-skrip"));

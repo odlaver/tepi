@@ -84,22 +84,27 @@ namespace Tepi
         }
 
         // Stop/SessionEnd use curl: silent when down
-        static Dictionary<string, object> Handler(string ev, int port, string token)
+        // Stop may wait for a reply from the phone (agent.reply, off by default): curl prints {"decision":"block",...} or nothing
+        internal static Dictionary<string, object> Handler(string ev, int port, string token)
         {
             if (ev == "Stop" || ev == "StopFailure" || ev == "SessionEnd")
+            {
+                bool stop = ev == "Stop";
                 return new Dictionary<string, object>
                 {
                     { "type", "command" },
                     { "shell", "bash" },
-                    { "command", "curl -s -m 3 -H 'Expect:' -H 'X-Tepi-Token: " + token + "' -H 'Content-Type: application/json' --data-binary @- " + Url(port) + "; exit 0" },
-                    { "timeout", 5 },
+                    { "command", "curl -s -m " + (stop ? AgentReply.CurlMax : 3) + " -H 'Expect:' -H 'X-Tepi-Token: " + token + "' -H 'Content-Type: application/json' --data-binary @- " + Url(port) + "; exit 0" },
+                    { "timeout", stop ? AgentReply.HookTimeout : 5 },
                 };
+            }
             return new Dictionary<string, object>
             {
                 { "type", "http" },
                 { "url", Url(port) },
                 { "headers", new Dictionary<string, object> { { "X-Tepi-Token", token } } },
-                { "timeout", ev == "PermissionRequest" ? 130 : 5 },
+                // PreToolUse: Tepi holds only AskUserQuestion/ExitPlanMode, the rest answer at once
+                { "timeout", ev == "PermissionRequest" || ev == "PreToolUse" ? 130 : 5 },
             };
         }
 

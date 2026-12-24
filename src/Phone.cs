@@ -27,9 +27,20 @@ namespace Tepi
 
         public int Port;
         public string Device = "", Error, Inbox;
+        // Relay address for this laptop; null when off
+        public volatile string RelayBase;
         public DateTime SeenUtc;
-        // Last: phone showed every detail
-        public event Action<int, string, bool> Decided;
+        // Phone showed every detail; allow similar for 10 minutes
+        public event Action<int, string, bool, bool> Decided;
+        // Finished agent: id, reply text (null = let it stop)
+        public event Action<int, string> DoneReplied;
+        // Protocol 4: command for session handle, text; cancel by item id
+        public event Action<int, string> Queued;
+        public event Action<int> QueueCancelled;
+        // Protocol 5: chat history for session handle after seq; returns the whole reply JSON (phone thread)
+        public Func<int, long, string> ChatAsked;
+        // Rich answer: id, the whole request
+        public event Action<int, Dictionary<string, object>> Replied;
         public event Action Paired;
         public event Action<Dictionary<string, object>> Pushed;
         // Name, bytes so far, total, incoming
@@ -46,6 +57,11 @@ namespace Tepi
         readonly List<Offer> offers = new List<Offer>();
         readonly Dictionary<string, Incoming> incoming = new Dictionary<string, Incoming>();
         int offerIds;
+
+        // Clipboard text for the phone, once, for two minutes
+        public const int ClipMax = 64 * 1024;
+        string clipId, clipText;
+        DateTime clipUntilUtc;
 
         public PhoneLink()
         {
@@ -117,7 +133,7 @@ namespace Tepi
 
         public void Forget()
         {
-            lock (sync) { key = null; Device = ""; offers.Clear(); }
+            lock (sync) { key = null; Device = ""; offers.Clear(); clipId = clipText = null; }
             Vault.Delete(KeyFile);
             DropIncoming(TimeSpan.Zero);
         }
@@ -140,6 +156,46 @@ namespace Tepi
                 Monitor.PulseAll(sync);
             }
             return true;
+        }
+
+        // Laptop clipboard to the phone: never on its own, only when asked
+        public bool OfferClip(string text)
+        {
+            if (key == null || string.IsNullOrEmpty(text)) return false;
+            text = CutUtf8(text, ClipMax);
+            var b = new byte[6];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(b);
+            lock (sync)
+            {
+                clipId = Hex(b);
+                clipText = text;
+                clipUntilUtc = DateTime.UtcNow.AddMinutes(2);
+                version++;
+                Monitor.PulseAll(sync);
+            }
+            return true;
+        }
+
+        // At most max UTF-8 bytes, never half a character
+        internal static string CutUtf8(string s, int max)
+        {
+            if (Encoding.UTF8.GetByteCount(s) <= max) return s;
+            // Longest prefix that fits
+            int lo = 0, hi = Math.Min(s.Length, max);
+            while (lo < hi)
+            {
+                int mid = (lo + hi + 1) / 2;
+                if (Encoding.UTF8.GetByteCount(s.Substring(0, mid)) <= max) lo = mid; else hi = mid - 1;
+            }
+            if (lo > 0 && char.IsHighSurrogate(s[lo - 1])) lo--;
+            return s.Substring(0, lo);
+        }
+
+        // Under sync
+        string ClipJson()
+        {
+            if (clipId == null || DateTime.UtcNow > clipUntilUtc) return "";
+            return ",\"c\":" + Json.Encode(new Dictionary<string, object> { { "id", clipId }, { "text", clipText } });
         }
 
         string OffersJson()
@@ -312,12 +368,13 @@ namespace Tepi
             return list;
         }
 
-        // tepi://pair?a=ip:port,ip:port&c=CODE
-        public static string PairLink(int port, string code)
+        // tepi://pair?a=ip:port,ip:port&c=CODE[&r=relay base]
+        public static string PairLink(int port, string code, string relay = null)
         {
             var hosts = new List<string>();
             foreach (var a in Addresses()) hosts.Add(a + ":" + port);
-            return "tepi://pair?a=" + string.Join(",", hosts.ToArray()) + "&c=" + code;
+            string link = "tepi://pair?a=" + string.Join(",", hosts.ToArray()) + "&c=" + code;
+            return relay != null ? link + "&r=" + Uri.EscapeDataString(relay) : link;
         }
 
         static byte[] Derive(string c)
@@ -429,100 +486,155 @@ namespace Tepi
                         if (colon > 0) h[lines[i].Substring(0, colon).Trim()] = lines[i].Substring(colon + 1).Trim();
                     }
                     string path = parts.Length >= 2 ? parts[1] : "";
-                    // File chunks are bigger; and slower
-                    int cap = path == "/phone/put" ? 1024 * 1024 : path == "/phone/push" ? 256 * 1024 : 64 * 1024;
+                    // File chunks are slower
                     if (path == "/phone/put") client.ReceiveTimeout = 20000;
-                    if (parts[0] != "POST" || h.ContainsKey("Origin") || !AgentHub.ReadBody(stream, head, early, path == "/phone/put" ? Environment.TickCount : started, cap, out body)) { AgentHub.Reply(stream, 400, ""); return; }
-                    string time, nonce, mac;
-                    h.TryGetValue("X-Tepi-Time", out time);
-                    h.TryGetValue("X-Tepi-Nonce", out nonce);
-                    h.TryGetValue("X-Tepi-Mac", out mac);
-                    long ms;
-                    if (!long.TryParse(time, out ms) || nonce == null || nonce.Length != 32 || mac == null) { AgentHub.Reply(stream, 403, ""); return; }
-                    long now = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalMilliseconds;
-                    if (Math.Abs(now - ms) > 60000) { AgentHub.Reply(stream, 403, ""); return; }
-                    string text = Encoding.UTF8.GetString(body);
-                    string signed = "POST\n" + path + "\n" + time + "\n" + nonce + "\n" + text;
-
-                    byte[] k;
-                    bool pairing = path == "/phone/pair";
-                    lock (sync)
-                    {
-                        if (pairing) k = code != null && DateTime.UtcNow < codeUntilUtc ? codeKey : null;
-                        else k = key;
-                        if (k == null || !Same(mac, Mac(k, signed)))
-                        {
-                            // Wrong code: five tries, then a new code is needed
-                            if (pairing && k != null && ++misses >= 5) { code = null; codeKey = null; }
-                            k = null;
-                        }
-                        else
-                        {
-                            var cut = DateTime.UtcNow.AddMinutes(-2);
-                            var old = new List<string>();
-                            foreach (var kv in nonces) if (kv.Value < cut) old.Add(kv.Key);
-                            foreach (var o in old) nonces.Remove(o);
-                            if (nonces.ContainsKey(nonce)) k = null; else nonces[nonce] = DateTime.UtcNow;
-                        }
-                    }
-                    if (k == null) { AgentHub.Reply(stream, 403, ""); return; }
-                    var req = Json.Parse(Open(k, text)) as Dictionary<string, object>;
-                    if (req == null) { AgentHub.Reply(stream, 400, ""); return; }
-                    SeenUtc = DateTime.UtcNow;
-
-                    string reply;
-                    if (pairing)
-                    {
-                        lock (sync)
-                        {
-                            key = k;
-                            Device = Fmt.OneLine(Json.Str(req, "device"), 40);
-                            code = null;
-                            codeKey = null;
-                        }
-                        Vault.Save(KeyFile, Json.Encode(new Dictionary<string, object> { { "key", Convert.ToBase64String(k) }, { "device", Device } }));
-                        var p = Paired;
-                        if (p != null) p();
-                        reply = Json.Encode(new Dictionary<string, object> { { "ok", true }, { "pc", Environment.MachineName } });
-                    }
-                    else if (path == "/phone/events")
-                    {
-                        int since = (int)Json.Num(req, "since", -1);
-                        lock (sync)
-                        {
-                            // Long poll: until something moves
-                            var until = DateTime.UtcNow.AddSeconds(25);
-                            while (version == since && DateTime.UtcNow < until && listener != null)
-                                Monitor.Wait(sync, 1000);
-                            reply = "{\"v\":" + version + ",\"s\":" + state + ",\"o\":" + OffersJson() + "}";
-                        }
-                    }
-                    else if (path == "/phone/push")
-                    {
-                        var ev = Pushed;
-                        if (ev != null) ev(req);
-                        reply = "{\"ok\":true}";
-                    }
-                    else if (path == "/phone/put") reply = Put(req);
-                    else if (path == "/phone/get") reply = Get(req);
-                    else if (path == "/phone/decide")
-                    {
-                        string d = Json.Str(req, "decision");
-                        var ev = Decided;
-                        if ((d == "allow" || d == "deny") && ev != null) ev((int)Json.Num(req, "id", 0), d, Json.Str(req, "seen") == "all");
-                        reply = "{\"ok\":true}";
-                    }
-                    else { AgentHub.Reply(stream, 404, ""); return; }
-
-                    string out64 = Seal(k, reply);
-                    string head2 = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nX-Tepi-Mac: " + Mac(k, "reply\n" + nonce + "\n" + out64) +
-                        "\r\nContent-Length: " + Encoding.ASCII.GetByteCount(out64) + "\r\nConnection: close\r\n\r\n";
-                    var hb = Encoding.ASCII.GetBytes(head2 + out64);
+                    if (parts[0] != "POST" || h.ContainsKey("Origin") || !AgentHub.ReadBody(stream, head, early, path == "/phone/put" ? Environment.TickCount : started, Cap(path), out body)) { AgentHub.Reply(stream, 400, ""); return; }
+                    var ans = Handle(parts[0], path, h, body);
+                    if (ans.Status != 200) { AgentHub.Reply(stream, ans.Status, ""); return; }
+                    string head2 = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nX-Tepi-Mac: " + ans.Mac +
+                        "\r\nContent-Length: " + Encoding.ASCII.GetByteCount(ans.Body) + "\r\nConnection: close\r\n\r\n";
+                    var hb = Encoding.ASCII.GetBytes(head2 + ans.Body);
                     stream.Write(hb, 0, hb.Length);
                     stream.Flush();
                 }
                 catch (Exception ex) { Log.Write("phone serve: " + ex.Message); }
             }
+        }
+
+        // File chunks are bigger
+        static int Cap(string path) { return path == "/phone/put" ? 1024 * 1024 : path == "/phone/push" ? 256 * 1024 : 64 * 1024; }
+
+        // Status other than 200 carries no body
+        public sealed class Answer { public int Status; public string Mac, Body = ""; }
+
+        // Shared by the LAN listener and the relay
+        public Answer Handle(string method, string path, IDictionary<string, string> h, byte[] body)
+        {
+            if (method != "POST" || h.ContainsKey("Origin") || body == null || body.Length > Cap(path)) return new Answer { Status = 400 };
+            string time, nonce, mac;
+            h.TryGetValue("X-Tepi-Time", out time);
+            h.TryGetValue("X-Tepi-Nonce", out nonce);
+            h.TryGetValue("X-Tepi-Mac", out mac);
+            long ms;
+            if (!long.TryParse(time, out ms) || nonce == null || nonce.Length != 32 || mac == null) return new Answer { Status = 403 };
+            long now = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalMilliseconds;
+            if (Math.Abs(now - ms) > 60000) return new Answer { Status = 403 };
+            string text = Encoding.UTF8.GetString(body);
+            string signed = "POST\n" + path + "\n" + time + "\n" + nonce + "\n" + text;
+
+            byte[] k;
+            bool pairing = path == "/phone/pair";
+            lock (sync)
+            {
+                if (pairing) k = code != null && DateTime.UtcNow < codeUntilUtc ? codeKey : null;
+                else k = key;
+                if (k == null || !Same(mac, Mac(k, signed)))
+                {
+                    // Wrong code: five tries, then a new code is needed
+                    if (pairing && k != null && ++misses >= 5) { code = null; codeKey = null; }
+                    k = null;
+                }
+                else
+                {
+                    var cut = DateTime.UtcNow.AddMinutes(-2);
+                    var old = new List<string>();
+                    foreach (var kv in nonces) if (kv.Value < cut) old.Add(kv.Key);
+                    foreach (var o in old) nonces.Remove(o);
+                    if (nonces.ContainsKey(nonce)) k = null; else nonces[nonce] = DateTime.UtcNow;
+                }
+            }
+            if (k == null) return new Answer { Status = 403 };
+            var req = Json.Parse(Open(k, text)) as Dictionary<string, object>;
+            if (req == null) return new Answer { Status = 400 };
+            SeenUtc = DateTime.UtcNow;
+
+            string reply, relay = RelayBase;
+            if (pairing)
+            {
+                lock (sync)
+                {
+                    key = k;
+                    Device = Fmt.OneLine(Json.Str(req, "device"), 40);
+                    code = null;
+                    codeKey = null;
+                }
+                Vault.Save(KeyFile, Json.Encode(new Dictionary<string, object> { { "key", Convert.ToBase64String(k) }, { "device", Device } }));
+                var p = Paired;
+                if (p != null) p();
+                var pr = new Dictionary<string, object> { { "ok", true }, { "pc", Environment.MachineName } };
+                if (relay != null) pr["r"] = relay;
+                reply = Json.Encode(pr);
+            }
+            else if (path == "/phone/events")
+            {
+                int since = (int)Json.Num(req, "since", -1);
+                lock (sync)
+                {
+                    // Long poll: until something moves
+                    var until = DateTime.UtcNow.AddSeconds(25);
+                    while (version == since && DateTime.UtcNow < until && listener != null)
+                        Monitor.Wait(sync, 1000);
+                    // r: relay base, so a phone paired on Wi-Fi learns it
+                    // c: laptop clipboard, asked for on the laptop
+                    reply = "{\"v\":" + version + ",\"s\":" + state + ",\"o\":" + OffersJson() + ClipJson() + (relay != null ? ",\"r\":" + Json.Encode(relay) : "") + "}";
+                }
+            }
+            else if (path == "/phone/push")
+            {
+                var ev = Pushed;
+                if (ev != null) ev(req);
+                reply = "{\"ok\":true}";
+            }
+            else if (path == "/phone/put") reply = Put(req);
+            else if (path == "/phone/get") reply = Get(req);
+            else if (path == "/phone/decide")
+            {
+                string d = Json.Str(req, "decision"), answer = null;
+                // Protocol 3: reply to a finished agent, or let it stop
+                if (req.ContainsKey("done"))
+                {
+                    var dr = DoneReplied;
+                    string said = Json.Str(req, "dismiss") == "True" ? null : Json.Str(req, "reply");
+                    if (dr != null) dr((int)Json.Num(req, "done", 0), said);
+                }
+                // Protocol 4: command for a session (held Stop now, else its next Stop), or take one back
+                else if (req.ContainsKey("queue"))
+                {
+                    var q = Json.Obj(req, "queue");
+                    var qe = Queued;
+                    if (q != null && qe != null) qe((int)Json.Num(q, "session", 0), Json.Str(q, "text"));
+                }
+                else if (req.ContainsKey("queue_cancel"))
+                {
+                    var qc = QueueCancelled;
+                    if (qc != null) qc((int)Json.Num(req, "queue_cancel", 0));
+                }
+                // Protocol 5: chat items after seq, in the reply (sealed below like every reply)
+                else if (req.ContainsKey("chat"))
+                {
+                    var c = Json.Obj(req, "chat");
+                    var ca = ChatAsked;
+                    if (c != null && ca != null)
+                        try { answer = ca((int)Json.Num(c, "session", 0), (long)Json.Num(c, "after", -1)); }
+                        catch (Exception ex) { Log.Write("phone chat: " + ex.Message); }
+                }
+                // Protocol 2: question answers, plan approve/feedback, terminal
+                else if (req.ContainsKey("answers") || req.ContainsKey("approve") || req.ContainsKey("terminal"))
+                {
+                    var rv = Replied;
+                    if (rv != null) rv((int)Json.Num(req, "id", 0), req);
+                }
+                else
+                {
+                    var ev = Decided;
+                    if ((d == "allow" || d == "deny") && ev != null) ev((int)Json.Num(req, "id", 0), d, Json.Str(req, "seen") == "all", Json.Str(req, "similar") == "True");
+                }
+                reply = answer ?? "{\"ok\":true}";
+            }
+            else return new Answer { Status = 404 };
+
+            string out64 = Seal(k, reply);
+            return new Answer { Status = 200, Mac = Mac(k, "reply\n" + nonce + "\n" + out64), Body = out64 };
         }
     }
 }
