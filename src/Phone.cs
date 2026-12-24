@@ -37,6 +37,8 @@ namespace Tepi
         // Protocol 4: command for session handle, text; cancel by item id
         public event Action<int, string> Queued;
         public event Action<int> QueueCancelled;
+        // Protocol 5: chat history for session handle after seq; returns the whole reply JSON (phone thread)
+        public Func<int, long, string> ChatAsked;
         // Rich answer: id, the whole request
         public event Action<int, Dictionary<string, object>> Replied;
         public event Action Paired;
@@ -587,7 +589,7 @@ namespace Tepi
             else if (path == "/phone/get") reply = Get(req);
             else if (path == "/phone/decide")
             {
-                string d = Json.Str(req, "decision");
+                string d = Json.Str(req, "decision"), answer = null;
                 // Protocol 3: reply to a finished agent, or let it stop
                 if (req.ContainsKey("done"))
                 {
@@ -607,6 +609,15 @@ namespace Tepi
                     var qc = QueueCancelled;
                     if (qc != null) qc((int)Json.Num(req, "queue_cancel", 0));
                 }
+                // Protocol 5: chat items after seq, in the reply (sealed below like every reply)
+                else if (req.ContainsKey("chat"))
+                {
+                    var c = Json.Obj(req, "chat");
+                    var ca = ChatAsked;
+                    if (c != null && ca != null)
+                        try { answer = ca((int)Json.Num(c, "session", 0), (long)Json.Num(c, "after", -1)); }
+                        catch (Exception ex) { Log.Write("phone chat: " + ex.Message); }
+                }
                 // Protocol 2: question answers, plan approve/feedback, terminal
                 else if (req.ContainsKey("answers") || req.ContainsKey("approve") || req.ContainsKey("terminal"))
                 {
@@ -618,7 +629,7 @@ namespace Tepi
                     var ev = Decided;
                     if ((d == "allow" || d == "deny") && ev != null) ev((int)Json.Num(req, "id", 0), d, Json.Str(req, "seen") == "all", Json.Str(req, "similar") == "True");
                 }
-                reply = "{\"ok\":true}";
+                reply = answer ?? "{\"ok\":true}";
             }
             else return new Answer { Status = 404 };
 

@@ -718,6 +718,11 @@ namespace Tepi
                     Switch("agent.discover", true, on => island.SetDiscover(on)));
                 discover.Glyph = '\uE721';
                 add(discover);
+                // Phone protocol 5: the session page on the phone reads the conversation, on request only
+                var chatRow = Row(Lang.T("Tampilkan percakapan di HP"), Lang.T("Halaman sesi di HP menampilkan pesanmu, balasan Claude, dan nama alat yang dipakai, dibaca dari transkrip saat halaman itu dibuka. Hanya ke HP yang terhubung, terenkripsi"),
+                    Switch("agent.chat", true, on => island.SetChat(on)));
+                chatRow.Glyph = '\uE8BD';
+                add(chatRow);
                 AgentHistoryRows(add);
                 cap(Lang.T("Lanjutan"));
                 add(SubRow("agents-skrip"));

@@ -160,13 +160,75 @@ namespace Tepi
             PublishPhone();
         }
 
-        // Queued commands of a session, for the phone, oldest first
+        // Queued commands of a session, for the phone, oldest first; protocol 5: state queued or sent (sentAt),
+        // sent ones stay 30 minutes
         List<object> QueueJson(AgentSession s)
         {
             var list = new List<object>();
             foreach (var q in agentQueue.Items(s.Id))
-                list.Add(new Dictionary<string, object> { { "id", q.Id }, { "text", q.Text }, { "at", UnixMs(q.AtUtc) } });
+            {
+                var o = new Dictionary<string, object> { { "id", q.Id }, { "text", q.Text }, { "at", UnixMs(q.AtUtc) }, { "state", q.Sent ? "sent" : "queued" } };
+                if (q.Sent) o["sentAt"] = UnixMs(q.SentUtc);
+                list.Add(o);
+            }
             return list;
+        }
+
+        // Protocol 5: held = a Stop waits for the phone now (until waitUntil); idle = nothing holds it, a command
+        // goes in when the terminal is used again; absent while working
+        void WaitJson(AgentSession s, Dictionary<string, object> o)
+        {
+            var d = AgentQueue.HeldFor(finished, s.Id);
+            if (d != null)
+            {
+                o["wait"] = "held";
+                o["waitUntil"] = UnixMs(d.Hold.UntilUtc);
+            }
+            else if (s.State == AgentState.Done || s.State == AgentState.Ready) o["wait"] = "idle";
+        }
+
+        // Protocol 5 chat: transcript by phone handle, swapped whole on the UI thread, read on the phone thread
+        volatile Dictionary<int, string> chatFiles = new Dictionary<int, string>();
+        // Setting agent.chat
+        volatile bool chatOn = true;
+
+        // Claude Code sessions with a local transcript
+        void PublishChatFiles()
+        {
+            // Also after a settings import
+            chatOn = settings.GetBool("agent.chat", true);
+            var map = new Dictionary<int, string>();
+            foreach (var s in sessions.Values)
+                if (s.State != AgentState.Ended && s.Agent == "claude" && SessionStore.LocalFile(s.Transcript)) map[s.Handle] = s.Transcript;
+            chatFiles = map;
+        }
+
+        // From /phone/decide {chat:{session, after}} (phone thread): the reply itself, sealed by the caller
+        string PhoneChat(int handle, long after)
+        {
+            var chat = new Dictionary<string, object> { { "session", handle }, { "items", new List<object>() }, { "more", false } };
+            if (!chatOn) chat["off"] = true;
+            else
+            {
+                string path;
+                var map = chatFiles;
+                if (map != null && map.TryGetValue(handle, out path))
+                {
+                    var r = AgentChat.Read(path, after, AgentChat.MaxItems);
+                    chat["items"] = AgentChat.ToJson(r);
+                    chat["more"] = r.More;
+                    if (r.Reset) chat["reset"] = true;
+                }
+            }
+            return Json.Encode(new Dictionary<string, object> { { "ok", true }, { "chat", chat } });
+        }
+
+        internal void SetChat(bool on)
+        {
+            settings.Set("agent.chat", on);
+            settings.Save();
+            chatOn = on;
+            PublishPhone();
         }
 
         // Island line: "2 perintah HP antre"
@@ -203,6 +265,8 @@ namespace Tepi
             settings.Save();
             if (hub != null) hub.ReplyOn = on;
             if (!on) ReleaseHolds(null);
+            // Protocol 5: the phone's idle hint follows replyOn
+            PublishPhone();
         }
 
         internal void SetReplyWait(int seconds)

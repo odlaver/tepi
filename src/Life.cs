@@ -542,6 +542,9 @@ namespace Tepi
             phone.DoneReplied += (id, text) => Post(() => PhoneDoneReply(id, text));
             phone.Queued += (session, text) => Post(() => PhoneQueue(session, text));
             phone.QueueCancelled += id => Post(() => PhoneQueueCancel(id));
+            // Protocol 5: answered on the phone thread from a snapshot, the transcript read-only
+            chatOn = settings.GetBool("agent.chat", true);
+            phone.ChatAsked = PhoneChat;
             phone.Paired += () => Post(() => { ShowOk(IcoPhone, Lang.T("HP tersambung"), phone.Device, true); PublishPhone(); });
             WirePhone();
             phone.Start(settings.GetInt("phone.port", 0));
@@ -697,10 +700,18 @@ namespace Tepi
             var ss = new List<object>();
             foreach (var s in sessions.Values)
                 if (s.State != AgentState.Ended)
+                {
                     // Protocol 4: handle, agent, commands (Claude Code only), queue oldest first
-                    ss.Add(new Dictionary<string, object> { { "project", s.Project }, { "state", PhoneState(s) }, { "activity", PhoneActivity(s) }, { "similar", SimilarJson(s) },
-                        { "id", s.Handle }, { "agent", AgentAdapters.Label(s.Agent) }, { "commands", TakesCommands(s) }, { "queue", QueueJson(s) } });
-            phone.Publish(Json.Encode(new Dictionary<string, object> { { "pv", AgentAsk.Protocol }, { "approvals", list }, { "sessions", ss }, { "finished", FinishedJson() }, { "queueOn", agentQueue.On } }));
+                    var o = new Dictionary<string, object> { { "project", s.Project }, { "state", PhoneState(s) }, { "activity", PhoneActivity(s) }, { "similar", SimilarJson(s) },
+                        { "id", s.Handle }, { "agent", AgentAdapters.Label(s.Agent) }, { "commands", TakesCommands(s) }, { "queue", QueueJson(s) } };
+                    // Protocol 5: wait held/idle
+                    WaitJson(s, o);
+                    ss.Add(o);
+                }
+            PublishChatFiles();
+            // Protocol 5: replyOn (a Stop can wait for the phone), chatOn (chat history on request)
+            phone.Publish(Json.Encode(new Dictionary<string, object> { { "pv", AgentAsk.Protocol }, { "approvals", list }, { "sessions", ss }, { "finished", FinishedJson() }, { "queueOn", agentQueue.On },
+                { "replyOn", settings.GetBool("agent.reply", false) }, { "chatOn", chatOn } }));
         }
 
         void StartHub()
@@ -917,8 +928,9 @@ namespace Tepi
                     // Queued on the phone while this Stop was on its way: the held hook takes it now
                     if (ev.Delivered == null && ev.Hold != null)
                     {
-                        string late = agentQueue.Take(s.Id);
-                        if (late != null && ev.Hold.Answer(late)) ev.Delivered = late;
+                        var late = agentQueue.Next(s.Id);
+                        // Hold already closed: it never reached the agent, so it waits again (was lost before)
+                        if (late != null) { if (ev.Hold.Answer(late.Text)) ev.Delivered = late.Text; else agentQueue.Unsend(late.Id); }
                     }
                     // A command from the phone went back at this Stop: the agent keeps going
                     if (ev.Delivered != null)

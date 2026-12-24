@@ -49,6 +49,8 @@ namespace Tepi
             "Diam", "Idle",
             "diam — dikirim saat sesi dipakai lagi", "idle — sent when the session is used again",
             "{0} perintah HP antre · diam — dikirim saat sesi dipakai lagi", "{0} phone commands queued · idle — sent when the session is used again",
+            "Tampilkan percakapan di HP", "Show the conversation on the phone",
+            "Halaman sesi di HP menampilkan pesanmu, balasan Claude, dan nama alat yang dipakai, dibaca dari transkrip saat halaman itu dibuka. Hanya ke HP yang terhubung, terenkripsi", "The session page on the phone shows your messages, Claude's replies and the tools it used, read from the transcript while that page is open. Only to the paired phone, encrypted",
         };
     }
 }

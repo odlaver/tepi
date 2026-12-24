@@ -10,15 +10,21 @@ namespace Tepi
         public int Id;
         public string Text = "";
         public DateTime AtUtc;
+        // Protocol 5: went back at a Stop; kept Minutes after SentUtc so the phone shows "terkirim"
+        public bool Sent;
+        public DateTime SentUtc;
     }
 
-    // Commands from the phone, per Claude Code session, memory only (phone protocol 4).
+    // Commands from the phone, per Claude Code session, memory only (phone protocol 4, sent state 5).
     // Never typed into a terminal: the session's next Stop hook answers {"decision":"block","reason":<text>}.
     // Hub thread takes, UI thread adds and reads: everything under one lock.
     class AgentQueue
     {
+        // Waiting items per session; sent ones do not count
         public const int Max = 5;
         public const int Minutes = 30;
+        // Sent items kept per session
+        public const int SentMax = 10;
 
         static int nextId;
         readonly object sync = new object();
@@ -29,15 +35,22 @@ namespace Tepi
         // Clock, replaced in tests
         public Func<DateTime> Now = () => DateTime.UtcNow;
 
-        // Drops expired items of one session; caller holds the lock
+        // Drops expired items of one session (waiting: 30 min after queued, sent: 30 min after sent); caller holds the lock
         List<QueuedCommand> Live(string sessionId)
         {
             List<QueuedCommand> list;
             if (sessionId == null || !bySession.TryGetValue(sessionId, out list)) return null;
             var cut = Now().AddMinutes(-Minutes);
-            list.RemoveAll(x => x.AtUtc <= cut);
+            list.RemoveAll(x => x.Sent ? x.SentUtc <= cut : x.AtUtc <= cut);
             if (list.Count == 0) { bySession.Remove(sessionId); return null; }
             return list;
+        }
+
+        static int Waiting(List<QueuedCommand> list)
+        {
+            int n = 0;
+            if (list != null) foreach (var x in list) if (!x.Sent) n++;
+            return n;
         }
 
         // Cleaned like a phone reply; 0 when empty, off, or full
@@ -50,11 +63,36 @@ namespace Tepi
             {
                 var list = Live(sessionId);
                 if (list == null) bySession[sessionId] = list = new List<QueuedCommand>();
-                if (list.Count >= Max) return 0;
+                if (Waiting(list) >= Max) return 0;
                 var q = new QueuedCommand { Id = Interlocked.Increment(ref nextId), Text = t, AtUtc = Now() };
                 list.Add(q);
                 return q.Id;
             }
+        }
+
+        // Taken by a held Stop at once: only a sent record, so the phone sees "terkirim"
+        public int AddSent(string sessionId, string text)
+        {
+            if (string.IsNullOrEmpty(sessionId)) return 0;
+            string t = AgentReply.Clean(text);
+            if (t.Length == 0) return 0;
+            lock (sync)
+            {
+                var list = Live(sessionId);
+                if (list == null) bySession[sessionId] = list = new List<QueuedCommand>();
+                var now = Now();
+                var q = new QueuedCommand { Id = Interlocked.Increment(ref nextId), Text = t, AtUtc = now, Sent = true, SentUtc = now };
+                list.Add(q);
+                TrimSent(list);
+                return q.Id;
+            }
+        }
+
+        static void TrimSent(List<QueuedCommand> list)
+        {
+            int sent = list.Count - Waiting(list);
+            for (int i = 0; i < list.Count && sent > SentMax; )
+                if (list[i].Sent) { list.RemoveAt(i); sent--; } else i++;
         }
 
         // Any session; false when the id is unknown or already sent
@@ -62,7 +100,7 @@ namespace Tepi
         {
             lock (sync)
                 foreach (var kv in bySession)
-                    if (kv.Value.RemoveAll(x => x.Id == id) > 0)
+                    if (kv.Value.RemoveAll(x => x.Id == id && !x.Sent) > 0)
                     {
                         if (kv.Value.Count == 0) bySession.Remove(kv.Key);
                         return true;
@@ -70,19 +108,40 @@ namespace Tepi
             return false;
         }
 
-        // Hub thread, at Stop: the oldest live item, removed; null when none or off
-        public string Take(string sessionId)
+        // At Stop: the oldest waiting item, marked sent (it stays listed); null when none or off
+        public QueuedCommand Next(string sessionId)
         {
             if (!On) return null;
             lock (sync)
             {
                 var list = Live(sessionId);
                 if (list == null) return null;
-                var q = list[0];
-                list.RemoveAt(0);
-                if (list.Count == 0) bySession.Remove(sessionId);
-                return q.Text;
+                foreach (var q in list)
+                    if (!q.Sent)
+                    {
+                        q.Sent = true;
+                        q.SentUtc = Now();
+                        TrimSent(list);
+                        return q;
+                    }
+                return null;
             }
+        }
+
+        // Hub thread, at Stop: text of Next
+        public string Take(string sessionId)
+        {
+            var q = Next(sessionId);
+            return q == null ? null : q.Text;
+        }
+
+        // Taken but it never reached the agent (the hold closed first): waiting again
+        public void Unsend(int id)
+        {
+            lock (sync)
+                foreach (var list in bySession.Values)
+                    foreach (var q in list)
+                        if (q.Id == id) { q.Sent = false; q.SentUtc = DateTime.MinValue; return; }
         }
 
         // SessionEnd, or the setting turned off
@@ -95,23 +154,23 @@ namespace Tepi
             }
         }
 
-        // Live copy, oldest first
+        // Live copies, waiting and sent, oldest first
         public List<QueuedCommand> Items(string sessionId)
         {
             lock (sync)
             {
                 var list = Live(sessionId);
-                return list == null ? new List<QueuedCommand>() : new List<QueuedCommand>(list);
+                var copy = new List<QueuedCommand>();
+                if (list != null)
+                    foreach (var q in list) copy.Add(new QueuedCommand { Id = q.Id, Text = q.Text, AtUtc = q.AtUtc, Sent = q.Sent, SentUtc = q.SentUtc });
+                return copy;
             }
         }
 
+        // Waiting items only
         public int Count(string sessionId)
         {
-            lock (sync)
-            {
-                var list = Live(sessionId);
-                return list == null ? 0 : list.Count;
-            }
+            lock (sync) return Waiting(Live(sessionId));
         }
 
         // Expired items and gone sessions; true when something went
@@ -146,6 +205,7 @@ namespace Tepi
             if (d != null && d.Hold.Answer(clean))
             {
                 finished.Remove(d);
+                AddSent(sessionId, clean);
                 return Routed.Held;
             }
             return Add(sessionId, clean) > 0 ? Routed.Queued : Routed.Dropped;

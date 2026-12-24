@@ -235,6 +235,7 @@ namespace Tepi
                 "agents|Factory Droid|@agen=",
                 "agents|Kuota agen|agent.quota=1",
                 "agents|Suara agen|sound.agent=0",
+                "agents|Tampilkan percakapan di HP|agent.chat=1",
                 "agents|Riwayat agen|agent.history=0",
                 "agents-skrip|Aktivitas dari skrip|activity.on=0",
                 "agents-skrip|Butir dari skrip|items.on=0",
