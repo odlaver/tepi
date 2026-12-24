@@ -277,7 +277,7 @@ namespace Tepi
             bool link = t.IndexOf(' ') < 0 && Uri.TryCreate(t, UriKind.Absolute, out u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp);
             string title = Json.Str(clip, "from") == "share" ? (link ? Lang.T("Tautan dari HP") : Lang.T("Teks dari HP")) : Lang.T("Clipboard dari HP");
             // Shown, never opened
-            ShowInfo(IcoPhone, title, Lang.T("Disalin · ") + Fmt.Visible(Fmt.OneLine(text, 120)), true);
+            ShowArrival(IcoPhone, title, Lang.T("Disalin · ") + Fmt.Visible(Fmt.OneLine(text, 120)));
         }
 
         // Laptop clipboard to the phone, only when asked

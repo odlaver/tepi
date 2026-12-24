@@ -1939,6 +1939,21 @@ namespace Tepi
 
         const char IcoCheck = '\uE73E';
 
+        // Something arrived from the phone: a longer toast, and a tray balloon when the island can't show it
+        void ShowArrival(char glyph, string title, string detail)
+        {
+            var t = ShowToast(View.Info, 5, 2, false, true);
+            if (t == null)
+            {
+                try { if (tray != null) tray.ShowBalloonTip(5000, title, detail, ToolTipIcon.None); } catch (Exception) { }
+                return;
+            }
+            t.Glyph = glyph;
+            t.Kind = 1;
+            t.Title = title;
+            t.Detail = detail;
+        }
+
         void ShowKind(int kind, char glyph, string title, string detail, bool force)
         {
             // Failures stay a little longer to be read

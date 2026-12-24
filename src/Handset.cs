@@ -43,7 +43,7 @@ namespace Tepi
             {
                 Finish(name, true, path);
                 AddToShelf(new[] { path });
-                ShowInfo(IcoPhone, Lang.T("Berkas dari HP"), name, true);
+                ShowArrival(IcoPhone, Lang.T("Berkas dari HP"), name + " · Downloads\\Tepi");
             });
             phone.Sent += name => Post(() => { Finish(name, false, null); ShowOk(IcoPhone, Lang.T("Terkirim ke HP"), name, true); });
             phone.Dropped += name => Post(() =>
