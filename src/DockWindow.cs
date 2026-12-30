@@ -281,7 +281,9 @@ namespace Tepi
                 abd.rc = new Native.RECT { Left = mon.Left, Right = mon.Right, Top = mon.Bottom - want, Bottom = mon.Bottom };
                 // Windows moves the strip above its own taskbar
                 Native.SHAppBarMessage(2, ref abd);
-                abd.rc.Top = abd.rc.Bottom - want;
+                // QUERYPOS may narrow a bottom appbar around a taskbar on the right
+                // or left. The Dock replaces that taskbar, so reclaim the full width.
+                abd.rc = new Native.RECT { Left = mon.Left, Right = mon.Right, Top = mon.Bottom - want, Bottom = mon.Bottom };
                 Native.SHAppBarMessage(3, ref abd);
                 area = Rectangle.FromLTRB(abd.rc.Left, abd.rc.Top, abd.rc.Right, abd.rc.Bottom);
             }
@@ -358,7 +360,14 @@ namespace Tepi
                         watch.Track(h);
                         if (card != null && card.Kind == DockCard.WindowsKind) card.Refill();
                         break;
-                    case 0x8006: changed = watch.Flashed(h); break;
+                    case 0x8006:
+                        changed = watch.Flashed(h);
+                        if (changed && watch.IsSpark(h))
+                        {
+                            watch.MarkFlashAsToast(h);
+                            isle.ShowNotice('\uE8BD', Lang.T("Aktivitas baru dari Spark"), Lang.T("Buka Spark untuk melihatnya."));
+                        }
+                        break;
                     case 5:
                         if (MinRect(m.LParam)) { m.Result = (IntPtr)1; return; }
                         break;

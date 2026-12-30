@@ -16,7 +16,7 @@ namespace Tepi
         public IntPtr H;
         public int Pid;
         public string Exe = "", AppId = "", Title = "";
-        public bool Packaged, Flash;
+        public bool Packaged, Flash, ToastFlash;
         // On another desktop, and that desktop's name
         public bool Away;
         public string Desk;
@@ -180,6 +180,7 @@ namespace Tepi
             if (!wins.TryGetValue(h, out w)) return;
             w.Used = ++useSeq;
             w.Flash = false;
+            w.ToastFlash = false;
         }
 
         public bool Flashed(IntPtr h)
@@ -189,6 +190,18 @@ namespace Tepi
             if (w.Flash) return false;
             w.Flash = true;
             return true;
+        }
+
+        public bool IsSpark(IntPtr h)
+        {
+            DockWin w;
+            return wins.TryGetValue(h, out w) && string.Equals(Path.GetFileName(w.Exe), "Spark.exe", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public void MarkFlashAsToast(IntPtr h)
+        {
+            DockWin w;
+            if (wins.TryGetValue(h, out w)) w.ToastFlash = true;
         }
 
         public string Title(IntPtr h)
@@ -397,7 +410,7 @@ namespace Tepi
             }
             foreach (var a in list)
             {
-                a.Attention = a.Wins.Exists(w => w.Flash);
+                a.Attention = a.Wins.Exists(w => w.Flash && !w.ToastFlash);
                 if (a.Running) a.LaunchUtc = DateTime.MinValue;
             }
             return list;

@@ -22,6 +22,19 @@ namespace Tepi
         char ejectPending;
         DateTime ejectUtc;
 
+        const uint IoctlVolumeDiskExtents = 0x00560000, IoctlStorageQueryProperty = 0x002D1400;
+        const int BusTypeUsb = 7;
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct StoragePropertyQuery { public int Property, Query; public byte Extra; }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern IntPtr CreateFile(string path, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool DeviceIoControl(IntPtr handle, uint code, IntPtr input, int inputSize, byte[] output, int outputSize, out int returned, IntPtr overlapped);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool DeviceIoControl(IntPtr handle, uint code, ref StoragePropertyQuery input, int inputSize, byte[] output, int outputSize, out int returned, IntPtr overlapped);
+
         bool DrivesOn { get { return settings.GetBool("drives", true); } }
 
         // WM_DEVICECHANGE, volumes only
@@ -52,7 +65,7 @@ namespace Tepi
                 try
                 {
                     var d = new DriveInfo(letter + ":\\");
-                    if (d.DriveType != DriveType.Removable || !d.IsReady) return;
+                    if (!d.IsReady || (d.DriveType != DriveType.Removable && !UsbBacked(letter))) return;
                     card = new DriveCard { Letter = letter, Label = d.VolumeLabel, Free = d.AvailableFreeSpace, Total = d.TotalSize };
                 }
                 catch (Exception ex) { Log.Write("drive: " + ex.Message); }
@@ -63,6 +76,44 @@ namespace Tepi
                     if (t != null) { t.Data = card; t.Flag = false; }
                 });
             });
+        }
+
+        // Some USB storage is reported as a fixed disk, not removable media.
+        // Follow the volume to its physical disk and check the reported bus.
+        static bool UsbBacked(char letter)
+        {
+            IntPtr volume = CreateFile("\\\\.\\" + letter + ":", 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+            if (volume == new IntPtr(-1)) return false;
+            try
+            {
+                // x64 VOLUME_DISK_EXTENTS: count, alignment, then 24-byte DISK_EXTENT items.
+                var extents = new byte[8 + 24 * 32];
+                int bytes;
+                if (!DeviceIoControl(volume, IoctlVolumeDiskExtents, IntPtr.Zero, 0, extents, extents.Length, out bytes, IntPtr.Zero) || bytes < 12) return false;
+                int count = Math.Min(32, BitConverter.ToInt32(extents, 0));
+                for (int i = 0; i < count; i++)
+                {
+                    int disk = BitConverter.ToInt32(extents, 8 + i * 24);
+                    if (UsbDisk(disk)) return true;
+                }
+                return false;
+            }
+            finally { CloseHandle(volume); }
+        }
+
+        static bool UsbDisk(int disk)
+        {
+            IntPtr physical = CreateFile("\\\\.\\PhysicalDrive" + disk, 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+            if (physical == new IntPtr(-1)) return false;
+            try
+            {
+                var query = new StoragePropertyQuery { Property = 0, Query = 0 };
+                var descriptor = new byte[128];
+                int bytes;
+                return DeviceIoControl(physical, IoctlStorageQueryProperty, ref query, Marshal.SizeOf(typeof(StoragePropertyQuery)), descriptor, descriptor.Length, out bytes, IntPtr.Zero)
+                    && bytes >= 32 && BitConverter.ToInt32(descriptor, 28) == BusTypeUsb;
+            }
+            finally { CloseHandle(physical); }
         }
 
         void DriveLeft(char letter)

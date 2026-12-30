@@ -20,6 +20,13 @@ Tepi sits quietly at the top edge of the screen and grows when something happens
 
 There is also [Tepi Android](https://github.com/odlaver/tepi-android): an island around the front camera of the phone, which connects to the laptop by scanning a QR code.
 
+## New in 2.6.7
+
+- **Finished Kulia semesters stay finished**: frozen semesters no longer appear as active schedules.
+- **Settings opens more reliably**: opening it from Tepi or the taskbar restores the window and brings it to the front.
+- **More control over the Dock and island**: refresh theme packs, hide tray icons or the media player, and see battery percentage in the top bar.
+- **Compatibility fixes**: virtual desktops, media players, keyboard input, DataLoad, and USB eject.
+
 ## New in 2.6.6
 
 - **A guide to every feature**: **Settings › Help › Guide** lists every Tepi feature: what it does, how to use it, and a demonstration on screen for the ones that can be shown. Every Settings page also has an **Explain this page** button.

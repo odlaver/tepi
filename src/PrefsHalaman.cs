@@ -179,13 +179,14 @@ namespace Tepi
                 var packs = new List<string> { Lang.T("Tanpa") };
                 packs.AddRange(ThemePacks());
                 int packAt = Math.Max(0, packs.IndexOf(settings.Get("theme.pack", "")));
-                add(Row(Lang.T("Paket"), Lang.T("Folder di themes, berisi theme.ini dan gambar"), Popup(packs.ToArray(), packAt, i =>
+                add(Row(Lang.T("Paket"), Lang.T("Ekstrak ZIP ke folder themes; theme.ini langsung di folder paket"), Popup(packs.ToArray(), packAt, i =>
                 {
                     settings.Set("theme.pack", i == 0 ? "" : packs[i]);
                     settings.Save();
                     island.ApplyPack();
                     Relayout();
                 })));
+                add(Row(Lang.T("Daftar paket belum diperbarui?"), Lang.T("Pindai ulang folder themes setelah menambahkan paket"), Button(Lang.T("Muat ulang"), false, delegate { Relayout(); })));
                 add(Row(Lang.T("Suara sapaan paket tema"), null, Switch("theme.voice", true, null)));
                 add(Row(Lang.T("Pembuat paket"), Lang.T("Gambar, sapaan, dan suara, di situs Tepi"), Button(Lang.T("Buka"), false, delegate { OpenUrl("https://odlaver.github.io/tepi/pack/"); })));
                 cap(Lang.T("Lanjutan"));
@@ -387,6 +388,8 @@ namespace Tepi
 
             void MusicRows(Action<string> cap, Action<KitRow> add)
             {
+                cap(Lang.T("Island"));
+                add(Row(Lang.T("Sembunyikan pemutar media"), Lang.T("Mata dan jam tetap tampil di island"), Switch("island.media.hide", false, null)));
                 cap(Lang.T("Lirik"));
                 add(Row(Lang.T("Lirik di island"), null, Switch("lyrics", true, null)));
                 var barLyric = Switch("bar.lyric", false, v => { island.SetFlag("bar.lyric", v); island.Kick(); });

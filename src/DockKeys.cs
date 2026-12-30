@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -23,9 +24,10 @@ namespace Tepi
         // Hook thread: hook only, never blocked
         Thread hookThread, helpThread;
         uint hookId, helpId;
-        IntPtr hook;
-        HookProc proc;
+        IntPtr hook, mouseHook;
+        HookProc proc, mouseProc;
         volatile bool winDown;
+        volatile bool parked;
         bool used, passed;
         int eaten;
         long winUpTicks, keyTicks;
@@ -34,16 +36,16 @@ namespace Tepi
         Keeper keeper;
         IntPtr desk, watch, lastFront;
         Native.WinEventProc watchProc;
-        bool kept, parked, handedBack;
+        bool kept, handedBack;
         string where = "";
 
         // Shell surfaces where Windows drops simulated keys
         static readonly string[] ShellHosts = { "ShellExperienceHost", "StartMenuExperienceHost", "SearchHost", "ShellHost", "LockApp" };
 
-        const int VkLWin = 0x5B, VkRWin = 0x5C, VkEsc = 0x1B, VkShift = 0x10, VkCtrl = 0x11, VkAlt = 0x12;
+        const int VkLWin = 0x5B, VkRWin = 0x5C, VkEsc = 0x1B, VkTab = 0x09, VkShift = 0x10, VkCtrl = 0x11, VkAlt = 0x12;
         // Unassigned key; hides lone Win
         const ushort Mask = 0xE8;
-        const int KeepMsg = 0x8001, WinUpMsg = 0x8002, RehookMsg = 0x8003, UnkeepTimer = 1, ParkTimer = 2;
+        const int KeepMsg = 0x8001, WinUpMsg = 0x8002, RehookMsg = 0x8003, DesktopMenuMsg = 0x8004, UnkeepTimer = 1, ParkTimer = 2;
         // Marks the keys we send ourselves
         static readonly IntPtr Mine = (IntPtr)0x54455049;
 
@@ -52,6 +54,9 @@ namespace Tepi
 
         [StructLayout(LayoutKind.Sequential)]
         struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public IntPtr dwExtraInfo; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct MouseInfo { public Point Point; public int Data, Flags, Time; public IntPtr Extra; }
 
         [StructLayout(LayoutKind.Explicit, Size = 40)]
         struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KEYBDINPUT ki; }
@@ -76,6 +81,8 @@ namespace Tepi
         [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
         [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
         [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
+        [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, int flags);
         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
@@ -169,10 +176,15 @@ namespace Tepi
                 hookId = GetCurrentThreadId();
                 proc = OnKey;
                 Hook();
+                mouseProc = OnMouse;
+                mouseHook = SetWindowsHookEx(14, mouseProc, GetModuleHandle(null), 0);
+                if (mouseHook == IntPtr.Zero) Log.Write("start key: mouse hook " + Marshal.GetLastWin32Error());
             }, delegate (Native.MSG m) { if (m.message == RehookMsg) Hook(); }, delegate
             {
                 if (hook != IntPtr.Zero) UnhookWindowsHookEx(hook);
                 hook = IntPtr.Zero;
+                if (mouseHook != IntPtr.Zero) UnhookWindowsHookEx(mouseHook);
+                mouseHook = IntPtr.Zero;
             });
         }
 
@@ -221,8 +233,19 @@ namespace Tepi
             int m = msg.ToInt32();
             bool down = m == 0x100 || m == 0x104, up = m == 0x101 || m == 0x105;
             bool win = k.Vk == VkLWin || k.Vk == VkRWin;
-            if (k.Extra == Mine) return CallNextHookEx(hook, code, msg, info);
+            // Automation tools (including data loaders) send synthetic keyboard
+            // input. Leave those sequences untouched so a scripted Win chord or
+            // fast playback cannot be mistaken for a Tepi shortcut.
+            if (k.Extra == Mine || (k.Flags & 0x10) != 0) return CallNextHookEx(hook, code, msg, info);
             Interlocked.Exchange(ref keyTicks, DateTime.UtcNow.Ticks);
+            // If another hook swallowed Win-up, don't treat later typing as Win shortcuts.
+            if (!win && down && winDown && !Held(VkLWin) && !Held(VkRWin))
+            {
+                winDown = false;
+                used = passed = false;
+                ReleaseOrphanedWin();
+                PostThreadMessage(helpId, WinUpMsg, IntPtr.Zero, IntPtr.Zero);
+            }
             // Held key repeating: already handled
             if (down && eaten != 0 && k.Vk == eaten) return (IntPtr)1;
             if (win && down)
@@ -277,6 +300,29 @@ namespace Tepi
         {
             if (m.message == KeepMsg) Keep();
             else if (m.message == WinUpMsg && kept) keeper.Later(UnkeepTimer, 600);
+            else if (m.message == DesktopMenuMsg) UnparkForDesktopMenu();
+        }
+
+        IntPtr OnMouse(int code, IntPtr msg, IntPtr info)
+        {
+            if (code >= 0 && msg.ToInt32() == 0x204 && parked && keeper != null)
+            {
+                var mouse = (MouseInfo)Marshal.PtrToStructure(info, typeof(MouseInfo));
+                IntPtr hit = WindowFromPoint(mouse.Point);
+                IntPtr root = GetAncestor(hit, 2);
+                if (IsDesktop(root) || ClassOf(hit) == "SHELLDLL_DefView" || ClassOf(hit) == "SysListView32")
+                    PostThreadMessage(helpId, DesktopMenuMsg, IntPtr.Zero, IntPtr.Zero);
+            }
+            return CallNextHookEx(mouseHook, code, msg, info);
+        }
+
+        void UnparkForDesktopMenu()
+        {
+            if (!parked || keeper == null) return;
+            parked = false;
+            handedBack = true;
+            if (IsWindow(desk)) FocusHome.Leave(keeper.Handle, desk);
+            keeper.Rest();
         }
 
         void OnTimer(int id)
@@ -304,6 +350,7 @@ namespace Tepi
             bool busy = GetGUIThreadInfo(tid, ref gi) && ((gi.Flags & 0x1E) != 0 || gi.Capture != IntPtr.Zero || gi.Caret != IntPtr.Zero);
             if (busy || Held(0x01) || Held(0x02)) { keeper.Later(ParkTimer, 500); return; }
             desk = fg;
+            DeskPlace.FollowCurrent(keeper.Handle);
             keeper.Take();
             parked = GetForegroundWindow() == keeper.Handle;
         }
@@ -312,10 +359,12 @@ namespace Tepi
         bool OnKeeperKey(int msg, IntPtr w, IntPtr l)
         {
             int vk = w.ToInt32();
-            // Shift and the right Ctrl/Alt stay here: they start dictation, and
-            // once the desktop has the focus back it hides their release
+            // Keep Alt and Alt+Tab in the system path while the desktop is parked.
+            if (parked && vk == VkTab && (msg == 0x104 || Held(VkAlt))) return false;
+            // Modifiers stay here; forwarding only their key-down to the desktop
+            // would break system shortcuts such as Alt+Tab.
             bool ext = ((l.ToInt64() >> 24) & 1) != 0;
-            if (parked && (vk == VkShift || (ext && (vk == VkCtrl || vk == VkAlt)))) return false;
+            if (parked && (vk == VkShift || vk == VkAlt || (ext && vk == VkCtrl))) return false;
             if (!parked || vk == VkLWin || vk == VkRWin || vk == Mask || Held(VkLWin) || Held(VkRWin)) return false;
             parked = false;
             handedBack = true;
@@ -465,6 +514,18 @@ namespace Tepi
         }
 
         static bool Held(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
+
+        void ReleaseOrphanedWin()
+        {
+            // A second low-level hook can swallow the physical Win-up. Send explicit
+            // releases only after Windows reports both physical Win keys up.
+            var keys = new[]
+            {
+                new INPUT { type = 1, ki = new KEYBDINPUT { wVk = VkLWin, dwFlags = 2, dwExtraInfo = Mine } },
+                new INPUT { type = 1, ki = new KEYBDINPUT { wVk = VkRWin, dwFlags = 2, dwExtraInfo = Mine } },
+            };
+            SendInput((uint)keys.Length, keys, Marshal.SizeOf(typeof(INPUT)));
+        }
 
         static string Letter(uint vk)
         {

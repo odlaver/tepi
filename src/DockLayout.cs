@@ -543,7 +543,7 @@ namespace Tepi
             List<TrayIcon> OverflowTray()
             {
                 var list = new List<TrayIcon>();
-                foreach (var ic in TrayOrdered()) if (!InBar(ic)) list.Add(ic);
+                foreach (var ic in TrayOrdered()) if (FlagOf(ic) != 'x' && !InBar(ic)) list.Add(ic);
                 return list;
             }
         }

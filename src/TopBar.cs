@@ -684,9 +684,11 @@ namespace Tepi
 
             float DrawBattery(float right, float cy, float H)
             {
-                var r = new RectangleF(right - 49, 4, 49, H - 8);
+                const float width = 66;
+                var r = new RectangleF(right - width, 4, width, H - 8);
                 Spot(r, "battery", delegate { dock.OpenSheetFrom("quick", spots["battery"]); });
                 p.Battery(r.X + 9, cy, isle.battery / 100f, isle.battery <= 20 && !isle.onAc ? p.T.Negative : p.T.Text, isle.onAc);
+                p.Text(Ink.Percent(isle.battery), Ink.SmallSemi(11f), p.T.Text, r.X + 31, cy, width - 35, StringAlignment.Near);
                 return r.X;
             }
 

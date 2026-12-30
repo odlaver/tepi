@@ -314,9 +314,17 @@ namespace Tepi
 
             public void DesktopSwitched()
             {
-                if (!IsHandleCreated || closing || !watch.Rescan()) return;
-                Refresh(false);
-                if (card != null && card.Kind == DockCard.WindowsKind) card.Refill();
+                if (!IsHandleCreated || closing) return;
+                // The Dock is a normal top-level window. Windows keeps it on
+                // the desktop where Tepi started unless it follows each switch.
+                DeskPlace.FollowCurrent(Handle);
+                if (watch.Rescan())
+                {
+                    Refresh(false);
+                    if (card != null && card.Kind == DockCard.WindowsKind) card.Refill();
+                }
+                // Auto-hide still stays revealed on an empty active desktop.
+                if (HideMode == "auto" && StayOnDesktop && DesktopFront()) Reveal(true);
             }
         }
 

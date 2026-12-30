@@ -20,6 +20,18 @@ namespace Tepi
         {
             new Note
             {
+                Version = "2.6.7",
+                Items = new[]
+                {
+                    new[] { "Jadwal Kulia selesai tidak berulang", "Semester dengan penanda beku tidak lagi dibaca sebagai jadwal aktif.", "\uE787" },
+                    new[] { "Pengaturan lebih mudah dibuka", "Saat dibuka dari Tepi atau taskbar, jendelanya dipulihkan dan dibawa ke depan.", "\uE713" },
+                    new[] { "Dock dan island lebih fleksibel", "Paket tema bisa dimuat ulang, ikon tray dan pemutar media bisa disembunyikan, dan persentase baterai tampil di bar atas.", "\uE90E" },
+                    new[] { "Jelajahi Pintasan", "Pengaturan › Pintasan berisi tombol untuk perintah Tepi, teks, dan jendela. Saat Dock menggantikan taskbar: Win+S membuka Cari, Win+A Kontrol cepat, Win+N Kalender, Win+X menu Windows, Win+T memilih aplikasi. Win+angka membuka aplikasi Dock; Shift membuat jendela baru, Ctrl pindah ke jendela berikutnya, Alt membuka Jump List.", "\uE765" },
+                    new[] { "Perbaikan kompatibilitas", "Perbaikan desktop virtual, pemutar media, keyboard, DataLoad, dan eject USB.", "\uE9D9" },
+                },
+            },
+            new Note
+            {
                 Version = "2.6.6",
                 Items = new[]
                 {

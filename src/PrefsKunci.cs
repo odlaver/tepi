@@ -132,6 +132,7 @@ namespace Tepi
                 "bar|Jeda sudut|corners.delay=300",
                 "bar|Menu asli aplikasi|bar.appmenu=1",
                 "music|Lirik di island|lyrics=1",
+                "music|Sembunyikan pemutar media|island.media.hide=0",
                 "music|Lirik di bar atas|bar.lyric=0",
                 "music|Jendela lirik|lyrics.win=0",
                 "music|Latar jendela lirik|lyrics.win.look=album",

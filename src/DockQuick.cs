@@ -15,7 +15,7 @@ namespace Tepi
             readonly System.Windows.Forms.Timer refresh = new System.Windows.Forms.Timer { Interval = 400 };
             RectangleF volTrack, brightTrack;
             // Wi-Fi list, inside the same card
-            bool wifiView, scanning;
+            bool wifiView, scanning, wifiAccessDenied;
             List<Wifi.Net> nets = new List<Wifi.Net>();
             Wifi.Net asking;
             string password = "", status;
@@ -320,7 +320,8 @@ namespace Tepi
                 Button(new RectangleF(W - Pad - 34, 14, 36, 36), "rescan", (char)0xE72C, Lang.T("Cari ulang"));
                 float bottom = H - Foot - 6;
                 if (!isle.radios.WifiOn) Note(Lang.T("Wi-Fi mati"));
-                else if (nets.Count == 0) Note(scanning ? Lang.T("Mencari jaringan…") : Lang.T("Tidak ada jaringan"));
+                else if (wifiAccessDenied) Note(Wifi.Diagnostic);
+                else if (nets.Count == 0) Note(scanning ? Lang.T("Mencari jaringan…") : Wifi.Diagnostic);
                 var st = g.Save();
                 g.SetClip(new RectangleF(0, ListTop, W, bottom - ListTop));
                 float y = ListTop;
@@ -376,7 +377,8 @@ namespace Tepi
                 }
                 g.Restore(st);
                 // Text ends at the sheet's inner edge
-                string more = Lang.T("Pengaturan Wi-Fi");
+                bool needsLocation = wifiAccessDenied && isle.radios.WifiOn;
+                string more = Lang.T(needsLocation ? "Buka izin lokasi" : "Pengaturan Wi-Fi");
                 float mw = p.Measure(more, Ink.Small(11.5f)), mx = W - Pad - 8 - mw;
                 if (status != null)
                 {
@@ -421,6 +423,7 @@ namespace Tepi
             void OpenWifi()
             {
                 wifiView = true;
+                wifiAccessDenied = false;
                 asking = null;
                 status = null;
                 if (!JoinBusy) joinState = 0;
@@ -444,17 +447,29 @@ namespace Tepi
                 Animate();
                 var t = new Thread(delegate ()
                 {
-                    List<Wifi.Net> quick = null, full = null;
+                    List<Wifi.Net> quick = new List<Wifi.Net>(), full = null;
+                    bool accessDenied = false;
                     try
                     {
-                        quick = Wifi.List();
-                        Post(delegate { nets = quick; Render(); });
-                        Wifi.Scan();
-                        Thread.Sleep(3500);
-                        full = Wifi.List();
+                        if (isle.radios.WifiOn)
+                        {
+                            if (!Wifi.RequestAccess()) accessDenied = true;
+                            else
+                            {
+                                bool denied;
+                                quick = Wifi.List(out denied);
+                                accessDenied |= denied;
+                                Post(delegate { nets = quick; wifiAccessDenied = accessDenied; Render(); });
+                                Wifi.Scan(out denied);
+                                accessDenied |= denied;
+                                Thread.Sleep(3500);
+                                full = Wifi.List(out denied);
+                                accessDenied |= denied;
+                            }
+                        }
                     }
                     catch (Exception ex) { Log.Write("wifi list: " + ex.Message); }
-                    Post(delegate { if (full != null) nets = full; scanning = false; Render(); });
+                    Post(delegate { if (full != null) nets = full; wifiAccessDenied = accessDenied; scanning = false; Render(); });
                 }) { IsBackground = true, Name = "wifi scan" };
                 t.Start();
             }
@@ -478,16 +493,19 @@ namespace Tepi
                     if (err != null) Log.Write("wifi join: " + err);
                     Thread.Sleep(err == null ? 4000 : 0);
                     List<Wifi.Net> list = null;
-                    try { list = Wifi.List(); } catch (Exception) { }
+                    bool denied = false;
+                    try { list = Wifi.List(out denied); } catch (Exception) { }
                     bool ok = list != null && list.Exists(x => x.Ssid == n.Ssid && x.Connected);
                     Post(delegate
                     {
                         if (list != null) nets = list;
-                        status = ok ? Lang.F("Tersambung ke {0}", n.Ssid) : Lang.F("Gagal menyambung ke {0}", n.Ssid);
+                        if (denied) wifiAccessDenied = true;
+                        status = denied ? Lang.T("Izin lokasi diperlukan untuk melihat jaringan Wi-Fi")
+                            : ok ? Lang.F("Tersambung ke {0}", n.Ssid) : Lang.F("Gagal menyambung ke {0}", n.Ssid);
                         joinState = ok ? Linked : Failed;
                         joinUtc = DateTime.UtcNow;
                         // Wrong password: the field comes back
-                        if (!ok && typed) { asking = nets.Find(x => x.Ssid == n.Ssid); if (asking != null) ShowRow(nets.IndexOf(asking)); }
+                        if (!denied && !ok && typed) { asking = nets.Find(x => x.Ssid == n.Ssid); if (asking != null) ShowRow(nets.IndexOf(asking)); }
                         Animate();
                         Render();
                     });
@@ -630,7 +648,7 @@ namespace Tepi
                     case "back": CloseWifi(); break;
                     case "rescan": Rescan(); break;
                     case "join": if (asking != null && password.Length >= 8) Join(asking, password); break;
-                    case "wifiSettings": Open("ms-settings:network-wifi", null); Done(); break;
+                    case "wifiSettings": Open(wifiAccessDenied && isle.radios.WifiOn ? "ms-settings:privacy-location" : "ms-settings:network-wifi", null); Done(); break;
                 }
             }
 

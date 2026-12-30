@@ -40,6 +40,23 @@ namespace Tepi
                 catch (Exception ex) { Log.Write("desktops ask: " + ex.Message); return false; }
         }
 
+        // Invisible focus keepers must follow the active virtual desktop.
+        // Otherwise taking focus after a desktop switch can pull Windows back
+        // to the desktop where the keeper was first created.
+        public static void FollowCurrent(IntPtr h)
+        {
+            if (h == IntPtr.Zero) return;
+            using (var d = new DeskWatch(null))
+                try
+                {
+                    d.Look();
+                    if (!d.Elsewhere(h)) return;
+                    int hr = d.MoveTo(h, d.Current);
+                    if (hr != 0) Log.Write("desktops keeper move: 0x" + hr.ToString("X8"));
+                }
+                catch (Exception ex) { Log.Write("desktops keeper move: " + ex.Message); }
+        }
+
         public static int Cloak(IntPtr h)
         {
             int v;
@@ -58,7 +75,9 @@ namespace Tepi
                 Native.ShowWindow(h, 8);
             }
             if (f.WindowState == FormWindowState.Minimized) Native.ShowWindow(h, 9);
-            f.Activate();
+            // Activate() alone can be ignored when Windows' foreground lock
+            // belongs to another process (for example a taskbar click).
+            ShellApp.Activate(h);
         }
 
         // False: it stays on another desktop

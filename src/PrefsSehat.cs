@@ -300,7 +300,7 @@ namespace Tepi
                 head.Glyph = '\uE72C';
                 add(head);
                 string[] groups = { "Tombol", "Dock dan bar atas", "Layanan dan izin", "Crash" };
-                int[] starts = { 0, 3, 6, 10 };
+                int[] starts = { 0, 3, 6, 11 };
                 for (int i = 0; i < checks.Count; i++)
                 {
                     int gi = Array.IndexOf(starts, i);
@@ -428,6 +428,13 @@ namespace Tepi
                 string phoneText = phone == null ? Lang.T("Mati") : phone.Error != null ? phone.Error : !phone.IsPaired ? Lang.T("Menunggu dipasangkan")
                     : phone.Online ? Lang.T("Tersambung") : Lang.T("Dipasangkan, tidak terlihat dalam 45 detik terakhir");
                 list.Add(Check('\uE8EA', Lang.T("HP"), phoneText));
+                c = Check('\uE701', Lang.T("Wi-Fi"), Wifi.Diagnostic);
+                if (Wifi.LocationDenied)
+                {
+                    c.FixText = Lang.T("Buka izin lokasi");
+                    c.Fix = delegate { ShellApp.Open("ms-settings:privacy-location"); };
+                }
+                list.Add(c);
                 list.Add(Check('\uE72C', Lang.T("Pembaruan"), island.UpdateText()));
 
                 // Crash

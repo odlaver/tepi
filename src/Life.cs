@@ -84,7 +84,7 @@ namespace Tepi
         }
 
         // Daily release check; never downloads anything
-        public const string AppVersion = "2.6.6";
+        public const string AppVersion = "2.6.7";
         string newVersion, newUrl;
         bool newRebuild, checking, checkFailed;
         DateTime checkedUtc;
@@ -208,7 +208,7 @@ namespace Tepi
 
         bool MediaVisible()
         {
-            return mediaInfo.Present && mediaInfo.Title.Length > 0 && (mediaInfo.Playing || (DateTime.UtcNow - pauseStartUtc).TotalSeconds < 90);
+            return !settings.GetBool("island.media.hide", false) && mediaInfo.Present && mediaInfo.Title.Length > 0 && (mediaInfo.Playing || (DateTime.UtcNow - pauseStartUtc).TotalSeconds < 90);
         }
 
         bool VisualizerVisible()

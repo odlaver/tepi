@@ -3,12 +3,19 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
+using Windows.Devices.WiFi;
 
 namespace Tepi
 {
     // Nearby Wi-Fi networks, through Windows' Native Wifi API
     static class Wifi
     {
+        static volatile string diagnostic;
+        public static volatile bool LocationDenied;
+        public static string Diagnostic { get { return diagnostic ?? Lang.T("Belum diperiksa dari Tepi"); } }
+
+        static void Diagnose(string status) { diagnostic = status; }
+
         public sealed class Net
         {
             public string Ssid = "", Profile = "";
@@ -44,14 +51,58 @@ namespace Tepi
         {
             uint version;
             IntPtr h;
-            return WlanOpenHandle(2, IntPtr.Zero, out version, out h) == 0 ? h : IntPtr.Zero;
+            int error = WlanOpenHandle(2, IntPtr.Zero, out version, out h);
+            if (error == 0) return h;
+            Log.Write("wifi: WlanOpenHandle " + error);
+            LocationDenied = error == 5;
+            Diagnose(Lang.F("WLAN API gagal (kode {0})", error));
+            return IntPtr.Zero;
         }
 
-        static List<Guid> Interfaces(IntPtr h)
+        // Windows may require location consent before a desktop app can scan nearby networks.
+        public static bool RequestAccess()
         {
+            Diagnose(Lang.T("Meminta izin lokasi"));
+            try
+            {
+                var request = WiFiAdapter.RequestAccessAsync();
+                if (!WinRt.Settle(request, 60000))
+                {
+                    Log.Write("wifi: location access prompt timed out");
+                    LocationDenied = true;
+                    Diagnose(Lang.T("Permintaan izin lokasi habis waktu"));
+                    return false;
+                }
+                var access = WinRt.Get(request);
+                if (access != WiFiAccessStatus.Allowed) Log.Write("wifi: location access " + access);
+                LocationDenied = access != WiFiAccessStatus.Allowed;
+                Diagnose(LocationDenied ? Lang.T("Izin lokasi diperlukan untuk melihat jaringan Wi-Fi") : Lang.T("Izin lokasi diizinkan"));
+                return !LocationDenied;
+            }
+            catch (Exception ex)
+            {
+                Log.Write("wifi: location access request " + ex.Message);
+                LocationDenied = true;
+                Diagnose(Lang.T("Tidak dapat memeriksa izin lokasi"));
+                return false;
+            }
+        }
+
+        static List<Guid> Interfaces(IntPtr h, out bool accessDenied, out int errorCode)
+        {
+            accessDenied = false;
+            errorCode = 0;
             var list = new List<Guid>();
             IntPtr p;
-            if (WlanEnumInterfaces(h, IntPtr.Zero, out p) != 0) return list;
+            int error = WlanEnumInterfaces(h, IntPtr.Zero, out p);
+            if (error != 0)
+            {
+                errorCode = error;
+                Log.Write("wifi: WlanEnumInterfaces " + error);
+                accessDenied = LocationDenied = error == 5;
+                Diagnose(Lang.F("WLAN API gagal (kode {0})", error));
+                return list;
+            }
             try
             {
                 int n = Marshal.ReadInt32(p);
@@ -68,27 +119,65 @@ namespace Tepi
         }
 
         // Ask the adapters for a fresh look; results land a few seconds later
-        public static void Scan()
+        public static void Scan(out bool accessDenied)
         {
+            accessDenied = false;
             var h = Open();
-            if (h == IntPtr.Zero) return;
-            try { foreach (var g in Interfaces(h)) { var id = g; WlanScan(h, ref id, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero); } }
+            if (h == IntPtr.Zero) { accessDenied = LocationDenied; return; }
+            try
+            {
+                bool denied;
+                int enumError;
+                var interfaces = Interfaces(h, out denied, out enumError);
+                accessDenied |= denied;
+                if (enumError != 0) return;
+                foreach (var g in interfaces)
+                {
+                    var id = g;
+                    int scanError = WlanScan(h, ref id, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                    if (scanError == 5)
+                    {
+                        accessDenied = LocationDenied = true;
+                        Diagnose(Lang.T("Izin lokasi diperlukan untuk melihat jaringan Wi-Fi"));
+                    }
+                    if (scanError != 0 && scanError != 170)
+                    {
+                        Log.Write("wifi: WlanScan " + scanError);
+                        if (scanError != 5) Diagnose(Lang.F("WLAN API gagal (kode {0})", scanError));
+                    }
+                }
+            }
             finally { WlanCloseHandle(h, IntPtr.Zero); }
         }
 
         // One row per network name, strongest first, connected on top
-        public static List<Net> List()
+        public static List<Net> List(out bool accessDenied)
         {
+            accessDenied = false;
             var seen = new Dictionary<string, Net>();
+            int lastError = 0;
             var h = Open();
-            if (h == IntPtr.Zero) return new List<Net>();
+            if (h == IntPtr.Zero) { accessDenied = LocationDenied; return new List<Net>(); }
             try
             {
-                foreach (var g in Interfaces(h))
+                bool denied;
+                int enumError;
+                var interfaces = Interfaces(h, out denied, out enumError);
+                accessDenied |= denied;
+                lastError = enumError;
+                foreach (var g in interfaces)
                 {
                     var id = g;
                     IntPtr p;
-                    if (WlanGetAvailableNetworkList(h, ref id, 0, IntPtr.Zero, out p) != 0) continue;
+                    int listError = WlanGetAvailableNetworkList(h, ref id, 0, IntPtr.Zero, out p);
+                    if (listError == 5) accessDenied = LocationDenied = true;
+                    if (listError != 0)
+                    {
+                        lastError = listError;
+                        Log.Write("wifi: WlanGetAvailableNetworkList " + listError);
+                        Diagnose(listError == 5 ? Lang.T("Izin lokasi diperlukan untuk melihat jaringan Wi-Fi") : Lang.F("WLAN API gagal (kode {0})", listError));
+                        continue;
+                    }
                     try
                     {
                         int n = Marshal.ReadInt32(p);
@@ -125,6 +214,11 @@ namespace Tepi
             finally { WlanCloseHandle(h, IntPtr.Zero); }
             var list = new List<Net>(seen.Values);
             list.Sort((a, b) => a.Connected != b.Connected ? (a.Connected ? -1 : 1) : a.Known != b.Known ? (a.Known ? -1 : 1) : b.Signal.CompareTo(a.Signal));
+            if (!accessDenied && lastError == 0)
+            {
+                LocationDenied = false;
+                Diagnose(Lang.T(list.Count > 0 ? "Jaringan ditemukan" : "Tidak ada jaringan yang ditemukan"));
+            }
             return list;
         }
 

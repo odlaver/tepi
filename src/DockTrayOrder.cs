@@ -13,7 +13,7 @@ namespace Tepi
         List<KeyValuePair<string, char>> trayPlan = new List<KeyValuePair<string, char>>();
         Dictionary<string, int> trayPlanAt = new Dictionary<string, int>();
 
-        // "id>p|id>h|id>-": pinned, hidden, order only
+        // "id>p|id>h|id>x|id>-": pinned, hidden from bar, hidden from Dock, order only
         List<KeyValuePair<string, char>> TrayPlan()
         {
             string raw = settings.Get("dockbar.trayicons", "");
@@ -26,7 +26,7 @@ namespace Tepi
                 if (gt <= 0 || gt != part.Length - 2) continue;
                 string id = part.Substring(0, gt);
                 char f = part[gt + 1];
-                if ((f != 'p' && f != 'h' && f != '-') || at.ContainsKey(id)) continue;
+                if ((f != 'p' && f != 'h' && f != 'x' && f != '-') || at.ContainsKey(id)) continue;
                 at[id] = list.Count;
                 list.Add(new KeyValuePair<string, char>(id, f));
                 if (list.Count >= TrayPlanMax) break;
@@ -92,7 +92,7 @@ namespace Tepi
             {
                 if (ic.Lost) return false;
                 char f = FlagOf(ic);
-                return f == 'p' || (f != 'h' && TrayPromo.Promoted(ic));
+                return f == 'p' || (f != 'h' && f != 'x' && TrayPromo.Promoted(ic));
             }
 
             // Saved order first, then the rest
@@ -270,7 +270,7 @@ namespace Tepi
                 bool bar = dock.TrayInBar(ic);
                 var bmp = dock.TrayPicture(ic);
                 float keep = p.Alpha;
-                p.Alpha = keep * alpha * (f == 'h' ? 0.38f : 1);
+                p.Alpha = keep * alpha * (f == 'h' || f == 'x' ? 0.38f : 1);
                 var pic = new RectangleF(cell.X + (Cell - 16) / 2, cell.Y + (Cell - 16) / 2 - 2.5f, 16, 16);
                 if (bmp != null) p.Picture(bmp, pic);
                 else p.FillRound(pic, 4, p.T.Quaternary);
@@ -283,7 +283,7 @@ namespace Tepi
             string StateLine(TrayIcon ic)
             {
                 char f = dock.TrayFlag(ic);
-                string state = f == 'p' ? Lang.T("selalu di bar") : f == 'h' ? Lang.T("disembunyikan dari bar") : dock.TrayInBar(ic) ? Lang.T("di bar") : Lang.T("di kisi");
+                string state = f == 'p' ? Lang.T("selalu di bar") : f == 'h' ? Lang.T("disembunyikan dari bar") : f == 'x' ? Lang.T("disembunyikan dari Dock") : dock.TrayInBar(ic) ? Lang.T("di bar") : Lang.T("di kisi");
                 string name = FirstLine(ic.Tip);
                 return name.Length > 0 ? name + " · " + state : state;
             }
@@ -356,8 +356,11 @@ namespace Tepi
                 pin.Click += delegate { dock.SetTrayFlag(ic, f == 'p' ? '-' : 'p'); };
                 var hide = new ToolStripMenuItem(Lang.T("Sembunyikan dari bar")) { Checked = f == 'h' };
                 hide.Click += delegate { dock.SetTrayFlag(ic, f == 'h' ? '-' : 'h'); };
+                var hideDock = new ToolStripMenuItem(Lang.T("Sembunyikan dari Dock")) { Checked = f == 'x' };
+                hideDock.Click += delegate { dock.SetTrayFlag(ic, f == 'x' ? '-' : 'x'); };
                 m.Items.Add(pin);
                 m.Items.Add(hide);
+                m.Items.Add(hideDock);
                 m.Items.Add(new ToolStripSeparator());
                 var reset = new ToolStripMenuItem(Lang.T("Kembalikan urutan")) { Enabled = dock.TrayArranged };
                 reset.Click += delegate { dock.ResetTray(); };

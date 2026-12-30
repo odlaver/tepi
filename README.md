@@ -20,6 +20,13 @@ Tepi duduk tenang di tepi atas layar, lalu membesar saat ada yang terjadi: lagu 
 
 Sekarang juga ada [Tepi Android](https://github.com/odlaver/tepi-android): island di sekitar kamera depan HP, yang tersambung ke laptop dengan memindai QR.
 
+## Baru di 2.6.7
+
+- **Jadwal Kulia selesai tidak berulang**: semester dengan penanda beku tidak lagi dibaca sebagai jadwal aktif.
+- **Pengaturan lebih mudah dibuka**: saat dibuka dari Tepi atau taskbar, jendelanya dipulihkan dan dibawa ke depan.
+- **Dock dan island lebih fleksibel**: paket tema bisa dimuat ulang, ikon tray dan pemutar media bisa disembunyikan, dan persentase baterai tampil di bar atas.
+- **Perbaikan kompatibilitas**: desktop virtual, pemutar media, keyboard, DataLoad, dan eject USB.
+
 ## Baru di 2.6.6
 
 - **Panduan semua fitur**: **Pengaturan › Bantuan › Panduan** memuat semua fitur Tepi: penjelasan, cara memakai, dan peragaan di layar untuk fitur yang bisa ditunjukkan. Tiap halaman Pengaturan juga punya tombol **Jelaskan halaman ini**.
@@ -89,6 +96,7 @@ Untuk HP: pasang APK dari [tepi-android](https://github.com/odlaver/tepi-android
 | [Tepi Android dan HP](docs/hp.md) | Apa saja yang lewat sambungan HP, dan cara memasangkan |
 | [Agen coding](docs/agen.md) | Menghubungkan agen, WSL dan SSH, menjawab izin, chat ke sesi, kuota tiap agen, server MCP |
 | [Integrasi](docs/integrasi.md) | Kulia, Notion, Todoist, kalender iCal, dan notifikasi pesan |
+| [Pemutar musik Windows](docs/media-windows.md) | Integrasi AIMP, VLC, dan pemutar lain dengan kontrol media Windows |
 | [Paket tema](docs/paket-tema.md) | Warna, lambang, maskot, sapaan, dan suara buatan sendiri |
 | [Teleprompter](docs/teleprompter.md) | Naskah di tepi atas layar, dekat kamera |
 | [Skrip](docs/skrip.md) | `Tepi.exe --notify`, `--run`, `--activity`, `--item`, dan `--mcp` dari terminal |

@@ -904,12 +904,20 @@ namespace Tepi
                 DrawStatus(new RectangleF(x, top, StatusWidth(), PlateH));
                 x += StatusWidth() + 4;
                 DrawClock(new RectangleF(x, top, ClockWidth(), PlateH));
-                // Show desktop: the bar's far end, padding included
-                var desk = new RectangleF(r.Right - 10, r.Y, 10 + PadX, r.Height);
+                // Keep the Windows Show Desktop corner at the screen's actual
+                // bottom-right edge, even though the Dock pill is centered.
+                var desk = !Vertical
+                    ? new RectangleF(Math.Max(0, AlongDip - 8), Math.Max(0, AcrossDip - 8), 8, 8)
+                    : new RectangleF(r.Right - 10, r.Y, 10 + PadX, r.Height);
                 Hit(desk, "desk", ShowDesktop, null);
                 float dk = HotK("desk");
-                float dx = r.Right + (PadX - PlateIn) / 2;
-                if (dk > 0) g.DrawLine(p.P(Ink.A(p.T.Sub, dk), 1.2f), dx, r.Y + 13, dx, r.Bottom - 13);
+                if (dk > 0)
+                {
+                    float dx = !Vertical ? AlongDip - 1 : r.Right + (PadX - PlateIn) / 2;
+                    float markTop = !Vertical ? AcrossDip - 5 : r.Y + 13;
+                    float markBottom = !Vertical ? AcrossDip - 1 : r.Bottom - 13;
+                    g.DrawLine(p.P(Ink.A(p.T.Sub, dk), 1.2f), dx, markTop, dx, markBottom);
+                }
             }
 
             // Hover plate faded by weight, press solid

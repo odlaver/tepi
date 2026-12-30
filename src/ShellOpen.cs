@@ -1,8 +1,10 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace Tepi
 {
@@ -15,6 +17,33 @@ namespace Tepi
             string dir = !IsAppsFolder(file) && File.Exists(file) ? Path.GetDirectoryName(file) : "";
             // Tepi never takes focus, so pass ours on: the new window opens in front
             AllowSetForegroundWindow(-1);
+            if (string.Equals(verb, "runas", StringComparison.OrdinalIgnoreCase))
+            {
+                // Explorer's elevated ShellExecute can wait on the UAC prompt.
+                // Keep that wait off Tepi's UI thread so the Dock and island stay responsive.
+                var thread = new Thread(delegate ()
+                {
+                    try { OpenCore(file, args, dir, verb); }
+                    catch (Win32Exception ex)
+                    {
+                        // 1223: the UAC prompt was cancelled
+                        if (ex.NativeErrorCode != 1223) Log.Write("elevated open " + file + ": " + ex.Message);
+                    }
+                    catch (Exception ex) { Log.Write("elevated open " + file + ": " + ex.Message); }
+                }) { IsBackground = true, Name = "Tepi elevated launch" };
+                try
+                {
+                    thread.SetApartmentState(ApartmentState.STA);
+                    thread.Start();
+                }
+                catch (Exception ex) { Log.Write("elevated open " + file + ": " + ex.Message); }
+                return;
+            }
+            OpenCore(file, args, dir, verb);
+        }
+
+        static void OpenCore(string file, string args, string dir, string verb)
+        {
             try
             {
                 object shell = ExplorerShell();

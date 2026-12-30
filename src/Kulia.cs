@@ -198,8 +198,8 @@ namespace Tepi
                 if (ids.Count > 0)
                 {
                     var cr = Call("GET", "/rest/v1/course_schedules?select=weekday,starts_at,ends_at,room,kind,mode,meeting_url,class_date,class_label," +
-                        "cohort_courses!inner(is_active,courses(name,short_name)),schedule_confirmations(class_date,status)" +
-                        "&cohort_courses.is_active=eq.true&cohort_course_id=in.(" + string.Join(",", ids) + ")", null, null);
+                        "cohort_courses!inner(is_active,semester_frozen,courses(name,short_name)),schedule_confirmations(class_date,status)" +
+                        "&cohort_courses.is_active=eq.true&cohort_courses.semester_frozen=eq.false&cohort_course_id=in.(" + string.Join(",", ids) + ")", null, null);
                     if (!cr.Ok) { error = Lang.T("Jadwal gagal dimuat (") + cr.Status + ")."; return null; }
                     course = Rows(cr.Body);
                 }

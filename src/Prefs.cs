@@ -24,6 +24,7 @@ namespace Tepi
             }
             prefs = new PrefsWindow(this);
             prefs.Show();
+            DeskPlace.Bring(prefs);
             if (stage != null) Kick();
         }
 

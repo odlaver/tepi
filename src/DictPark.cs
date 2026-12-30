@@ -208,6 +208,7 @@ namespace Tepi
             bool busy = GetGUIThreadInfo(tid, ref gi) && ((gi.Flags & 0x1E) != 0 || gi.Capture != IntPtr.Zero || gi.Caret != IntPtr.Zero);
             if (busy || Held(0x01) || Held(0x02)) { keeper.Later(ParkTimer, 500); return; }
             desk = fg;
+            DeskPlace.FollowCurrent(keeper.Handle);
             keeper.Take();
             parked = GetForegroundWindow() == keeper.Handle;
             if (logged++ < 20) Log.Write("dikte desktop: fokus " + (parked ? "dipegang Tepi" : "gagal dipegang") + " (" + ClassOf(fg) + ")");

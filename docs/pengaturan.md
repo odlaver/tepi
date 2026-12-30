@@ -67,7 +67,7 @@ Sakelar **Dock** (mati sampai dinyalakan), **Ganti taskbar Windows** (Start, tra
 
 ### Bar atas dan sudut
 
-- **Bar atas**: sakelar **Bar atas** (menu, status, dan jam di tepi atas, dengan island sebagai notch), sembunyikan bar atas otomatis, disk, kecepatan internet, dan desktop virtual di bar atas.
+- **Bar atas**: sakelar **Bar atas** (menu, status, dan jam di tepi atas, dengan island sebagai notch), sembunyikan bar atas otomatis, disk, kecepatan internet, dan desktop virtual di bar atas. Top bar menampilkan ikon baterai beserta persentasenya.
 - **Sudut layar**: sudut layar membulat dan **Sudut aktif** (aksi tiap pojok layar).
 - **Lanjutan**: jeda sudut dan menu asli aplikasi.
 
@@ -75,7 +75,7 @@ Sakelar **Dock** (mati sampai dinyalakan), **Ganti taskbar Windows** (Start, tra
 
 ### Musik dan lirik
 
-Lirik di island, lirik di bar atas, jendela lirik, latar jendela lirik (Sampul album, Kaca, Liquid glass, atau Tembus), terjemahan lirik, huruf latin, cari lirik online, dan gelombang suara.
+Sembunyikan player media otomatis di island (mata dan jam tetap tampil), lirik di island, lirik di bar atas, jendela lirik, latar jendela lirik (Sampul album, Kaca, Liquid glass, atau Tembus), terjemahan lirik, huruf latin, cari lirik online, dan gelombang suara.
 
 ### Notifikasi
 
@@ -161,6 +161,7 @@ Kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `theme` | `gelap` | `gelap`, `terang`, atau `otomatis` (mengikuti mode aplikasi Windows) |
 | `theme.auto`, `theme.auto.dark`, `theme.auto.light` | `off`, `18:00`, `06:00` | Mode gelap Windows otomatis: `off`, `jam`, atau `matahari`; jam mulai gelap dan terang untuk `jam` |
 | `lyrics` | `1` | Lirik tersinkron di island |
+| `island.media.hide` | `0` | Sembunyikan player media otomatis di island; pelacakan media tetap berjalan |
 | `lyrics.online` | `1` | Cari lirik di LRCLIB dan NetEase |
 | `lyrics.latin` | `0` | Bacaan latin untuk lirik Hangul dan kana: island memakai bacaan latin, jendela lirik menaruhnya di bawah baris asli; kanji tetap |
 | `lyrics.translate` | `0` | Terjemahan di bawah tiap baris jendela lirik, lewat layanan teks AI; sekali per lagu, disimpan di `lyrics\terjemahan` |
@@ -227,7 +228,7 @@ Kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `dockbar.downloads.view` | `list` | Kartu Unduhan sebagai `list` (10 baris) atau `grid` (kisi 4×3) |
 | `search.more` | `0` | Hasil tambahan di kapsul cari dan Tepi Start (Pengaturan › Dock › Perilaku › **Hasil tambahan di kapsul cari**, aktif kalau Dock menyala): perintah offline, jendela terbuka, baris Pengaturan, Jalankan, dan teks dari riwayat clipboard (paling banyak 3). Mati: indeks program di PATH dan baris Pengaturan tidak dibangun, dan yang sudah ada dibuang |
 | `dockbar.stacks` | kosong | Folder yang disematkan ke Dock: `jalur>l` (daftar) atau `jalur>g` (kisi) dipisah `\|`, paling banyak 8; folder jaringan ditolak. Isinya dibaca hanya saat tile diklik |
-| `dockbar.trayicons` | kosong | Urutan ikon tray dan pilihan bar: `id>p` selalu di bar, `id>h` disembunyikan dari bar, `id>-` urutan saja, dipisah `\|`, paling banyak 64. `id` adalah GUID ikon dalam kurung kurawal, atau jalur exe huruf kecil + `:` + uID. Kosong mengikuti Windows |
+| `dockbar.trayicons` | kosong | Urutan ikon tray dan pilihan tampilan: `id>p` selalu di bar, `id>h` disembunyikan dari bar tetapi tetap di kisi tray, `id>x` disembunyikan seluruhnya dari Dock, `id>-` urutan saja, dipisah `\|`, paling banyak 64. `id` adalah GUID ikon dalam kurung kurawal, atau jalur exe huruf kecil + `:` + uID. Kosong mengikuti Windows |
 | `dockbar.traylost` | `1` | Aplikasi yang berjalan tanpa jendela dan ikonnya tidak diterima Dock tampil di kisi tray |
 | `dockbar.trayhide` | kosong | Aplikasi yang tidak ditampilkan sebagai pengganti, jalur exe huruf kecil dipisah `\|`, paling banyak 32 |
 | `dockbar.search`, `dockbar.taskview` | `1`, `0` | Tombol cari dan semua jendela saat menggantikan taskbar |

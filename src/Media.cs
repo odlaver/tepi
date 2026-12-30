@@ -340,10 +340,28 @@ namespace Tepi
             bool sameShape = before.Key == after.Key && before.Playing == after.Playing && before.CanSeek == after.CanSeek
                 && before.Shuffle == after.Shuffle && before.Repeat == after.Repeat && before.CanShuffle == after.CanShuffle
                 && before.CanRepeat == after.CanRepeat && ReferenceEquals(before.Cover, after.Cover)
-                && !(Math.Abs(before.DurationMs - after.DurationMs) > 1) && before.Sources.Length == after.Sources.Length;
+                && !(Math.Abs(before.DurationMs - after.DurationMs) > 1) && SameSources(before.Sources, after.Sources);
             if (!sameShape) return true;
             var t = DateTime.UtcNow;
             return !(Math.Abs(before.Position(t) - after.Position(t)) < 1000);
+        }
+
+        static bool SameSources(string[][] before, string[][] after)
+        {
+            if (ReferenceEquals(before, after)) return true;
+            if (before == null || after == null || before.Length != after.Length) return false;
+            for (int i = 0; i < before.Length; i++)
+            {
+                if (before[i] == null || after[i] == null)
+                {
+                    if (!ReferenceEquals(before[i], after[i])) return false;
+                    continue;
+                }
+                if (before[i].Length != after[i].Length) return false;
+                for (int j = 0; j < before[i].Length; j++)
+                    if (!string.Equals(before[i][j], after[i][j], StringComparison.Ordinal)) return false;
+            }
+            return true;
         }
 
         void Raise(MediaInfo info)
