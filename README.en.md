@@ -22,10 +22,18 @@ There is also [Tepi Android](https://github.com/odlaver/tepi-android): an island
 
 ## New in 2.6.7
 
-- **Finished Kulia semesters stay finished**: frozen semesters no longer appear as active schedules.
-- **Settings opens more reliably**: opening it from Tepi or the taskbar restores the window and brings it to the front.
-- **More control over the Dock and island**: refresh theme packs, hide tray icons or the media player, and see battery percentage in the top bar.
-- **Compatibility fixes**: virtual desktops, media players, keyboard input, DataLoad, and USB eject.
+- **Kulia schedules.** Semesters marked `semester_frozen` no longer count as active schedules.
+- **Virtual desktops.** The Dock and app windows follow the active desktop. Windows from the main desktop stay there instead of appearing on a new desktop; desktop context menus are available, and a taskbar gap that blocked full-screen apps is fixed.
+- **Keyboard and automation input.** Fixes cover unintended Win-key activation, Alt+Tab in Edge, the bottom-right Show desktop button, and the Win hook skipping synthetic DataLoad input. Running an app as administrator from the Dock no longer makes the Dock UI wait on the UAC prompt.
+- **Dock and top bar.** The Wi-Fi list now shows results or an error reason, USB drives can be ejected from the Dock, battery percentage appears in the top bar, and tray icons can be hidden completely.
+- **Themes and media players.** Theme packs can be reloaded, with clearer installation instructions. Tepi reads and controls players that publish Windows SMTC sessions; hiding the player leaves the island's eyes and clock visible. AIMP 5 needs the Windows Media Control plugin, AIMP 6 has built-in support, and VLC needs an SMTC plugin. See the [media player guide](docs/media-windows.md).
+- **Settings window.** Reopening Settings from Tepi or the taskbar restores an existing window and brings it to the front.
+- **Shortcuts.** **Settings › Shortcuts** lists keys for Tepi actions, text tools, and windows. When the Dock replaces the taskbar, Win+S opens Search, Win+A Quick Controls, Win+N Calendar, Win+X the Windows menu, and Win+T selects an app. Win+number opens a Dock app; Shift starts a new window, Ctrl cycles windows, and Alt opens its Jump List.
+- **Spark notice.** When a `Spark.exe` window flashes on the taskbar, Tepi shows a general “New activity from Spark” notification. Tepi does not connect to a Spark account or server.
+
+### 2.6.7 testing notes
+
+The Windows build succeeded and the installed app launched. Direct feature checks for Run as administrator, virtual desktops, keyboard input, full-screen behavior, AIMP/VLC, DataLoad, USB, Wi-Fi, and Spark were not recorded. Spark notices are triggered by taskbar flashing, not by an account or server connection.
 
 ## New in 2.6.6
 

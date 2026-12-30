@@ -22,10 +22,18 @@ Sekarang juga ada [Tepi Android](https://github.com/odlaver/tepi-android): islan
 
 ## Baru di 2.6.7
 
-- **Jadwal Kulia selesai tidak berulang**: semester dengan penanda beku tidak lagi dibaca sebagai jadwal aktif.
-- **Pengaturan lebih mudah dibuka**: saat dibuka dari Tepi atau taskbar, jendelanya dipulihkan dan dibawa ke depan.
-- **Dock dan island lebih fleksibel**: paket tema bisa dimuat ulang, ikon tray dan pemutar media bisa disembunyikan, dan persentase baterai tampil di bar atas.
-- **Perbaikan kompatibilitas**: desktop virtual, pemutar media, keyboard, DataLoad, dan eject USB.
+- **Jadwal Kulia.** Semester dengan penanda `semester_frozen` tidak lagi dianggap sebagai jadwal aktif.
+- **Desktop virtual.** Dock dan jendela aplikasi mengikuti desktop aktif. Jendela dari desktop utama tidak ikut berpindah ke desktop baru; menu klik kanan desktop tersedia, dan celah taskbar yang menghalangi layar penuh diperbaiki.
+- **Keyboard dan input otomatis.** Perbaikan mencakup tombol Win yang terpicu sendiri, Alt+Tab di Edge, tombol Tampilkan desktop di pojok kanan bawah, serta hook Win yang melewatkan input sintetis dari DataLoad. Membuka aplikasi sebagai administrator dari Dock tidak lagi menunggu prompt UAC di UI Dock.
+- **Dock dan bar atas.** Daftar Wi-Fi menampilkan hasil atau alasan kegagalan, USB bisa dikeluarkan dari Dock, persentase baterai tampil di bar atas, dan ikon tray bisa disembunyikan sepenuhnya.
+- **Tema dan pemutar media.** Paket tema bisa dimuat ulang dan petunjuk pemasangannya diperjelas. Pemutar yang menerbitkan sesi SMTC Windows bisa dibaca dan dikendalikan; opsi menyembunyikan pemutar tidak menyembunyikan mata atau jam island. AIMP 5 perlu plugin Windows Media Control, AIMP 6 punya dukungan bawaan, dan VLC perlu plugin SMTC. Lihat [panduan pemutar musik](docs/media-windows.md).
+- **Jendela Pengaturan.** Saat dipanggil lagi dari Tepi atau taskbar, jendela yang sudah terbuka dipulihkan dan dibawa ke depan.
+- **Pintasan.** **Pengaturan › Pintasan** merangkum tombol untuk perintah Tepi, teks, dan jendela. Saat Dock menggantikan taskbar, Win+S membuka Cari, Win+A Kontrol cepat, Win+N Kalender, Win+X menu Windows, dan Win+T memilih aplikasi. Win+angka membuka aplikasi Dock; Shift membuat jendela baru, Ctrl berpindah ke jendela berikutnya, dan Alt membuka Jump List.
+- **Peringatan Spark.** Jika jendela `Spark.exe` berkedip di taskbar, Tepi menampilkan notifikasi umum “Aktivitas baru dari Spark”. Tepi tidak terhubung ke akun atau server Spark.
+
+### Catatan uji 2.6.7
+
+Build Windows berhasil dan aplikasi terpasang berhasil dibuka. Uji langsung per fitur untuk Run as administrator, desktop virtual, tombol keyboard, layar penuh, AIMP/VLC, DataLoad, USB, Wi-Fi, dan Spark belum tercatat. Peringatan Spark hanya dipicu oleh kedipan taskbar, bukan koneksi akun atau server.
 
 ## Baru di 2.6.6
 

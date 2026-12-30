@@ -24,10 +24,12 @@ namespace Tepi
                 Items = new[]
                 {
                     new[] { "Jadwal Kulia selesai tidak berulang", "Semester dengan penanda beku tidak lagi dibaca sebagai jadwal aktif.", "\uE787" },
-                    new[] { "Pengaturan lebih mudah dibuka", "Saat dibuka dari Tepi atau taskbar, jendelanya dipulihkan dan dibawa ke depan.", "\uE713" },
-                    new[] { "Dock dan island lebih fleksibel", "Paket tema bisa dimuat ulang, ikon tray dan pemutar media bisa disembunyikan, dan persentase baterai tampil di bar atas.", "\uE90E" },
+                    new[] { "Pengaturan dan UAC", "Jendela Pengaturan yang sudah terbuka dipulihkan ke depan. Menjalankan aplikasi sebagai administrator dari Dock tidak menahan UI Dock saat prompt UAC muncul.", "\uE713" },
+                    new[] { "Dock dan island lebih fleksibel", "Paket tema bisa dimuat ulang; ikon tray dan pemutar bisa disembunyikan tanpa menghilangkan mata atau jam island. Persentase baterai tampil di bar atas, dan USB bisa dikeluarkan dari Dock.", "\uE90E" },
                     new[] { "Jelajahi Pintasan", "Pengaturan › Pintasan berisi tombol untuk perintah Tepi, teks, dan jendela. Saat Dock menggantikan taskbar: Win+S membuka Cari, Win+A Kontrol cepat, Win+N Kalender, Win+X menu Windows, Win+T memilih aplikasi. Win+angka membuka aplikasi Dock; Shift membuat jendela baru, Ctrl pindah ke jendela berikutnya, Alt membuka Jump List.", "\uE765" },
-                    new[] { "Perbaikan kompatibilitas", "Perbaikan desktop virtual, pemutar media, keyboard, DataLoad, dan eject USB.", "\uE9D9" },
+                    new[] { "Desktop virtual dan layar penuh", "Dock dan jendela mengikuti desktop aktif; desktop baru tidak membawa jendela dari desktop utama. Menu klik kanan desktop tersedia, dan celah taskbar yang menghalangi layar penuh diperbaiki.", "\uE9D9" },
+                    new[] { "Input, Wi-Fi, dan pemutar media", "Perbaikan tombol Win, Alt+Tab di Edge, Tampilkan desktop, input sintetis DataLoad, dan daftar Wi-Fi. Pemutar yang menerbitkan sesi media Windows bisa dikendalikan; AIMP 5 dan VLC perlu plugin.", "\uE8D7" },
+                    new[] { "Peringatan Spark", "Saat jendela Spark berkedip di taskbar, Tepi menampilkan notifikasi umum. Tepi tidak terhubung ke akun atau server Spark.", "\uE8BD" },
                 },
             },
             new Note
