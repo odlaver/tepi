@@ -19,8 +19,7 @@ namespace Tepi
             AllowSetForegroundWindow(-1);
             if (string.Equals(verb, "runas", StringComparison.OrdinalIgnoreCase))
             {
-                // Explorer's elevated ShellExecute can wait on the UAC prompt.
-                // Keep that wait off Tepi's UI thread so the Dock and island stay responsive.
+                // UAC may block: off the UI thread
                 var thread = new Thread(delegate ()
                 {
                     try { OpenCore(file, args, dir, verb); }

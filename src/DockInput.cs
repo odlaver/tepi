@@ -1038,6 +1038,8 @@ namespace Tepi
             {
                 if (ic == null) return;
                 var at = Cursor.Position;
+                // Button-up ends the earlier grant
+                TrayHost.Allow(ic);
                 if (button == MouseButtons.Left)
                 {
                     TrayHost.Send(ic, 0x202, at);

@@ -448,28 +448,26 @@ namespace Tepi
                 var t = new Thread(delegate ()
                 {
                     List<Wifi.Net> quick = new List<Wifi.Net>(), full = null;
-                    bool accessDenied = false;
+                    bool denied = false;
                     try
                     {
                         if (isle.radios.WifiOn)
                         {
-                            if (!Wifi.RequestAccess()) accessDenied = true;
-                            else
+                            quick = Wifi.List(out denied);
+                            // Ask only once Windows refuses
+                            if (denied && Wifi.RequestAccess()) quick = Wifi.List(out denied);
+                            bool early = denied;
+                            Post(delegate { nets = quick; wifiAccessDenied = early; Render(); });
+                            if (!denied)
                             {
-                                bool denied;
-                                quick = Wifi.List(out denied);
-                                accessDenied |= denied;
-                                Post(delegate { nets = quick; wifiAccessDenied = accessDenied; Render(); });
                                 Wifi.Scan(out denied);
-                                accessDenied |= denied;
                                 Thread.Sleep(3500);
                                 full = Wifi.List(out denied);
-                                accessDenied |= denied;
                             }
                         }
                     }
                     catch (Exception ex) { Log.Write("wifi list: " + ex.Message); }
-                    Post(delegate { if (full != null) nets = full; wifiAccessDenied = accessDenied; scanning = false; Render(); });
+                    Post(delegate { if (full != null) nets = full; wifiAccessDenied = denied; scanning = false; Render(); });
                 }) { IsBackground = true, Name = "wifi scan" };
                 t.Start();
             }

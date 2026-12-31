@@ -38,6 +38,11 @@ namespace Tepi
         List<ClipItem> clips = new List<ClipItem>();
         readonly Spring clipScroll = new Spring(0, 300, 34, 0.2f);
         readonly System.Windows.Forms.Timer clipRetry = new System.Windows.Forms.Timer { Interval = 120 };
+        // Text and files wait for a pause
+        const int ClipSettle = 250, ClipBurstSettle = 1500, ClipBurstGap = 3000, ClipEcho = 50, ClipBurst = 3;
+        readonly System.Windows.Forms.Timer clipSettle = new System.Windows.Forms.Timer { Interval = ClipSettle };
+        DateTime clipLastUtc;
+        int clipStreak;
         bool clipListening;
         int clipSeq, clipVersion;
 
@@ -53,19 +58,42 @@ namespace Tepi
             ApplyClipSave();
             if (want == clipListening) return;
             if (want) clipListening = AddClipboardFormatListener(Handle);
-            else { RemoveClipboardFormatListener(Handle); clipListening = false; clipRetry.Stop(); }
+            else { RemoveClipboardFormatListener(Handle); clipListening = false; clipRetry.Stop(); clipSettle.Stop(); }
             clipRetry.Tick -= ClipRetryTick;
             clipRetry.Tick += ClipRetryTick;
+            clipSettle.Tick -= ClipSettleTick;
+            clipSettle.Tick += ClipSettleTick;
         }
 
-        void ClipRetryTick(object sender, EventArgs e) { clipRetry.Stop(); if (clipListening) ReadClipboard(false); }
+        void ClipRetryTick(object sender, EventArgs e) { clipRetry.Stop(); if (clipListening) RetryClip(); }
 
         // WM_CLIPBOARDUPDATE
         void OnClipboardUpdate()
         {
             if (!clipListening) return;
-            ReadClipboard(true);
             if (expanded && page == PageShelf) ShelfClipCheck();
+            var now = DateTime.UtcNow;
+            double gap = (now - clipLastUtc).TotalMilliseconds;
+            // One copy can fire twice
+            if (gap >= ClipBurstGap) clipStreak = 0;
+            else if (gap > ClipEcho) clipStreak++;
+            clipLastUtc = now;
+            if (now < clipQuietUtc) return;
+            clipSettle.Stop();
+            if (ClipHas(CfBitmap) && !ClipHas(CfUnicodeText)) { ReadClipboard(true); return; }
+            if (!ClipsOn) return;
+            clipSettle.Interval = clipStreak >= ClipBurst ? ClipBurstSettle : ClipSettle;
+            clipSettle.Start();
+        }
+
+        void ClipSettleTick(object sender, EventArgs e)
+        {
+            // Quiet window: read once it ends
+            if (DateTime.UtcNow < clipQuietUtc) return;
+            clipSettle.Stop();
+            if (!clipListening || !ClipsOn) return;
+            if (ClipHas(CfUnicodeText) && !ClipHas(CfHdrop)) ReadClipText(true);
+            else ReadClipboard(true);
         }
 
         void ReadClipboard(bool retry)
@@ -124,10 +152,7 @@ namespace Tepi
             }
             if (data.GetDataPresent(DataFormats.UnicodeText))
             {
-                string text = data.GetData(DataFormats.UnicodeText) as string;
-                if (string.IsNullOrWhiteSpace(text) || ClipGuard.Secret(text)) return;
-                if (text.Length > ClipChars) text = text.Substring(0, ClipChars);
-                PutClip(new ClipItem { Kind = ClipKind.Text, Text = text, Utc = DateTime.UtcNow });
+                KeepClipText(data.GetData(DataFormats.UnicodeText) as string);
                 return;
             }
             if (picture != null) TakeImage(picture);

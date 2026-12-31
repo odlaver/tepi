@@ -315,8 +315,6 @@ namespace Tepi
             public void DesktopSwitched()
             {
                 if (!IsHandleCreated || closing) return;
-                // The Dock is a normal top-level window. Windows keeps it on
-                // the desktop where Tepi started unless it follows each switch.
                 DeskPlace.FollowCurrent(Handle);
                 if (watch.Rescan())
                 {
@@ -345,7 +343,16 @@ namespace Tepi
 
             string DesksTip() { return desksShown == null ? null : Lang.F("Desktop {0} dari {1}", desksShown.Index + 1, desksShown.Count); }
 
-            // Dots for the desktops, the shown one filled; click opens Task View
+            // Another dot goes there, else Task View
+            void PickDesk(RectangleF r, bool dots)
+            {
+                int at = desksShown.Index, n = desksShown.Count, to = at;
+                if (dots) to = Math.Max(0, Math.Min(n - 1, (int)Math.Floor((PointToClient(MousePosition).X / scale - r.X - 8) / 9f)));
+                if (to == at) OpenTaskView();
+                else StepDesktop(to - at);
+            }
+
+            // Dots for the desktops, the shown one filled
             float DrawDesks(float right, float cy, float H)
             {
                 if (desksShown == null) return right;
@@ -355,7 +362,7 @@ namespace Tepi
                 string text = (at + 1) + "/" + n;
                 float w = dots ? n * 9f + 16 : p.Measure(text, f) + 18;
                 var r = new RectangleF(right - w, 4, w, H - 8);
-                Spot(r, DesksId, OpenTaskView);
+                Spot(r, DesksId, delegate { PickDesk(r, dots); });
                 if (!dots)
                 {
                     p.Text(text, f, p.T.Text, r.X + 9, cy, w - 10, StringAlignment.Near);

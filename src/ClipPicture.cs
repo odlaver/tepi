@@ -89,8 +89,6 @@ namespace Tepi
             finally { CloseClipboard(); }
         }
 
-        const uint CfBitmap = 2;
-
         static bool SizeOfHandle(IntPtr handle, out GdiBitmap info)
         {
             info = new GdiBitmap();

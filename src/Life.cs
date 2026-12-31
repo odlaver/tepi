@@ -244,7 +244,7 @@ namespace Tepi
             if (m.Playing && trackToAnnounce == m.Key)
             {
                 trackToAnnounce = null;
-                if (!expanded) ShowToast(View.Track, 3.2, 1, false);
+                if (!expanded && !settings.GetBool("island.media.hide", false)) ShowToast(View.Track, 3.2, 1, false);
             }
             SyncLyricWin();
             Kick();

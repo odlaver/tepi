@@ -186,7 +186,7 @@ namespace Tepi
                     island.ApplyPack();
                     Relayout();
                 })));
-                add(Row(Lang.T("Daftar paket belum diperbarui?"), Lang.T("Pindai ulang folder themes setelah menambahkan paket"), Button(Lang.T("Muat ulang"), false, delegate { Relayout(); })));
+                add(Row(Lang.T("Daftar paket belum diperbarui?"), Lang.T("Pindai ulang folder themes setelah menambahkan paket"), Button(Lang.T("Muat ulang"), false, delegate { island.ApplyPack(); Relayout(); })));
                 add(Row(Lang.T("Suara sapaan paket tema"), null, Switch("theme.voice", true, null)));
                 add(Row(Lang.T("Pembuat paket"), Lang.T("Gambar, sapaan, dan suara, di situs Tepi"), Button(Lang.T("Buka"), false, delegate { OpenUrl("https://odlaver.github.io/tepi/pack/"); })));
                 cap(Lang.T("Lanjutan"));

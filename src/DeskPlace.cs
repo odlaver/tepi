@@ -40,9 +40,7 @@ namespace Tepi
                 catch (Exception ex) { Log.Write("desktops ask: " + ex.Message); return false; }
         }
 
-        // Invisible focus keepers must follow the active virtual desktop.
-        // Otherwise taking focus after a desktop switch can pull Windows back
-        // to the desktop where the keeper was first created.
+        // Own window joins the current desktop
         public static void FollowCurrent(IntPtr h)
         {
             if (h == IntPtr.Zero) return;
@@ -75,8 +73,7 @@ namespace Tepi
                 Native.ShowWindow(h, 8);
             }
             if (f.WindowState == FormWindowState.Minimized) Native.ShowWindow(h, 9);
-            // Activate() alone can be ignored when Windows' foreground lock
-            // belongs to another process (for example a taskbar click).
+            // Works past the foreground lock
             ShellApp.Activate(h);
         }
 

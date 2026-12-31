@@ -47,11 +47,20 @@ namespace Tepi
                 if (!Directory.Exists(ThemesDir)) return new string[0];
                 var names = new List<string>();
                 foreach (var d in Directory.GetDirectories(ThemesDir))
-                    if (File.Exists(Path.Combine(d, "theme.ini"))) names.Add(Path.GetFileName(d));
+                    if (PackHome(d) != null) names.Add(Path.GetFileName(d));
                 names.Sort(StringComparer.OrdinalIgnoreCase);
                 return names.ToArray();
             }
             catch (Exception ex) { Log.Write("themes: " + ex.Message); return new string[0]; }
+        }
+
+        // Extracted ZIPs may nest one folder
+        static string PackHome(string dir)
+        {
+            if (!Directory.Exists(dir)) return null;
+            if (File.Exists(Path.Combine(dir, "theme.ini"))) return dir;
+            var inner = Directory.GetDirectories(dir);
+            return inner.Length == 1 && File.Exists(Path.Combine(inner[0], "theme.ini")) ? inner[0] : null;
         }
 
         // Load pack; empty means plain
@@ -68,6 +77,8 @@ namespace Tepi
             emblemFiles = cornerFiles = new string[0];
             greetings.Clear();
             string dir = name.Length > 0 ? Path.Combine(ThemesDir, Path.GetFileName(name)) : null;
+            try { if (dir != null) dir = PackHome(dir) ?? dir; }
+            catch (Exception ex) { Log.Write("theme pack: " + ex.Message); }
             packDir = dir != null && Directory.Exists(dir) ? dir : null;
             if (dir != null && Directory.Exists(dir))
             {

@@ -181,7 +181,35 @@ namespace Tepi
             // Direct3D fullscreen or presentation mode
             if (SHQueryUserNotificationState(out state) == 0 && (state == 3 || state == 4)) return true;
             IntPtr front = GetForegroundWindow();
-            return front != IntPtr.Zero && !IsShellSurface(front) && !HasCaption(front) && Covers(front, monitor);
+            // Focus elsewhere: judge this screen's top window
+            if (front != IntPtr.Zero && MonitorFromWindow(front, 2) != monitor) front = TopOn(monitor);
+            // Maximized with a caption is not fullscreen
+            return front != IntPtr.Zero && !IsShellSurface(front) && (!HasCaption(front) || !IsZoomed(front)) && Covers(front, monitor);
+        }
+
+        [DllImport("user32.dll")] static extern IntPtr GetTopWindow(IntPtr parent);
+        [DllImport("user32.dll", EntryPoint = "GetWindow")] static extern IntPtr NextWindow(IntPtr h, int cmd);
+        [DllImport("user32.dll", EntryPoint = "IsWindowVisible")] static extern bool Seen(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+        [DllImport("user32.dll", EntryPoint = "IsIconic")] static extern bool Minimized(IntPtr h);
+        [DllImport("user32.dll", EntryPoint = "GetWindowThreadProcessId")] static extern uint OwnerOf(IntPtr h, out int pid);
+        static readonly int ownPid = System.Diagnostics.Process.GetCurrentProcess().Id;
+
+        // First real app window on a screen
+        static IntPtr TopOn(IntPtr monitor)
+        {
+            // Tool, click-through and never-active windows
+            const int Skip = 0x80 | 0x20 | 0x08000000;
+            int left = 1000;
+            for (IntPtr h = GetTopWindow(IntPtr.Zero); h != IntPtr.Zero && left-- > 0; h = NextWindow(h, 2))
+            {
+                if (!Seen(h) || Minimized(h) || (GetWindowLong(h, -20) & Skip) != 0 || MonitorFromWindow(h, 2) != monitor) continue;
+                int pid;
+                OwnerOf(h, out pid);
+                if (pid == ownPid || DeskPlace.Cloak(h) != 0) continue;
+                return h;
+            }
+            return IntPtr.Zero;
         }
 
         // Desktop and taskbar never count

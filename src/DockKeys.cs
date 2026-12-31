@@ -233,17 +233,16 @@ namespace Tepi
             int m = msg.ToInt32();
             bool down = m == 0x100 || m == 0x104, up = m == 0x101 || m == 0x105;
             bool win = k.Vk == VkLWin || k.Vk == VkRWin;
-            // Automation tools (including data loaders) send synthetic keyboard
-            // input. Leave those sequences untouched so a scripted Win chord or
-            // fast playback cannot be mistaken for a Tepi shortcut.
+            // Synthetic keys are never Tepi shortcuts
             if (k.Extra == Mine || (k.Flags & 0x10) != 0) return CallNextHookEx(hook, code, msg, info);
             Interlocked.Exchange(ref keyTicks, DateTime.UtcNow.Ticks);
-            // If another hook swallowed Win-up, don't treat later typing as Win shortcuts.
-            if (!win && down && winDown && !Held(VkLWin) && !Held(VkRWin))
+            // Win-up missed, as under admin windows
+            if (down && winDown && !Held(VkLWin) && !Held(VkRWin))
             {
                 winDown = false;
                 used = passed = false;
-                ReleaseOrphanedWin();
+                eaten = 0;
+                if (!win) ReleaseOrphanedWin();
                 PostThreadMessage(helpId, WinUpMsg, IntPtr.Zero, IntPtr.Zero);
             }
             // Held key repeating: already handled
@@ -361,8 +360,7 @@ namespace Tepi
             int vk = w.ToInt32();
             // Keep Alt and Alt+Tab in the system path while the desktop is parked.
             if (parked && vk == VkTab && (msg == 0x104 || Held(VkAlt))) return false;
-            // Modifiers stay here; forwarding only their key-down to the desktop
-            // would break system shortcuts such as Alt+Tab.
+            // Modifiers stay for system shortcuts
             bool ext = ((l.ToInt64() >> 24) & 1) != 0;
             if (parked && (vk == VkShift || vk == VkAlt || (ext && vk == VkCtrl))) return false;
             if (!parked || vk == VkLWin || vk == VkRWin || vk == Mask || Held(VkLWin) || Held(VkRWin)) return false;
@@ -517,8 +515,6 @@ namespace Tepi
 
         void ReleaseOrphanedWin()
         {
-            // A second low-level hook can swallow the physical Win-up. Send explicit
-            // releases only after Windows reports both physical Win keys up.
             var keys = new[]
             {
                 new INPUT { type = 1, ki = new KEYBDINPUT { wVk = VkLWin, dwFlags = 2, dwExtraInfo = Mine } },

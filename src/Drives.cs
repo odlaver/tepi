@@ -78,15 +78,14 @@ namespace Tepi
             });
         }
 
-        // Some USB storage is reported as a fixed disk, not removable media.
-        // Follow the volume to its physical disk and check the reported bus.
+        // USB disks can report as fixed
         static bool UsbBacked(char letter)
         {
             IntPtr volume = CreateFile("\\\\.\\" + letter + ":", 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (volume == new IntPtr(-1)) return false;
             try
             {
-                // x64 VOLUME_DISK_EXTENTS: count, alignment, then 24-byte DISK_EXTENT items.
+                // VOLUME_DISK_EXTENTS, x64 layout
                 var extents = new byte[8 + 24 * 32];
                 int bytes;
                 if (!DeviceIoControl(volume, IoctlVolumeDiskExtents, IntPtr.Zero, 0, extents, extents.Length, out bytes, IntPtr.Zero) || bytes < 12) return false;

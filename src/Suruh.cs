@@ -91,7 +91,8 @@ namespace Tepi
         // Clock tick: fire what's due
         void TickOneShots()
         {
-            if (oneShots.Count == 0 || oneShots[0].At > DateTime.Now) return;
+            // A game in front: remind afterwards
+            if (oneShots.Count == 0 || fullscreen || oneShots[0].At > DateTime.Now) return;
             var due = oneShots[0];
             oneShots.RemoveAt(0);
             SaveOneShots();

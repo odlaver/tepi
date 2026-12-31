@@ -690,10 +690,12 @@ namespace Tepi
             SendNotifyMessage(ic.Hwnd, ic.Callback, new IntPtr(w), new IntPtr(l & 0xFFFFFFFFL));
         }
 
+        // The app's menu needs the foreground
+        public static void Allow(TrayIcon ic) { AllowSetForegroundWindow(ic.Pid); }
+
         public static void Down(TrayIcon ic, uint mouse, Point at)
         {
-            // The app's menu needs the foreground; we hold it for this click
-            AllowSetForegroundWindow(ic.Pid);
+            Allow(ic);
             Send(ic, mouse, at);
         }
     }

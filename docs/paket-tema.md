@@ -2,7 +2,7 @@
 
 [← Kembali ke README](../README.md)
 
-Warna island, lambang di samping jam, maskot di pojok panel, pegangan bar progres, dan sapaan saat Tepi dibuka bisa diganti dengan paket tema. Buat folder di `%APPDATA%\Tepi\themes\<nama>\`, lalu taruh `theme.ini` langsung di dalamnya. Jika pembuat paket mengunduh ZIP, ekstrak ZIP ke folder tersebut. Setelah menyalin atau mengekstrak paket, tekan **Muat ulang** di **Pengaturan › Tema dan warna › Paket tema**, lalu pilih paketnya.
+Warna island, lambang di samping jam, maskot di pojok panel, pegangan bar progres, dan sapaan saat Tepi dibuka bisa diganti dengan paket tema. Buat folder di `%APPDATA%\Tepi\themes\<nama>\`, lalu taruh `theme.ini` langsung di dalamnya. Jika pembuat paket mengunduh ZIP, ekstrak ZIP ke `%APPDATA%\Tepi\themes`; isinya sudah berupa folder paket. Setelah menyalin atau mengekstrak paket, tekan **Muat ulang** di **Pengaturan › Tema dan warna › Paket tema**, lalu pilih paketnya.
 
 Untuk warna saja, tidak perlu paket: **Pengaturan › Tema dan warna › Pakai warna sendiri**. Paket lengkap dengan gambar, sapaan, dan suara bisa dibuat di [pembuat paket](https://odlaver.github.io/tepi/pack/).
 

@@ -233,6 +233,7 @@ namespace Tepi
     static class AutoStart
     {
         const string Entry = "Tepi";
+        const string Approved = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
 
         static RegistryKey RunKey(bool write)
         {
@@ -245,7 +246,13 @@ namespace Tepi
             get
             {
                 using (var run = RunKey(false))
-                    return run != null && run.GetValue(Entry) != null;
+                    if (run == null || run.GetValue(Entry) == null) return false;
+                // Odd first byte: off in Task Manager
+                using (var ok = Registry.CurrentUser.OpenSubKey(Approved))
+                {
+                    var flag = ok != null ? ok.GetValue(Entry) as byte[] : null;
+                    return flag == null || flag.Length == 0 || (flag[0] & 1) == 0;
+                }
             }
             set
             {
@@ -259,6 +266,21 @@ namespace Tepi
                     if (!value) { run.DeleteValue(Entry, false); return; }
                     run.SetValue(Entry, '"' + System.Windows.Forms.Application.ExecutablePath + '"');
                 }
+                using (var ok = Registry.CurrentUser.OpenSubKey(Approved, true))
+                    if (ok != null) ok.DeleteValue(Entry, false);
+            }
+        }
+
+        // Tepi.exe moved: the entry follows
+        public static void Follow()
+        {
+            if (Settings.TestMode) return;
+            using (var run = RunKey(true))
+            {
+                string old = run.GetValue(Entry) as string;
+                if (string.IsNullOrEmpty(old) || File.Exists(old.Trim().Trim('"'))) return;
+                run.SetValue(Entry, '"' + System.Windows.Forms.Application.ExecutablePath + '"');
+                Log.Write("autostart: path updated");
             }
         }
     }

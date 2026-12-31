@@ -20,6 +20,7 @@ namespace Tepi
         [DllImport("setupapi.dll")] static extern bool SetupDiDestroyDeviceInfoList(IntPtr set);
 
         static readonly Guid BatteryKey = new Guid("104EA319-6EE2-4701-BD47-8DDBF425BBE5");
+        static readonly Guid LinkKey = new Guid("83DA6326-97A6-4088-9453-A1923F573B29");
         static readonly Guid NameKey = new Guid("a45c254e-df1c-4efd-8020-67d146a850e0");
 
         // Friendly name to percent
@@ -39,6 +40,9 @@ namespace Tepi
                     int type, need;
                     if (!SetupDiGetDeviceProperty(set, ref d, ref key, out type, buf, buf.Length, out need, 0) || type != 0x3) continue;
                     int pct = buf[0];
+                    // Paired but away keeps its last battery
+                    key = new PropKey { fmtid = LinkKey, pid = 15 };
+                    if (SetupDiGetDeviceProperty(set, ref d, ref key, out type, buf, buf.Length, out need, 0) && type == 0x11 && buf[0] == 0) continue;
                     key = new PropKey { fmtid = NameKey, pid = 14 };
                     if (!SetupDiGetDeviceProperty(set, ref d, ref key, out type, buf, buf.Length, out need, 0) || type != 0x12) continue;
                     string name = System.Text.Encoding.Unicode.GetString(buf, 0, Math.Max(0, need - 2)).Trim();

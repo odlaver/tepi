@@ -64,8 +64,7 @@ namespace Tepi
         void ShelfClipCheck()
         {
             bool had = shelfPaste;
-            try { shelfPaste = Clipboard.ContainsFileDropList() || Clipboard.ContainsImage(); }
-            catch (Exception) { shelfPaste = false; }
+            shelfPaste = ClipHas(CfHdrop) || ClipHas(CfBitmap);
             if (had != shelfPaste) Kick();
         }
 

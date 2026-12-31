@@ -281,9 +281,9 @@ namespace Tepi
                 abd.rc = new Native.RECT { Left = mon.Left, Right = mon.Right, Top = mon.Bottom - want, Bottom = mon.Bottom };
                 // Windows moves the strip above its own taskbar
                 Native.SHAppBarMessage(2, ref abd);
-                // QUERYPOS may narrow a bottom appbar around a taskbar on the right
-                // or left. The Dock replaces that taskbar, so reclaim the full width.
-                abd.rc = new Native.RECT { Left = mon.Left, Right = mon.Right, Top = mon.Bottom - want, Bottom = mon.Bottom };
+                // A replaced taskbar keeps no room
+                if (Replacing) abd.rc = new Native.RECT { Left = mon.Left, Right = mon.Right, Bottom = mon.Bottom };
+                abd.rc.Top = abd.rc.Bottom - want;
                 Native.SHAppBarMessage(3, ref abd);
                 area = Rectangle.FromLTRB(abd.rc.Left, abd.rc.Top, abd.rc.Right, abd.rc.Bottom);
             }
@@ -362,11 +362,8 @@ namespace Tepi
                         break;
                     case 0x8006:
                         changed = watch.Flashed(h);
-                        if (changed && watch.IsSpark(h))
-                        {
-                            watch.MarkFlashAsToast(h);
-                            isle.ShowNotice('\uE8BD', Lang.T("Aktivitas baru dari Spark"), Lang.T("Buka Spark untuk melihatnya."));
-                        }
+                        // Not shown: the icon keeps flashing
+                        if (changed && watch.IsSpark(h) && isle.FlashNotice(Lang.T("Aktivitas baru dari Spark"), Lang.T("Buka Spark untuk melihatnya."))) watch.MarkFlashAsToast(h);
                         break;
                     case 5:
                         if (MinRect(m.LParam)) { m.Result = (IntPtr)1; return; }
@@ -564,6 +561,10 @@ namespace Tepi
                 int pid;
                 GetWindowThreadProcessId(h, out pid);
                 if (pid == ownPid) return false;
+                // Another app's open menu
+                var cls = new System.Text.StringBuilder(16);
+                Native.GetClassName(h, cls, 16);
+                if (cls.ToString() == "#32768") return false;
                 Native.RECT r;
                 if (!Native.GetWindowRect(h, out r) || r.Right <= Left || r.Left >= Right || r.Bottom <= Top || r.Top >= Bottom) return false;
                 try

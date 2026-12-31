@@ -276,15 +276,12 @@ namespace Tepi
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            CleanUpdate();
-            ShellApp.EnsureStartEntry();
             Lang.Use(settings.Get("lang", "id"));
             ReadIslandOn();
             LoadPack();
             LoadLayout();
             BuildTray();
             ApplyClips();
-            CleanShots(false);
             CleanRapat();
             ApplyDownloads();
             StartHotkeys();
@@ -301,6 +298,7 @@ namespace Tepi
             LoadOneShots();
             ApplyReserve();
             ApplyDock();
+            using (var me = System.Diagnostics.Process.GetCurrentProcess()) Log.Write("start: dock ready after " + (int)(DateTime.Now - me.StartTime).TotalMilliseconds + " ms");
             ApplyCorners();
             ApplyHotCorners();
             // Left hidden by a crash: the taskbar comes back
@@ -315,7 +313,7 @@ namespace Tepi
             LoadShelf();
             EnsureDisc(64);
             var warm = new WinTimer { Interval = 2500 };
-            warm.Tick += delegate { warm.Stop(); warm.Dispose(); WarmUp(); WarmTabs(); TrimSoon(); };
+            warm.Tick += delegate { warm.Stop(); warm.Dispose(); LateStart(); WarmUp(); WarmTabs(); TrimSoon(); };
             warm.Start();
             ReadPower();
             CheckFullscreen();
@@ -329,6 +327,15 @@ namespace Tepi
             clockTimer.Start();
             Kick();
             PilotStart();
+        }
+
+        // Housekeeping after the Dock shows
+        void LateStart()
+        {
+            CleanUpdate();
+            CleanShots(false);
+            ShellApp.EnsureStartEntry();
+            try { AutoStart.Follow(); } catch (Exception ex) { Log.Write("autostart: " + ex.Message); }
         }
 
         // Test builds attach a pilot here
@@ -1932,6 +1939,19 @@ namespace Tepi
             t.Detail = detail;
         }
 
+        // Follows the message switch and quiet mode
+        bool FlashNotice(string title, string detail)
+        {
+            if (!NotifOn) return false;
+            var t = ShowToast(View.Info, 3.2, 1, false);
+            if (t == null) return false;
+            t.Glyph = '\uE8BD';
+            t.Kind = 0;
+            t.Title = title;
+            t.Detail = detail;
+            return true;
+        }
+
         void ShowInfo(char glyph, string title, string detail, bool force = false) { ShowKind(0, glyph, title, detail, force); }
         void ShowOk(char glyph, string title, string detail, bool force = false) { ShowKind(1, glyph, title, detail, force); }
         void ShowWarn(char glyph, string title, string detail, bool force = false) { ShowKind(2, glyph, title, detail, force); }
@@ -2011,6 +2031,8 @@ namespace Tepi
             TimerTick(nowUtc);
             TickRapat();
             TickOneShots();
+            // Borderless switches raise no event
+            if (Native.IsFullscreenOn(monitorHandle) != fullscreen) CheckFullscreen();
             redraw |= EdgeTick();
             redraw |= RemindTick(nowUtc);
             RemindSoundTick();

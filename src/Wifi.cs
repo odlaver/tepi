@@ -59,7 +59,7 @@ namespace Tepi
             return IntPtr.Zero;
         }
 
-        // Windows may require location consent before a desktop app can scan nearby networks.
+        // Location consent, once Windows refuses
         public static bool RequestAccess()
         {
             Diagnose(Lang.T("Meminta izin lokasi"));

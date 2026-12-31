@@ -62,6 +62,7 @@ namespace Tepi
                     if (!Vertical) Dividers();
                     DrawSpan(leftPill, true);
                     DrawSpan(rightPill, false);
+                    DrawDeskCorner();
                     DrawCenter();
                     DrawTop();
                     if (isle.stage != null) DrawStageRing();
@@ -904,20 +905,23 @@ namespace Tepi
                 DrawStatus(new RectangleF(x, top, StatusWidth(), PlateH));
                 x += StatusWidth() + 4;
                 DrawClock(new RectangleF(x, top, ClockWidth(), PlateH));
-                // Keep the Windows Show Desktop corner at the screen's actual
-                // bottom-right edge, even though the Dock pill is centered.
-                var desk = !Vertical
-                    ? new RectangleF(Math.Max(0, AlongDip - 8), Math.Max(0, AcrossDip - 8), 8, 8)
-                    : new RectangleF(r.Right - 10, r.Y, 10 + PadX, r.Height);
+                if (!Vertical) return;
+                Hit(new RectangleF(r.Right - 10, r.Y, 10 + PadX, r.Height), "desk", ShowDesktop, null);
+                float dk = HotK("desk");
+                float dx = r.Right + (PadX - PlateIn) / 2;
+                if (dk > 0) g.DrawLine(p.P(Ink.A(p.T.Sub, dk), 1.2f), dx, r.Y + 13, dx, r.Bottom - 13);
+            }
+
+            // Show desktop: the screen's own corner
+            void DrawDeskCorner()
+            {
+                if (Vertical || rightPill.IsEmpty) return;
+                var desk = new RectangleF(AlongDip - 8, AcrossDip - 8, 8, 8);
+                // Clear pixels let clicks through
+                if (!Full) g.FillRectangle(p.B(GlassHold), desk);
                 Hit(desk, "desk", ShowDesktop, null);
                 float dk = HotK("desk");
-                if (dk > 0)
-                {
-                    float dx = !Vertical ? AlongDip - 1 : r.Right + (PadX - PlateIn) / 2;
-                    float markTop = !Vertical ? AcrossDip - 5 : r.Y + 13;
-                    float markBottom = !Vertical ? AcrossDip - 1 : r.Bottom - 13;
-                    g.DrawLine(p.P(Ink.A(p.T.Sub, dk), 1.2f), dx, markTop, dx, markBottom);
-                }
+                if (dk > 0) p.FillRound(new RectangleF(AlongDip - 6, AcrossDip - 6, 4, 4), 1.5f, Ink.A(p.T.Sub, dk));
             }
 
             // Hover plate faded by weight, press solid
