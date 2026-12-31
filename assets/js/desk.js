@@ -36,7 +36,7 @@
     "r.drink": "Water", "r.set": "Set for 10 seconds",
     "r.eye": "Eye break", "r.stretch": "Stretch",
     "desk.icons": "Desktop icons",
-    "ico.new": "What's new 2.6.6", "ico.feat": "Features", "ico.perf": "Performance", "ico.priv": "Privacy", "ico.shots": "Screenshots", "ico.pack": "Theme packs", "ico.set": "Tepi settings",
+    "ico.new": "What's new 2.6.7", "ico.feat": "Features", "ico.perf": "Performance", "ico.priv": "Privacy", "ico.shots": "Screenshots", "ico.pack": "Theme packs", "ico.set": "Tepi settings",
     "hero.title": "A dynamic island, top bar, and Dock for Windows.",
     "hero.lead": "An island at the top edge for music, messages, timers, and coding agents. A top bar with the island as its notch. A Dock at the bottom edge that can replace the taskbar. All in clear Liquid glass.",
     "cta.download": "Download for Windows", "cta.android": "Download for Android",
@@ -46,10 +46,10 @@
     "trio.bar": "Top bar", "trio.bar.d": "The front app's menus, the tray, and the clock, with the island in the middle.",
     "trio.dock": "Apps, folders, and the Start card, replacing the taskbar if you want.",
     "hero.hint": "This page is a desktop: the island, top bar, and Dock on it work.",
-    "hero.new": "What's new in 2.6.6",
+    "hero.new": "What's new in 2.6.7",
     "foot.by": "Made by R. Revaldo Vabiansyah", "foot.social": "odlaver on social media", "foot.project": "Tepi project",
     "foot.pack": "Theme packs", "foot.src": "Source code", "foot.rel": "Releases", "foot.mit": "MIT License",
-    "new.title": "What's new in", "new.lead": "What changed since 2.6.5.",
+    "new.title": "What's new in", "new.lead": "What changed since 2.6.6.",
     "news.count.a": "Downloaded", "news.count.b": "times, across every Windows release",
     "fi.off": "Without the island",
     "fi.off.d": "Use the Dock alone. Notifications and reminders appear as cards above it. The island only comes out when it is needed, for example for an agent approval or dictation. The switch is in Settings › Island.",
@@ -77,6 +77,24 @@
     "lk.cair": "Liquid",
     "lk.buram": "Frosted",
     "alt.n.panduan": "The Island page in Settings, with an explanation card under the highlighted rows", "alt.n.pengaturan": "The Quick setup page in Tepi settings", "alt.n.kaca": "The Overview panel in Liquid glass over a wallpaper", "alt.n.dock": "The Dock with the Terminal icon grown in place and dots under the open apps", "alt.n.island": "A message card above the Dock", "alt.n.kota": "The city picker: Japan, then Tokyo, Yokohama, and Osaka", "alt.n.kirim": "The Send to phone card with a QR code and three files", "alt.n.kompres": "An application letter photo, 4.8 MB made 196 KB", "alt.n.ingat": "A 7 am reminder to take vitamins on the island", "alt.n.tidur": "A card saying the music will pause, with a Cancel button", "alt.n.kecil": "The bold clock on the island",
+    "nx.desktop": "Virtual desktops and full screen", "nx.desktop.d": "The Dock and app windows follow the desktop you are on. The desktop right-click menu is back, and a taskbar gap no longer blocks full-screen apps.",
+    "nx.kunci": "Win key and Alt+Tab", "nx.kunci.d": "The Win key no longer fires on its own. Alt+Tab in Edge, Show desktop in the bottom-right corner, and the All windows button in the Dock are fixed. Tepi leaves automated input from DataLoad alone.",
+    "nx.pintas": "A list of shortcuts", "nx.pintas.d": "Settings › Shortcuts lists the keys for Tepi, text, and windows. While the Dock replaces the taskbar, Win+number opens a Dock app and Win+T picks one from the keyboard.",
+    "nx.wifi": "Wi-Fi and USB", "nx.wifi.d": "The Wi-Fi list says why when it cannot read networks, and you can eject a USB drive from the Dock.",
+    "nx.bar": "Battery and tray icons", "nx.bar.d": "The battery percentage sits beside its icon in the top bar. You can hide every tray icon from the Dock.",
+    "nx.media": "Music players", "nx.media.d": "Tepi controls any player that shows up in the Windows media controls. AIMP 6 works right away; AIMP 5 and VLC need a plugin. You can hide the player on the island and keep its eyes and clock.",
+    "nx.atur": "Settings and theme packs", "nx.atur.d": "An open Settings window comes to the front when you call it again. Theme packs have a Reload button.",
+    "nx.admin": "Run as administrator", "nx.admin.d": "The Dock keeps responding while Windows waits for your approval.",
+    "nx.kulia": "Kulia schedule", "nx.kulia.d": "Classes from a finished semester no longer show up in the schedule.",
+    "nx.spark": "Spark notices", "nx.spark.d": "When Spark flashes on the taskbar, the island tells you there is new activity. Tepi does not connect to your Spark account.",
+    "na.notch": "Notch mode", "na.notch.d": "The pill sits against the top edge, right at the camera. It needs Tepi accessibility turned on or a hidden status bar. Otherwise Android keeps the pill below the status bar.",
+    "na.riwayat": "Notification history", "na.riwayat.d": "Home shows the latest notifications. Tap to open, swipe to delete. The phone keeps up to 120 entries, and you can clear them.",
+    "na.bank": "Bank mode", "na.bank.d": "The automatic list now holds 107 app IDs, including myBCA. Tepi removes the island and pauses its accessibility service when one of them opens. A banking app may still detect Tepi.",
+    "na.ukur": "Size and color", "na.ukur.d": "Pill width and thickness are set apart from the panel width. The panel can have a different color from the island.",
+    "na.suara": "Music by voice", "na.suara.d": "Hold the island, then say play, pause, next song, or previous song.",
+    "na.panel": "Panel and position", "na.panel.d": "The panel can reopen on the last page, and its open and close animations are fixed. The island adjusts its position when the phone is sideways.",
+    "na.periksa": "Check Tepi", "na.periksa.d": "Tepi explains what is blocking accessibility, including Advanced Protection on Android 16 and later.",
+    "na.kulia": "Kulia schedule", "na.kulia.d": "Classes from a finished semester no longer show up in the agenda.",
     "nw.panduan": "A guide to every feature", "nw.panduan.d": "Settings › Help › Guide lists every Tepi feature: what it does, how to use it, and a demonstration on screen for the ones that can be shown. Every Settings page also has an Explain this page button.",
     "nw.pengaturan": "Settings, rearranged", "nw.pengaturan.d": "Every main page is in the sidebar. Quick setup holds the options people change most, rarely used ones are folded under Advanced, and a single page can go back to its defaults.",
     "nw.kaca": "New glass", "nw.kaca.d": "Liquid glass is now drawn by Windows itself, without capturing the screen, so what is behind the panel keeps moving. While a video or page moves underneath, the island pill, Dock, and top bar turn plain to keep the laptop light. No more black strips in screen recordings.",
@@ -149,7 +167,7 @@
     "pf.r4": "Private memory, Music panel open", "pf.r5": "Peak memory while starting",
     "pf.real": "On a real screen with Liquid glass, Tepi and Windows together use 2.2% of one core at rest (2.6.5: 5.6%). Sweeping the pointer over the Dock nonstop: 29.2% (2.6.5: 33.6%). Opening and closing the island panel nonstop: 47.1% (2.6.5: 35.4%).",
     "pf.glass": "The glass is now drawn by Windows itself, with no screen capture. What is behind it is drawn along while the panel moves, and it is not redrawn when everything is still. While a video or page moves underneath, the pill, Dock, and top bar turn plain.",
-    "pf.exe": "one 2.6.6 exe, no installer, 748 KB more than 2.6.5.",
+    "pf.exe": "one 2.6.7 exe, no installer, 15 KB more than 2.6.6.",
     "pf.note": "Measured on 23 December 2026 on an Intel Core i3-1115G4 laptop, before the last motion and glass fixes. Table: 2.6.5 and 2.6.6 side by side off screen, 15 seconds to settle, then 60 seconds measured, median of 3 rounds. Real screen: median of 5 rounds, minus the load of the same screen without Tepi.",
     "pf.more": "Measurement details on GitHub",
     "priv.title": "Privacy and security", "priv.lead": "Most of your data stays on your laptop.",
@@ -188,7 +206,7 @@
     "bn.title": "Glass clarity", "bn.bening": "Clear", "bn.seimbang": "Balanced", "bn.pekat": "Dense",
     "bn.d.bening": "Clear adds a thin plate under text so it stays readable", "bn.d.seimbang": "A clear body with a light blur, the default", "bn.d.pekat": "Blurred and more colorful, like Frost",
     "dl.win": "Download", "dl.title": "One exe. Free.",
-    "dl.again": "Already have Tepi? Right-click the Tepi icon, then Update to Tepi 2.6.6. After that, Settings › General › Check for updates is enough.",
+    "dl.again": "Already have Tepi? Right-click the Tepi icon, then Update to Tepi 2.6.7. After that, Settings › General › Check for updates is enough.",
     "dl.req": "Requirements", "dl.req.d": "Windows 10 version 2004 or later, or Windows 11, 64-bit. .NET Framework 4.8 ships with Windows.",
     "dl.ss.d": "The exe is not signed yet, so Windows SmartScreen may show a warning. Choose More info, then Run anyway.",
     "dl.apk": "Tepi Android", "dl.apk.d": "Lite APK for Android 8 or later, any processor. The Full variant adds on-device translation and needs arm64. On Android 13 or later, open App info › ⋮ › Allow restricted settings before granting notification access.",
@@ -1367,7 +1385,7 @@
   // Search data only, for the capsule
   var dLoad = null;
   function dataLoad(again) {
-    if (!dLoad) dLoad = stScript("assets/js/setelan-data.js?v=266" + (again ? "&r=1" : "")).catch(function (e) { dLoad = null; throw e; });
+    if (!dLoad) dLoad = stScript("assets/js/setelan-data.js?v=267" + (again ? "&r=1" : "")).catch(function (e) { dLoad = null; throw e; });
     return dLoad;
   }
   // Into the cache, run later
@@ -1375,7 +1393,7 @@
   function stPrefetch() {
     if (stFetched || stLoad || !window.fetch) return;
     stFetched = true;
-    ["assets/js/setelan-data.js?v=266", "assets/js/setelan.js?v=266"].forEach(function (u) { fetch(u, { priority: "low" }).catch(function () { }); });
+    ["assets/js/setelan-data.js?v=267", "assets/js/setelan.js?v=266"].forEach(function (u) { fetch(u, { priority: "low" }).catch(function () { }); });
   }
   function settingsLoad(again) {
     var st = $("#st");
