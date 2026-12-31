@@ -235,7 +235,9 @@ namespace Tepi
             }
             float by = h - 16 - 30;
             string close = Lang.T("Tutup"), keep = Lang.T("Tetap buka");
-            float cw = p.Measure(close, Ink.Semi(13f)) + 32, kw = p.Measure(keep, Ink.Semi(13f)) + 49;
+            float px = 13f;
+            while (px > 10.5f && p.Measure(close + keep, Ink.Semi(px)) + 89 > right - x) px -= 0.5f;
+            float cw = p.Measure(close, Ink.Semi(px)) + 32, kw = p.Measure(keep, Ink.Semi(px)) + 49;
             Pill(new RectangleF(right - cw, by, cw, 30), "terimaClose", close, PillKind.Secondary, CloseTerima);
             var kr = new RectangleF(right - cw - 8 - kw, by, kw, 30);
             bool on = box.KeepOpen;
@@ -243,7 +245,7 @@ namespace Tepi
             Color ink = on ? p.T.OnAccent : p.T.Text;
             if (on) p.Symbol(Sym.Check, kr.X + 21.5f, kr.Y + 15, 11f, ink);
             else p.Circle(kr.X + 21.5f, kr.Y + 15, 5f, Ink.A(p.T.Text, 0.25f));
-            p.Text(keep, Ink.Semi(13f), inboxDraining ? p.T.Faint : ink, kr.X + 33, kr.Y + 15, kw - 38, StringAlignment.Near);
+            p.Text(keep, Ink.Semi(px), inboxDraining ? p.T.Faint : ink, kr.X + 33, kr.Y + 15, kw - 38, StringAlignment.Near);
         }
 
         // Countdown ring, redrawn once a second

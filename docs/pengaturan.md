@@ -154,7 +154,10 @@ Kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | Kunci | Bawaan | Fungsi |
 |---|---|---|
 | `material` | `liquid` | `liquid`, `frost`, atau `solid` (hitam pekat). Kunci lama `glass=0` dibaca sebagai `solid` |
-| `glass.clarity` | `seimbang` | Liquid dan Frost: `bening` (paling banyak latar terlihat), `seimbang`, atau `pekat` (paling buram). Teks terbaca di ketiganya |
+| `glass.island`, `glass.dock` | `35` | Kepekatan kaca 0 sampai 100 untuk Liquid dan Frost; `glass.dock` dipakai juga oleh Bar atas. Teks tetap terbaca di semua nilai. Kunci lama `glass.clarity` dipindahkan sekali saat Tepi mulai |
+| `text.size` | `biasa` | Ukuran teks: `biasa`, `besar` (108%), atau `terbesar` (115%) |
+| `text.weight` | `biasa` | `tebal` menaikkan ketebalan semua teks satu tingkat |
+| `text.contrast` | `biasa` | `tinggi` mempertegas teks abu-abu dan memekatkan kaca di belakangnya |
 | `glass.cursor` | `1` | Tepi kaca menyala di dekat kursor |
 | `glass.followwin` | `0` | Material jadi Hitam saat efek transparansi Windows mati, kontras tinggi menyala, atau Penghemat baterai aktif |
 | `glass.morph` | `0` | Bentuk cair: gelembung samping menyatu dan lepas dari island seperti tetesan, kartu tumbuh dari tombol yang membukanya. Hanya bergerak saat transisi; mati saat Kurangi gerak aktif |
@@ -234,6 +237,7 @@ Kunci di `%APPDATA%\Tepi\settings.ini` (ubah saat Tepi tidak berjalan):
 | `dockbar.search`, `dockbar.taskview` | `1`, `0` | Tombol cari dan semua jendela saat menggantikan taskbar |
 | `dockbar.tray` | `1` | Ikon tray pindah ke dock saat menggantikan taskbar |
 | `dockbar.w.clock`, `dockbar.w.media`, `dockbar.w.ai`, `dockbar.w.timer`, `dockbar.w.weather`, `dockbar.w.battery`, `dockbar.w.system`, `dockbar.w.disk`, `dockbar.w.net`, `dockbar.w.calendar` | `1` (`system`, `disk`, `net`, `calendar`: `0`) | Widget dock; `system` menampilkan lama PC menyala saat disorot; `calendar` tanggal hari ini dan acara berikutnya hari ini, klik membuka kalender; `disk` satu bar per drive tetap, paling banyak empat, ruang kosong saat disorot (dibaca tiap menit); `net` kecepatan unduh dan unggah dengan grafik semenit terakhir (tiap 2 detik) |
+| `dockbar.cal.holidays` | `1` bila bahasa atau wilayah Windows Indonesia | Libur nasional, cuti bersama, dan hari Minggu ditandai di kartu kalender; data 2026 dan 2027. Catatan per tanggal tersimpan di `kalender-catatan.txt` di folder setelan dan tidak ikut ekspor |
 | `dockbar.pins` | dari taskbar | Aplikasi tersemat dipisah `\|`: shortcut, exe, atau `shell:AppsFolder\<id>`; diisi dari taskbar Windows saat dock pertama kali nyala |
 | `notif.muted` | kosong | Aplikasi yang banner Windows-nya dimatikan lewat **Cegah notifikasi ganda** |
 | `panel.width` | `560` | Lebar panel, `440` sampai `640`; dari sekitar `570` Ringkasan memakai tiga kolom |

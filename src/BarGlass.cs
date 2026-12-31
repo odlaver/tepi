@@ -15,7 +15,7 @@ namespace Tepi
             {
                 bool was = onGlass;
                 var box = new Rectangle(mon.Left, DockWindow.Dry ? -30000 : Top0, cw, ch);
-                onGlass = bed.Ready(isle.GlassOn, box, isle.PaneLook, scale, isle.HideFromCapture);
+                onGlass = bed.Ready(isle.GlassOn, box, isle.DockLook, scale, isle.HideFromCapture);
                 return onGlass != was;
             }
 

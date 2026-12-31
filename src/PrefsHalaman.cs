@@ -61,7 +61,7 @@ namespace Tepi
                     case "dock-look": DockLookRows(cap, add); break;
                     case "dock-behave": DockBehaveRows(cap, add); break;
                     case "dock-items": DockItemRows(cap, add); break;
-                    case "dock-widgets": cap(Lang.T("Widget")); DockWidgetRows(add); break;
+                    case "dock-widgets": cap(Lang.T("Widget")); DockWidgetRows(add); cap(Lang.T("Kalender")); DockCalendarRows(add); break;
                     case "dock-taskbar": DockTaskbarRows(cap, add); break;
                     case "bar": BarRows(cap, add); break;
                     case "music": MusicRows(cap, add); break;
@@ -125,15 +125,15 @@ namespace Tepi
                         island.SetChoice("material", i == 1 ? "frost" : i == 2 ? "solid" : "liquid");
                         BeginInvoke(new Action(Relayout));
                     })));
-                // Clarity stays; the rest is Advanced
+                // Density stays; the rest is Advanced
                 var more = new List<KitRow>();
                 GlassRows(r =>
                 {
-                    if (r.Title != Lang.T("Tingkat bening")) { more.Add(r); return; }
-                    Retitle(r, "Kejernihan kaca", "Bening menambah pelat tipis di bawah teks");
-                    add(r);
+                    if (r.Title == Lang.T("Kepekatan island") || r.Title == Lang.T("Kepekatan Dock")) add(r);
+                    else more.Add(r);
                 }, mat);
                 MorphRows(more.Add);
+                TextRows(cap, add);
                 cap(Lang.T("Warna"));
                 var names = new List<string>();
                 int at = 0;

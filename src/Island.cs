@@ -131,6 +131,7 @@ namespace Tepi
             SetBounds(-32000, -32000, 1, 1);
 
             Ink.Init();
+            TextLook.Read(settings);
             Anim.Read(settings);
             Retune();
             AppTint.Mode = settings.Get("notif.tint", "penuh");

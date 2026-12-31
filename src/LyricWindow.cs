@@ -304,7 +304,7 @@ namespace Tepi
                 }
             }
 
-            GlassLook LiveLook { get { return GlassLook.For(Ink.Base, LiquidLook.Clarity, true); } }
+            GlassLook LiveLook { get { return GlassLook.For(Ink.Base, LiquidLook.Island, true, 2); } }
 
             // Outline follows the window's size
             void LiveShape(Size px)

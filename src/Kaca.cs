@@ -20,7 +20,7 @@ namespace Tepi
         // Glass settings into the shared look
         void LoadGlassLook()
         {
-            LiquidLook.SetClarity(settings.Get("glass.clarity", "seimbang"));
+            LiquidLook.Read(settings);
             LiquidLook.CursorOn = settings.GetBool("glass.cursor", true);
             FollowWindows();
         }
@@ -78,12 +78,9 @@ namespace Tepi
             // Rows under Material
             void GlassRows(Action<KitRow> add, string mat)
             {
+                DensityRows(add, mat != "solid");
                 if (mat != "solid")
                 {
-                    string c = settings.Get("glass.clarity", "seimbang");
-                    add(Row(Lang.T("Tingkat bening"), Lang.T("Bening memperlihatkan lebih banyak latar, Pekat lebih sedikit; teks terbaca di ketiganya"),
-                        Seg(new[] { Lang.T("Bening"), Lang.T("Seimbang"), Lang.T("Pekat") }, c == "bening" ? 0 : c == "pekat" ? 2 : 1,
-                            i => island.SetChoice("glass.clarity", i == 0 ? "bening" : i == 2 ? "pekat" : "seimbang"))));
                     add(Row(Lang.T("Kilau ikut kursor"), Lang.T("Tepi kaca menyala di dekat kursor"), Switch("glass.cursor", true, on =>
                     {
                         settings.Set("glass.cursor", on);

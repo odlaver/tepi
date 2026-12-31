@@ -24,8 +24,8 @@ namespace Tepi
         public static Color Raised { get { return Ink.Light ? Color.White : O(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.3f)); } }
         public static Color Text { get { return O(Ink.Base.Text); } }
         // Pack colours win; Faint never for reading
-        public static Color Sub { get { return Ink.Packed("sub") ? Flat(Ink.Base.Sub) : O(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.62f)); } }
-        public static Color Faint { get { return Ink.Packed("faint") ? Flat(Ink.Base.Faint) : O(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.38f)); } }
+        public static Color Sub { get { return Flat(Ink.Base.Sub); } }
+        public static Color Faint { get { return Flat(Ink.Base.Faint); } }
 
         static Color Flat(Color c) { return O(Ink.Over(c, O(Ink.Base.Bg))); }
         // Monochrome accent: switches use text colour
@@ -861,7 +861,7 @@ namespace Tepi
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            try { Ui = GetDpiForWindow(Handle) / 96f; } catch (EntryPointNotFoundException) { }
+            try { Ui = GetDpiForWindow(Handle) / 96f * TextLook.Size; } catch (EntryPointNotFoundException) { }
             Native.DarkFrame(Handle, !Ink.Light);
             Native.RoundCorners(Handle);
         }
@@ -927,7 +927,7 @@ namespace Tepi
         {
             if (m.Msg == Native.WM_DPICHANGED)
             {
-                Ui = ((int)m.WParam & 0xFFFF) / 96f;
+                Ui = ((int)m.WParam & 0xFFFF) / 96f * TextLook.Size;
                 var r = (Native.RECT)Marshal.PtrToStructure(m.LParam, typeof(Native.RECT));
                 Bounds = Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
                 Relayout();
@@ -940,6 +940,13 @@ namespace Tepi
 
         // Rebuild on scale, language, theme change
         public virtual void Relayout() { }
+
+        // Text size changed while open
+        public void Rescale()
+        {
+            try { Ui = GetDpiForWindow(Handle) / 96f * TextLook.Size; } catch (EntryPointNotFoundException) { }
+            Relayout();
+        }
 
         public Font UiFont(float px) { return new Font(Ink.MenuFamily, px * Ui, GraphicsUnit.Pixel); }
 

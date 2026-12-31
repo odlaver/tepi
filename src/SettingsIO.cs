@@ -14,11 +14,11 @@ namespace Tepi
         // Preferences only; tokens, ports, pairing and state stay out
         static readonly HashSet<string> Portable = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "material", "glass.clarity", "glass.cursor", "glass.followwin", "glass.morph", "theme", "lyrics", "lyrics.online", "visualizer", "music.view", "notif", "notif.content", "notif.apps", "notif.vip",
+            "material", "glass.clarity", "glass.island", "glass.dock", "text.size", "text.weight", "text.contrast", "glass.cursor", "glass.followwin", "glass.morph", "theme", "lyrics", "lyrics.online", "visualizer", "music.view", "notif", "notif.content", "notif.apps", "notif.vip",
             "agent.wait", "agent.quota", "update.check", "accent", "monitor", "focus.break", "dock", "position", "panel.width", "panel.tabs",
             "place", "place.inset", "place.y", "home.cards", "home.sort", "tabs.trigger",
             "dockbar.on", "dockbar.replace", "dockbar.reserve", "dockbar.magnify", "dockbar.pins",
-            "dockbar.w.clock", "dockbar.w.media", "dockbar.w.ai", "dockbar.w.timer", "dockbar.w.weather", "dockbar.w.battery", "dockbar.w.system", "dockbar.w.calendar", "dockbar.style", "dockbar.size", "dockbar.icon", "dockbar.keynav", "dockbar.mag", "dockbar.magmode", "dockbar.hide", "dockbar.previews", "dockbar.clickmin", "dockbar.fly", "dockbar.badges", "dockbar.search", "dockbar.taskview",
+            "dockbar.w.clock", "dockbar.w.media", "dockbar.w.ai", "dockbar.w.timer", "dockbar.w.weather", "dockbar.w.battery", "dockbar.w.system", "dockbar.w.calendar", "dockbar.cal.holidays", "dockbar.style", "dockbar.size", "dockbar.icon", "dockbar.keynav", "dockbar.mag", "dockbar.magmode", "dockbar.hide", "dockbar.previews", "dockbar.clickmin", "dockbar.fly", "dockbar.badges", "dockbar.search", "dockbar.taskview",
             "panel.first", "panel.open", "panel.delay", "tabs.style", "mini", "mini.notif", "island.eyes", "island.follow", "island.media.hide", "idle.face", "idle.clock.weight", "island.except", "island.on",
             "prompter.wpm", "prompter.size", "prompter.mirror", "prompter.width", "prompter.height", "prompter.bg", "lang", "capture.show",
             "a11y.announce", "clipboard", "clip.save", "downloads", "class.island", "shelf", "shelf.keep", "shelf.expire", "convert", "shots", "drives",

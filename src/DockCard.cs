@@ -368,8 +368,8 @@ namespace Tepi
             {
                 if (g == null || IsDisposed) return;
                 hits.Clear();
-                onGlass = bed.Ready(dock.Glass, Room(), isle.PaneLook, scale, isle.HideFromCapture);
-                p.T = onGlass ? GlassInk.For(Ink.Base, isle.PaneLook.Worst, inkHold) : Ink.Base;
+                onGlass = bed.Ready(dock.Glass, Room(), isle.DockLook, scale, isle.HideFromCapture);
+                p.T = onGlass ? GlassInk.For(Ink.Base, isle.DockLook.Worst, inkHold) : Ink.Base;
                 p.HalfPx = 0.5f / scale;
                 float fade = Ease.Clamp01(open.Value);
                 p.Alpha = fade;

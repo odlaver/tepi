@@ -50,7 +50,7 @@ namespace Tepi
                 else
                 {
                     Hit(centerPill, "pill", null, null);
-                    if (onGlass) p.T = GlassInk.For(Ink.Base, isle.PaneLook.Worst, inkHold);
+                    if (onGlass) p.T = GlassInk.For(Ink.Base, isle.DockLook.Worst, inkHold);
                     if (Full) DrawBar(V2R(new RectangleF(-1, barTop, AlongDip + 2, BarH + Edge + 2)), 0);
                     else
                     {
@@ -131,7 +131,7 @@ namespace Tepi
             void Shadow(RectangleF r)
             {
                 if (r.IsEmpty) return;
-                float shade = onGlass ? isle.PaneLook.Shade : 1;
+                float shade = onGlass ? isle.DockLook.Shade : 1;
                 int key = ((int)(Radius * 100) * 1000 + (int)(scale * 100)) * 8 + (int)(shade * 4);
                 if (shadowTile == null || key != shadowKey) ShadowTile(key);
                 int c = shadowPad + shadowCore;

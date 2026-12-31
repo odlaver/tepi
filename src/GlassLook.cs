@@ -8,10 +8,19 @@ namespace Tepi
     // One glass recipe, readable over any backdrop
     sealed class GlassLook
     {
-        // Colour, brightness, lift per clarity
-        static readonly float[] DarkS = { 0.84f, 0.76f, 0.5f }, DarkK = { 0.29f, 0.25f, 0.17f }, DarkLift = { 0.042f, 0.06f, 0.075f };
-        static readonly float[] LightS = { 0.72f, 0.62f, 0.45f }, LightK = { 0.36f, 0.29f, 0.18f }, LightBase = { 0.62f, 0.69f, 0.8f };
-        static readonly float[] Blurs = { 4.5f, 9, 16 }, Deeps = { 0.26f, 0.36f, 0.3f };
+        // Colour, brightness, lift per density stop
+        static readonly float[] Stops = { 0, 35, 70, 100 };
+        static readonly float[] DarkS = { 0.84f, 0.76f, 0.5f, 0.18f }, DarkK = { 0.29f, 0.25f, 0.17f, 0.05f }, DarkLift = { 0.042f, 0.06f, 0.075f, 0.08f };
+        static readonly float[] LightS = { 0.72f, 0.62f, 0.45f, 0.15f }, LightK = { 0.36f, 0.29f, 0.18f, 0.05f }, LightBase = { 0.62f, 0.69f, 0.8f, 0.93f };
+        static readonly float[] Blurs = { 4.5f, 9, 16, 18 }, Deeps = { 0.26f, 0.36f, 0.3f, 0.2f };
+
+        static float At(float[] v, int density)
+        {
+            int i = 1;
+            while (i < Stops.Length - 1 && density > Stops[i]) i++;
+            return v[i - 1] + (v[i] - v[i - 1]) * Ease.Clamp01((density - Stops[i - 1]) / (Stops[i] - Stops[i - 1]));
+        }
+
         // Edge ring keeps the backdrop nearly raw
         const float EdgeK = 0.8f, StillK = 0.95f;
 
@@ -32,22 +41,19 @@ namespace Tepi
         CompositionEffectFactory bodyFx;
 
         static readonly Dictionary<string, GlassLook> made = new Dictionary<string, GlassLook>();
-        static GlassLook last;
-        static Tone lastTone;
-        static int lastClarity;
-        static bool lastRing;
+        // Last look per user: island, dock, lyrics
+        struct Held { public GlassLook Look; public Tone Tone; public int Density; public bool Ring; }
+        static readonly Held[] last = new Held[3];
 
-        // The look for this theme and clarity
-        public static GlassLook For(Tone t, int clarity, bool ring)
+        // The look for this theme and density
+        public static GlassLook For(Tone t, int density, bool ring, int user)
         {
-            if (last != null && ReferenceEquals(t, lastTone) && clarity == lastClarity && ring == lastRing) return last;
-            string key = t.Bg.ToArgb() + "|" + t.Text.ToArgb() + "|" + clarity + "|" + ring;
+            var h = last[user];
+            if (h.Look != null && ReferenceEquals(t, h.Tone) && density == h.Density && ring == h.Ring) return h.Look;
+            string key = t.Bg.ToArgb() + "|" + t.Text.ToArgb() + "|" + density + "|" + ring + "|" + TextLook.Strong;
             GlassLook g;
-            if (!made.TryGetValue(key, out g)) made[key] = g = new GlassLook(t, clarity, ring);
-            last = g;
-            lastTone = t;
-            lastClarity = clarity;
-            lastRing = ring;
+            if (!made.TryGetValue(key, out g)) made[key] = g = new GlassLook(t, density, ring);
+            last[user] = new Held { Look = g, Tone = t, Density = density, Ring = ring };
             return g;
         }
 
@@ -56,15 +62,15 @@ namespace Tepi
         {
             foreach (var g in made.Values) if (g.bodyFx != null) g.bodyFx.Dispose();
             made.Clear();
-            last = null;
+            Array.Clear(last, 0, last.Length);
         }
 
-        GlassLook(Tone t, int clarity, bool ring)
+        GlassLook(Tone t, int density, bool ring)
         {
             Dark = t.IsDark;
             Ring = ring;
-            Blur = Blurs[clarity] * (ring ? 1 : 1.3f);
-            Deep = Deeps[clarity];
+            Blur = At(Blurs, density) * (ring ? 1 : 1.3f);
+            Deep = At(Deeps, density);
             Sheen = Dark ? 20 : 80;
             Bounce = Dark ? 12 : 26;
             Inner = !ring ? 0 : Dark ? 26 : 12;
@@ -73,10 +79,10 @@ namespace Tepi
             RimLip = ring ? (Dark ? 118 : 220) : Dark ? 40 : 130;
             Glow = Dark ? 26 : 70;
             Shade = Dark ? 0.8f : 0.5f;
-            float s = (Dark ? DarkS : LightS)[clarity], k = (Dark ? DarkK : LightK)[clarity];
+            float s = At(Dark ? DarkS : LightS, density), k = At(Dark ? DarkK : LightK, density);
             var bg = new[] { t.Bg.R / 255f, t.Bg.G / 255f, t.Bg.B / 255f };
             var c = new float[3];
-            for (int i = 0; i < 3; i++) c[i] = Dark ? bg[i] * 0.9f + (1 - bg[i]) * DarkLift[clarity] : bg[i] * LightBase[clarity];
+            for (int i = 0; i < 3; i++) c[i] = Dark ? bg[i] * 0.9f + (1 - bg[i]) * At(DarkLift, density) : bg[i] * At(LightBase, density);
             Veil = Dark ? Color.FromArgb(255, Byte(c[0]), Byte(c[1]), Byte(c[2])) : Color.FromArgb(255, t.Bg);
             // Tighten until the faintest text ink reads
             for (int i = 0; ; i++)
@@ -85,6 +91,7 @@ namespace Tepi
                 if (i == 24 || (Dark ? Worst <= GlassInk.Edge : Worst >= GlassInk.Edge)) break;
                 s *= 0.95f;
                 k *= 0.94f;
+                if (!Dark) for (int j = 0; j < 3; j++) c[j] += (bg[j] - c[j]) * 0.05f;
             }
             plain = Matrix(s, k, c);
             // Same brightness over a middling backdrop
@@ -156,14 +163,34 @@ namespace Tepi
         }
     }
 
-    // Clarity and pointer light settings
+    // Density and pointer light settings
     static class LiquidLook
     {
-        // 0 clear, 1 balanced, 2 dense
-        public static int Clarity = 1;
+        // 0 clear to 100 nearly solid
+        public const int Usual = 35;
+        public static int Island = Usual, Dock = Usual;
         // Rim light follows the pointer
         public static bool CursorOn;
 
-        public static void SetClarity(string name) { Clarity = name == "bening" ? 0 : name == "pekat" ? 2 : 1; }
+        public static void Read(Settings s)
+        {
+            // Old three-step choice, once
+            string old = s.Get("glass.clarity", null);
+            if (old != null)
+            {
+                string v = old == "bening" ? "0" : old == "pekat" ? "70" : "35";
+                foreach (var k in new[] { "glass.island", "glass.dock" }) if (s.Get(k, null) == null) s.Set(k, v);
+                s.Remove("glass.clarity");
+                s.Save();
+            }
+            Island = Percent(s.Get("glass.island", null));
+            Dock = Percent(s.Get("glass.dock", null));
+        }
+
+        static int Percent(string v)
+        {
+            int n;
+            return int.TryParse(v, out n) ? Math.Max(0, Math.Min(100, n)) : Usual;
+        }
     }
 }

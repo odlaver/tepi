@@ -37,7 +37,7 @@ namespace Tepi
             for (; a < 255; a += 6)
             {
                 var ink = Color.FromArgb(a, text.R, text.G, text.B);
-                if (AppTint.Ratio(Ink.Over(ink, bg), bg) >= 4.6 && AppTint.Ratio(Ink.Over(ink, module), module) >= 4.6) break;
+                if (AppTint.Ratio(Ink.Over(ink, bg), bg) >= TextLook.GlassNeed && AppTint.Ratio(Ink.Over(ink, module), module) >= TextLook.GlassNeed) break;
             }
             return Color.FromArgb(Math.Min(255, a), text.R, text.G, text.B);
         }
@@ -60,8 +60,8 @@ namespace Tepi
             {
                 Bg = Color.FromArgb(255, 0, 0, 0),
                 Text = Color.FromArgb(255, 245, 245, 247),
-                Sub = Color.FromArgb(158, 245, 245, 247),
-                Faint = Color.FromArgb(92, 245, 245, 247),
+                Sub = Color.FromArgb(TextLook.SubAlpha, 245, 245, 247),
+                Faint = Color.FromArgb(TextLook.FaintAlpha, 245, 245, 247),
                 Fill = Color.FromArgb(18, 255, 255, 255),
                 FillHover = Color.FromArgb(28, 255, 255, 255),
                 Line = Color.FromArgb(23, 255, 255, 255),
@@ -85,6 +85,9 @@ namespace Tepi
         public static void Derive(Tone t)
         {
             bool dark = t.IsDark;
+            var sub = TextLook.Lift(t.Sub, t.Text, t.Bg, t.FillHover, TextLook.Need);
+            if (t.Progress == t.Sub) t.Progress = sub;
+            t.Sub = sub;
             t.Quaternary = Ink.A(t.Text, 0.18f);
             t.Hint = Readable(t.Text, t.Bg, t.FillHover);
             t.AccentText = Legible(t.Accent, t.Text, t.Bg, t.FillHover);
@@ -99,8 +102,8 @@ namespace Tepi
             {
                 Bg = Color.FromArgb(255, 245, 245, 245),
                 Text = Color.FromArgb(255, 12, 12, 14),
-                Sub = Color.FromArgb(158, 12, 12, 14),
-                Faint = Color.FromArgb(92, 12, 12, 14),
+                Sub = Color.FromArgb(TextLook.SubAlpha, 12, 12, 14),
+                Faint = Color.FromArgb(TextLook.FaintAlpha, 12, 12, 14),
                 Fill = Color.FromArgb(14, 0, 0, 0),
                 FillHover = Color.FromArgb(24, 0, 0, 0),
                 Line = Color.FromArgb(24, 0, 0, 0),
@@ -216,10 +219,10 @@ namespace Tepi
         // Module grid: shell inset, gap, inner padding
         public const float ModuleInset = 12, ModuleGap = 10, ModulePad = 16;
 
-        const int FDisplay = 0, FText = 1, FSemi = 2, FSmall = 3, FMono = 4, FIcons = 5, FSmallSemi = 6, FBold = 7;
-        static readonly string[] families = new string[8];
+        const int FDisplay = 0, FText = 1, FSemi = 2, FSmall = 3, FMono = 4, FIcons = 5, FSmallSemi = 6, FBold = 7, FTextBold = 8, FSmallBold = 9;
+        static readonly string[] families = new string[10];
 
-        public static string MenuFamily { get { return families[FText]; } }
+        public static string MenuFamily { get { return families[TextLook.Bold ? FSemi : FText]; } }
         public static string IconFamily { get { return families[FIcons]; } }
         // Integer keys: no string per lookup
         static readonly Dictionary<int, Font> fonts = new Dictionary<int, Font>();
@@ -237,6 +240,8 @@ namespace Tepi
             families[FIcons] = Pick(have, "Segoe Fluent Icons", "Segoe MDL2 Assets", "Segoe UI Symbol");
             families[FSmallSemi] = Pick(have, "Segoe UI Variable Small Semibol", "Segoe UI Semibold", "Segoe UI");
             families[FBold] = Pick(have, "Segoe UI Variable Display", "Segoe UI");
+            families[FTextBold] = families[FText];
+            families[FSmallBold] = families[FSmall];
         }
 
         // First installed, else the system UI font
@@ -264,12 +269,28 @@ namespace Tepi
         public static Font Callout { get { return Get(FText, 12.5f); } }
         public static Font Caption { get { return Get(FSmall, 11f); } }
 
+        // One step heavier
+        static int Heavier(int family)
+        {
+            switch (family)
+            {
+                case FText: return FSemi;
+                case FSmall: return FSmallSemi;
+                case FSemi: return FTextBold;
+                case FSmallSemi: return FSmallBold;
+                default: return family;
+            }
+        }
+
         static Font Get(int family, float px)
         {
+            // Small text only; headings keep their size
+            if (px <= 15 && family != FIcons && family != FMono && family != FDisplay && family != FBold) px *= TextLook.Size;
+            if (TextLook.Bold) family = Heavier(family);
             int key = family * 100000 + (int)Math.Round(px * 10);
             Font made;
             if (fonts.TryGetValue(key, out made)) return made;
-            made = new Font(families[family] ?? "Segoe UI", px, family == FBold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+            made = new Font(families[family] ?? "Segoe UI", px, family >= FBold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
             fonts.Add(key, made);
             return made;
         }
@@ -1020,6 +1041,13 @@ namespace Tepi
             split.LinearColors = pair;
             MapH(split, x, w);
             return split;
+        }
+
+        // Semibold that shrinks to fit
+        public Font SemiFit(string s, float px, float room)
+        {
+            while (px > 10 && Measure(s, Ink.Semi(px)) > room) px -= 0.5f;
+            return Ink.Semi(px);
         }
 
         public float Measure(string s, Font f)

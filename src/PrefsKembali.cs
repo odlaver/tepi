@@ -49,6 +49,7 @@ namespace Tepi
                     if (value.Length == 0) continue;
                     if (def == "@bar") def = island.TopBarOn ? "1" : "0";
                     if (def == "@widget") def = DockWidgetDefault(key.Substring(10)) ? "1" : "0";
+                    if (def == "@libur") def = Libur.DefaultOn ? "1" : "0";
                     if (value == def || (def == "1" && value == "true") || (def == "0" && value == "false")) continue;
                     return false;
                 }
@@ -277,7 +278,8 @@ namespace Tepi
             if (has("island.on")) SetIslandOn(settings.GetBool("island.on", true));
             if (any("motion.")) { Anim.Read(settings); Retune(); }
             if (has("material")) GlassCameOrWent();
-            if (has("glass.clarity")) LiquidLook.SetClarity(settings.Get("glass.clarity", "seimbang"));
+            if (any("glass.")) LiquidLook.Read(settings);
+            if (any("text.")) ApplyText();
             if (has("notif.tint")) AppTint.Mode = settings.Get("notif.tint", "penuh");
             if (has("share.mode")) ApplyShare();
             if (has("theme.pack")) ApplyPack();

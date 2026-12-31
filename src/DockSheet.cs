@@ -179,10 +179,11 @@ namespace Tepi
             {
                 scale = sc;
                 growFrom = anchor;
-                Opening(mon, barTop);
                 // Anchored near the top: open downward
                 down = anchor.Bottom < mon.Top + mon.Height / 3;
-                H = Math.Min(H, (down ? mon.Bottom - anchor.Bottom : barTop - mon.Top) / scale - 40);
+                roomH = (down ? mon.Bottom - anchor.Bottom : barTop - mon.Top) / scale - 40;
+                Opening(mon, barTop);
+                H = Math.Min(H, roomH);
                 if (!IsHandleCreated) CreateHandle();
                 int pw = (int)Math.Ceiling(W * scale), ph = (int)Math.Ceiling(H * scale);
                 int want = anchor.X + anchor.Width / 2 - pw / 2;
@@ -216,6 +217,8 @@ namespace Tepi
             }
 
             bool down;
+            // Tallest card this spot allows
+            protected float roomH;
 
             // Tallest height, so glass stays still
             Rectangle Room()
@@ -259,7 +262,7 @@ namespace Tepi
             void Reframe(int ph)
             {
                 int pw = cw;
-                if (!down) baseY += ch - ph;
+                if (!down) baseY = Math.Max(screen.Top + (int)(8 * scale), baseY + ch - ph);
                 MakeCanvas(pw, ph);
                 spot = new Point(Left, baseY + Rise());
                 Bounds = new Rectangle(spot, new Size(pw, ph));
@@ -331,8 +334,8 @@ namespace Tepi
             {
                 if (g == null || IsDisposed) return;
                 hits.Clear();
-                onGlass = bed.Ready(dock.Glass, Room(), isle.PaneLook, scale, isle.HideFromCapture);
-                p.T = onGlass ? GlassInk.For(Ink.Base, isle.PaneLook.Worst, inkHold) : Ink.Base;
+                onGlass = bed.Ready(dock.Glass, Room(), isle.DockLook, scale, isle.HideFromCapture);
+                p.T = onGlass ? GlassInk.For(Ink.Base, isle.DockLook.Worst, inkHold) : Ink.Base;
                 p.HalfPx = 0.5f / scale;
                 float fade = Ease.Clamp01(open.Value);
                 p.Alpha = fade;

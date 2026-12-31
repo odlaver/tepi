@@ -546,7 +546,7 @@ namespace Tepi
                 hits.Clear();
                 acts.Clear();
                 if (ReadyBed()) RefreshWall(true);
-                p.T = onGlass ? GlassInk.For(Ink.Base, isle.PaneLook.Worst, inkHold) : wall != null ? GlassInk.For(Ink.Base, wallWorst, inkHold) : Ink.Base;
+                p.T = onGlass ? GlassInk.For(Ink.Base, isle.DockLook.Worst, inkHold) : wall != null ? GlassInk.For(Ink.Base, wallWorst, inkHold) : Ink.Base;
                 p.HalfPx = 0.5f / scale;
                 p.Alpha = 1;
                 g.ResetTransform();

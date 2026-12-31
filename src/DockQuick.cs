@@ -226,7 +226,7 @@ namespace Tepi
                 float room = main.Width - 12 - 6;
                 p.Icon(glyph, 16f, ink, r.X + 20, r.Y + 21);
                 if (wait) p.Orbit(main.Right - 16, r.Y + 21, 6, Phase, ink);
-                p.Text(label, Ink.Semi(12.5f), available ? ink : p.T.Faint, r.X + 12, r.Bottom - 33, room, StringAlignment.Near);
+                p.Text(label, p.SemiFit(label, 12.5f, room), available ? ink : p.T.Faint, r.X + 12, r.Bottom - 33, room, StringAlignment.Near);
                 p.Text(state, Ink.Caption, wait ? ink : available ? Ink.Mix(p.T.Sub, Ink.A(p.T.OnAccent, 0.8f), ok) : p.T.Hint, r.X + 12, r.Bottom - 17, room, StringAlignment.Near);
                 Unsquish(r, s);
             }

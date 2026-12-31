@@ -57,9 +57,9 @@ namespace Tepi
 
         class NoteBox : KitWindow
         {
-            readonly KitText box = new KitText();
+            protected readonly KitText box = new KitText();
             readonly KitSegmented seg = new KitSegmented();
-            readonly KitButton save = new KitButton { Primary = true };
+            protected readonly KitButton save = new KitButton { Primary = true };
             readonly List<string> targets;
             readonly Action<string, string> done;
 
@@ -86,6 +86,8 @@ namespace Tepi
                 Controls.Add(save);
                 Deactivate += delegate { if (!IsDisposed) Close(); };
             }
+
+            protected virtual string Footer { get { return Lang.T("Disimpan ke Rak"); } }
 
             // Shadow for a frameless popup
             protected override CreateParams CreateParams
@@ -123,6 +125,8 @@ namespace Tepi
             protected override void OnShown(EventArgs e)
             {
                 base.OnShown(e);
+                // Window height settles after creation
+                Relayout();
                 box.Focus();
             }
 
@@ -142,7 +146,7 @@ namespace Tepi
                 // One destination: say where it goes
                 if (!seg.Visible)
                     using (var f = UiFont(12.5f))
-                        KitInk.Draw(g, Lang.T("Disimpan ke Rak"), f, KitInk.Sub, new RectangleF(20 * s, ClientSize.Height - 44 * s, 240 * s, 30 * s), ContentAlignment.MiddleLeft);
+                        KitInk.Draw(g, Footer, f, KitInk.Sub, new RectangleF(20 * s, ClientSize.Height - 44 * s, 240 * s, 30 * s), ContentAlignment.MiddleLeft);
             }
 
             void Commit()

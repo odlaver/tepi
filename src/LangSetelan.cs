@@ -158,13 +158,11 @@ namespace Tepi
             "Musik dari speaker tidak menutupi suaramu. Matikan kalau perintah tidak terdengar.", "Speaker music does not cover your voice. Turn off if commands are missed.",
             "Tautan YouTube untuk perintah \"lagu favoritku\"", "YouTube link for the command \"lagu favoritku\"",
 
-            "Bening menambah pelat tipis di bawah teks", "Clear adds a thin plate under text",
             "Area pilihan ke MP4 atau GIF lewat ffmpeg", "A chosen area to MP4 or GIF through ffmpeg",
             "Lama kursor diam di pojok sebelum aksi jalan", "How long the pointer rests there before it runs",
 
             "Jadwal gelap Windows", "Windows dark mode schedule",
 
-            "Kejernihan kaca", "Glass clarity",
             "Tepi kaca menyala di dekat kursor. Sedikit menambah kerja CPU", "Glass edges light up near the pointer. Adds a little CPU work",
             "Ikuti transparansi Windows", "Follow Windows transparency",
             "Hitam pekat saat transparansi Windows mati", "Solid black while Windows transparency is off",

@@ -24,7 +24,9 @@ namespace Tepi
         GraphicsPath shellInner;
 
         public bool PaneOn { get { return paneWhy == null && !GlassHost.Broke && MaterialName != "solid"; } }
-        public GlassLook PaneLook { get { return GlassLook.For(Ink.Base, LiquidLook.Clarity, MaterialName == "liquid"); } }
+        public GlassLook PaneLook { get { return GlassLook.For(Ink.Base, LiquidLook.Island, MaterialName == "liquid", 0); } }
+        // Dock, its cards, top bar
+        public GlassLook DockLook { get { return GlassLook.For(Ink.Base, LiquidLook.Dock, MaterialName == "liquid", 1); } }
 
         void CheckPane()
         {

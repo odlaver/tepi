@@ -107,7 +107,7 @@ namespace Tepi
     {
         static Color Bg { get { return Opaque(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.06f)); } }
         static Color Text { get { return Opaque(Ink.Base.Text); } }
-        static Color Sub { get { return Opaque(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.5f)); } }
+        static Color Sub { get { return Opaque(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, TextLook.SubAlpha / 255f)); } }
         static Color Hover { get { return Opaque(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.16f)); } }
         static Color Line { get { return Opaque(Ink.Mix(Ink.Base.Bg, Ink.Base.Text, 0.14f)); } }
 
@@ -115,7 +115,10 @@ namespace Tepi
 
         public MenuLook() : base(new Colors()) { RoundedEdges = false; }
 
-        public static readonly Font MenuFont = new Font(Ink.MenuFamily, 9.5f);
+        public static Font MenuFont = new Font(Ink.MenuFamily, 9.5f * TextLook.Size);
+
+        // Open menus keep the old font
+        public static void Refont() { MenuFont = new Font(Ink.MenuFamily, 9.5f * TextLook.Size); }
 
         protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
         {

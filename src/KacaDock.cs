@@ -13,7 +13,7 @@ namespace Tepi
 
             void ReadyBed()
             {
-                onGlass = bed.Ready(Glass, new Rectangle(WindowOrigin(), new Size(cw, ch)), isle.PaneLook, scale, isle.HideFromCapture);
+                onGlass = bed.Ready(Glass, new Rectangle(WindowOrigin(), new Size(cw, ch)), isle.DockLook, scale, isle.HideFromCapture);
             }
 
             // This frame's outline, committed with the pixels

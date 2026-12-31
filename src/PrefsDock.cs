@@ -214,6 +214,13 @@ namespace Tepi
                 }
             }
 
+            void DockCalendarRows(Action<KitRow> add)
+            {
+                var days = Row(Lang.T("Hari libur Indonesia"), Lang.T("Libur nasional dan cuti bersama di kartu kalender"), Switch("dockbar.cal.holidays", Libur.DefaultOn, null));
+                days.Glyph = (char)0xE787;
+                add(days);
+            }
+
             // Dock › Pengganti taskbar
             void DockTaskbarRows(Action<string> cap, Action<KitRow> add)
             {

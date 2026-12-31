@@ -9,7 +9,7 @@ namespace Tepi
     {
         // Weakest glass text: Sub alpha cap
         const int SubCap = 224;
-        const double TextRatio = 4.6;
+        static double TextRatio { get { return TextLook.GlassNeed; } }
 
         sealed class Bounds { public Tone From; public int TextEnc; public bool Bright; }
         static volatile Bounds bounds;

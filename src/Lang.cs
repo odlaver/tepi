@@ -2205,6 +2205,7 @@ namespace Tepi
             Merge(enAgen);
             Merge(enSehat);
             Merge(enKaca2);
+            Merge(enTeks);
             Merge(enMcp);
             Merge(enRingan);
             Merge(enBahasa);
@@ -2219,6 +2220,7 @@ namespace Tepi
             Merge(enSetelan);
             Merge(enBuatan);
             Merge(enBatas);
+            Merge(enKalender);
 
         }
 
