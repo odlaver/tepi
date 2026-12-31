@@ -295,7 +295,7 @@ namespace Tepi
                 {
                     case "start": act = delegate { ToggleSheet("start"); }; menu = QuickMenu; break;
                     case "search": act = delegate { ToggleSheet("start"); }; break;
-                    case "taskview": act = delegate { ShellVerb("WindowSwitcher"); }; break;
+                    case "taskview": act = OpenTaskView; break;
                     case "shelf": act = shelfAct ?? (shelfAct = delegate { isle.shelfSeg = 0; isle.OpenFromDock(PageShelf); }); break;
                     case "downloads": act = DownloadsMenu; menu = delegate { Launch(DownloadsFolder()); }; break;
                     case "trash": act = OpenBin; menu = TrashMenu; break;

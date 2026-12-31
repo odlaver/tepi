@@ -355,7 +355,7 @@ namespace Tepi
                 string text = (at + 1) + "/" + n;
                 float w = dots ? n * 9f + 16 : p.Measure(text, f) + 18;
                 var r = new RectangleF(right - w, 4, w, H - 8);
-                Spot(r, DesksId, delegate { ShellVerb("WindowSwitcher"); });
+                Spot(r, DesksId, OpenTaskView);
                 if (!dots)
                 {
                     p.Text(text, f, p.T.Text, r.X + 9, cy, w - 10, StringAlignment.Near);
@@ -368,18 +368,6 @@ namespace Tepi
                     else g.DrawEllipse(p.P(Ink.A(p.T.Text, 0.7f), 1.2f), x - 2.8f, cy - 2.8f, 5.6f, 5.6f);
                 }
                 return r.X;
-            }
-
-            static void ShellVerb(string verb)
-            {
-                try
-                {
-                    var t = Type.GetTypeFromProgID("Shell.Application");
-                    object sh = Activator.CreateInstance(t);
-                    t.InvokeMember(verb, System.Reflection.BindingFlags.InvokeMethod, null, sh, null);
-                    Marshal.ReleaseComObject(sh);
-                }
-                catch (Exception ex) { Log.Write("bar " + verb + ": " + ex.Message); }
             }
         }
     }
