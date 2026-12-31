@@ -178,6 +178,8 @@ namespace Tepi
         void Trim()
         {
             double t0 = clock.Elapsed.TotalMilliseconds;
+            // Close holes left by large arrays
+            System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
             GC.Collect();
             GC.WaitForPendingFinalizers();
             Native.SetProcessWorkingSetSize(Native.GetCurrentProcess(), (IntPtr)(-1), (IntPtr)(-1));

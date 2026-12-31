@@ -660,7 +660,7 @@ namespace Tepi
     // Copilot: quotaSnapshots in its newest session events
     static class CopilotLog
     {
-        const int TailBytes = 4 * 1024 * 1024, MaxFiles = 6;
+        const int TailBytes = 4 * 1024 * 1024, MaxFiles = 6, Block = 32 * 1024;
         const string Key = "\"quotaSnapshots\":{";
 
         public static Dictionary<string, object> Usage(string root)
@@ -681,26 +681,43 @@ namespace Tepi
             return null;
         }
 
-        // Lines carry whole prompts: cut the object out
+        // Backwards in small blocks, newest snapshot first
         static Dictionary<string, object> LastSnapshot(string path)
         {
-            string text = CodexLog.Tail(path, TailBytes);
-            int at = text.LastIndexOf(Key, StringComparison.Ordinal);
-            while (at >= 0)
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
-                int start = at + Key.Length - 1, end = ObjectEnd(text, start);
-                if (end > start)
+                var block = new byte[Block + Key.Length - 1];
+                byte[] body = null;
+                long stop = Math.Max(0, fs.Length - TailBytes);
+                for (long end = fs.Length; end > stop; )
                 {
-                    try
+                    long start = Math.Max(stop, end - Block);
+                    string part = Encoding.ASCII.GetString(block, 0, ReadAt(fs, start, block, (int)(end - start) + Key.Length - 1));
+                    for (int at = part.LastIndexOf(Key, StringComparison.Ordinal); at >= 0; at = at > 0 ? part.LastIndexOf(Key, at - 1, StringComparison.Ordinal) : -1)
                     {
-                        var o = Json.Parse(text.Substring(start, end - start + 1)) as Dictionary<string, object>;
-                        if (o != null) return o;
+                        if (body == null) body = new byte[Block];
+                        string text = Encoding.UTF8.GetString(body, 0, ReadAt(fs, start + at + Key.Length - 1, body, body.Length));
+                        int close = ObjectEnd(text, 0);
+                        if (close <= 0) continue;
+                        try
+                        {
+                            var o = Json.Parse(text.Substring(0, close + 1)) as Dictionary<string, object>;
+                            if (o != null) return o;
+                        }
+                        catch (Exception) { }
                     }
-                    catch (Exception) { }
+                    end = start;
                 }
-                at = at > 0 ? text.LastIndexOf(Key, at - 1, StringComparison.Ordinal) : -1;
             }
             return null;
+        }
+
+        static int ReadAt(FileStream fs, long at, byte[] into, int count)
+        {
+            fs.Seek(at, SeekOrigin.Begin);
+            int n = 0, r;
+            while (n < count && (r = fs.Read(into, n, count - n)) > 0) n += r;
+            return n;
         }
 
         // Matching brace, strings skipped
