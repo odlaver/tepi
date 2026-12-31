@@ -1,0 +1,19 @@
+services:
+  tepi-relay:
+    build: .
+    image: tepi-relay:latest
+    container_name: tepi-relay
+    restart: unless-stopped
+    environment:
+      - PORT=8787
+      # Behind cloudflared: client IP comes from CF-Connecting-IP
+      - TRUST_CF=1
+    # Only this host (cloudflared on the host) can reach it
+    ports:
+      - "127.0.0.1:8787:8787"
+    # If cloudflared runs in Docker instead, join its network and use http://tepi-relay:8787
+    # networks: [cloudflared]
+
+# networks:
+#   cloudflared:
+#     external: true

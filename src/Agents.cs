@@ -13,6 +13,21 @@ namespace Tepi
     class AgentSession
     {
         public string Id = "", Project = "", Cwd = "", Profile = "";
+        // Hook source: claude, codex, gemini...; only claude takes phone commands
+        public string Agent = "claude";
+        // Opaque handle for the phone (sessions[].id); restored sessions keep theirs (sessions.json)
+        static int nextHandle;
+        public int Handle = Interlocked.Increment(ref nextHandle);
+        // New handles start above every restored one
+        public static void Reserve(int handle)
+        {
+            int cur;
+            while ((cur = Volatile.Read(ref nextHandle)) < handle && Interlocked.CompareExchange(ref nextHandle, handle, cur) != cur) { }
+        }
+        // Claude Code transcript (hook transcript_path or found on disk), for liveness without hooks
+        public string Transcript = "";
+        // Restored or found at start, no hook since: shown as "diam"; a hook makes it live again
+        public bool Dormant;
         public AgentState State;
         public string Tool = "", Activity = "", LastMessage = "";
         // Latest TodoWrite / update_plan / write_todos
@@ -23,6 +38,10 @@ namespace Tepi
         public readonly HashSet<string> Files = new HashSet<string>();
         // Requests the user chose to always allow, this session only
         public readonly HashSet<string> Trusted = new HashSet<string>();
+        // "Allow similar": pattern to end time, this session only
+        public readonly Dictionary<string, DateTime> Similar = new Dictionary<string, DateTime>();
+        // This turn came from a phone reply: its Stop may be held again
+        public bool PhoneChain;
         public int Commands;
         // This turn only, for the finish recap
         public readonly HashSet<string> TurnFiles = new HashSet<string>();
@@ -38,6 +57,8 @@ namespace Tepi
         public string Line = "";
         // Hash of the full request, for "Always"
         public string Trust = "";
+        // Pattern for "Allow similar", null when none is safe
+        public string Similar;
         public int Lines, Scroll;
         // Truncated: never allowed from the island
         public bool ReadAll, Truncated;
@@ -53,14 +74,33 @@ namespace Tepi
         public readonly int Id = Interlocked.Increment(ref nextId);
         public readonly ManualResetEvent Answered = new ManualResetEvent(false);
         public string Decision; // allow, deny, or null = terminal
+        // Hook event the reply is for: PermissionRequest or PreToolUse
+        public string Event = "PermissionRequest";
+        // permission, question (AskUserQuestion), plan (ExitPlanMode)
+        public string Kind = "permission";
+        // Original tool input, sent back whole as updatedInput
+        public Dictionary<string, object> Input;
+        public List<AskQuestion> Questions;
+        public string Plan = "";
+        // Set with the decision: answers by question text, plan feedback
+        public Dictionary<string, string> Answers;
+        public string Feedback;
+        // Island state: question page, picked options, "Other" text
+        public int Page;
+        public readonly List<List<int>> Picked = new List<List<int>>();
+        public readonly List<string> Other = new List<string>();
         int closed;
 
         public bool Closed { get { return closed != 0; } }
 
+        public bool Rich { get { return Kind != "permission"; } }
+
         // First answer wins across threads
-        public bool Answer(string decision)
+        public bool Answer(string decision, Dictionary<string, string> answers = null, string feedback = null)
         {
             if (Interlocked.CompareExchange(ref closed, 1, 0) != 0) return false;
+            Answers = answers;
+            Feedback = feedback;
             Decision = decision;
             Answered.Set();
             return true;
@@ -72,6 +112,10 @@ namespace Tepi
         public string Agent = "claude", Name = "", SessionId = "";
         public Dictionary<string, object> Data;
         public Approval Approval;
+        // Claude Code Stop waiting for a phone reply
+        public StopHold Hold;
+        // Stop answered at once with a command queued from the phone
+        public string Delivered;
         public IntPtr Window;
         public int Pid;
     }
@@ -81,6 +125,8 @@ namespace Tepi
     {
         public event Action<HookEvent> Received;
         public event Action<Approval> Expired;
+        // Held Stop over: timeout, gone, or answered
+        public event Action<StopHold> HoldEnded;
         // /activity, /item, /mcp, answered on the hub thread
         public Func<string, Dictionary<string, object>, Socket, string> Scripts;
 
@@ -226,26 +272,66 @@ namespace Tepi
                         try { ev.Window = TerminalFinder.ForConnection((IPEndPoint)client.Client.RemoteEndPoint, port, out ev.Pid); }
                         catch (Exception ex) { Log.Write("terminal lookup: " + ex.Message); }
 
-                    if (ev.Name != "PermissionRequest" || agent == "plugin" || agent == "usage")
+                    // Command queued from the phone: Claude continues with it at once, stop_hook_active or not
+                    // (each item is an explicit command; an empty queue answers as before, so no loop)
+                    var queue = Queue;
+                    string next = agent == "claude" && ev.Name == "Stop" && queue != null ? queue.Take(ev.SessionId) : null;
+                    if (next != null)
+                    {
+                        ev.Delivered = next;
+                        Reply(stream, 200, AgentReply.Output(next));
+                        Raise(ev);
+                        return;
+                    }
+
+                    // Opt-in: Stop waits for a phone reply; the UI says at once if it holds
+                    if (agent == "claude" && ev.Name == "Stop" && ReplyOn)
+                    {
+                        HoldStop(ev, client, stream);
+                        return;
+                    }
+
+                    string tool = Json.Str(data, "tool_name");
+                    var input = Json.Obj(data, "tool_input");
+                    // Claude Code only: questions and plans get real answers
+                    bool rich = agent == "claude" && AgentAsk.Rich(tool);
+                    // PreToolUse waits only for these two tools
+                    bool hold = ev.Name == "PermissionRequest" || (ev.Name == "PreToolUse" && rich && HoldAsks);
+                    if (!hold || agent == "plugin" || agent == "usage")
                     {
                         Reply(stream, 200, "");
                         Raise(ev);
                         return;
                     }
 
-                    ev.Approval = new Approval { SessionId = ev.SessionId };
+                    string askKey = rich ? AgentAsk.Key(ev.SessionId, tool, input) : null;
+                    // Already asked at PreToolUse: same answer, or the terminal
+                    AskSettled prior;
+                    if (ev.Name == "PermissionRequest" && rich && TakeSettled(askKey, out prior))
+                    {
+                        Reply(stream, 200, AgentAsk.Output(ev.Name, AgentAsk.KindOf(tool), prior.Decision, input, prior.Answers, prior.Feedback));
+                        return;
+                    }
+
+                    ev.Approval = new Approval { SessionId = ev.SessionId, Event = ev.Name };
+                    if (rich) AgentAsk.Prepare(ev.Approval, tool, input);
+                    bool gone = false;
                     try
                     {
                         Raise(ev);
                         var deadline = DateTime.UtcNow.AddSeconds(waitSeconds);
                         while (!ev.Approval.Answered.WaitOne(250))
                         {
-                            if (DateTime.UtcNow > deadline || Gone(client))
+                            bool late = DateTime.UtcNow > deadline;
+                            if (late || Gone(client))
                             {
+                                gone = !late;
                                 if (ev.Approval.Answer(null)) Expire(ev.Approval);
                                 break;
                             }
                         }
+                        // Claude Code cancelled: its PermissionRequest may show the card again
+                        if (ev.Name == "PreToolUse" && !gone) Settle(askKey, ev.Approval);
                         Reply(stream, 200, Decision(ev.Approval));
                     }
                     finally
@@ -258,8 +344,70 @@ namespace Tepi
             }
         }
 
+        // PreToolUse questions and plans: off sends them to PermissionRequest only
+        public volatile bool HoldAsks = true;
+
+        // Stop held for a phone reply (agent.reply), seconds (agent.reply.wait)
+        public volatile bool ReplyOn;
+        public volatile int ReplyWait = AgentReply.WaitDefault;
+        // Phone commands (agent.queue), taken at Stop
+        public volatile AgentQueue Queue;
+
+        // Never keystrokes: the reply goes back as {"decision":"block","reason":...}
+        void HoldStop(HookEvent ev, TcpClient client, NetworkStream stream)
+        {
+            var h = new StopHold { SessionId = ev.SessionId, Active = Json.Str(ev.Data, "stop_hook_active") == "True" };
+            h.UntilUtc = DateTime.UtcNow.AddSeconds(AgentReply.Wait(ReplyWait));
+            ev.Hold = h;
+            try
+            {
+                Raise(ev);
+                while (!h.Answered.WaitOne(250))
+                    if (DateTime.UtcNow > h.UntilUtc || Gone(client)) { h.Answer(null); break; }
+                Reply(stream, 200, AgentReply.Output(h.Reply));
+            }
+            finally
+            {
+                h.Answer(null);
+                h.Answered.Close();
+                var end = HoldEnded;
+                if (end != null) end(h);
+            }
+        }
+
+        // Rich asks settled at PreToolUse, by AgentAsk.Key
+        readonly Dictionary<string, AskSettled> settled = new Dictionary<string, AskSettled>();
+
+        void Settle(string key, Approval a)
+        {
+            if (key == null) return;
+            lock (settled)
+            {
+                var cut = DateTime.UtcNow.AddMinutes(-10);
+                var old = new List<string>();
+                foreach (var kv in settled) if (kv.Value.Utc < cut) old.Add(kv.Key);
+                foreach (var k in old) settled.Remove(k);
+                settled[key] = new AskSettled { Decision = a.Decision, Answers = a.Answers, Feedback = a.Feedback };
+            }
+        }
+
+        bool TakeSettled(string key, out AskSettled s)
+        {
+            lock (settled)
+            {
+                if (key != null && settled.TryGetValue(key, out s) && s.Utc > DateTime.UtcNow.AddMinutes(-10))
+                {
+                    settled.Remove(key);
+                    return true;
+                }
+                s = null;
+                return false;
+            }
+        }
+
         static string Decision(Approval a)
         {
+            if (a.Rich || a.Event != "PermissionRequest") return AgentAsk.Output(a.Event, a.Kind, a.Decision, a.Input, a.Answers, a.Feedback);
             if (a.Decision == "allow")
                 return "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"allow\"}}}";
             if (a.Decision == "deny")
@@ -390,6 +538,10 @@ namespace Tepi
                 case "Agent":
                 case "Task": return Fmt.OneLine(Json.Str(input, "description"), 120);
                 case "Skill": return Json.Str(input, "skill");
+                case "AskUserQuestion":
+                    var qs = Json.Arr(input, "questions");
+                    return qs.Length > 0 ? Fmt.OneLine(Json.Str(qs[0], "question"), 160) : "";
+                case "ExitPlanMode": return Fmt.OneLine((Json.Str(input, "plan") ?? "").Trim().Split('\n')[0].TrimStart('#', ' '), 120);
             }
             if (tool.StartsWith("mcp__"))
             {
@@ -422,6 +574,8 @@ namespace Tepi
                 case "Agent":
                 case "Task": return "Subagent";
                 case "TodoWrite": return "Todo";
+                case "AskUserQuestion": return Lang.T("Pertanyaan");
+                case "ExitPlanMode": return Lang.T("Rencana");
             }
             return tool.StartsWith("mcp__") ? "MCP" : tool;
         }

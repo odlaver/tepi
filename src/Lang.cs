@@ -2219,6 +2219,9 @@ namespace Tepi
             Merge(enSetelan);
             Merge(enBuatan);
             Merge(enBatas);
+            Merge(enRelay);
+            Merge(enTanya);
+            Merge(enBalas);
 
         }
 

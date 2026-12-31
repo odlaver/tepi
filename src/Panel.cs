@@ -386,13 +386,15 @@ namespace Tepi
                     if (s.Failed) p.Cross(cx, cy, 9, p.T.Bg);
                     else p.Check(cx, cy, 10, p.T.Bg, 1);
                     break;
-                case AgentState.Ready: g.DrawEllipse(p.P(p.T.Sub, 1.6f), cx - 8, cy - 8, 16, 16); break;
+                case AgentState.Ready: g.DrawEllipse(p.P(s.Dormant ? p.T.Faint : p.T.Sub, 1.6f), cx - 8, cy - 8, 16, 16); break;
                 default: g.DrawLine(p.P(p.T.Faint, 2f), cx - 6, cy, cx + 6, cy); break;
             }
         }
 
         static string StateWord(AgentSession s)
         {
+            // Restored or found at start: no hook yet
+            if (s.Dormant && s.State == AgentState.Ready) return Lang.T("diam");
             switch (s.State)
             {
                 case AgentState.Working: return Lang.T("bekerja · ") + Duration(DateTime.UtcNow - (s.TurnStartedUtc > DateTime.MinValue ? s.TurnStartedUtc : s.StartedUtc));

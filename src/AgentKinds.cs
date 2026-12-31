@@ -147,7 +147,8 @@ namespace Tepi
             {
                 Id = "claude", Label = "Claude Code", Tag = "Claude", Dir = ".claude", File = "settings.json", Offered = false, KeepFile = true,
                 Native = true, Linux = true, Present = new[] { "cfgdir" },
-                Hooks = new[] { H("UserPromptSubmit", "UserPromptSubmit"), H("PreToolUse", "PreToolUse"), H("PostToolUse", "PostToolUse"),
+                // PreToolUse replies: questions and plans answered from Tepi
+                Hooks = new[] { H("UserPromptSubmit", "UserPromptSubmit"), new AgentHook("PreToolUse", "PreToolUse") { Reply = true }, H("PostToolUse", "PostToolUse"),
                                 H("PostToolUseFailure", "PostToolUseFailure"), new AgentHook("PermissionRequest", "PermissionRequest") { Reply = true },
                                 H("Notification", "Notification"), H("Stop", "Stop"), H("StopFailure", "StopFailure"), H("SessionEnd", "SessionEnd") },
             },

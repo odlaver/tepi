@@ -297,6 +297,7 @@ namespace Tepi
             if (has("activity.on")) SetScriptActs(settings.GetBool("activity.on", false));
             if (has("items.on")) SetScriptItems(settings.GetBool("items.on", false));
             if (has("phone")) { if (settings.GetBool("phone", false)) StartPhone(); else StopPhone(); }
+            if (any("phone.relay")) ApplyRelay();
             if (any("pray") || has("weather")) PrayChanged();
             if (any("notif.apps") || has("notif.vip")) ApplyNotifLists();
             if (any("key.")) PasangPintasan();

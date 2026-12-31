@@ -322,6 +322,82 @@ Kesalahan yang bisa diperbaiki model, seperti argumen salah, fitur mati, Tepi ti
 
 Jalur internal antara `Tepi.exe --mcp` dan Tepi, bukan untuk plugin. Aturan HTTP, token, dan batas badan 16 KB sama dengan `/activity`. Badannya berisi `op` (`notify`, `progress`, `ask`, `end`, `clear`, `timer`, `remind`), `session` (4 karakter heksadesimal, dibuat acak per proses), dan argumen alatnya. Tepi memeriksa ulang semua argumen. Id aktivitas di island menjadi `mcp<session>.<id>` untuk `progress` dan `mcp<session>-<nomor>` untuk `ask`. Saat **Server MCP** mati, jawabannya `{"ok":false,"error":"off"}`.
 
+## Hook Claude Code: pertanyaan dan rencana
+
+Untuk `tool_name` `AskUserQuestion` dan `ExitPlanMode`, Tepi menahan `PreToolUse` (dan `PermissionRequest`) sampai dijawab, paling lama `agent.wait` detik. Alat lain di `PreToolUse` dijawab kosong saat itu juga. Jawabannya:
+
+- Pertanyaan, `PreToolUse`: `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","updatedInput":{...tool_input asli...,"answers":{"<teks pertanyaan>":"<label>"}}}}`
+- Pertanyaan, `PermissionRequest`: `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow","updatedInput":{...}}}}`
+- Rencana disetujui: `allow` dengan `updatedInput` = `tool_input` asli. Lanjut rencanakan: `deny` dengan `permissionDecisionReason` (atau `message`) berisi masukan.
+- Tidak dijawab, **Jawab di terminal**, atau izinkan tanpa jawaban: badan kosong, Claude Code memakai prompt terminalnya. Jawaban kosong tidak pernah dikirim.
+- Pilihan ganda: label digabung `, `. Aturan ini ada di satu fungsi (`AgentAsk.Joined`).
+- Kalau `PreToolUse` sudah dijawab atau dikembalikan ke terminal, `PermissionRequest` untuk permintaan yang sama (dicocokkan tanpa `answers`, 10 menit) langsung mendapat jawaban yang sama tanpa kartu baru.
+
+## Tautan HP: protokol 2
+
+Isi `s` di `/phone/events` membawa `"pv":2`. Tiap item `approvals` punya `kind`: `permission`, `question`, atau `plan`.
+
+- `question`: `questions` = `[{question, header, multiSelect, options:[{label, description}]}]`. Untuk HP lama, `truncated` dan `cut` bernilai `true` dan `detail` berisi ringkasan, jadi HP lama hanya bisa **Tolak**.
+- `plan`: `plan` (paling banyak 6 KB) dan `planCut`.
+
+`/phone/decide` menerima, selain `{id, decision}` lama:
+
+- `{id, answers:{"<teks pertanyaan>":"<jawaban>"}}`: semua pertanyaan harus terjawab, kalau tidak diabaikan.
+- `{id, approve:true}` atau `{id, approve:false, feedback}`: rencana. Setuju hanya untuk rencana yang tampil utuh di HP.
+- `{id, terminal:true}`: kembali ke prompt terminal.
+- `{id, decision:"allow"}` dari HP lama untuk `question` dikembalikan ke terminal, bukan dikirim kosong.
+
+## Tautan HP: protokol 3
+
+Isi `s` di `/phone/events` membawa `"pv":3`. Semua tambahan opsional: HP lama mengabaikannya, laptop lama tidak mengirimnya, dan HP memakai fitur protokol 3 hanya kalau `pv` ≥ 3.
+
+| Tempat | Kunci | Isi |
+|---|---|---|
+| item `approvals` | `similar` | Teks yang dicakup **Izinkan sejenis 10 menit**, misalnya `Bash: git status …`. Hanya ada kalau ditawarkan (bukan pertanyaan, rencana, permintaan berisiko, atau terpotong, dan permintaannya punya pola). |
+| item `sessions` | `similar` | `[{label, until}]`: aturan sejenis yang masih berlaku; `until` waktu habis dalam milidetik Unix. |
+| `s` | `finished` | `[{id, agent, project, summary, secs, failed, at, hold, until}]`, terbaru dulu, paling banyak 4, paling lama 15 menit. `summary` paling banyak 300 karakter; `secs` lama giliran; `at` milidetik Unix saat selesai (HP memakainya supaya setiap giliran dikabarkan sekali); `hold` `true` selama hook `Stop` menunggu balasan, sampai `until` (milidetik Unix, `0` kalau tidak menunggu). Giliran di bawah 20 detik tidak masuk, kecuali lanjutan dari balasan HP. |
+| balasan `/phone/events` | `c` | `{id, text}`: clipboard laptop yang dikirim lewat **Kirim clipboard ke HP**. Ada 2 menit setelah diminta. `id` 12 karakter heksadesimal acak; HP menyalin setiap `id` sekali. `text` paling banyak 64 KB UTF-8. |
+
+`/phone/decide` menerima juga:
+
+- `{id, decision:"allow", similar:true}` (bisa bersama `seen:"all"`): izinkan, lalu izinkan otomatis yang sejenis selama 10 menit di sesi itu. Laptop lama mengabaikan `similar` dan mengizinkan sekali. Aturan potong sama dengan **Izinkan** biasa.
+- `{done:<id finished>, reply:"<teks>"}`: balasan untuk giliran yang `hold`. Laptop membersihkannya, memotongnya ke 4.000 karakter, lalu menjawab hook `Stop` dengan `{"decision":"block","reason":"<teks>"}`. Balasan kosong, atau untuk giliran yang tidak menunggu, diabaikan.
+- `{done:<id finished>, dismiss:true}`: hook `Stop` dijawab kosong (berhenti biasa) dan giliran itu hilang dari `finished`.
+
+`/phone/push` menerima juga `{clip:{text, from}}`: teks ke clipboard laptop, lalu toast. `from` `clip` (tombol kirim clipboard) atau `share` (menu Bagikan di HP). Paling banyak 65.536 karakter; tautan tidak pernah dibuka. Diabaikan kalau `phone.clip` mati.
+
+### Hook `Stop` Claude Code
+
+Hanya kalau `agent.reply` nyala. `POST /hook` dengan `hook_event_name` `Stop` ditahan di Tepi sampai HP membalas, HP menekan **Selesai saja**, `agent.reply.wait` habis, atau `curl` memutus sambungan. Keputusan menahan dibuat saat itu juga di UI: tidak ditahan kalau HP tidak tersambung, giliran di bawah 20 detik, atau `stop_hook_active` `true` tanpa balasan HP sebelumnya; jawabannya langsung kosong. Jawaban:
+
+- Ada balasan: `{"decision":"block","reason":"<balasan>"}`.
+- Selain itu: badan kosong.
+
+Hook yang dipasang mulai versi ini: `curl -s -m 630 ... ; exit 0` dengan `timeout` 640. Hook lama (`-m 3`, `timeout` 5) tetap bekerja, hanya tidak bisa menunggu balasan; hubungkan lagi Claude Code untuk memakainya.
+
+## Tautan HP: protokol 4 (antrean perintah)
+
+Isi `s` membawa `"pv":4`. Format kabelnya sama persis dengan agent-bridge (`docs/protocol.md` di sana), jadi satu aplikasi HP bekerja untuk keduanya. HP di protokol 3 mengabaikan kunci baru ini.
+
+| Tempat | Kunci | Isi |
+|---|---|---|
+| `s` | `queueOn` | `true` kalau setelan laptop **Antrean perintah dari HP** (`agent.queue`) nyala. |
+| item `sessions` | `id` | Pegangan int positif untuk sesi itu, tetap selama sesi, unik per jalannya Tepi. Bukan `session_id` agen. |
+| item `sessions` | `agent` | `Claude`, `Codex`, `Gemini`, … |
+| item `sessions` | `commands` | `true` kalau sesi bisa menerima perintah: hanya Claude Code (lewat hook `Stop`). |
+| item `sessions` | `queue` | `[{id, text, at}]`, terlama dulu; `at` milidetik Unix saat masuk antrean. |
+
+`/phone/decide` menerima juga:
+
+- `{queue:{session:<sessions[].id>, text:"<teks>"}}`: teks dibersihkan seperti balasan (spasi tepi, karakter tersembunyi), dipotong ke 4.000 karakter; teks kosong diabaikan. Diabaikan juga kalau `queueOn` mati, sesinya tidak dikenal atau sudah berakhir, atau `commands` `false`.
+  - Sesi sedang ditahan di `Stop` menunggu HP (ada item `finished` dengan `hold:true` untuk sesi itu): langsung dikirim, sama seperti `{done, reply}`, dan kartunya hilang.
+  - Selain itu masuk `queue` sesi itu: paling banyak 5 (lebihnya dibuang), tiap item hilang 30 menit setelah `at`. Hanya di memori: hilang kalau Tepi dimulai ulang, dan dihapus saat `SessionEnd`.
+- `{queue_cancel:<queue[].id>}`: hapus item itu (sesi mana pun). Id tak dikenal: tidak ada apa-apa.
+
+Di `Stop` berikutnya sesi itu, laptop mengambil item tertua yang masih berlaku dan langsung menjawab hook dengan `{"decision":"block","reason":"<teks>"}`: tanpa menahan, tetap jalan walau `agent.reply` mati, dan juga saat `stop_hook_active` `true` (tiap item perintah eksplisit). Antrean kosong menjawab seperti biasa (ditahan kalau `agent.reply` menahan, selain itu kosong), jadi tidak pernah berputar. Sesi kembali `working` dengan aktivitas `Perintah dari HP`; item berikutnya menunggu `Stop` sesudahnya. `StopFailure` dan agen lain tidak pernah mengambil antrean. Tidak ada yang pernah diketik ke terminal.
+
+HP sebaiknya meminta sidik jari atau kunci layar sebelum mengirim `queue` (Tepi Android begitu); `queue_cancel` tidak perlu. Setiap jawaban decide tetap `{"ok":true}` walau diabaikan; baca state berikutnya untuk hasilnya.
+
 ## Paket tema
 
 Satu folder per paket di `%APPDATA%\Tepi\themes\<nama>\`. Folder hanya terdaftar kalau berisi `theme.ini`. Rincian setiap berkas dan contoh ada di [Paket tema](paket-tema.md); ringkasnya:
