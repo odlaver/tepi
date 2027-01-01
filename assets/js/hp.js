@@ -826,5 +826,8 @@
   V.addEventListener("resize", () => { clearTimeout(ru); ru = setTimeout(() => { if (R.clientWidth !== vw || !alir && Math.abs(panggung.clientHeight - H) > 1) tata(); }, 120); });
   D.addEventListener("visibilitychange", () => { if (D.hidden) { clearTimeout(jt); clearTimeout(ked); isl.classList.remove("hp-bunyi"); } else { segar(); kedip(); if (C.layar) { C.layar = false; tahanLayar(); } } });
   hp.addEventListener("focusin", e => { const m = e.target.closest(".hp-mo"); if (m && papan && !alir) { const i = mo.indexOf(m); if (i !== idx || luar) V.scrollTo(0, hari.offsetTop + i * step); } });
+  // #kopi opens the support tab
+  const keKopi = () => { if (location.hash === "#kopi") buka({ t: "tab", i: UJUNG }); };
+  setTimeout(keKopi, 700); V.addEventListener("hashchange", keKopi);
   if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => tata());
 })();
