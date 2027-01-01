@@ -45,7 +45,7 @@ namespace Tepi
         const int VkLWin = 0x5B, VkRWin = 0x5C, VkEsc = 0x1B, VkTab = 0x09, VkShift = 0x10, VkCtrl = 0x11, VkAlt = 0x12;
         // Unassigned key; hides lone Win
         const ushort Mask = 0xE8;
-        const int KeepMsg = 0x8001, WinUpMsg = 0x8002, RehookMsg = 0x8003, DesktopMenuMsg = 0x8004, UnkeepTimer = 1, ParkTimer = 2;
+        const int KeepMsg = 0x8001, WinUpMsg = 0x8002, RehookMsg = 0x8003, DesktopMenuMsg = 0x8004, AltMsg = 0x8005, UnkeepTimer = 1, ParkTimer = 2;
         // Marks the keys we send ourselves
         static readonly IntPtr Mine = (IntPtr)0x54455049;
 
@@ -162,7 +162,7 @@ namespace Tepi
                 // Windows Start appears: Tepi's replaces it
                 watchProc = OnForeground;
                 watch = SetWinEventHook(3, 3, IntPtr.Zero, watchProc, 0, 0, 0);
-                if (keeper != null && IsDesktop(GetForegroundWindow())) keeper.Later(ParkTimer, 350);
+                if (keeper != null && Bare(GetForegroundWindow())) keeper.Later(ParkTimer, 350);
             }, OnHelpMessage, delegate
             {
                 if (watch != IntPtr.Zero) UnhookWinEvent(watch);
@@ -233,6 +233,9 @@ namespace Tepi
             int m = msg.ToInt32();
             bool down = m == 0x100 || m == 0x104, up = m == 0x101 || m == 0x105;
             bool win = k.Vk == VkLWin || k.Vk == VkRWin;
+            // Alt+Tab shows no previews from the empty desktop
+            if (down && k.Extra != Mine && (k.Vk == 0xA4 || k.Vk == VkAlt) && !winDown && !parked && Bare(GetForegroundWindow()))
+                PostThreadMessage(helpId, AltMsg, IntPtr.Zero, IntPtr.Zero);
             // Synthetic keys are never Tepi shortcuts
             if (k.Extra == Mine || (k.Flags & 0x10) != 0) return CallNextHookEx(hook, code, msg, info);
             Interlocked.Exchange(ref keyTicks, DateTime.UtcNow.Ticks);
@@ -300,6 +303,7 @@ namespace Tepi
             if (m.message == KeepMsg) Keep();
             else if (m.message == WinUpMsg && kept) keeper.Later(UnkeepTimer, 600);
             else if (m.message == DesktopMenuMsg) UnparkForDesktopMenu();
+            else if (m.message == AltMsg) HoldDesktop(GetForegroundWindow());
         }
 
         IntPtr OnMouse(int code, IntPtr msg, IntPtr info)
@@ -338,20 +342,34 @@ namespace Tepi
             return cls == "Progman" || cls == "WorkerW";
         }
 
+        // Desktop, or Explorer's empty host left in front
+        static bool Bare(IntPtr h)
+        {
+            if (IsDesktop(h)) return true;
+            Native.RECT r;
+            return h != IntPtr.Zero && ClassOf(h) == "XamlExplorerHostIslandWindow_WASDK" && Native.GetWindowRect(h, out r) && r.Right <= r.Left;
+        }
+
+        void HoldDesktop(IntPtr fg)
+        {
+            if (keeper == null || parked || !Bare(fg)) return;
+            desk = IsDesktop(fg) ? fg : GetShellWindow();
+            DeskPlace.FollowCurrent(keeper.Handle);
+            keeper.Take();
+            parked = GetForegroundWindow() == keeper.Handle;
+        }
+
         // Empty desktop in front: Tepi holds the focus so Win reaches it
         void Park()
         {
             var fg = GetForegroundWindow();
-            if (keeper == null || handedBack || !IsDesktop(fg)) return;
+            if (keeper == null || handedBack || !Bare(fg)) return;
             // Menu, drag or rename on the desktop: wait
             uint pid, tid = GetWindowThreadProcessId(fg, out pid);
             var gi = new GuiInfo { Size = Marshal.SizeOf(typeof(GuiInfo)) };
             bool busy = GetGUIThreadInfo(tid, ref gi) && ((gi.Flags & 0x1E) != 0 || gi.Capture != IntPtr.Zero || gi.Caret != IntPtr.Zero);
             if (busy || Held(0x01) || Held(0x02)) { keeper.Later(ParkTimer, 500); return; }
-            desk = fg;
-            DeskPlace.FollowCurrent(keeper.Handle);
-            keeper.Take();
-            parked = GetForegroundWindow() == keeper.Handle;
+            HoldDesktop(fg);
         }
 
         // Any other key while parked: the desktop gets focus back, and the key
@@ -469,7 +487,7 @@ namespace Tepi
             lastFront = hwnd;
             FocusHome.Note(hwnd);
             parked = false;
-            if (IsDesktop(hwnd))
+            if (Bare(hwnd))
             {
                 if (keeper != null && !handedBack) keeper.Later(ParkTimer, 350);
             }
