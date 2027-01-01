@@ -604,7 +604,7 @@
   // Lock screen
   const Kz = { atas: 0, bawah: 0, w: 300, n: 0, lh: 30 }, lir = $("#hp-lirik"), kk = $("#hp-kartu2");
   let larikKunci = 3, lebarBaris = 230, lp = [];
-  const NOTIF = [["chat", "Rani", "Sampai ketemu besok.", "Rani", "See you tomorrow."], ["kalender", "Rapat panitia", "Besok 08.00, ruang serbaguna", "Committee meeting", "Tomorrow 08:00, main hall"], ["chat", "Dimas", "Fotonya bagus, aku simpan ya.", "Dimas", "Great photo, I'm keeping it."], ["dering", "Alarm", "Besok 05.30", "Alarm", "Tomorrow 05:30"], ["chat", "Rani", "Jangan lupa bawa kamera.", "Rani", "Don't forget the camera."], ["berkas", "Unduhan selesai", "Notulen rapat.pdf", "Download finished", "Meeting notes.pdf"], ["chat", "Ibu", "Besok pulang jam berapa?", "Mom", "What time are you home tomorrow?"], ["kalender", "Kereta ke Bandung", "Sabtu 07.15, gerbong 3", "Train to Bandung", "Saturday 07:15, car 3"]];
+  const NOTIF = [["chat", "Rani", "Sampai ketemu besok.", "Rani", "See you tomorrow."], ["kalender", "Rapat panitia", "Besok 08.00, ruang serbaguna", "Committee meeting", "Tomorrow 08:00, main hall"], ["chat", "Dimas", "Fotonya bagus, aku simpan ya.", "Dimas", "Great photo, I'm keeping it."], ["dering", "Alarm", "Besok 05.30", "Alarm", "Tomorrow 05:30"], ["chat", "Rani", "Jangan lupa bawa kamera.", "Rani", "Don't forget the camera."], ["berkas", "Download selesai", "Notulen rapat.pdf", "Download finished", "Meeting notes.pdf"], ["chat", "Ibu", "Besok pulang jam berapa?", "Mom", "What time are you home tomorrow?"], ["kalender", "Kereta ke Bandung", "Sabtu 07.15, gerbong 3", "Train to Bandung", "Saturday 07:15, car 3"]];
   function ukurBaris() {
     const e = D.createElement("span"); e.style.cssText = "position:absolute;left:0;width:auto;visibility:hidden"; baris.append(e);
     lebarBaris = 0; lagu().l.forEach(l => { e.textContent = l[1]; lebarBaris = Math.max(lebarBaris, e.offsetWidth); });
@@ -655,7 +655,7 @@
     "menu-timer"() { buka({ t: "tab", i: 4 }); }, "menu-bahan"() { tangan = false; St.bahan = 1; tampil(diam()); keAdegan("bahan"); }, "menu-sembunyi"() { tangan = false; tampil({ t: "mata" }); sembunyi(true); pil.focus({ preventScroll: true }); kabar(t("Island disembunyikan.", "The island is hidden.")); },
     senter() { C.senter = !C.senter; ubin(); }, dering() { C.dering = (C.dering + 1) % 3; ubin(); kabar(t(DR[C.dering][1], DR[C.dering][2])); }, tahan: tahanLayar,
     kunci() { tangan = false; keAdegan("kunci"); tampil(diam()); },
-    tambah() { const m = maksNotif(); if (Kz.n >= m) return; Kz.n = Math.min(m, Kz.n + (m > 5 ? 2 : 1)); susunKunci(); kabar(larikKunci ? t("Notifikasi ditambah, liriknya bergeser.", "Notification added, the lyric moved.") : t("Layar penuh, liriknya pindah ke island.", "The screen is full, the lyric moved to the island.")); },
+    tambah() { const m = maksNotif(); if (Kz.n >= m) return; Kz.n = Math.min(m, Kz.n + (m > 5 ? 2 : 1)); susunKunci(); kabar(larikKunci ? t("Notifikasi ditambah, liriknya bergeser.", "Notification added, the lyric moved.") : t("Fullscreen, liriknya pindah ke island.", "The screen is full, the lyric moved to the island.")); },
     hapus() { if (!Kz.n) return; Kz.n = 0; susunKunci(); kabar(t("Notifikasi dihapus.", "Notifications cleared.")); }
   };
   JAWAB.forEach((j, i) => { A["jawab" + i] = () => { St.pesan = ""; hasil("cek", t("Terkirim", "Sent")); kabar(t("Terkirim ke Rani: " + j[0], "Sent to Rani: " + j[1])); tombolAdegan(); }; });

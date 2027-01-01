@@ -16,9 +16,9 @@
     of: ["{0} dari {1}", "{0} of {1}"], skip: ["Tutup", "Close"], back: ["Kembali", "Back"], next: ["Lanjut", "Next"], done: ["Selesai", "Done"],
     hide: ["Sembunyikan", "Hide"], off: ["Mati", "Off"], no: ["tidak", "off"], mid: ["tengah", "center"], left: ["kiri", "left"], right: ["kanan", "right"],
     press: ["Tekan kombinasi", "Press the keys"],
-    noset: ["Tidak ada pengaturan Tepi di berkas itu", "No Tepi settings in that file"],
+    noset: ["Tidak ada pengaturan Tepi di file itu", "No Tepi settings in that file"],
     jelas: ["Jelaskan halaman ini", "Explain this page"], adv: ["Lanjutan", "Advanced"], restore: ["Kembalikan halaman ini", "Restore this page"],
-    restored: ["Dikembalikan ke bawaan", "Back to defaults"], same: ["Sudah sesuai bawaan", "Already at default"], reset: ["Kembalikan", "Restore"], undo: ["Urungkan", "Undo"],
+    restored: ["Dikembalikan ke default", "Back to defaults"], same: ["Sudah sesuai default", "Already at default"], reset: ["Kembalikan", "Restore"], undo: ["Urungkan", "Undo"],
     idle: ["Kalau dibiarkan", "If you leave it"], held: ["Penjelasan halaman {0} dijeda.", "The explanation of {0} is paused."], resume: ["Lanjutkan", "Resume"], how: ["Cara memakai", "How to use"], count: ["{0} fitur", "{0} features"], wait: ["Memuat…", "Loading…"], empty: ["Kosong", "None"], app: ["Jalan di aplikasi Tepi", "Runs in the Tepi app"],
     cats: ["Kategori", "Categories"], back2: ["Semua pengaturan", "All settings"], ask: ["Mau dukung pembuat Tepi?", "Want to support the creator of Tepi?"], askd: ["Tepi gratis. Dukungan lewat QRIS.", "Tepi is free. Support goes through QRIS."],
     later: ["Nanti saja", "Not now"], sure: ["Mau", "Sure"]
@@ -340,15 +340,15 @@
   function act(r, b, row) {
     var lab = r.t[0];
     if (r.tg) { P[r.tg] = !P[r.tg]; refresh(); return; }
-    if (lab === "Pintasan bawaan") { eachRow(function (x) { if (x.y === "hk") put(x.k, x.v || ""); }); return; }
-    if (lab === "Setel ulang pengaturan") { H.reset(); location.reload(); return; }
+    if (lab === "Shortcut default") { eachRow(function (x) { if (x.y === "hk") put(x.k, x.v || ""); }); return; }
+    if (lab === "Reset pengaturan") { H.reset(); location.reload(); return; }
     if (lab === "Ekspor pengaturan") { exportPrefs(); return; }
     if (lab === "Impor pengaturan") { importPrefs(); return; }
     if (lab === "Apa yang baru") { H.open("baru"); return; }
     if (lab === "Tur Pengaturan") { explain(null); return; }
     if (r.to) { go(r.to); return; }
     if (lab === "2. Isi Redirect URIs") { H.copy(SPOTIFY_REDIRECT); return; }
-    if (lab === "2. Unduh satu model") { H.copy("ollama pull llama3.2"); return; }
+    if (lab === "2. Download satu model") { H.copy("ollama pull llama3.2"); return; }
     H.note(tr("app"));
   }
   function exportPrefs() {

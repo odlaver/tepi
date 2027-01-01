@@ -137,7 +137,7 @@
     "s.small": "Kecil, bisa terlihat buram",
     "s.badaudio": "Suara tidak terbaca: {f}",
     "s.building": "Menyusun zip...",
-    "s.done": "{f} terunduh.",
+    "s.done": "{f} terdownload.",
     "sum.emb": "{n} lambang",
     "sum.mas": "{n} maskot",
     "sum.knob": "pegangan bar",

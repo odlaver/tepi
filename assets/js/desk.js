@@ -164,7 +164,7 @@
     "pf.r4": "Private memory, Music panel open", "pf.r5": "Peak memory while starting",
     "pf.real": "On a real screen with Liquid glass, Tepi and Windows together use 2.2% of one core at rest (2.6.5: 5.6%). Sweeping the pointer over the Dock nonstop: 29.2% (2.6.5: 33.6%). Opening and closing the island panel nonstop: 47.1% (2.6.5: 35.4%).",
     "pf.glass": "The glass is now drawn by Windows itself, with no screen capture. What is behind it is drawn along while the panel moves, and it is not redrawn when everything is still. While a video or page moves underneath, the pill, Dock, and top bar turn plain.",
-    "pf.exe": "one 2.6.8 exe, no installer, 46 KB more than 2.6.7.",
+    "pf.exe": "one 2.6.8 exe, no installer, 48 KB more than 2.6.7.",
     "pf.note": "Measured on 23 December 2026 on an Intel Core i3-1115G4 laptop, before the last motion and glass fixes. Table: 2.6.5 and 2.6.6 side by side off screen, 15 seconds to settle, then 60 seconds measured, median of 3 rounds. Real screen: median of 5 rounds, minus the load of the same screen without Tepi.",
     "pf.more": "Measurement details on GitHub",
     "priv.title": "Privacy and security", "priv.lead": "Most of your data stays on your laptop.",
@@ -256,31 +256,31 @@
   };
   // Indonesian strings that live only in code
   var ID = {
-    "fs.exit": "Keluar dari layar penuh", "fs.later.s": "Layar penuh ada di menu Tampilan.",
-    "m.play": "Putar", "m.pause": "Jeda", "t.start": "Mulai", "st.wait": "Memuat pengaturan…", "ag.plan": "Rencana", "pr.title": "Waktu sholat", "pr.pick": "Pilih kota", "st.ph": "Cari aplikasi, berkas, dan pengaturan", "st.all": "Semua aplikasi", "st.recent": "Terbaru", "st.me": "Kamu", "st.power": "Daya", "st.sleep": "Tidur", "st.restart": "Mulai ulang", "ago.now": "baru saja", "ago.m": "{0} mnt lalu", "ago.h": "{0} jam lalu", "ago.d": "{0} hari lalu", "cap.best": "Terbaik", "cap.wins": "Jendela terbuka", "cap.rows": "Pengaturan Tepi", "cap.web": "Web", "cap.webd": "Cari di web", "cap.run": "Enter menjalankan", "cap.shotdir": "Gambar › Tangkapan layar", "cap.feat": "Fitur Tepi", "cap.guide": "Panduan", "t.pause": "Jeda", "t.reset": "Ulang",
+    "fs.exit": "Keluar dari fullscreen", "fs.later.s": "Fullscreen ada di menu Tampilan.",
+    "m.play": "Putar", "m.pause": "Jeda", "t.start": "Mulai", "st.wait": "Memuat pengaturan…", "ag.plan": "Rencana", "pr.title": "Waktu sholat", "pr.pick": "Pilih kota", "st.ph": "Cari aplikasi, file, dan pengaturan", "st.all": "Semua aplikasi", "st.recent": "Terbaru", "st.me": "Kamu", "st.power": "Daya", "st.sleep": "Tidur", "st.restart": "Mulai ulang", "ago.now": "baru saja", "ago.m": "{0} mnt lalu", "ago.h": "{0} jam lalu", "ago.d": "{0} hari lalu", "cap.best": "Terbaik", "cap.wins": "Jendela terbuka", "cap.rows": "Pengaturan Tepi", "cap.web": "Web", "cap.webd": "Cari di web", "cap.run": "Enter menjalankan", "cap.shotdir": "Gambar › Screenshot", "cap.feat": "Fitur Tepi", "cap.guide": "Panduan", "t.pause": "Jeda", "t.reset": "Ulang",
     "ag.sum.done": "situs-tepi · 5 dari 5 langkah", "ag.wait": "menunggu izin", "ag.fin": "selesai",
     "ag.ok": "Diizinkan. Agent lanjut bekerja.", "ag.okall": "Diizinkan, juga untuk permintaan yang persis sama di sesi ini.", "ag.no": "Ditolak. Agent berhenti di sini.", "ag.again": "Minta lagi",
     "r.set": "Terpasang 10 detik",
-    "bn.d.bening": "Bening memberi pelat tipis di bawah teks agar tetap terbaca", "bn.d.seimbang": "Berbadan bening dengan blur ringan, bawaan", "bn.d.pekat": "Buram dan lebih berwarna, seperti Frost",
+    "bn.d.bening": "Bening memberi pelat tipis di bawah teks agar tetap terbaca", "bn.d.seimbang": "Berbadan bening dengan blur ringan, default", "bn.d.pekat": "Buram dan lebih berwarna, seperti Frost",
     "dl.copied": "Tersalin", "st.none": "Tidak ada yang cocok",
-    "kopi.t": "Terima kasih sudah mengunduh", "kopi.d": "Tepi gratis. Kalau berguna, traktir kopi lewat QRIS.",
+    "kopi.t": "Terima kasih sudah men-download", "kopi.d": "Tepi gratis. Kalau berguna, traktir kopi lewat QRIS.",
     "cal.del": "Hapus", "rak.out": "Keluarkan dari rak",
-    "clip.none": "Tidak ada yang cocok.", "clip.pin": "Sematkan", "clip.copy": "Salin",
+    "clip.none": "Tidak ada yang cocok.", "clip.pin": "Pin", "clip.copy": "Salin",
     "w.tile": "Tata jendela", "w.min": "Minimalkan", "w.close": "Tutup",
     "say.open": "terbuka", "say.closed": "ditutup", "say.copied": "Tersalin",
     "a.msg": "Pesan baru", "a.done": "situs-tepi selesai", "a.done.d": "5 dari 5 langkah, index.html diubah", "a.denied": "Izin ditolak",
     "a.timer": "Fokus", "a.timer.end": "Fokus selesai", "a.timer.end.d": "Waktunya istirahat 5 menit",
     "a.rem": "Minum dulu", "a.rem.d": "Gelas ke-4 dari 8", "a.copied": "Tersalin", "a.ask": "situs-tepi minta izin",
-    "ov.class": "Kelas berikutnya", "ov.class.run": "Kelas berjalan", "ov.until": "sampai {0}", "ov.exam": "UTS · {0} hari lagi", "cap.app": "Aplikasi", "cap.set": "Pengaturan", "cap.file": "Berkas", "cap.clip": "Clipboard", "cap.cmd": "Perintah", "cap.enter2": "Enter menyalin hasil", "cap.shots": "Tangkapan layar",
+    "ov.class": "Kelas berikutnya", "ov.class.run": "Kelas berjalan", "ov.until": "sampai {0}", "ov.exam": "UTS · {0} hari lagi", "cap.app": "Aplikasi", "cap.set": "Pengaturan", "cap.file": "File", "cap.clip": "Clipboard", "cap.cmd": "Perintah", "cap.enter2": "Enter menyalin hasil", "cap.shots": "Screenshot",
     "cap.enter": "Enter menyalin", "cap.open.w": "Buka jendela", "cap.none": "Tidak ada hasil untuk \"{0}\"", "cap.copied": "Tersalin ke clipboard",
     "cmd.dark": "Ganti ke tema gelap", "cmd.light": "Ganti ke tema terang", "cmd.bening": "Kepekatan kaca: Bening", "cmd.seimbang": "Kepekatan kaca: Seimbang", "cmd.pekat": "Kepekatan kaca: Pekat",
     "cmd.en": "Ganti ke bahasa Inggris", "cmd.tile": "Tata semua jendela", "cmd.clip": "Buka riwayat clipboard",
     "i.copied": "Disalin", "i.paste": "Tempel dengan Ctrl+V", "i.focus.n": "Fokus {0} menit", "i.timer.n": "Timer {0}", "u.sec": "{0} detik", "u.min": "{0} menit", "i.done.at": "selesai {0}",
     "i.focus.end": "Fokus selesai", "i.break": "istirahat {0} menit", "i.timer.end": "Timer selesai", "t.stop": "Hentikan",
-    "ag.cap.wait": "Menunggu izin", "ag.cap.n": "{0} agen bekerja", "ag.step.done": "3 berkas berubah", "ag.word.work": "bekerja", "ag.word.done": "selesai",
-    "ask.t": "{0} minta izin", "done.t": "Selesai · ", "done.b": "{0} berkas berubah", "u.mins": "{0} mnt", "st.app": "Jalan di aplikasi Tepi",
+    "ag.cap.wait": "Menunggu izin", "ag.cap.n": "{0} agen bekerja", "ag.step.done": "3 file berubah", "ag.word.work": "bekerja", "ag.word.done": "selesai",
+    "ask.t": "{0} minta izin", "done.t": "Selesai · ", "done.b": "{0} file berubah", "u.mins": "{0} mnt", "st.app": "Jalan di aplikasi Tepi",
     "msg.n": "{0} pesan", "msg.more": "+{0} lainnya", "u.now": "baru saja", "u.ago.m": "{0} mnt lalu", "ag.secs": "{0} dtk", "u.ago.h": "{0} jam lalu",
-    "clip.link": "Tautan", "q.on": "Nyala", "q.off": "Mati", "q.turnon": "Menyalakan…", "q.turnoff": "Mematikan…", "q.unmute": "Bunyikan", "fk.stop": "Hentikan fokus", "clip.chars": "{0} karakter", "clip.file": "Berkas", "clip.text": "Teks", "rak.n": "{0} berkas di rak"
+    "clip.link": "Link", "q.on": "Nyala", "q.off": "Mati", "q.turnon": "Menyalakan…", "q.turnoff": "Mematikan…", "q.unmute": "Bunyikan", "fk.stop": "Hentikan fokus", "clip.chars": "{0} karakter", "clip.file": "File", "clip.text": "Teks", "rak.n": "{0} file di rak"
   };
   var lang = "id";
   var hooks = [];
@@ -1221,7 +1221,7 @@
     place: "Atas tengah", position: 0, "place.inset": 16, "place.y": 22, dock: true,
     "island.eyes": true, "island.follow": true, "idle.face": "Mata", "idle.left": "Tanggal", "idle.right": "Jam",
     "panel.width": 560, "panel.open": "Arahkan kursor", "panel.delay": 330,
-    "motion.reduce": "Otomatis", "motion.feel": "Bawaan", dnd: false,
+    "motion.reduce": "Otomatis", "motion.feel": "Default", dnd: false,
     "key.hide": "Ctrl+Alt+H", "key.nav": "Ctrl+Alt+I", "key.search": "Win+Alt+Space"
   };
   if (!S.app) S.app = {};
