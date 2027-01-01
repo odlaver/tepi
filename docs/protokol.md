@@ -2,13 +2,13 @@
 
 [← Kembali ke README](../README.md)
 
-Dokumen ini adalah kontrak antara Tepi dan program lain di komputer yang sama: perintah `Tepi.exe`, alamat lokal dan tokennya, isi request dan jawabannya, batas, kode keluar, format paket tema, dan format berkas ekspor pengaturan.
+Dokumen ini adalah kontrak antara Tepi dan program lain di komputer yang sama: perintah `Tepi.exe`, alamat lokal dan tokennya, isi request dan jawabannya, batas, kode keluar, format paket tema, dan format file ekspor pengaturan.
 
 Semua yang ada di sini berlaku mulai Tepi 2.6.5, kecuali `--notify` dan `--run` yang sudah ada sebelumnya. `Tepi.exe` versi lama tidak mengenal `--activity`, `--item`, dan `--mcp`: perintah itu diperlakukan seperti membuka Tepi biasa.
 
 ## Plugin
 
-Plugin Tepi adalah skrip atau program yang berjalan di prosesnya sendiri dan bicara ke Tepi lewat perintah atau alamat lokal di bawah. Tepi tidak memuat kode orang lain ke prosesnya, tidak menjalankan perintah yang dikirim kepadanya, dan tidak membuka berkas atau jalur dari isi request. Ikon dipilih dari daftar nama yang tetap, teks ditampilkan apa adanya sebagai teks polos. Tombol di island hanya mengembalikan label yang dipilih ke skrip yang menunggu; skrip itu yang memutuskan langkah berikutnya.
+Plugin Tepi adalah skrip atau program yang berjalan di prosesnya sendiri dan bicara ke Tepi lewat perintah atau alamat lokal di bawah. Tepi tidak memuat kode orang lain ke prosesnya, tidak menjalankan perintah yang dikirim kepadanya, dan tidak membuka file atau jalur dari isi request. Ikon dipilih dari daftar nama yang tetap, teks ditampilkan apa adanya sebagai teks polos. Tombol di island hanya mengembalikan label yang dipilih ke skrip yang menunggu; skrip itu yang memutuskan langkah berikutnya.
 
 Contoh siap pakai ada di [Contoh skrip](contoh-skrip.md).
 
@@ -18,13 +18,13 @@ Contoh siap pakai ada di [Contoh skrip](contoh-skrip.md).
 |---|---|
 | Alamat | `http://127.0.0.1:<port>`, hanya loopback. Tidak bisa dijangkau dari komputer lain. |
 | Port | `agent.port` di `%APPDATA%\Tepi\settings.ini`. Instalasi baru memakai port acak 20000 sampai 59999; instalasi lama `47821` sampai **Ganti port acak** ditekan di Pengaturan › Agen coding › Sambungan agen. |
-| Token | `agent.token` di berkas yang sama: 48 karakter heksadesimal huruf kecil, dibuat acak saat Tepi pertama kali jalan. Tidak ikut ekspor pengaturan dan tetap ada saat pengaturan disetel ulang. |
+| Token | `agent.token` di file yang sama: 48 karakter heksadesimal huruf kecil, dibuat acak saat Tepi pertama kali jalan. Tidak ikut ekspor pengaturan dan tetap ada saat pengaturan direset. |
 | Header | `X-Tepi-Token: <token>` di setiap request. |
 | Tanda Tepi jalan | Mutex `Local\TepiIsland`. Perintah `Tepi.exe` di bawah memeriksanya dulu supaya tidak menunggu sambungan yang pasti ditolak. |
 
 `settings.ini` berisi baris `kunci=nilai`. Baca keduanya setiap kali dibutuhkan, karena port bisa diganti dari Pengaturan. Salinan uji yang dijalankan dengan `TEPI_DIR=<folder>` memakai `<folder>\settings.ini`, port dan tokennya sendiri, dan nama mutex yang lain, jadi tidak bertabrakan dengan Tepi yang sedang dipakai.
 
-Siapa pun yang bisa membaca `settings.ini` bisa memakai alamat ini. Berkas itu ada di profil Windows-mu, jadi batasnya adalah akun Windows-mu sendiri.
+Siapa pun yang bisa membaca `settings.ini` bisa memakai alamat ini. File itu ada di profil Windows-mu, jadi batasnya adalah akun Windows-mu sendiri.
 
 ### Aturan HTTP
 
@@ -57,7 +57,7 @@ Semua teks dari luar dibersihkan sebelum ditampilkan: karakter kendali (termasuk
 
 ## Ikon
 
-Nama ikon untuk `--activity` dan `--item`. Nama lain, termasuk jalur berkas, diganti `terminal`.
+Nama ikon untuk `--activity` dan `--item`. Nama lain, termasuk jalur file, diganti `terminal`.
 
 `terminal`, `build`, `code`, `download`, `upload`, `sync`, `video`, `music`, `image`, `cloud`, `mail`, `chat`, `timer`, `bell`, `globe`, `folder`, `document`, `save`, `play`, `star`, `flag`, `check`, `warning`, `info`, `gear`
 
@@ -119,7 +119,7 @@ Paling banyak 8 run sekaligus.
 
 ## `--activity`
 
-Aktivitas menetap di island sampai selesai, dihapus, atau habis masa berlakunya. Butuh **Pengaturan › Agen coding › Skrip dan MCP › Aktivitas dari skrip**, bawaannya mati.
+Aktivitas menetap di island sampai selesai, dihapus, atau habis masa berlakunya. Butuh **Pengaturan › Agen coding › Skrip dan MCP › Aktivitas dari skrip**, defaultnya mati.
 
 ```
 Tepi.exe --activity <id> --title <teks> [--detail <teks>] [--progress 0-100 | --busy] [--icon <nama>] [--ttl <detik>] [--button <label>]... [--wait]
@@ -130,7 +130,7 @@ Tepi.exe --activity <id> --remove
 
 - Perintah pertama memasang atau memperbarui. `--title` wajib saat `<id>` belum ada; saat memperbarui, yang tidak disebut tetap seperti sebelumnya.
 - `--progress` menampilkan persen dan bilah. `--busy` menampilkan lama berjalan, bertambah setiap detik. Keduanya tidak bisa dipakai bersamaan.
-- `--ttl` adalah masa berlaku dalam detik, dihitung dari request terakhir untuk `<id>` itu. Bawaan 600, paling sedikit 5, paling banyak 86400. Setiap pembaruan memperpanjangnya, jadi skrip yang berhenti tanpa pamit tidak meninggalkan aktivitas.
+- `--ttl` adalah masa berlaku dalam detik, dihitung dari request terakhir untuk `<id>` itu. Default 600, paling sedikit 5, paling banyak 86400. Setiap pembaruan memperpanjangnya, jadi skrip yang berhenti tanpa pamit tidak meninggalkan aktivitas.
 - `--button` hanya dipakai bersama `--wait`, paling banyak 3. Tanpa `--wait`, tombol diabaikan.
 - `--wait` menahan perintah sampai tombol ditekan atau aktivitasnya berakhir. Label tombol yang ditekan ditulis ke stdout. Pertanyaan dengan tombol tidak berstatus sibuk kecuali `--progress` atau `--busy` disebut.
 - `--done` dan `--fail` menghapus aktivitas lalu memunculkan toast berjudul `--title`, atau judul aktivitas itu, dengan detail `--detail`, atau **selesai** dan **gagal**. Toast berikutnya paling cepat setengah detik kemudian, dan bisa tidak tampil kalau sedang ada toast yang lebih penting.
@@ -159,13 +159,13 @@ Di island:
 | Kunci | Isi |
 |---|---|
 | `id` | Wajib. 1 sampai 32 karakter dari `A-Z`, `a-z`, `0-9`, `.`, `-`, `_`. |
-| `state` | `set` (bawaan), `done`, `fail`, atau `remove`. |
+| `state` | `set` (default), `done`, `fail`, atau `remove`. |
 | `title` | Paling banyak 60 karakter. Wajib saat `id` baru. |
 | `detail` | Paling banyak 120 karakter. `""` mengosongkannya. |
 | `progress` | Angka 0 sampai 100, dibulatkan; di atas 100 dianggap 100, di bawah 0 diabaikan. Teks seperti `"40"` ditolak. |
 | `busy` | `true` untuk lama berjalan. Tidak boleh bersama `progress`. |
 | `icon` | Nama dari daftar ikon. |
-| `ttl` | Detik, bawaan 600, dibatasi 5 sampai 86400. |
+| `ttl` | Detik, default 600, dibatasi 5 sampai 86400. |
 | `wait` | `true` untuk menahan jawaban. |
 | `buttons` | Larik paling banyak 3 teks, masing-masing paling banyak 24 karakter; teks kosong dibuang. Hanya dipakai bersama `wait`. |
 
@@ -219,20 +219,20 @@ Kalau pemanggil yang menunggu menutup sambungannya, tombolnya hilang dari island
 | `6` | Dengan `--wait`: diselesaikan dengan `--fail`. |
 | `11`, `12`, `13` | Dengan `--wait`: tombol pertama, kedua, atau ketiga ditekan. Labelnya di stdout. |
 
-`Tepi.exe` adalah program berjendela. cmd di dalam berkas `.cmd` menunggunya selesai. PowerShell hanya menunggu kalau keluarannya dialirkan ke perintah lain, misalnya `| Out-Null` atau `| Out-String`; `$x = & Tepi.exe ...` dan pemanggilan tanpa pipa tidak menunggu. Di cmd interaktif, pakai `start /wait`.
+`Tepi.exe` adalah program berjendela. cmd di dalam file `.cmd` menunggunya selesai. PowerShell hanya menunggu kalau keluarannya dialirkan ke perintah lain, misalnya `| Out-Null` atau `| Out-String`; `$x = & Tepi.exe ...` dan pemanggilan tanpa pipa tidak menunggu. Di cmd interaktif, pakai `start /wait`.
 
 ## `--item`
 
-Butir kecil berisi ikon dan teks di bar atas atau Dock. Butuh **Pengaturan › Agen coding › Skrip dan MCP › Butir dari skrip**, bawaannya mati. Tidak ada yang terjadi saat butir diklik.
+Butir kecil berisi ikon dan teks di bar atas atau Dock. Butuh **Pengaturan › Agen coding › Skrip dan MCP › Butir dari skrip**, defaultnya mati. Tidak ada yang terjadi saat butir diklik.
 
 ```
 Tepi.exe --item <id> --text <teks> [--icon <nama>] [--where bar|dock] [--ttl <detik>]
 Tepi.exe --item <id> --remove
 ```
 
-- `--where bar` (bawaan untuk butir baru) menaruhnya di kanan bar atas, sebelum ikon tray. `--where dock` menaruhnya di deretan widget Dock. Saat memperbarui tanpa `--where`, tempatnya tetap.
+- `--where bar` (default untuk butir baru) menaruhnya di kanan bar atas, sebelum ikon tray. `--where dock` menaruhnya di deretan widget Dock. Saat memperbarui tanpa `--where`, tempatnya tetap.
 - Butir hanya tampil selama tempatnya menyala: bar atas untuk `bar`; Dock tanpa bar atas untuk `dock`, karena bersama bar atas Dock hanya berisi aplikasi. Selama tempatnya mati, butir tetap tersimpan sampai masa berlakunya habis.
-- `--ttl` adalah masa berlaku dalam detik: bawaan 300, paling sedikit 5, paling banyak 86400, dihitung dari request terakhir. Skrip yang memperbarui butir secara berkala sebaiknya memakai masa berlaku sedikit lebih lama dari jedanya.
+- `--ttl` adalah masa berlaku dalam detik: default 300, paling sedikit 5, paling banyak 86400, dihitung dari request terakhir. Skrip yang memperbarui butir secara berkala sebaiknya memakai masa berlaku sedikit lebih lama dari jedanya.
 - Paling banyak 3 butir sekaligus, di bar dan Dock digabung.
 
 `POST /item`:
@@ -245,11 +245,11 @@ Tepi.exe --item <id> --remove
 | Kunci | Isi |
 |---|---|
 | `id` | Wajib, aturan sama dengan `/activity`. |
-| `state` | `set` (bawaan) atau `remove`. |
+| `state` | `set` (default) atau `remove`. |
 | `text` | Wajib untuk `set`, paling banyak 24 karakter. |
 | `icon` | Nama dari daftar ikon. |
 | `where` | `bar` atau `dock`. |
-| `ttl` | Detik, bawaan 300, dibatasi 5 sampai 86400. |
+| `ttl` | Detik, default 300, dibatasi 5 sampai 86400. |
 
 Jawabannya sama dengan `/activity` tanpa `wait`. Kata `error` tambahan: `text` (teks kosong) dan `where` (bukan `bar` atau `dock`); `limit` berarti sudah ada 3 butir.
 
@@ -257,7 +257,7 @@ Jawabannya sama dengan `/activity` tanpa `wait`. Kata `error` tambahan: `text` (
 
 `Tepi.exe --mcp` adalah server [Model Context Protocol](https://modelcontextprotocol.io) lewat stdio. Agen coding yang mendukung MCP menjalankannya sebagai proses anak dan bisa memakai island tanpa hook khusus: toast, aktivitas dengan progres, pertanyaan bertombol, timer, dan pengingat. Proses ini tidak menggambar apa pun. Setiap panggilan alat diteruskan ke Tepi yang sedang jalan lewat `POST /mcp` dengan token yang sama seperti perintah lain.
 
-Butuh **Pengaturan › Agen coding › Skrip dan MCP › Server MCP** (`mcp.on`), bawaannya mati. Saat mati, `--mcp` tetap berjalan dan `tools/list` tetap menjawab, tapi setiap `tools/call` dijawab sebagai galat alat dengan teks yang menyuruh menyalakannya. Kalau Tepi tidak sedang jalan, `tools/call` dijawab galat alat **Tepi is not running**.
+Butuh **Pengaturan › Agen coding › Skrip dan MCP › Server MCP** (`mcp.on`), defaultnya mati. Saat mati, `--mcp` tetap berjalan dan `tools/list` tetap menjawab, tapi setiap `tools/call` dijawab sebagai error alat dengan teks yang menyuruh menyalakannya. Kalau Tepi tidak sedang jalan, `tools/call` dijawab error alat **Tepi is not running**.
 
 Konfigurasi klien. Tombol **Salin konfigurasi** di baris yang sama menyalin isi ini dengan lokasi `Tepi.exe` yang sedang dipakai:
 
@@ -292,13 +292,13 @@ Request selain `ping` tanpa `initialize` dan tanpa `_meta` dijawab `-32602`. Ver
 
 ### Alat
 
-Semua teks ditampilkan sebagai teks polos dan dibersihkan seperti [Teks](#teks). Argumen yang tidak dikenal, salah jenis, atau melewati batas ditolak sebagai galat alat (`isError: true`) dengan kalimat yang menyebut argumennya, bukan dipotong diam-diam.
+Semua teks ditampilkan sebagai teks polos dan dibersihkan seperti [Teks](#teks). Argumen yang tidak dikenal, salah jenis, atau melewati batas ditolak sebagai error alat (`isError: true`) dengan kalimat yang menyebut argumennya, bukan dipotong diam-diam.
 
 | Alat | Argumen | Hasil |
 |---|---|---|
 | `notify` | `title` (1 sampai 80), `detail` (sampai 160) | Toast. Paling banyak satu per setengah detik untuk semua klien MCP. |
-| `progress` | `id` (1 sampai 24, `A-Z a-z 0-9 . _ -`), `title` (sampai 60, wajib untuk `id` baru), `detail` (sampai 120), `percent` (0 sampai 100) atau `busy`, `icon` (nama dari [Ikon](#ikon)), `state` (`running`, `done`, `failed`, `remove`), `ttl_seconds` (30 sampai 86400, bawaan 600) | Aktivitas seperti `--activity`, berbagi batas 5 aktivitas dengan skrip. `id` hanya berlaku untuk proses itu: dua agen dengan `id` sama tidak saling menimpa. |
-| `ask` | `question` (1 sampai 60), `detail` (sampai 120), `options` (1 sampai 3 label, masing-masing 1 sampai 24, tidak boleh kembar), `timeout_seconds` (5 sampai 3600, bawaan 300) | Pertanyaan dengan tombol, menunggu klik. `structuredContent`: `{"result":"answered","answer":"<label>","index":1}`, `{"result":"timeout"}`, atau `{"result":"dismissed"}`. Satu pertanyaan terbuka per proses. |
+| `progress` | `id` (1 sampai 24, `A-Z a-z 0-9 . _ -`), `title` (sampai 60, wajib untuk `id` baru), `detail` (sampai 120), `percent` (0 sampai 100) atau `busy`, `icon` (nama dari [Ikon](#ikon)), `state` (`running`, `done`, `failed`, `remove`), `ttl_seconds` (30 sampai 86400, default 600) | Aktivitas seperti `--activity`, berbagi batas 5 aktivitas dengan skrip. `id` hanya berlaku untuk proses itu: dua agen dengan `id` sama tidak saling menimpa. |
+| `ask` | `question` (1 sampai 60), `detail` (sampai 120), `options` (1 sampai 3 label, masing-masing 1 sampai 24, tidak boleh kembar), `timeout_seconds` (5 sampai 3600, default 300) | Pertanyaan dengan tombol, menunggu klik. `structuredContent`: `{"result":"answered","answer":"<label>","index":1}`, `{"result":"timeout"}`, atau `{"result":"dismissed"}`. Satu pertanyaan terbuka per proses. |
 | `timer` | `seconds` (10 sampai 36000), `label` (sampai 40) | Timer hitung mundur Tepi dengan labelnya. Ditolak kalau timer lain sedang jalan, jadi timer pengguna tidak pernah tertimpa. Paling banyak 5 per proses. |
 | `remind` | `text` (1 sampai 80), dan salah satu dari `time` (`HH:MM`, waktu itu berikutnya, atau `YYYY-MM-DDTHH:MM`, waktu lokal) atau `in_minutes` (1 sampai 10080) | Pengingat sekali, sama seperti "ingetin ... 30 menit lagi". Paling lambat 7 hari lagi. Tetap ada setelah agen selesai. Paling banyak 5 per proses dan 10 pengingat MCP yang menunggu di Tepi. |
 
@@ -324,11 +324,11 @@ Jalur internal antara `Tepi.exe --mcp` dan Tepi, bukan untuk plugin. Aturan HTTP
 
 ## Paket tema
 
-Satu folder per paket di `%APPDATA%\Tepi\themes\<nama>\`. Folder hanya terdaftar kalau berisi `theme.ini`. Rincian setiap berkas dan contoh ada di [Paket tema](paket-tema.md); ringkasnya:
+Satu folder per paket di `%APPDATA%\Tepi\themes\<nama>\`. Folder hanya terdaftar kalau berisi `theme.ini`. Rincian setiap file dan contoh ada di [Paket tema](paket-tema.md); ringkasnya:
 
-| Berkas | Isi |
+| File | Isi |
 |---|---|
-| `theme.ini` | Baris `kunci=nilai`. Warna `#RRGGBB` atau `#AARRGGBB` untuk `bg`, `text`, `sub`, `faint`, `fill`, `fillHover`, `line`, `accent`, `onAccent`, `progress`, `positive`, `negative`, dan versi `card.` dari kunci yang sama. Pilihan: `anim.fps` (1 sampai 30, bawaan 12), `anim.seconds` (1 sampai 20, bawaan 3), `anim.idle` (0 sampai 3600, bawaan 0), `effects` (`water`), `knob.height` (8 sampai 48, bawaan 15), `knob.anchor` dan `knob.x` (0 sampai 1), `eyes` (`0` atau `1`). Nilai di luar rentang dipotong ke batasnya. |
+| `theme.ini` | Baris `kunci=nilai`. Warna `#RRGGBB` atau `#AARRGGBB` untuk `bg`, `text`, `sub`, `faint`, `fill`, `fillHover`, `line`, `accent`, `onAccent`, `progress`, `positive`, `negative`, dan versi `card.` dari kunci yang sama. Pilihan: `anim.fps` (1 sampai 30, default 12), `anim.seconds` (1 sampai 20, default 3), `anim.idle` (0 sampai 3600, default 0), `effects` (`water`), `knob.height` (8 sampai 48, default 15), `knob.anchor` dan `knob.x` (0 sampai 1), `eyes` (`0` atau `1`). Nilai di luar rentang dipotong ke batasnya. |
 | `emblem*.png`, `corner*.png` | Lambang dan maskot. `nama@N.png` berisi N frame berjajar ke samping. |
 | `knob.png` | Pegangan bar progres. |
 | `greetings.txt` | Satu sapaan per baris, dengan judul `[pagi]`, `[siang]`, `[sore]`, `[malam]`. |
@@ -338,7 +338,7 @@ Gambar lebih dari 8 MB atau 8 juta piksel dilewati. Paket hanya dibaca dari fold
 
 ## Ekspor pengaturan
 
-**Pengaturan › Umum › Cadangan dan setel ulang › Ekspor pengaturan** menulis berkas teks UTF-8 tanpa BOM, baris diakhiri CRLF:
+**Pengaturan › Umum › Backup dan reset › Ekspor pengaturan** menulis file teks UTF-8 tanpa BOM, baris diakhiri CRLF:
 
 ```
 # Tepi 2.6.6
@@ -349,7 +349,7 @@ theme=gelap
 
 - Baris pertama `# Tepi <versi>`, lalu `kunci=nilai` urut abjad. Nilai boolean ditulis `1` atau `0`.
 - Hanya kunci preferensi yang ikut. Token, port, pasangan HP, distro WSL, sesi integrasi, key dan alamat server AI, lokasi folder simpanan, dan daftar banner yang dimatikan tidak pernah ikut.
-- `dockbar.pins`, `dockbar.groups`, `dockbar.trayicons`, dan `start.pins` memuat lokasi aplikasi. Foldernya, dan folder berkas suara pengingat, ditulis menurut perannya (`%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%PROGRAMDATA%`, `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, atau `%WINDIR%`), jadi folder pengguna Windows tidak ikut. Saat impor, yang diterima hanya aplikasi Store dan berkas yang ada di PC itu; pintasan (`.lnk`) yang tempatnya berbeda dicari dengan nama yang sama di menu Start. Jalur jaringan ditolak, dan kunci yang isinya habis dilewati.
-- Saat impor: berkas paling besar 64 KB; baris kosong dan baris berawalan `#` dilewati; spasi di tepi kunci dan nilai dibuang; kunci yang tidak dikenal dilewati; nilai lebih dari 2.000 karakter dilewati (16.000 untuk keempat kunci di atas); karakter kendali di nilai dibuang. Tepi dibuka ulang sesudahnya.
+- `dockbar.pins`, `dockbar.groups`, `dockbar.trayicons`, dan `start.pins` memuat lokasi aplikasi. Foldernya, dan folder file suara pengingat, ditulis menurut perannya (`%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%PROGRAMDATA%`, `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, atau `%WINDIR%`), jadi folder pengguna Windows tidak ikut. Saat impor, yang diterima hanya aplikasi Store dan file yang ada di PC itu; shortcut (`.lnk`) yang tempatnya berbeda dicari dengan nama yang sama di menu Start. Jalur jaringan ditolak, dan kunci yang isinya habis dilewati.
+- Saat impor: file paling besar 64 KB; baris kosong dan baris berawalan `#` dilewati; spasi di tepi kunci dan nilai dibuang; kunci yang tidak dikenal dilewati; nilai lebih dari 2.000 karakter dilewati (16.000 untuk keempat kunci di atas); karakter kendali di nilai dibuang. Tepi dibuka ulang sesudahnya.
 
 Daftar kunci dan artinya ada di [Pengaturan](pengaturan.md#pengaturan-lanjutan).

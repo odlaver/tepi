@@ -145,6 +145,6 @@ Diukur 5 November 2026 dengan data asli (Kulia, lirik, naskah prompter): tiap ta
 | Timer, stopwatch, atau fokus di island | 1,2–1,8% |
 | Dikte sedang mendengar | 2,3% |
 
-Membuka Pengaturan sekitar 120 ms, berpindah halaman 18–66 ms. Menyalin screenshot 4K kini hanya menahan island kurang dari 1 ms (sebelumnya 165 ms): thumbnail dan berkasnya dibuat di belakang.
+Membuka Pengaturan sekitar 120 ms, berpindah halaman 18–66 ms. Menyalin screenshot 4K kini hanya menahan island kurang dari 1 ms (sebelumnya 165 ms): thumbnail dan file-nya dibuat di belakang.
 
 Untuk mengukur sendiri, jalankan dengan `TEPI_FPS=1`: log mencatat fps, frame lambat beserta bagiannya, serta CPU thread UI dan seluruh proses. Jangan pasang `TEPI_DUMP` saat mengukur, karena setiap frame yang bergerak ikut disimpan sebagai PNG dan angkanya jadi berlipat.

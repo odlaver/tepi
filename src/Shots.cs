@@ -262,7 +262,7 @@ namespace Tepi
             var u = QrUrl(qr);
             if (u == null) return false;
             OpenUrl(u.AbsoluteUri);
-            ShowOk(IcoQr, Lang.T("Membuka tautan QR"), u.Host, true);
+            ShowOk(IcoQr, Lang.T("Membuka link QR"), u.Host, true);
             return true;
         }
 

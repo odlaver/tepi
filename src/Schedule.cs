@@ -72,7 +72,7 @@ namespace Tepi
         {
             var parts = new List<string>();
             if (c.Room.Length > 0) parts.Add(c.Room);
-            if (c.Online) parts.Add(c.Url.Length > 0 ? Lang.T("daring · tautan") : Lang.T("daring"));
+            if (c.Online) parts.Add(c.Url.Length > 0 ? Lang.T("online · link") : Lang.T("online"));
             if (c.Kind == "praktikum" || c.Kind == "responsi") parts.Add(Lang.T(c.Kind));
             if (c.Personal) parts.Add(Lang.T("pribadi"));
             string from = SourceHub.EventLabel(c.Source);
@@ -127,7 +127,7 @@ namespace Tepi
                 {
                     var join = new RectangleF(hr - 76, hc + 9, 76, 22);
                     p.FillRound(join, 11, Hover("joinNext") ? p.T.Text : p.T.Accent);
-                    p.TextCenter(next.Source == "kulia" ? Lang.T("Buka kelas") : Lang.T("Buka tautan"), Ink.Semi(10.5f), Hover("joinNext") ? p.T.Bg : p.T.OnAccent, join.X + join.Width / 2, join.Y + 11);
+                    p.TextCenter(next.Source == "kulia" ? Lang.T("Buka kelas") : Lang.T("Buka link"), Ink.Semi(10.5f), Hover("joinNext") ? p.T.Bg : p.T.OnAccent, join.X + join.Width / 2, join.Y + 11);
                     string url = next.Url;
                     AddHit(join, "joinNext", delegate { OpenUrl(url); });
                 }

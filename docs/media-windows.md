@@ -4,7 +4,7 @@ Tepi membaca metadata dan mengirim kontrol lewat sesi **System Media Transport C
 
 ## AIMP
 
-Di AIMP 5, pasang plugin **Windows 10 Media Control** dari [katalog plugin AIMP](https://aimp.ru/?do=catalog&rec_id=1097), lalu mulai ulang AIMP dan putar lagu. AIMP 6 memiliki dukungan kontrol media Windows bawaan. Setelah sesi AIMP terlihat di Windows, Tepi akan membacanya; pilih sumber AIMP dari menu pemutar bila ada beberapa sesi.
+Di AIMP 5, pasang plugin **Windows 10 Media Control** dari [katalog plugin AIMP](https://aimp.ru/?do=catalog&rec_id=1097), lalu mulai ulang AIMP dan putar lagu. AIMP 6 memiliki dukungan kontrol media Windows default. Setelah sesi AIMP terlihat di Windows, Tepi akan membacanya; pilih sumber AIMP dari menu pemutar bila ada beberapa sesi.
 
 ## VLC
 

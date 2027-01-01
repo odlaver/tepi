@@ -301,7 +301,7 @@ namespace Tepi
             int total = 0;
             double min = 0;
             for (int i = 0; i < AgentHistory.Days; i++) { total += data.Total(i); min += data.Minutes[i]; }
-            return Lang.F("{0} sesi", total) + " · " + Hours(min) + " · " + Lang.F("{0} berkas diubah", data.FileCount);
+            return Lang.F("{0} sesi", total) + " · " + Hours(min) + " · " + Lang.F("{0} file diubah", data.FileCount);
         }
 
         static string Hours(double min)
@@ -340,7 +340,7 @@ namespace Tepi
                 Quota(g, small, x0, x1, qTop, 56 * s, s);
                 string names = "";
                 foreach (var kv in data.TopFiles) names += (names.Length > 0 ? ", " : "") + kv.Key + " " + kv.Value + "×";
-                string foot = names.Length > 0 ? Lang.T("Paling sering diubah: ") + names : Lang.T("Belum ada berkas yang diubah");
+                string foot = names.Length > 0 ? Lang.T("Paling sering diubah: ") + names : Lang.T("Belum ada file yang diubah");
                 if (data.Capped) foot += Lang.T(" · sebagian log dilewati");
                 KitInk.Draw(g, foot, small, KitInk.Sub, new RectangleF(x0, height - 28 * s, x1 - x0, 20 * s), ContentAlignment.MiddleLeft);
             }

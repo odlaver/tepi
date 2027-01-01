@@ -727,9 +727,9 @@ namespace Tepi
         public static SourceResult Pull(string url, string kind, string name, string key, DateTime nowUtc)
         {
             var r = Tepi.Fetch.Send("GET", url, new Dictionary<string, string> { { "Accept", "text/calendar, text/plain;q=0.8, */*;q=0.5" } }, null, Ics.MaxBytes, 30000);
-            if (r.Insecure) return SourceResult.Fail(Lang.T("Hanya tautan https"), "insecure", true);
+            if (r.Insecure) return SourceResult.Fail(Lang.T("Hanya link https"), "insecure", true);
             if (r.Revoked || r.Status == 400 || r.Status == 401 || r.Status == 403 || r.Status == 404 || r.Status == 410)
-                return SourceResult.Fail(Lang.T("Tautan kalender tidak berlaku"), "http " + r.Status, true);
+                return SourceResult.Fail(Lang.T("Link kalender tidak berlaku"), "http " + r.Status, true);
             if (r.TooBig) return SourceResult.Fail(Lang.T("Kalender lebih dari 5 MB"), "too big", true);
             if (!r.Ok) return SourceResult.Http(Lang.T("Kalender"), r);
             return Read(r.Data, r.Length, url, kind, name, key);
@@ -738,7 +738,7 @@ namespace Tepi
         // Feed bytes into tasks and events
         public static SourceResult Read(byte[] data, int length, string url, string kind, string name, string key)
         {
-            if (!Calendar(data, length)) return SourceResult.Fail(Lang.T("Tautan ini bukan kalender iCal"), "not ics", true);
+            if (!Calendar(data, length)) return SourceResult.Fail(Lang.T("Link ini bukan kalender iCal"), "not ics", true);
             var today = DateTime.Now.Date;
             bool asTasks = kind == "tugas";
             var from = (asTasks ? today.AddDays(-14) : today.AddDays(-1)).ToUniversalTime();

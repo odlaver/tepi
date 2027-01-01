@@ -157,7 +157,7 @@ namespace Tepi
             var t = ShowToast(View.Info, 4, 2, false, true);
             if (t == null) return;
             t.Glyph = IcoDownload;
-            t.Title = Lang.T("Unduhan selesai");
+            t.Title = Lang.T("Download selesai");
             t.Detail = d.Name;
             string file = d.Final;
             t.Data = (Action)delegate

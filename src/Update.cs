@@ -55,7 +55,7 @@ namespace Tepi
             if (newAsset == null || newDigest == null) { if (newUrl != null) OpenUrl(newUrl); return; }
             updating = true;
             if (UpdateChanged != null) UpdateChanged();
-            ShowInfo(Ink.IcoRefresh, Lang.F("Mengunduh Tepi {0}", newVersion), "", true);
+            ShowInfo(Ink.IcoRefresh, Lang.F("Men-download Tepi {0}", newVersion), "", true);
             string url = newAsset, digest = newDigest, version = newVersion;
             ThreadPool.QueueUserWorkItem(delegate
             {

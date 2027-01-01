@@ -332,9 +332,9 @@ namespace Tepi
             {
                 string detail = Lang.Loaded
                     ? Lang.F("{0} teks, {1} baris rusak, {2} placeholder salah", Lang.Stats[0], Lang.Stats[1], Lang.Stats[2])
-                    : Lang.T("Berkas teks di folder lang");
+                    : Lang.T("File teks di folder lang");
                 KitRow row = null;
-                row = Row(Lang.T("Bahasa lain"), detail, Button(Lang.T("Buat berkas terjemahan"), false, delegate
+                row = Row(Lang.T("Bahasa lain"), detail, Button(Lang.T("Buat file terjemahan"), false, delegate
                 {
                     try
                     {
@@ -342,7 +342,7 @@ namespace Tepi
                         row.Detail = Lang.F("{0} teks ditulis ke {1}", Lang.EnglishCount, Lang.TemplateName);
                         Process.Start("explorer.exe", "/select,\"" + path + "\"");
                     }
-                    catch (Exception ex) { row.Detail = Lang.T("Templat gagal ditulis"); Log.Write("lang template: " + ex.Message); }
+                    catch (Exception ex) { row.Detail = Lang.T("Template gagal ditulis"); Log.Write("lang template: " + ex.Message); }
                     row.Invalidate();
                 }));
                 row.Glyph = (char)0xE8C1;

@@ -354,10 +354,10 @@ namespace Tepi
                     if (!a.Packaged && !ShellApp.IsAppsFolder(target)) m.Items.Add(Lang.T("Jalankan sebagai administrator"), null, delegate { Launch(a, true); });
                 }
                 if (a.Pinned) m.Items.Add(Lang.T("Lepas dari Dock"), null, delegate { Unpin(a); });
-                else if (target.Length > 0) m.Items.Add(Lang.T("Sematkan di Dock"), null, delegate { Pin(a, -1); });
+                else if (target.Length > 0) m.Items.Add(Lang.T("Pin di Dock"), null, delegate { Pin(a, -1); });
                 if (a.Pinned) m.Items.Add(GroupInto(a));
                 string file = a.Exe.Length > 0 ? a.Exe : File.Exists(a.Target) ? a.Target : "";
-                if (file.Length > 0 && !a.Packaged) m.Items.Add(Lang.T("Buka lokasi berkas"), null, delegate { ShowInFolder(file); });
+                if (file.Length > 0 && !a.Packaged) m.Items.Add(Lang.T("Buka lokasi file"), null, delegate { ShowInFolder(file); });
                 m.Items.Add(Lang.T("Ganti ikon…"), null, delegate { PickIcon(a); });
                 if (File.Exists(CustomIconPath(a.Key))) m.Items.Add(Lang.T("Kembalikan ikon asli"), null, delegate { ResetIcon(a); });
                 if (a.Running)
@@ -429,7 +429,7 @@ namespace Tepi
                 m.Items.Add(Lang.T("Task Manager"), null, delegate { Open("taskmgr.exe"); });
                 if (Replacing) m.Items.Add(Lang.T("Ikon di pojok taskbar"), null, delegate { Open("ms-settings:taskbar"); });
                 if (tray != null) m.Items.Add(Lang.T("Atur ikon tray"), null, delegate { ArrangeTrayCard(); });
-                m.Items.Add(Lang.T("Sematkan folder…"), null, delegate { PickStack(); });
+                m.Items.Add(Lang.T("Pin folder…"), null, delegate { PickStack(); });
                 m.Items.Add(new ToolStripSeparator());
                 m.Items.Add(Lang.T("Tampilkan desktop"), null, delegate { ShowDesktop(); });
                 ShowMenu(m);

@@ -9,25 +9,25 @@ Tepi memantau Claude Code, Codex, Antigravity, Copilot CLI, Cursor, dan Factory 
 1. Klik kanan ikon Tepi, pilih **Hubungkan agen**, lalu pilih agennya. Agen yang tidak ada di komputer ditandai *tidak ditemukan*.
 2. Buka sesi baru di agen itu. Sesi yang sudah terbuka sebelumnya tidak ikut terpantau.
 
-Klik nama yang sama sekali lagi untuk melepasnya. Sebelum mengubah berkas, Tepi menyimpan salinannya dengan akhiran `.bak-tepi`. Hook dan pengaturan lain di berkas itu tidak disentuh.
+Klik nama yang sama sekali lagi untuk melepasnya. Sebelum mengubah file, Tepi menyimpan salinannya dengan akhiran `.bak-tepi`. Hook dan pengaturan lain di file itu tidak disentuh.
 
-| Agen | Yang bisa dilakukan Tepi | Berkas yang diubah | Catatan |
+| Agen | Yang bisa dilakukan Tepi | File yang diubah | Catatan |
 |---|---|---|---|
 | Claude Code | Pantau, izinkan, tolak | `settings.json` di setiap profil (`%USERPROFILE%\.claude` dan `%USERPROFILE%\.claude-*`) | |
 | Codex | Pantau, izinkan, tolak | `%USERPROFILE%\.codex\hooks.json` (atau `%CODEX_HOME%`) | Codex menjalankan hook baru setelah dipercayai: buka `/hooks` di Codex sekali. |
 | Antigravity | Pantau | `%USERPROFILE%\.gemini\config\hooks.json` | Berlaku untuk app, CLI, dan IDE. Izin tetap dijawab di Antigravity dan mengikuti aturannya sendiri. Hook dari versi lama ditulis ulang otomatis saat Tepi dibuka; setelah itu tutup Antigravity sampai benar-benar keluar lalu buka lagi, karena hook baru terbaca saat Antigravity dibuka. |
-| Copilot CLI | Pantau | `%USERPROFILE%\.copilot\settings.json` (atau `%COPILOT_HOME%`) | Izin tetap dijawab di Copilot. Hook lain di berkas itu tidak disentuh. |
-| Cursor | Pantau | `%USERPROFILE%\.cursor\hooks.json` | Hook dibaca aplikasi desktop Cursor. Izin tetap dijawab di Cursor: hook izin Cursor memblokir aksi kalau keluarannya kosong, jadi Tepi tidak memasangnya. Yang dipasang hanya hook sesi, prompt, perintah shell, dan edit berkas. |
+| Copilot CLI | Pantau | `%USERPROFILE%\.copilot\settings.json` (atau `%COPILOT_HOME%`) | Izin tetap dijawab di Copilot. Hook lain di file itu tidak disentuh. |
+| Cursor | Pantau | `%USERPROFILE%\.cursor\hooks.json` | Hook dibaca aplikasi desktop Cursor. Izin tetap dijawab di Cursor: hook izin Cursor memblokir aksi kalau keluarannya kosong, jadi Tepi tidak memasangnya. Yang dipasang hanya hook sesi, prompt, perintah shell, dan edit file. |
 | Factory Droid | Pantau | `%USERPROFILE%\.factory\hooks.json` | Droid tidak punya event izin, jadi permintaan izin tampil di island sebagai "Menunggu izin di terminal" dan dijawab di terminal. |
 
 Cara kerjanya:
 
 - Claude Code mengirim event ke `http://127.0.0.1:<port>/hook`. Instalasi baru memakai port acak; instalasi lama tetap di 47821 sampai kamu menekan **Ganti port acak** di Pengaturan › Agen coding › Sambungan agen. Agen lain menjalankan `Tepi.exe --relay <agent>`, yang membaca port dari `settings.ini` dan meneruskan event ke alamat yang sama. Semua request memakai token acak yang dibuat saat Tepi pertama kali jalan. Request tanpa token yang benar, atau yang datang dari browser, ditolak.
-- Tab **Agen** menampilkan durasi setiap sesi, jumlah berkas yang diubah, dan jumlah perintah yang dijalankan. Tiap sesi bertanda **Claude**, **Codex**, **Antigravity**, **Copilot**, **Cursor**, atau **Droid**, juga di island saat agen bekerja dan di toast **Selesai**. Sesi Claude dari profil kedua ikut menyebut nama profilnya.
+- Tab **Agen** menampilkan durasi setiap sesi, jumlah file yang diubah, dan jumlah perintah yang dijalankan. Tiap sesi bertanda **Claude**, **Codex**, **Antigravity**, **Copilot**, **Cursor**, atau **Droid**, juga di island saat agen bekerja dan di toast **Selesai**. Sesi Claude dari profil kedua ikut menyebut nama profilnya.
 - Codex dan Antigravity tidak mengabarkan saat sesinya ditutup, jadi sesinya hilang sendiri dari daftar setelah diam 30 menit. Sesi Claude Code hilang 3 menit setelah ditutup.
 - Klik sesi di tab **Agen** untuk membuka jendela terminal sesi itu; klik toast **Selesai** membuka sesi itu di tab Agen dulu. Kalau beberapa sesi ada di tab berbeda dalam satu jendela Windows Terminal, yang dibuka jendelanya.
 - Saat agen minta izin, island berbalik warna (putih di tema Gelap) dan menahan permintaan itu sampai kamu memilih. Kalau tidak dijawab dalam 110 detik, atau kamu memilih **Terminal**, keputusan kembali ke prompt biasa di terminal.
-- Kalau Tepi sedang tidak jalan, agen tetap bekerja seperti biasa tanpa pesan galat.
+- Kalau Tepi sedang tidak jalan, agen tetap bekerja seperti biasa tanpa pesan error.
 - Hook menyimpan lokasi `Tepi.exe`. Kalau exe dipindah, lepas lalu hubungkan lagi dari menu.
 - Hook `Stop` dan `SessionEnd` Claude Code memakai `curl` lewat Git Bash, yang memang dibutuhkan Claude Code di Windows.
 
@@ -36,7 +36,7 @@ Cara kerjanya:
 Pengaturan › Agen coding › WSL dan SSH › **Agen di WSL** › **Cari distro**, lalu **Pasang di WSL** di distro yang diinginkan. Tepi memasang hook untuk Claude Code, Codex, dan Factory Droid yang foldernya ada di home Linux (`~/.claude`, `~/.codex`, `~/.factory`). Hook memanggil `Tepi.exe --relay` lewat interop WSL, jadi tidak butuh jaringan atau token di sisi Linux. Izin Claude Code dan Codex di WSL bisa dijawab dari island seperti biasa.
 
 - Interop WSL harus menyala (`[interop] enabled` di `/etc/wsl.conf` tidak `false`).
-- Folder mount dari `[automount] root` dihormati; bawaannya `/mnt/`.
+- Folder mount dari `[automount] root` dihormati; defaultnya `/mnt/`.
 - Kalau `Tepi.exe` dipindah, tekan **Lepas** lalu **Pasang di WSL** lagi.
 - Klik sesi WSL di tab **Agen** belum tentu bisa membawa terminalnya ke depan.
 
@@ -45,15 +45,15 @@ Pengaturan › Agen coding › WSL dan SSH › **Agen di WSL** › **Cari distro
 Untuk agen di server Linux. Pengaturan › Agen coding › WSL dan SSH › **Agen lewat SSH** › **Buat skrip** membuka folder `ssh` di folder data Tepi:
 
 - `.tepi\tepi-relay.sh`: skrip `sh` kecil yang mengirim event ke Tepi lewat `curl`. Kalau Tepi tidak terjangkau, skrip diam dan agen jalan seperti biasa.
-- `.tepi\tepi-header`: token Tepi. Skrip memberikannya ke curl dari berkas, jadi token tidak muncul di daftar proses server.
-- `hooks\`: berkas hook Claude Code, Codex, dan Factory Droid yang memanggil skrip itu, untuk digabung ke berkas yang sama di server.
+- `.tepi\tepi-header`: token Tepi. Skrip memberikannya ke curl dari file, jadi token tidak muncul di daftar proses server.
+- `hooks\`: file hook Claude Code, Codex, dan Factory Droid yang memanggil skrip itu, untuk digabung ke file yang sama di server.
 - `cara-pakai.txt`: perintahnya. Salin `.tepi` ke home server dengan `scp -r`, beri `chmod 600` pada `tepi-header`, gabungkan hook, lalu sambungkan dengan `ssh -R <port>:127.0.0.1:<port> user@server`. Port bisa diganti di server lewat variabel `TEPI_PORT`.
 
-Server butuh `sh` dan `curl` 7.55 atau lebih baru. Siapa pun yang bisa membaca `tepi-header` di server bisa mengirim event ke Tepi selama `ssh -R` tersambung, jadi biarkan berkas itu hanya bisa dibaca akunmu. Kalau port Tepi berganti (misalnya lewat **Ganti port acak**), buat skrip lagi.
+Server butuh `sh` dan `curl` 7.55 atau lebih baru. Siapa pun yang bisa membaca `tepi-header` di server bisa mengirim event ke Tepi selama `ssh -R` tersambung, jadi biarkan file itu hanya bisa dibaca akunmu. Kalau port Tepi berganti (misalnya lewat **Ganti port acak**), buat skrip lagi.
 
 ## Riwayat
 
-Pengaturan › Agen coding › **Riwayat agen**, mati sampai dinyalakan. Saat nyala, halaman Agen coding menampilkan 7 hari terakhir dari log sesi yang sudah ada di laptop: sesi per hari untuk Claude Code, Codex, dan Copilot CLI, lama kerja per hari, jumlah berkas yang diubah beserta lima nama yang paling sering, dan kuota puncak per hari dari log Codex dan Copilot. Log dibaca di latar saat halaman dibuka, paling banyak 300 berkas, 96 MB, dan 6 detik; hasilnya tidak disimpan di disk. Yang dicatat hanya angka dan nama berkas, isi prompt dan kode tidak diambil. Kuota Claude tidak tercatat di log sesinya, jadi tidak ikut di grafik.
+Pengaturan › Agen coding › **Riwayat agen**, mati sampai dinyalakan. Saat nyala, halaman Agen coding menampilkan 7 hari terakhir dari log sesi yang sudah ada di laptop: sesi per hari untuk Claude Code, Codex, dan Copilot CLI, lama kerja per hari, jumlah file yang diubah beserta lima nama yang paling sering, dan kuota puncak per hari dari log Codex dan Copilot. Log dibaca di latar saat halaman dibuka, paling banyak 300 file, 96 MB, dan 6 detik; hasilnya tidak disimpan di disk. Yang dicatat hanya angka dan nama file, isi prompt dan kode tidak diambil. Kuota Claude tidak tercatat di log sesinya, jadi tidak ikut di grafik.
 
 ## Kuota
 
@@ -70,7 +70,7 @@ Tepi membaca kuota Claude Code dari status line resminya, tanpa menyentuh token 
 
 ### Codex, Antigravity, Copilot
 
-Diatur bersama kuota Claude lewat satu sakelar, **Pengaturan › Agen coding › Kuota agen**, yang menyala sejak awal. Agennya perlu dihubungkan dulu.
+Diatur bersama kuota Claude lewat satu toggle, **Pengaturan › Agen coding › Kuota agen**, yang menyala sejak awal. Agennya perlu dihubungkan dulu.
 
 | Agen | Sumber | Yang tampil |
 |---|---|---|
@@ -85,7 +85,7 @@ Kuota Codex dan Copilot dibaca saat Tepi dibuka dan setiap kali agennya selesai 
 - **Izinkan** dan **Tolak** menjawab permintaan itu saja.
 - **Selalu** mengizinkan permintaan itu, lalu mengizinkan otomatis permintaan yang persis sama di sesi yang sama. "Persis sama" dicocokkan lewat sidik SHA-256 atas seluruh isi permintaan, termasuk opsi seperti jalan di latar atau tanpa sandbox. Ingatan ini hilang saat sesi selesai.
 - **Terminal** mengembalikan keputusan ke prompt di terminal dan membawa jendela terminalnya ke depan.
-- Diff atau perintah yang lebih dari 10 baris bisa digulir di dalam kartu. **Izinkan** dan **Selalu** baru terbuka setelah digulir sampai akhir. Yang lebih dari 300 baris, atau teks perintah yang terlalu panjang untuk island, tetap dijawab di terminal.
+- Diff atau perintah yang lebih dari 10 baris bisa di-scroll di dalam kartu. **Izinkan** dan **Selalu** baru terbuka setelah di-scroll sampai akhir. Yang lebih dari 300 baris, atau teks perintah yang terlalu panjang untuk island, tetap dijawab di terminal.
 - Opsi perintah yang mengubah cara jalannya (misalnya jalan di latar, batas waktu, tanpa sandbox) tampil di samping nama alat.
 - Karakter tak terlihat dan pembalik arah teks (bidi, zero-width) tampil sebagai kode seperti `<U+202E>`, supaya isi perintah tidak bisa disamarkan.
 

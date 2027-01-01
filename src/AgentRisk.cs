@@ -21,7 +21,7 @@ namespace Tepi
             {
                 string cmd = Json.Str(input, "command");
                 if (Wipe.IsMatch(cmd)) return Lang.T("hapus massal");
-                if (FetchRun.IsMatch(cmd)) return Lang.T("unduh lalu jalankan");
+                if (FetchRun.IsMatch(cmd)) return Lang.T("download lalu jalankan");
                 if (SecretPath.IsMatch(cmd)) return Lang.T("menyentuh rahasia");
                 if (ForcePush.IsMatch(cmd)) return Lang.T("push paksa");
                 return null;

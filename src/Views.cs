@@ -665,7 +665,7 @@ namespace Tepi
             }
             else if (clipped && !a.ReadAll)
             {
-                string more = scrollable ? Lang.F("Gulir untuk membaca {0} baris lagi.", total - shown - a.Scroll)
+                string more = scrollable ? Lang.F("Scroll untuk membaca {0} baris lagi.", total - shown - a.Scroll)
                                          : Lang.T("Masih ada ") + (total - shown) + Lang.T(" baris lagi. Baca utuh di terminal.");
                 p.Text(more, Ink.Small(11.5f), p.T.Text, 28, y + 4, w - 48, StringAlignment.Near);
                 y += 22;
@@ -731,7 +731,7 @@ namespace Tepi
             p.Circle(cx, cy, 15 * pop, p.T.Text);
             if (s.Failed) p.Cross(cx, cy, 13, p.T.Bg);
             else p.Check(cx, cy, 14, p.T.Bg, Ease.OutCubic(k - 0.15f));
-            string title = (s.Failed ? Lang.T("Berhenti, ada galat · ") : Lang.T("Selesai · ")) + s.Project;
+            string title = (s.Failed ? Lang.T("Berhenti, ada error · ") : Lang.T("Selesai · ")) + s.Project;
             string tail = AgentKind(s) + (s.TurnStartedUtc > DateTime.MinValue ? " · " + Duration(s.LastUtc - s.TurnStartedUtc) : "");
             float tw = p.Measure(tail, Ink.Small(11.5f));
             p.Text(title, Ink.Semi(13.5f), p.T.Text, tx, cy - 10, w - tx - CardEnd - tw - 10, StringAlignment.Near);
@@ -746,7 +746,7 @@ namespace Tepi
         static string TurnRecap(AgentSession s)
         {
             var parts = new System.Collections.Generic.List<string>();
-            if (s.TurnFiles.Count > 0) parts.Add(Lang.F("{0} berkas berubah", s.TurnFiles.Count));
+            if (s.TurnFiles.Count > 0) parts.Add(Lang.F("{0} file berubah", s.TurnFiles.Count));
             if (s.TurnCommands > 0) parts.Add(Lang.F("{0} perintah", s.TurnCommands));
             if (s.TurnFailed > 0) parts.Add(Lang.F("{0} gagal", s.TurnFailed));
             return string.Join(" · ", parts.ToArray());

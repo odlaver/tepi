@@ -280,7 +280,7 @@ namespace Tepi
                 headLong = picked.ToString(near ? "dddd, d MMMM" : "d MMMM yyyy", ci);
                 headShort = picked.ToString(near ? "ddd, d MMM" : "d MMM yyyy", ci);
                 items.Clear();
-                if (CalNotes.Locked) items.Add(new Item { Text = Lang.T("Berkas catatan tidak bisa dibaca") });
+                if (CalNotes.Locked) items.Add(new Item { Text = Lang.T("File catatan tidak bisa dibaca") });
                 else if (CalNotes.Damaged) items.Add(new Item { Text = Lang.T("Sebagian catatan rusak, salinan disimpan") });
                 var mine = CalNotes.On(picked);
                 for (int i = 0; i < mine.Count; i++) items.Add(new Item { Note = i, Text = mine[i].Length > 200 ? mine[i].Substring(0, 200) : mine[i] });

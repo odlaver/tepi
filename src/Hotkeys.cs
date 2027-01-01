@@ -220,7 +220,7 @@ namespace Tepi
             var t = ShowToast(View.Info, 6, 2, false, true);
             if (t == null) return;
             t.Glyph = '\uE765';
-            t.Title = names.Count == 1 ? Lang.F("{0} dipakai aplikasi lain", names[0]) : Lang.F("{0} pintasan dipakai aplikasi lain", names.Count);
+            t.Title = names.Count == 1 ? Lang.F("{0} dipakai aplikasi lain", names[0]) : Lang.F("{0} shortcut dipakai aplikasi lain", names.Count);
             t.Detail = Lang.T("Ganti di Pengaturan");
             t.Data = (Action)delegate { OpenPrefs("keys"); };
         }
@@ -267,7 +267,7 @@ namespace Tepi
                     rows[r][i] = c.Length == 0 ? Lang.T("mati") : (same ? "" : c.Substring(0, c.LastIndexOf('+') + 1)) + CapName(c.Substring(c.LastIndexOf('+') + 1));
                 }
             }
-            f.SetKeys(same ? Lang.F("Pintasan, dengan {0}", shared.TrimEnd('+')) : Lang.T("Pintasan"), same ? shared : "", rows);
+            f.SetKeys(same ? Lang.F("Shortcut, dengan {0}", shared.TrimEnd('+')) : Lang.T("Shortcut"), same ? shared : "", rows);
         }
 
         static string CapName(string key)
@@ -360,7 +360,7 @@ namespace Tepi
             base.OnClick(e);
             if (recording) return;
             recording = true;
-            Text = Lang.T("Tekan pintasan");
+            Text = Lang.T("Tekan shortcut");
             if (Begin != null) Begin();
             Invalidate();
         }

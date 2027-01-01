@@ -52,7 +52,7 @@ namespace Tepi
         void DrawConvertAsk(float w)
         {
             ConvThumbs(new RectangleF(ConvPad, ConvMid - 20, 40, 40));
-            string title = convItems.Count == 1 ? convItems[0].Name : Lang.F("{0} berkas", convItems.Count);
+            string title = convItems.Count == 1 ? convItems[0].Name : Lang.F("{0} file", convItems.Count);
             ConvHeader(w, title, convBytes > 0 ? Lang.T("Kompres") + " · " + Fmt.Bytes(convBytes) : Lang.T("Kompres"));
             ConvClose(w);
             long last = LastLimit();
@@ -116,7 +116,7 @@ namespace Tepi
                     string sizes = Lang.F("{0} jadi {1}", SizeBefore(f.Before), Converter.LimitSize(f.Size));
                     return f.Whitened ? new[] { sizes, Lang.T("Disimpan sebagai JPG, latar transparan jadi putih") } : new[] { sizes };
                 case FitKind.Already:
-                    return new[] { Lang.F("Berkas asli {0}, tidak dibuat salinan", Converter.LimitSize(f.Size)) };
+                    return new[] { Lang.F("File asli {0}, tidak dibuat salinan", Converter.LimitSize(f.Size)) };
                 case FitKind.TooBig:
                     string small = Lang.F("Paling kecil {0}, tidak disimpan", Converter.LimitSize(f.Size));
                     bool pdf = Converter.KindOf(f.Path) == ConvKind.Pdf;
@@ -189,7 +189,7 @@ namespace Tepi
             }
             else
             {
-                ConvHeader(w, FitTitle(job), job.Outputs.Count > 0 ? Lang.T("Salinan ada di samping berkas asli") : Lang.T("Berkas asli tidak diubah"), FitLead);
+                ConvHeader(w, FitTitle(job), job.Outputs.Count > 0 ? Lang.T("Salinan ada di samping file asli") : Lang.T("File asli tidak diubah"), FitLead);
                 // Misses first, so none hide below
                 var rows = new List<FitItem>(list.FindAll(FitBad));
                 rows.AddRange(list.FindAll(f => !FitBad(f)));
@@ -207,8 +207,8 @@ namespace Tepi
                 {
                     int missed = 0;
                     for (int i = FitRows; i < rows.Count; i++) if (FitBad(rows[i])) missed++;
-                    string more = missed > 0 ? Lang.F("{0} berkas lain, {1} tidak muat", rows.Count - FitRows, missed)
-                        : Lang.F("{0} berkas lain juga muat", rows.Count - FitRows);
+                    string more = missed > 0 ? Lang.F("{0} file lain, {1} tidak muat", rows.Count - FitRows, missed)
+                        : Lang.F("{0} file lain juga muat", rows.Count - FitRows);
                     p.Text(more, Ink.Text(12f), p.T.Sub, ConvPad, y + 11, w - 2 * ConvPad, StringAlignment.Near);
                     y += 22;
                 }

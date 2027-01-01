@@ -901,8 +901,8 @@ namespace Tepi
                 var find = new RectangleF(66, 16, 208, 26);
                 p.FillRound(find, 13, Well);
                 p.Icon('\uE721', 11f, Dim, 80, 29);
-                p.Text(Lang.T("Cari aplikasi, berkas, dan pengaturan"), Ink.Text(11f), Dim, 92, 29, 178, StringAlignment.Near);
-                p.Text(Lang.T("Disematkan"), Ink.Semi(11.5f), t.Text, 68, 55, 140, StringAlignment.Near);
+                p.Text(Lang.T("Cari aplikasi, file, dan pengaturan"), Ink.Text(11f), Dim, 92, 29, 178, StringAlignment.Near);
+                p.Text(Lang.T("Di-pin"), Ink.Semi(11.5f), t.Text, 68, 55, 140, StringAlignment.Near);
                 for (int i = 0; i < 6; i++) App(i, 82 + i * 35.2f, 79, 25);
                 for (int i = 0; i < 4; i++) App(6 + i, 82 + i * 35.2f, 112, 25);
                 g.DrawLine(p.P(Edge, 1f), 68, 131, 272, 131);
@@ -943,7 +943,7 @@ namespace Tepi
                 float x = 34;
                 p.Text(Lang.T("Catatan"), Ink.Semi(11.5f), t.Text, x, 15, 60, StringAlignment.Near);
                 x += p.Measure(Lang.T("Catatan"), Ink.Semi(11.5f)) + 11;
-                p.Text(Lang.T("Berkas"), Ink.Text(11.5f), t.Text, x, 15, 128 - x, StringAlignment.Near);
+                p.Text(Lang.T("File"), Ink.Text(11.5f), t.Text, x, 15, 128 - x, StringAlignment.Near);
                 Isle(170, 4, 70, 22, false);
                 p.FillRound(new RectangleF(186, 11, 2.4f, 8), 1.2f, t.Accent);
                 p.FillRound(new RectangleF(190, 8.5f, 2.4f, 13), 1.2f, t.Accent);

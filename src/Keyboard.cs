@@ -28,7 +28,7 @@ namespace Tepi
             SetForegroundWindow(Handle);
             Kick();
             Announce(Lang.T("Navigasi keyboard. Tab untuk pindah, Enter untuk memilih, Esc untuk keluar."));
-            var hint = new KeyHint(Lang.T("Island dikendalikan keyboard"), Lang.T("Tab pindah · Enter pilih · Esc keluar"), Lang.T("Ubah pintasan"), delegate { ExitKeyboard(); OpenPrefs("keys"); });
+            var hint = new KeyHint(Lang.T("Island dikendalikan keyboard"), Lang.T("Tab pindah · Enter pilih · Esc keluar"), Lang.T("Ubah shortcut"), delegate { ExitKeyboard(); OpenPrefs("keys"); });
             hint.ShowAt(Bounds, false);
             // Showing it can end the mode
             if (keyboardMode) { if (keyHint != null) keyHint.Close(); keyHint = hint; }

@@ -51,15 +51,15 @@ namespace Tepi
         {
             var list = new List<TurStep>();
             // Only dark without glass looks black
-            string shape = !Ink.Light && !GlassOn ? Lang.T("Bentuk hitam di tepi layar ini membesar saat ada lagu, pesan, atau unduhan.")
-                : Lang.T("Bentuk di tepi layar ini membesar saat ada lagu, pesan, atau unduhan.");
+            string shape = !Ink.Light && !GlassOn ? Lang.T("Bentuk hitam di tepi layar ini membesar saat ada lagu, pesan, atau download.")
+                : Lang.T("Bentuk di tepi layar ini membesar saat ada lagu, pesan, atau download.");
             if (MiniMode != "normal") shape += " " + Lang.T("Saat tidak dipakai ia mengecil jadi garis tipis.");
             list.Add(Langkah(TurKind.Rest, Lang.T("Ini island"), shape));
             list.Add(Langkah(TurKind.Open, Lang.T("Buka panelnya"), settings.Get("panel.open", "hover") != "click" ? Lang.T("Arahkan kursor ke island.") : Lang.T("Klik island.")));
             if (tabs.Length > 1) list.Add(Langkah(TurKind.Tabs, Lang.T("Pindah tab"), Lang.T("Klik ikon di bagian atas panel, atau putar roda mouse di panel.")));
             if (TourHasTab(PageMusic)) list.Add(SongStep(Lang.T("Lagu dan lirik")));
             if (TourHasTab(PageMessages) && NotifOn) list.Add(Langkah(TurKind.Message, Lang.T("Pesan masuk"), Lang.T("Pesan baru tampil sebentar, lalu tersimpan di tab Pesan.")));
-            if (TourHasTab(PageShelf) && ShelfOn) list.Add(Langkah(TurKind.Shelf, Lang.T("Titip berkas"), Lang.T("Seret berkas ke island dan lepas di sini. Ambil lagi kapan saja dari tab Rak.")));
+            if (TourHasTab(PageShelf) && ShelfOn) list.Add(Langkah(TurKind.Shelf, Lang.T("Titip file"), Lang.T("Seret file ke island dan lepas di sini. Ambil lagi kapan saja dari tab Rak.")));
             string key = HotkeyText(HideHotkey);
             list.Add(Langkah(TurKind.Hide, Lang.T("Sembunyikan island"), key.Length > 0 && !HotkeyTaken(HideHotkey)
                 ? Lang.F("Tekan {0}. Tekan lagi untuk memunculkannya.", key) : Lang.T("Sembunyikan island dari menu klik kanan.")));
@@ -95,7 +95,7 @@ namespace Tepi
             {
                 Langkah(TurKind.DockBar, Lang.T("Ini Dock"), Lang.T("Aplikasimu ada di sini. Klik ikon untuk membukanya.")),
                 Langkah(TurKind.DockOpen, Lang.T("Aplikasi yang terbuka"), Lang.T("Titik di bawah ikon berarti aplikasinya terbuka. Arahkan kursor untuk melihat jendelanya.")),
-                Langkah(TurKind.DockFirst, Lang.T("Sematkan aplikasi"), Lang.T("Klik kanan ikon, lalu pilih Sematkan di Dock.")),
+                Langkah(TurKind.DockFirst, Lang.T("Pin aplikasi"), Lang.T("Klik kanan ikon, lalu pilih Pin di Dock.")),
             };
             if (dockWin != null && dockWin.TourHasWidgets)
                 list.Add(Langkah(TurKind.DockWidgets, "Widget", Lang.T("Jam, cuaca, dan musik ada di samping ikon. Klik untuk membukanya.")));

@@ -277,7 +277,7 @@ namespace Tepi
                         Rebuild();
                     })));
                 }
-                var link = new KitField(Ui, false, Lang.T("Tautan database"), 2000);
+                var link = new KitField(Ui, false, Lang.T("Link database"), 2000);
                 KitRow linkRow = null;
                 KitButton addBtn = null;
                 addBtn = Button(Lang.T("Tambah"), false, delegate { AddNotionLink(link, addBtn, linkRow); });
@@ -329,9 +329,9 @@ namespace Tepi
                 var n = island.sources.Notion;
                 string text = field.Box.Text.Trim();
                 if (n == null) return;
-                if (NotionSource.DatabaseId(text) == null) { Say(row, Lang.T("Tautan database tidak dikenali")); return; }
+                if (NotionSource.DatabaseId(text) == null) { Say(row, Lang.T("Link database tidak dikenali")); return; }
                 go.Enabled = field.Enabled = false;
-                Say(row, Lang.T("Memeriksa tautan…"));
+                Say(row, Lang.T("Memeriksa link…"));
                 string token = n.Token;
                 ThreadPool.QueueUserWorkItem(delegate
                 {
@@ -484,8 +484,8 @@ namespace Tepi
                     statusRows[f.Key] = row;
                     add(row);
                 }
-                string pasteTitle = Lang.T("Tambah kalender"), pasteNote = Lang.T("Tautan https atau webcal");
-                bool open = Guide(add, "kalender", Lang.T("Cara mengambil tautan iCal"));
+                string pasteTitle = Lang.T("Tambah kalender"), pasteNote = Lang.T("Link https atau webcal");
+                bool open = Guide(add, "kalender", Lang.T("Cara mengambil link iCal"));
                 if (open) add(Step('\uE787', Lang.T("Kalendermu ada di"), null, Seg(new[] { "Google", "Outlook", "iCloud", Lang.T("Lain") }, calFrom, i => { calFrom = i; Rebuild(); })));
                 if (open) switch (calFrom)
                 {
@@ -500,23 +500,23 @@ namespace Tepi
                             Button(Lang.T("Akun pribadi"), false, delegate { OpenUrl(OutlookHomeUrl); }),
                             Button(Lang.T("Akun kantor/kampus"), false, delegate { OpenUrl(OutlookWorkUrl); }))));
                         add(Step('\uE72D', Lang.T("2. Terbitkan kalender"), Lang.T("Pilih kalendernya, Dapat melihat semua detail, lalu Terbitkan"), null));
-                        pasteTitle = Lang.T("3. Salin tautan ICS, tempel di sini");
+                        pasteTitle = Lang.T("3. Salin link ICS, tempel di sini");
                         pasteNote = Lang.T("Yang ICS, bukan HTML");
                         break;
                     case 2:
                         add(Step('\uE774', Lang.T("1. Buka Kalender di iCloud"), Lang.T("Masuk dengan Apple ID yang dipakai iPhone-mu"), Button(Lang.T("Buka iCloud"), false, delegate { OpenUrl(ICloudCalUrl); })));
                         add(Step('\uE72D', Lang.T("2. Jadikan kalendernya publik"), Lang.T("Klik ikon bagikan di samping nama kalender, centang kalender publik"), null));
-                        pasteTitle = Lang.T("3. Salin tautannya, tempel di sini");
+                        pasteTitle = Lang.T("3. Salin link-nya, tempel di sini");
                         pasteNote = Lang.T("Diawali webcal://");
                         break;
                     default:
                         add(Step('\uE721', Lang.T("1. Cari menu ekspor kalender"), Lang.T("Di pengaturan aplikasinya, biasanya bernama iCal, ICS, webcal, atau langganan"), null));
                         add(Step('\uE946', Lang.T("Contoh: Moodle kampus"), Lang.T("Kalender › Impor atau ekspor kalender › Ekspor › Dapatkan URL kalender"), null));
-                        pasteTitle = Lang.T("2. Tempel tautannya di sini");
+                        pasteTitle = Lang.T("2. Tempel link-nya di sini");
                         pasteNote = Lang.T("Diawali https atau webcal");
                         break;
                 }
-                var field = new KitField(Ui, false, Lang.T("Tautan iCal"), 2000);
+                var field = new KitField(Ui, false, Lang.T("Link iCal"), 2000);
                 KitRow addRow = null;
                 KitButton go = null;
                 go = Button(Lang.T("Tambah"), true, delegate { AddCalendar(field, go, addRow); });
@@ -529,11 +529,11 @@ namespace Tepi
             {
                 var hub = island.sources;
                 string url = IcsFeed.Normalize(field.Box.Text);
-                if (url == null) { Say(row, Lang.T("Tautan harus https atau webcal")); field.Box.Focus(); return; }
+                if (url == null) { Say(row, Lang.T("Link harus https atau webcal")); field.Box.Focus(); return; }
                 if (hub.Feeds.Exists(x => x.Url == url)) { Say(row, Lang.T("Kalender ini sudah ada")); return; }
                 if (hub.Feeds.Count >= 12) { Say(row, Lang.T("Paling banyak 12 kalender")); return; }
                 go.Enabled = field.Enabled = false;
-                Say(row, Lang.T("Memeriksa tautan…"));
+                Say(row, Lang.T("Memeriksa link…"));
                 string kind = IcsFeed.GuessKind(url), id = IcsFeed.NewId();
                 ThreadPool.QueueUserWorkItem(delegate
                 {

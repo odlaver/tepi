@@ -81,7 +81,7 @@ namespace Tepi
             title.Font = new Font(Ink.MenuFamily, 17f * s, FontStyle.Bold, GraphicsUnit.Pixel);
             detail.Font = UiFont(13f);
             title.Text = showCode ? "QRIS · " + Merchant() : Lang.T("Mau dukung pembuat Tepi?");
-            detail.Text = showCode ? Lang.T("Pindai dari aplikasi bank atau e-wallet yang mendukung QRIS.") : Lang.T("Tepi gratis. Dukungan lewat QRIS, dari bank atau e-wallet mana pun.");
+            detail.Text = showCode ? Lang.T("Scan dari aplikasi bank atau e-wallet yang mendukung QRIS.") : Lang.T("Tepi gratis. Dukungan lewat QRIS, dari bank atau e-wallet mana pun.");
             title.SetBounds(m, y, inner, u(26));
             y = title.Bottom + u(8);
             if (showCode)

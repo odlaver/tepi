@@ -56,7 +56,7 @@ namespace Tepi
             var cells = new List<RectangleF>();
             foreach (var s in gone) cells.Add(ShelfCellRect(s));
             Vanish(cells.ToArray(), false);
-            RemoveShelfLater(gone, gone.Count == 1 ? Lang.T("Dikeluarkan dari rak") : Lang.F("{0} berkas dikeluarkan", gone.Count));
+            RemoveShelfLater(gone, gone.Count == 1 ? Lang.T("Dikeluarkan dari rak") : Lang.F("{0} file dikeluarkan", gone.Count));
             shelfPicked.Clear();
         }
 

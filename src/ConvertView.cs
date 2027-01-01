@@ -38,7 +38,7 @@ namespace Tepi
 
         void OpenConvert(string[] files)
         {
-            if (ConvRunning) { ShowWarn(IcoConvert, Lang.T("Masih mengubah berkas lain"), "", true); return; }
+            if (ConvRunning) { ShowWarn(IcoConvert, Lang.T("Masih mengubah file lain"), "", true); return; }
             var list = new List<ShelfItem>();
             foreach (var raw in files)
             {
@@ -193,7 +193,7 @@ namespace Tepi
             if (ok == 0) return Lang.T("Gagal mengubah");
             if (bad > 0) return Lang.F("{0} dari {1} berhasil", ok, ok + bad);
             if (ok == 1) return Path.GetFileName(job.Outputs[0]);
-            return Lang.F("{0} berkas jadi {1}", ok, job.Target.Label);
+            return Lang.F("{0} file jadi {1}", ok, job.Target.Label);
         }
 
         // Draw
@@ -251,7 +251,7 @@ namespace Tepi
         void DrawConvertPick(float w)
         {
             ConvThumbs(new RectangleF(ConvPad, ConvMid - 20, 40, 40));
-            string title = convItems.Count == 1 ? convItems[0].Name : Lang.F("{0} berkas", convItems.Count);
+            string title = convItems.Count == 1 ? convItems[0].Name : Lang.F("{0} file", convItems.Count);
             ConvHeader(w, title, convBytes > 0 ? convKind + " · " + Fmt.Bytes(convBytes) : convKind);
             ConvClose(w);
             float chipW = (w - 2 * ConvPad - (ConvCols - 1) * ConvGap) / ConvCols;
@@ -336,9 +336,9 @@ namespace Tepi
                 p.Icon(IcoAlert, 15f, p.T.Negative, mid, mid);
             }
             string detail = job.Errors.Count > 0 ? ConvError(job)
-                : ConvSmall(job) ? Lang.T("Berkas asli tetap dipakai")
+                : ConvSmall(job) ? Lang.T("File asli tetap dipakai")
                 : job.BytesIn > 0 ? Lang.F("{0} jadi {1}", Fmt.Bytes(job.BytesIn), Fmt.Bytes(job.BytesOut))
-                : ShelfOn ? Lang.T("Di samping berkas asli, juga di Rak") : Lang.T("Di samping berkas asli");
+                : ShelfOn ? Lang.T("Di samping file asli, juga di Rak") : Lang.T("Di samping file asli");
             ConvHeader(w, ConvTitle(job), detail, lead);
             ConvClose(w, lead);
             float y = ConvTop(lead), bw = 104;
@@ -364,7 +364,7 @@ namespace Tepi
         void OpenPath(string path)
         {
             try { ShellApp.Open(path); }
-            catch (Exception ex) { Log.Write("convert open: " + ex.Message); ShowFail(IcoAlert, Lang.T("Berkas tidak bisa dibuka"), Path.GetFileName(path), true); }
+            catch (Exception ex) { Log.Write("convert open: " + ex.Message); ShowFail(IcoAlert, Lang.T("File tidak bisa dibuka"), Path.GetFileName(path), true); }
         }
 
         void RevealPath(string path)
@@ -376,8 +376,8 @@ namespace Tepi
         string DescribeConvert()
         {
             if (convItems == null) return "";
-            if (convJob == null && convAsk) return Lang.T("Batas unggah");
-            if (convJob == null) return Lang.T("Ubah format") + ". " + Lang.F("{0} berkas", convItems.Count);
+            if (convJob == null && convAsk) return Lang.T("Batas upload");
+            if (convJob == null) return Lang.T("Ubah format") + ". " + Lang.F("{0} file", convItems.Count);
             if (!convJob.Finished) return ConvRunTitle(convJob);
             return ConvTitle(convJob);
         }

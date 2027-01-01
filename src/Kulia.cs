@@ -90,7 +90,7 @@ namespace Tepi
             var r = Web.Send("POST", url + "/auth/v1/verify", Headers(false),
                 Json.Encode(new Dictionary<string, object> { { "type", "magiclink" }, { "token_hash", tokenHash } }), 15000);
             if (r.Status == 0) return Lang.T("Kulia tidak terjangkau");
-            if (!r.Ok) { Log.Write("kulia redeem " + r.Status); return Lang.T("Tautan masuk kedaluwarsa, coba lagi"); }
+            if (!r.Ok) { Log.Write("kulia redeem " + r.Status); return Lang.T("Link masuk kedaluwarsa, coba lagi"); }
             lock (sync)
             {
                 var session = Json.Parse(r.Body);
@@ -451,7 +451,7 @@ namespace Tepi
                 var got = SpotifyLink.WaitForCallback(l, TimeSpan.FromMinutes(10), "/kulia", q =>
                 {
                     string s, hash;
-                    if (!q.TryGetValue("state", out s) || s != state || !q.TryGetValue("token_hash", out hash)) err = Lang.T("Tautan masuk tidak cocok. Tekan Buka lagi.");
+                    if (!q.TryGetValue("state", out s) || s != state || !q.TryGetValue("token_hash", out hash)) err = Lang.T("Link masuk tidak cocok. Tekan Buka lagi.");
                     else
                     {
                         try { err = client.Redeem(hash); }

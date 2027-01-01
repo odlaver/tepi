@@ -86,7 +86,7 @@ namespace Tepi
 
         void ToggleNightLight()
         {
-            try { if (!SetNightLight(!NightLightOn)) OpenSettings("ms-settings:nightlight"); }
+            try { if (Paket.Ada || !SetNightLight(!NightLightOn)) OpenSettings("ms-settings:nightlight"); }
             catch (Exception ex) { Log.Write("night light: " + ex.Message); OpenSettings("ms-settings:nightlight"); }
         }
 

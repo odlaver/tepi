@@ -470,7 +470,7 @@ namespace Tepi
             if (MirrorOn) return "Cermin kamera masih terbuka.";
             if (PrompterOn && !turScript) return "Teleprompter masih terbuka.";
             if (ConvertOn) return "Kartu Ubah format masih terbuka.";
-            if (TerimaShown()) return "Kartu terima berkas masih terbuka.";
+            if (TerimaShown()) return "Kartu terima file masih terbuka.";
             if (KirimShown()) return "Kartu Kirim ke HP masih terbuka.";
             if (fullscreen) return "Ada aplikasi yang memenuhi layar.";
             var up = LiveToast;

@@ -125,7 +125,7 @@ namespace Tepi
                 cap(Lang.T("Jendela"));
                 var previews = Switch("dockbar.previews", true, null);
                 previews.Enabled = on;
-                var previewRow = Row(Lang.T("Pratinjau jendela"), Lang.T("Isi jendela langsung, saat kursor di atas aplikasi yang terbuka"), previews);
+                var previewRow = Row(Lang.T("Preview jendela"), Lang.T("Isi jendela langsung, saat kursor di atas aplikasi yang terbuka"), previews);
                 previewRow.Glyph = (char)0xE7C4;
                 add(previewRow);
                 var clickMin = Switch("dockbar.clickmin", true, null);
@@ -141,7 +141,7 @@ namespace Tepi
                 cap(Lang.T("Lanjutan"));
                 var allDesks = Switch("dockbar.alldesktops", false, null);
                 allDesks.Enabled = on;
-                var allDesksRow = Row(Lang.T("Jendela dari semua desktop"), Lang.T("Klik hanya memilih jendela di desktop ini. Jendela di desktop lain lewat pratinjau atau klik kanan"), allDesks);
+                var allDesksRow = Row(Lang.T("Jendela dari semua desktop"), Lang.T("Klik hanya memilih jendela di desktop ini. Jendela di desktop lain lewat preview atau klik kanan"), allDesks);
                 allDesksRow.Glyph = (char)0xE7C4;
                 add(allDesksRow);
                 var moreSw = Switch("search.more", false, v => { island.SetFlag("search.more", v); if (!v) StartCard.DropMore(); });
@@ -159,11 +159,11 @@ namespace Tepi
                 var pins = island.DockPins();
                 var clear = Button(Lang.T("Lepas semua"), false, delegate { island.SetDockPins(new List<string>()); Relayout(); });
                 clear.Enabled = pins.Count > 0;
-                var pinRow = Row(Lang.T("Aplikasi tersemat"), pins.Count == 0 ? Lang.T("Klik kanan aplikasi yang terbuka di dock, lalu Sematkan") : Lang.F("{0} aplikasi; seret ikon untuk mengurutkan, seret ke atas untuk melepas", pins.Count), clear);
+                var pinRow = Row(Lang.T("Aplikasi yang di-pin"), pins.Count == 0 ? Lang.T("Klik kanan aplikasi yang terbuka di dock, lalu Pin") : Lang.F("{0} aplikasi; seret ikon untuk mengurutkan, seret ke atas untuk melepas", pins.Count), clear);
                 pinRow.Glyph = (char)0xE718;
                 add(pinRow);
                 var again = Button(Lang.T("Ambil"), false, delegate { island.ImportTaskbarPins(true); Relayout(); });
-                var againRow = Row(Lang.T("Dari taskbar Windows"), Lang.T("Salin aplikasi yang tersemat di taskbar, dengan urutannya"), again);
+                var againRow = Row(Lang.T("Dari taskbar Windows"), Lang.T("Salin aplikasi yang di-pin di taskbar, dengan urutannya"), again);
                 againRow.Glyph = (char)0xE896;
                 add(againRow);
                 var stacks = island.DockStacks();
@@ -175,23 +175,23 @@ namespace Tepi
                     Relayout();
                 });
                 stackBtn.Enabled = on;
-                var stackRow = Row(Lang.T("Folder di Dock"), stacks.Count == 0 ? Lang.T("Folder yang diseret ke Dock tersemat; isinya dibaca saat diklik") : Lang.F("{0} folder; klik untuk berkas terbaru sebagai daftar atau kisi", stacks.Count), stackBtn);
+                var stackRow = Row(Lang.T("Folder di Dock"), stacks.Count == 0 ? Lang.T("Folder yang diseret ke Dock akan di-pin; isinya dibaca saat diklik") : Lang.F("{0} folder; klik untuk file terbaru sebagai daftar atau kisi", stacks.Count), stackBtn);
                 stackRow.Glyph = (char)0xE8B7;
                 add(stackRow);
                 cap(Lang.T("Di ujung Dock"));
                 var shelfOn = Switch("dockbar.shelf", true, null);
                 shelfOn.Enabled = on;
-                var shelfRow = Row(Lang.T("Rak di Dock"), Lang.T("Jatuhkan berkas ke Rak, klik untuk membuka isinya"), shelfOn);
+                var shelfRow = Row(Lang.T("Rak di Dock"), Lang.T("Jatuhkan file ke Rak, klik untuk membuka isinya"), shelfOn);
                 shelfRow.Glyph = (char)0xE7B8;
                 add(shelfRow);
                 var dlOn = Switch("dockbar.downloads", island.TopBarOn, v => { island.SetFlag("dockbar.downloads", v); });
                 dlOn.Enabled = on;
-                var dlRow = Row(Lang.T("Unduhan di Dock"), Lang.T("Klik untuk sepuluh berkas terbaru; cincin tampil selama mengunduh"), dlOn);
+                var dlRow = Row(Lang.T("Download di Dock"), Lang.T("Klik untuk sepuluh file terbaru; cincin tampil selama download"), dlOn);
                 dlRow.Glyph = (char)0xE896;
                 add(dlRow);
                 var binOn = Switch("dockbar.trash", island.TopBarOn, v => { island.SetFlag("dockbar.trash", v); });
                 binOn.Enabled = on;
-                var binRow = Row(Lang.T("Recycle Bin di Dock"), Lang.T("Jatuhkan berkas untuk membuangnya; klik kanan untuk mengosongkan"), binOn);
+                var binRow = Row(Lang.T("Recycle Bin di Dock"), Lang.T("Jatuhkan file untuk membuangnya; klik kanan untuk mengosongkan"), binOn);
                 binRow.Glyph = (char)0xE74D;
                 add(binRow);
             }
@@ -200,7 +200,7 @@ namespace Tepi
             void DockWidgetRows(Action<KitRow> add)
             {
                 bool on = settings.GetBool("dockbar.on", false), replacing = settings.GetBool("dockbar.replace", false);
-                string[] notes = { "Jam dan tanggal; klik membuka Ringkasan", "Sampul, judul, dan tombol putar", "Pemakaian tertinggi dan agen yang bekerja", "Saat timer berjalan", "Butuh kota di Pengaturan › Lokasi dan pengingat", "Hanya di laptop", "CPU dan RAM, dibaca tiap 3 detik", "Satu bar per drive; ruang kosong saat disorot", "Unduh dan unggah, grafik semenit terakhir", "Tanggal hari ini dan acara berikutnya dari jadwal; klik membuka kalender" };
+                string[] notes = { "Jam dan tanggal; klik membuka Ringkasan", "Sampul, judul, dan tombol putar", "Pemakaian tertinggi dan agen yang bekerja", "Saat timer berjalan", "Butuh kota di Pengaturan › Lokasi dan pengingat", "Hanya di laptop", "CPU dan RAM, dibaca tiap 3 detik", "Satu bar per drive; ruang kosong saat disorot", "Download dan upload, grafik semenit terakhir", "Tanggal hari ini dan acara berikutnya dari jadwal; klik membuka kalender" };
                 char[] glyphs = { (char)0xE823, (char)0xE8D6, (char)0xEC4A, (char)0xE916, (char)0xE753, (char)0xE83F, (char)0xE9D9, (char)0xEDA2, (char)0xE701, (char)0xE787 };
                 for (int i = 0; i < DockWidgetIds.Length; i++)
                 {

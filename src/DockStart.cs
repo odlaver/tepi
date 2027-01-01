@@ -131,7 +131,7 @@ namespace Tepi
             List<AppEntry> pins = new List<AppEntry>(), recent = new List<AppEntry>();
 
             // Search: best match, then apps, files, settings
-            static readonly string[] Filters = { "Semua", "Aplikasi", "Berkas", "Pengaturan" };
+            static readonly string[] Filters = { "Semua", "Aplikasi", "File", "Pengaturan" };
             MatchQuery mq = new MatchQuery("");
             int filter;
             AppEntry best;
@@ -763,7 +763,7 @@ namespace Tepi
                     filesTop = y;
                     if (n > 0)
                     {
-                        labels.Add(new Label { Y = y, Text = Lang.T("Berkas"), Files = true });
+                        labels.Add(new Label { Y = y, Text = Lang.T("File"), Files = true });
                         for (int i = 0; i < n; i++)
                             tiles.Add(new Tile { Entry = fileHits[i], Rect = new RectangleF(x, y + SecHead + i * SRow, w, SRow), Row = true, Group = 2 });
                     }
@@ -786,7 +786,7 @@ namespace Tepi
                 if (tiles.Count == 0 && fileH.Target == 0)
                 {
                     if (filter <= 1 && loading) note = Lang.T("Memuat aplikasi…");
-                    else if (filter == 2 && filesFailed) note = Lang.T("Pencarian berkas tidak tersedia");
+                    else if (filter == 2 && filesFailed) note = Lang.T("Pencarian file tidak tersedia");
                     else if ((filter == 0 || filter == 2) && waiting) note = Lang.T("Mencari…");
                     else note = Lang.F("Tidak ada hasil untuk \"{0}\"", q);
                     noteY = y + 26;
@@ -913,7 +913,7 @@ namespace Tepi
                 p.Icon((char)0xE721, 15f, p.T.Sub, box.X + 22, box.Y + box.Height / 2);
                 float tx = box.X + 42, cy = box.Y + box.Height / 2;
                 var f = Ink.Semi(14f);
-                if (query.Length == 0) p.Text(Lang.T("Cari aplikasi, berkas, pengaturan, dan fitur Tepi"), f, p.T.Sub, tx, cy, box.Width - 56, StringAlignment.Near);
+                if (query.Length == 0) p.Text(Lang.T("Cari aplikasi, file, pengaturan, dan fitur Tepi"), f, p.T.Sub, tx, cy, box.Width - 56, StringAlignment.Near);
                 else p.Text(query, f, p.T.Text, tx, cy, box.Width - 56, StringAlignment.Near);
                 float caret = tx + (query.Length > 0 ? Math.Min(box.Width - 60, p.Measure(query, f)) + 1 : -2);
                 g.DrawLine(p.P(p.T.Text, 1.4f), caret, cy - 9, caret, cy + 9);
@@ -998,10 +998,10 @@ namespace Tepi
                 }
                 else
                 {
-                    Header(Lang.T("Disematkan"), Head, Lang.T("Semua aplikasi"), "toall");
-                    if (pins.Count == 0) Note(importing ? Lang.T("Memuat…") : Lang.T("Klik kanan aplikasi, lalu Sematkan ke Start"), Head + 22);
+                    Header(Lang.T("Di-pin"), Head, Lang.T("Semua aplikasi"), "toall");
+                    if (pins.Count == 0) Note(importing ? Lang.T("Memuat…") : Lang.T("Klik kanan aplikasi, lalu Pin ke Start"), Head + 22);
                     Header(Lang.T("Terbaru"), recentTop + Head, null, null);
-                    if (recentLoaded && recent.Count == 0) Note(Lang.T("Belum ada berkas terbaru"), recentTop + Head + RowH / 2);
+                    if (recentLoaded && recent.Count == 0) Note(Lang.T("Belum ada file terbaru"), recentTop + Head + RowH / 2);
                     Header(Lang.T("Semua aplikasi"), allTop + Head, null, null);
                     if (loading) Note(Lang.T("Memuat aplikasi…"), allTop + Head + 40);
                 }
@@ -1093,7 +1093,7 @@ namespace Tepi
                 if (pressId == id) p.FillRound(Inset(b, 1.5f), 9, p.T.FillPressed);
                 else if (hk > 0) p.FillRound(b, 9, Ink.A(p.T.FillHover, hk));
                 p.Icon((char)0xE838, 14f, Ink.Mix(p.T.Sub, p.T.Text, hk), b.X + b.Width / 2, cy);
-                if (hotId == id) Tip(b, Lang.T("Buka lokasi berkas"));
+                if (hotId == id) Tip(b, Lang.T("Buka lokasi file"));
             }
 
             // Placeholder hands over to the real icon
@@ -1365,7 +1365,7 @@ namespace Tepi
                 if (e.Uri.Length > 0 || e.Kind != 0) { ShowMenu(m); return; }
                 if (e.File)
                 {
-                    m.Items.Add(Lang.T("Buka lokasi berkas"), null, delegate { Open("explorer.exe", "/select,\"" + e.Target + "\""); Done(); });
+                    m.Items.Add(Lang.T("Buka lokasi file"), null, delegate { Open("explorer.exe", "/select,\"" + e.Target + "\""); Done(); });
                     ShowMenu(m);
                     return;
                 }
@@ -1377,12 +1377,12 @@ namespace Tepi
                     m.Items.Add(Lang.T("Lepas dari Start"), null, delegate { targets.RemoveAll(x => string.Equals(x, e.Target, StringComparison.OrdinalIgnoreCase)); SavePins(targets); });
                     if (t.Pin) m.Items.Add(Lang.T("Pindah ke depan"), null, delegate { targets.RemoveAll(x => string.Equals(x, e.Target, StringComparison.OrdinalIgnoreCase)); targets.Insert(0, e.Target); SavePins(targets); });
                 }
-                else m.Items.Add(Lang.T("Sematkan ke Start"), null, delegate { targets.Add(e.Target); SavePins(targets); });
+                else m.Items.Add(Lang.T("Pin ke Start"), null, delegate { targets.Add(e.Target); SavePins(targets); });
                 string dt = DockTarget(e);
                 if (dock.IsPinned(dt)) m.Items.Add(Lang.T("Lepas dari Dock"), null, delegate { dock.SetPinned(dt, false); });
-                else m.Items.Add(Lang.T("Sematkan di Dock"), null, delegate { dock.SetPinned(dt, true); });
+                else m.Items.Add(Lang.T("Pin di Dock"), null, delegate { dock.SetPinned(dt, true); });
                 string exe = ShellApp.ExpandKnown(e.Id);
-                if (!e.Target.Contains("!") && File.Exists(exe)) m.Items.Add(Lang.T("Buka lokasi berkas"), null, delegate { Open("explorer.exe", "/select,\"" + exe + "\""); Done(); });
+                if (!e.Target.Contains("!") && File.Exists(exe)) m.Items.Add(Lang.T("Buka lokasi file"), null, delegate { Open("explorer.exe", "/select,\"" + exe + "\""); Done(); });
                 m.Items.Add(new ToolStripSeparator());
                 // Windows 11 removes apps from Installed apps
                 m.Items.Add(Lang.T("Copot pemasangan"), null, delegate { Open("ms-settings:appsfeatures", null); Done(); });

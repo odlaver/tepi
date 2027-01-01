@@ -85,6 +85,7 @@ namespace Tepi
         void InstallSpeechPack(Action done)
         {
             if (speechInstalling) return;
+            if (Paket.Ada) { OpenSettings("ms-settings:optionalfeatures"); return; }
             speechInstalling = true;
             speechInstallNote = Lang.T("Memasang, bisa beberapa menit");
             string cmd = "Add-WindowsCapability -Online -Name " + Needs.SpeechPacks + " | Out-Null; Add-WindowsCapability -Online -Name " + Needs.SpeechRecognizer + " | Out-Null";
@@ -202,8 +203,8 @@ namespace Tepi
                 if (Ai.SttId == Ai.Offline)
                 {
                     var m = Speech.Model(settings.Get("dictate.model", "seimbang"));
-                    if (Needs.VcMissing()) r = Row(Lang.T("Mesin dikte"), Lang.T("Offline butuh Visual C++ runtime dari Microsoft"), Button(Lang.T("Unduh runtime"), true, delegate { OpenUrl(Needs.VcUrl); }));
-                    else if (!Speech.LocalReady(m)) r = Row(Lang.T("Mesin dikte"), Lang.T("Model offline belum diunduh"), null);
+                    if (Needs.VcMissing()) r = Row(Lang.T("Mesin dikte"), Lang.T("Offline butuh Visual C++ runtime dari Microsoft"), Button(Lang.T("Download runtime"), true, delegate { OpenUrl(Needs.VcUrl); }));
+                    else if (!Speech.LocalReady(m)) r = Row(Lang.T("Mesin dikte"), Lang.T("Model offline belum di-download"), null);
                     else if (Speech.LastSetupError != null) r = Row(Lang.T("Mesin dikte"), Speech.LastSetupError + ". " + Lang.T("Pakai Groq gratis untuk dikte."), null);
                     else { r = Row(Lang.T("Mesin dikte"), Lang.F("Offline, model {0}", Lang.T(m.Name)), null); ok = true; }
                 }
@@ -269,7 +270,7 @@ namespace Tepi
             {
                 bool vc = Needs.VcMissing();
                 var runtime = Row(Lang.T("1. Visual C++ runtime"), vc ? Lang.T("Dibutuhkan whisper.cpp. Pasang, lalu kembali ke halaman ini.") : Lang.T("Sudah terpasang"),
-                    vc ? Button(Lang.T("Unduh runtime"), true, delegate { OpenUrl(Needs.VcUrl); }) : null);
+                    vc ? Button(Lang.T("Download runtime"), true, delegate { OpenUrl(Needs.VcUrl); }) : null);
                 runtime.Glyph = vc ? '\uE896' : '\uE73E';
                 add(runtime);
                 OfflineRows(add, false, delegate
@@ -292,7 +293,7 @@ namespace Tepi
                 var install = Row(Lang.T("1. Pasang Ollama"), Lang.T("Gratis, menjalankan model AI di laptop ini"), Button(Lang.T("Buka ollama.com"), false, delegate { OpenUrl(Needs.OllamaUrl); }));
                 install.Glyph = '\uE896';
                 add(install);
-                var pull = Row(Lang.T("2. Unduh satu model"), Lang.F("Buka Terminal, jalankan {0}. Sekitar 2 GB.", Needs.OllamaPull), Button(Lang.T("Salin perintah"), false, delegate
+                var pull = Row(Lang.T("2. Download satu model"), Lang.F("Buka Terminal, jalankan {0}. Sekitar 2 GB.", Needs.OllamaPull), Button(Lang.T("Salin perintah"), false, delegate
                 {
                     try { Clipboard.SetText(Needs.OllamaPull); } catch (Exception ex) { Log.Write("salin ollama: " + ex.Message); }
                 }));

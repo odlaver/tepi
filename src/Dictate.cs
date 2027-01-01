@@ -40,7 +40,7 @@ namespace Tepi
         // Empty when ready, else what's missing
         string DictMissing()
         {
-            if (DictEngine == "lokal") return Speech.LocalReady(DictModel) ? null : Lang.T("Model offline belum diunduh");
+            if (DictEngine == "lokal") return Speech.LocalReady(DictModel) ? null : Lang.T("Model offline belum di-download");
             return Ai.SttMissing();
         }
 

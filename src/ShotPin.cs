@@ -25,7 +25,7 @@ namespace Tepi
             Bitmap bmp = null;
             try { bmp = ShotPin.ReadImage(s.Path); }
             catch (Exception ex) { Log.Write("pin: " + ex.Message); }
-            if (bmp == null) { ShowFail(IcoPin, Lang.T("Gambar tidak bisa disematkan"), "", true); return; }
+            if (bmp == null) { ShowFail(IcoPin, Lang.T("Gambar tidak bisa di-pin"), "", true); return; }
             // Oldest makes room
             while (pins.Count >= MaxPins) pins[0].Close();
             var pin = new ShotPin(bmp, Screen.FromPoint(Cursor.Position).WorkingArea, pins.Count);
@@ -72,7 +72,7 @@ namespace Tepi
             KeyPreview = true;
             BackColor = Color.FromArgb(32, 32, 32);
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Text = Lang.T("Screenshot disematkan");
+            Text = Lang.T("Screenshot di-pin");
             var size = FitSize(img.Size, area.Width * 2 / 5, area.Height * 2 / 5);
             int step = 28 * (index % Cascade);
             Bounds = new Rectangle(area.Right - size.Width - 24 - step, area.Top + 24 + step, size.Width, size.Height);

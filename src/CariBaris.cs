@@ -13,10 +13,11 @@ namespace Tepi
             "font|huruf", "tulisan|huruf|teks", "solat|sholat", "shalat|sholat", "salat|sholat", "azan|adzan|sholat|adhan", "adzan|sholat", "adhan|prayer",
             "wa|whatsapp", "hape|hp|phone", "ponsel|hp|phone", "handphone|hp|phone", "telepon|hp|phone", "bening|kaca", "tembus|transparan|kaca", "glass|kaca", "dark|gelap",
             "startup|mulai bersama|start with", "autostart|mulai bersama|start with", "boot|mulai bersama|start with", "update|pembaruan|versi baru|new version", "upgrade|pembaruan|versi baru|update",
-            "perbarui|pembaruan|versi baru", "reset|setel ulang|kembalikan", "default|setel ulang|kembalikan|reset|restore", "bawaan|setel ulang|kembalikan", "backup|cadangan|ekspor|export",
-            "shortcut|pintasan", "hotkey|pintasan|shortcut", "inggris|bahasa|english", "english|language", "indonesia|bahasa|language", "cas|charger", "ngecas|charger", "lokasi|kota|negara", "location|city|country",
+            "perbarui|pembaruan|versi baru", "reset|setel ulang|kembalikan", "default|setel ulang|kembalikan|reset|restore", "bawaan|default|setel ulang|kembalikan", "backup|cadangan|ekspor|export",
+            "pintasan|shortcut", "hotkey|shortcut|pintasan", "inggris|bahasa|english", "english|language", "indonesia|bahasa|language", "cas|charger", "ngecas|charger", "lokasi|kota|negara", "location|city|country",
             "gede|ukuran|lebar|perbesar", "besar|ukuran|lebar|perbesar", "kecil|ukuran|mini", "size|width", "pindah|letak|geser|posisi", "posisi|letak|geser", "position|placement",
             "umpet|sembunyi", "hilang|sembunyi", "animasi|gerak|motion", "animation|motion", "lemot|hemat|cpu|memori", "berat|hemat|cpu|memori", "ram|memori|memory", "ss|screenshot",
+            "berkas|file", "tautan|link", "unduh|download", "unduhan|download", "unggah|upload", "pratinjau|preview", "sakelar|toggle", "sematkan|pin", "cadangan|backup", "templat|template", "gulir|scroll",
         };
 
         // "page|title" to the guide's search words

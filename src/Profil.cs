@@ -285,7 +285,7 @@ namespace Tepi
                 Native.DarkFrame(Handle, !Ink.Light);
                 int pad = u(24), w = u(460), inner = w - pad * 2;
                 title.Text = chosen == null ? Lang.T("Pilih profil") : Lang.T(chosen.Name);
-                if (chosen == null) body.Text = Lang.T("Tab, kartu Ringkasan, dan tampilan diatur sekaligus. Akun, integrasi, dan pintasan tidak diubah.");
+                if (chosen == null) body.Text = Lang.T("Tab, kartu Ringkasan, dan tampilan diatur sekaligus. Akun, integrasi, dan shortcut tidak diubah.");
                 title.Font = UiFont(20f);
                 title.ForeColor = KitInk.Text;
                 body.Font = UiFont(13f);

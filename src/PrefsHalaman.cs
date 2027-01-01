@@ -112,7 +112,7 @@ namespace Tepi
             {
                 cap(Lang.T("Tema"));
                 add(ThemeRow());
-                AutoDarkRows(r =>
+                if (!Paket.Ada) AutoDarkRows(r =>
                 {
                     if (r.Title == Lang.T("Mode gelap Windows otomatis")) Retitle(r, "Jadwal gelap Windows", null);
                     add(r);
@@ -186,7 +186,7 @@ namespace Tepi
                     island.ApplyPack();
                     Relayout();
                 })));
-                add(Row(Lang.T("Daftar paket belum diperbarui?"), Lang.T("Pindai ulang folder themes setelah menambahkan paket"), Button(Lang.T("Muat ulang"), false, delegate { island.ApplyPack(); Relayout(); })));
+                add(Row(Lang.T("Daftar paket belum diperbarui?"), Lang.T("Scan ulang folder themes setelah menambahkan paket"), Button(Lang.T("Muat ulang"), false, delegate { island.ApplyPack(); Relayout(); })));
                 add(Row(Lang.T("Suara sapaan paket tema"), null, Switch("theme.voice", true, null)));
                 add(Row(Lang.T("Pembuat paket"), Lang.T("Gambar, sapaan, dan suara, di situs Tepi"), Button(Lang.T("Buka"), false, delegate { OpenUrl("https://odlaver.github.io/tepi/pack/"); })));
                 cap(Lang.T("Lanjutan"));
@@ -238,7 +238,7 @@ namespace Tepi
 
                 cap(Lang.T("Bentuk"));
                 add(Row(Lang.T("Menempel di tepi layar"), Lang.T("Bentuk notch yang menyatu dengan tepi"), Switch("dock", true, null)));
-                add(Row(Lang.T("Garis cahaya"), Lang.T("Progres timer, unduhan, dan cas; kilau saat pesan masuk"), Switch("edge.light", true, null)));
+                add(Row(Lang.T("Garis cahaya"), Lang.T("Progres timer, download, dan cas; kilau saat pesan masuk"), Switch("edge.light", true, null)));
                 add(Row(Lang.T("Lebar panel"), null, Slider(440, 640, 8, (int)island.PanelW, v => v + " px", v => { island.SetLayout("panel.width", v); Preview(); })));
 
                 cap(Lang.T("Isi island"));
@@ -361,7 +361,7 @@ namespace Tepi
                 add(Row(Lang.T("Gaya tab"), Lang.T("Otomatis: titik bila tab banyak"),
                     Seg(new[] { Lang.T("Otomatis"), Lang.T("Ikon"), Lang.T("Titik") }, style == "icons" ? 1 : style == "dots" ? 2 : 0, i => island.SetChoice("tabs.style", i == 1 ? "icons" : i == 2 ? "dots" : "auto"))));
                 bool tabHoverOn = settings.Get("tabs.trigger", "click") == "hover";
-                add(Row(Lang.T("Pindah tab"), Lang.T("Gulir roda mouse selalu bisa"),
+                add(Row(Lang.T("Pindah tab"), Lang.T("Scroll roda mouse selalu bisa"),
                     Seg(new[] { Lang.T("Klik"), Lang.T("Arahkan kursor") }, tabHoverOn ? 1 : 0, i => island.SetChoice("tabs.trigger", i == 1 ? "hover" : "click"))));
                 var openNames = new List<string> { Lang.T("Tab pertama") };
                 foreach (var n in PageNames) openNames.Add(Lang.T(n));
@@ -383,7 +383,7 @@ namespace Tepi
                 cap(Lang.T("Aktivitas"));
                 add(Row(Lang.T("Flashdisk"), Lang.T("Saat dicolok, dengan tombol Buka dan Keluarkan"), Switch("drives", true, null)));
                 add(Row(Lang.T("Kelas yang berlangsung"), null, Switch("class.island", true, null)));
-                add(Row(Lang.T("Progres unduhan"), null, Switch("downloads", true, null)));
+                add(Row(Lang.T("Progres download"), null, Switch("downloads", true, null)));
             }
 
             void MusicRows(Action<string> cap, Action<KitRow> add)
@@ -443,7 +443,9 @@ namespace Tepi
                     Seg(new[] { Lang.T("Otomatis"), "Tepi" }, tepiBanner ? 1 : 0, i => { settings.Set("notif.banner", i == 1 ? "tepi" : "auto"); settings.Save(); Relayout(); })));
                 // Tepi first: banners off, or back
                 int muted = settings.Get("notif.muted", "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries).Length;
-                if (muted == 0)
+                if (Paket.Ada)
+                    add(Row(Lang.T("Cegah notifikasi ganda"), Lang.T("Diatur di Pengaturan Windows"), Button(Lang.T("Buka pengaturan Windows"), false, delegate { island.OpenSettings("ms-settings:notifications"); })));
+                else if (muted == 0)
                     add(Row(Lang.T("Cegah notifikasi ganda"), Lang.T("Matikan banner Windows untuk chat, panggilan, dan screenshot"),
                         Button(Lang.T("Jadikan utama"), true, delegate
                         {
@@ -486,18 +488,18 @@ namespace Tepi
                 {
                     add(Row(Lang.T("Selang minum"), null, Slider(30, 120, 15, settings.GetInt("drink.every", 60), v => v + Lang.T(" menit"), v => { settings.Set("drink.every", v); settings.Save(); })));
                     add(Row(Lang.T("Target harian"), null, Slider(4, 12, 1, island.DrinkGoal, v => v + Lang.T(" gelas"), v => { settings.Set("drink.goal", v); settings.Save(); })));
-                    add(Row(Lang.T("Suara minum"), null, SoundSetting("sound.drink", Lang.T("Bawaan"))));
+                    add(Row(Lang.T("Suara minum"), null, SoundSetting("sound.drink", Lang.T("Default"))));
                 }
                 else add(Turunan("Selang minum", "Target harian", "Suara minum"));
                 add(Row(Lang.T("Istirahat mata 20-20-20"), Lang.T("Tiap 20 menit di layar, pandang jauh 20 detik"), ParentSwitch("eyes", false)));
                 if (settings.GetBool("eyes", false) || listing)
-                    add(Row(Lang.T("Suara istirahat mata"), null, SoundSetting("sound.eyes", Lang.T("Bawaan"))));
+                    add(Row(Lang.T("Suara istirahat mata"), null, SoundSetting("sound.eyes", Lang.T("Default"))));
                 else add(Turunan("Suara istirahat mata"));
                 add(Row(Lang.T("Peregangan"), null, ParentSwitch("stretch", false)));
                 if (settings.GetBool("stretch", false) || listing)
                 {
                     add(Row(Lang.T("Selang peregangan"), null, Slider(30, 120, 15, settings.GetInt("stretch.every", 60), v => v + Lang.T(" menit"), v => { settings.Set("stretch.every", v); settings.Save(); })));
-                    add(Row(Lang.T("Suara peregangan"), null, SoundSetting("sound.stretch", Lang.T("Bawaan"))));
+                    add(Row(Lang.T("Suara peregangan"), null, SoundSetting("sound.stretch", Lang.T("Default"))));
                 }
                 else add(Turunan("Selang peregangan", "Suara peregangan"));
             }
@@ -505,13 +507,13 @@ namespace Tepi
             void FileRows(Action<string> cap, Action<KitRow> add)
             {
                 cap(Lang.T("Rak"));
-                add(Row(Lang.T("Rak berkas"), Lang.T("Jalur berkas saja, hanya di memori"), ParentSwitch("shelf", true)));
+                add(Row(Lang.T("Rak file"), Lang.T("Jalur file saja, hanya di memori"), ParentSwitch("shelf", true)));
                 bool shelfOn = settings.GetBool("shelf", true);
                 if (shelfOn || listing)
                 {
                     var keepSw = Switch("shelf.keep", false, on => { settings.Set("shelf.keep", on); settings.Save(); island.SaveShelf(); });
                     keepSw.Enabled = shelfOn;
-                    add(Row(Lang.T("Simpan isi rak"), Lang.T("Jalur berkas tetap ada setelah Tepi dibuka lagi"), keepSw));
+                    add(Row(Lang.T("Simpan isi rak"), Lang.T("Jalur file tetap ada setelah Tepi dibuka lagi"), keepSw));
                     int[] expireAt = { 0, 24, 72 };
                     var expire = Popup(new[] { Lang.T("Tidak"), Lang.T("Setelah 1 hari"), Lang.T("Setelah 3 hari") },
                         Math.Max(0, Array.IndexOf(expireAt, settings.GetInt("shelf.expire", 0))), i => { settings.Set("shelf.expire", expireAt[i]); settings.Save(); });
@@ -519,9 +521,9 @@ namespace Tepi
                     add(Row(Lang.T("Kosongkan rak otomatis"), null, expire));
                 }
                 else add(Turunan("Simpan isi rak", "Kosongkan rak otomatis"));
-                add(Row(Lang.T("Ubah format"), Lang.T("Kotak di samping Rak saat berkas diseret ke island"), Switch("convert", true, null)));
+                add(Row(Lang.T("Ubah format"), Lang.T("Kotak di samping Rak saat file diseret ke island"), Switch("convert", true, null)));
                 cap(Lang.T("Clipboard"));
-                add(Row(Lang.T("Riwayat clipboard"), Lang.T("Teks, gambar, dan berkas; kata sandi dan token dilewati"), ParentSwitch("clipboard", false)));
+                add(Row(Lang.T("Riwayat clipboard"), Lang.T("Teks, gambar, dan file; password dan token dilewati"), ParentSwitch("clipboard", false)));
                 bool clipOn = settings.GetBool("clipboard", false);
                 if (clipOn || listing)
                 {
@@ -540,19 +542,19 @@ namespace Tepi
             void TidyRows(Action<string> cap, Action<KitRow> add)
             {
                 cap(Lang.T("Rapikan"));
-                add(Row(Lang.T("Rapikan Downloads"), Lang.T("Berkas lepas dipindah ke folder per jenis; bisa diurungkan 1 jam"), Switch("tidy", false, on => { island.SetFlag("tidy", on); Relayout(); })));
+                add(Row(Lang.T("Rapikan Downloads"), Lang.T("File lepas dipindah ke folder per jenis; bisa diurungkan 1 jam"), Switch("tidy", false, on => { island.SetFlag("tidy", on); Relayout(); })));
                 bool tidyOn = settings.GetBool("tidy", false);
                 if (tidyOn || listing)
                 {
                     int[] nudgeAt = { 0, 5, 15, 30 };
-                    var nudge = Popup(new[] { Lang.T("Tidak pernah"), Lang.F("{0} berkas", 5), Lang.F("{0} berkas", 15), Lang.F("{0} berkas", 30) },
+                    var nudge = Popup(new[] { Lang.T("Tidak pernah"), Lang.F("{0} file", 5), Lang.F("{0} file", 15), Lang.F("{0} file", 30) },
                         Math.Max(0, Array.IndexOf(nudgeAt, settings.GetInt("tidy.nudge", 15))), i => { settings.Set("tidy.nudge", nudgeAt[i]); settings.Save(); });
                     nudge.Enabled = tidyOn;
-                    add(Row(Lang.T("Tawarkan saat"), Lang.T("Jumlah berkas lepas sebelum Tepi bertanya"), nudge));
+                    add(Row(Lang.T("Tawarkan saat"), Lang.T("Jumlah file lepas sebelum Tepi bertanya"), nudge));
                 }
                 else add(Turunan("Tawarkan saat"));
                 add(Row(Lang.T("Susunan folder"), Lang.T("Folder lama tidak diubah"), Seg(new[] { Lang.T("Per jenis"), Lang.T("Tahun, lalu jenis") }, settings.Get("tidy.layout", "type") == "year" ? 1 : 0, i => { settings.Set("tidy.layout", i == 1 ? "year" : "type"); settings.Save(); })));
-                add(Row(Lang.T("Rapikan sekarang"), Lang.T("Berkas yang masih diunduh atau dipakai dilewati"), Button(Lang.T("Rapikan"), false, delegate { island.RunTidy(); })));
+                add(Row(Lang.T("Rapikan sekarang"), Lang.T("File yang masih di-download atau dipakai dilewati"), Button(Lang.T("Rapikan"), false, delegate { island.RunTidy(); })));
                 int undoLeft = island.TidyUndoLeft();
                 if (undoLeft > 0) add(Row(Lang.T("Urungkan rapikan terakhir"), Lang.F("Masih bisa {0} menit lagi", undoLeft), Button(Lang.T("Urungkan"), false, delegate { island.UndoTidy(); Relayout(); })));
             }
@@ -584,7 +586,7 @@ namespace Tepi
                 if (island.phone != null) phoneSw.Checked = true;
                 add(Row(Lang.T("Hubungkan HP"), Lang.T("Tepi di Android, lewat Wi-Fi yang sama"), phoneSw));
                 if (island.phone == null || !island.phone.IsPaired)
-                    add(Row(Lang.T("Aplikasi di HP"), Lang.T("Tepi untuk Android 8 ke atas, gratis"), Button(Lang.T("Unduh"), false, delegate { OpenUrl("https://github.com/odlaver/tepi-android/releases/latest"); })));
+                    add(Row(Lang.T("Aplikasi di HP"), Lang.T("Tepi untuk Android 8 ke atas, gratis"), Button(Lang.T("Download"), false, delegate { OpenUrl("https://github.com/odlaver/tepi-android/releases/latest"); })));
                 if (island.phone != null)
                 {
                     if (island.phone.Error != null) add(Row(island.phone.Error, null, null));
@@ -600,7 +602,7 @@ namespace Tepi
                         // Paired, expired, or replaced: rebuild
                         qr.StillValid = () => link.Code == pair;
                         qr.Expired += () => BeginInvoke(new Action(Relayout));
-                        var qrRow = Row(Lang.T("Pindai dari HP"), Lang.T("Di HP: buka Tepi › Laptop › Pindai QR"), qr);
+                        var qrRow = Row(Lang.T("Scan dari HP"), Lang.T("Di HP: buka Tepi › Laptop › Scan QR"), qr);
                         qrRow.Height = (int)(188 * Ui);
                         add(qrRow);
                     }
@@ -671,7 +673,7 @@ namespace Tepi
             {
                 cap(Lang.T("Server"));
                 int port = island.hub != null ? island.hub.Port : settings.GetInt("agent.port", 47821);
-                add(Row(Lang.F("Port {0}", port), port == 47821 ? Lang.T("Port bawaan lama; port acak lebih sulit ditebak") : Lang.T("Hanya bisa dijangkau dari laptop ini"),
+                add(Row(Lang.F("Port {0}", port), port == 47821 ? Lang.T("Port default lama; port acak lebih sulit ditebak") : Lang.T("Hanya bisa dijangkau dari laptop ini"),
                     Button(Lang.T("Ganti port acak"), false, delegate { island.MoveToRandomPort(); Relayout(); })));
                 add(Row(Lang.T("Menahan izin"), Lang.T("Lewat batas ini, izin dijawab di terminal"), Slider(30, 300, 10, settings.GetInt("agent.wait", 110), v => v + Lang.T(" dtk"), v => { settings.Set("agent.wait", v); settings.Save(); })));
             }
@@ -683,7 +685,7 @@ namespace Tepi
                 add(Row(Lang.T("Format jam"), null, Seg(new[] { "14.30", "2.30 pm" }, Fmt.H24 ? 0 : 1, i => island.SetClock24(i == 0))));
                 cap(Lang.T("Tepi berjalan"));
                 add(Row(Lang.T("Mulai bersama Windows"), null, StartupSwitch()));
-                add(Row(Lang.T("Cek versi baru"), Lang.T("Sekali sehari ke GitHub; unduhan hanya saat diminta"), Switch("update.check", true, on => { settings.Set("update.check", on); settings.Save(); })));
+                if (!Paket.Ada) add(Row(Lang.T("Cek versi baru"), Lang.T("Sekali sehari ke GitHub; download hanya saat diminta"), Switch("update.check", true, on => { settings.Set("update.check", on); settings.Save(); })));
                 add(UpdateRow());
                 cap(Lang.T("Baterai"));
                 int[] unplugAt = { 0, 80, 85, 90 };
@@ -719,7 +721,7 @@ namespace Tepi
                         int n = 0;
                         try { n = island.ImportSettings(d.FileName); }
                         catch (Exception ex) { Log.Write("import: " + ex.Message); }
-                        if (n == 0) { inRow.Detail = Lang.T("Tidak ada pengaturan Tepi di berkas itu"); inRow.Invalidate(); return; }
+                        if (n == 0) { inRow.Detail = Lang.T("Tidak ada pengaturan Tepi di file itu"); inRow.Invalidate(); return; }
                         island.RestartTepi();
                     }
                 }));
@@ -729,14 +731,14 @@ namespace Tepi
                 KitRow resetRow = null;
                 string resetNote = Lang.T("Integrasi, agen, dan HP tetap tersambung");
                 var armed = new System.Windows.Forms.Timer { Interval = 4000 };
-                armed.Tick += delegate { armed.Stop(); resetBtn.Text = Lang.T("Setel ulang"); resetRow.Detail = resetNote; resetBtn.Invalidate(); resetRow.Invalidate(); };
-                resetBtn = Button(Lang.T("Setel ulang"), false, delegate
+                armed.Tick += delegate { armed.Stop(); resetBtn.Text = Lang.T("Reset"); resetRow.Detail = resetNote; resetBtn.Invalidate(); resetRow.Invalidate(); };
+                resetBtn = Button(Lang.T("Reset"), false, delegate
                 {
                     if (!armed.Enabled)
                     {
                         armed.Start();
                         resetBtn.Text = Lang.T("Klik lagi");
-                        resetRow.Detail = Lang.T("Klik sekali lagi dalam 4 detik untuk menyetel ulang");
+                        resetRow.Detail = Lang.T("Klik sekali lagi dalam 4 detik untuk me-reset");
                         resetBtn.Invalidate();
                         resetRow.Invalidate();
                         return;
@@ -746,7 +748,7 @@ namespace Tepi
                     island.RestartTepi();
                 });
                 resetBtn.Disposed += delegate { armed.Dispose(); };
-                resetRow = Row(Lang.T("Setel ulang pengaturan"), resetNote, resetBtn);
+                resetRow = Row(Lang.T("Reset pengaturan"), resetNote, resetBtn);
                 resetRow.Glyph = '\uE7A7';
                 add(resetRow);
                 cap(Lang.T("Lanjutan"));
@@ -766,7 +768,7 @@ namespace Tepi
                 add(BoundRow("keys-win", false));
                 add(BoundRow("keys-prompter", true));
                 cap(null);
-                add(Row(Lang.T("Pintasan bawaan"), null, Button(Lang.T("Kembalikan"), false, delegate { island.ResetHotkeys(); Relayout(); })));
+                add(Row(Lang.T("Shortcut default"), null, Button(Lang.T("Kembalikan"), false, delegate { island.ResetHotkeys(); Relayout(); })));
             }
 
             // Opener that counts set shortcuts
@@ -786,7 +788,7 @@ namespace Tepi
                     Seg(new[] { Lang.T("Otomatis"), Lang.T("Nyala"), Lang.T("Mati") }, motion == "1" ? 1 : motion == "0" ? 2 : 0, i => island.SetChoice("motion.reduce", i == 1 ? "1" : i == 2 ? "0" : "auto"))));
                 string feel = settings.Get("motion.feel", "bawaan");
                 add(Row(Lang.T("Gaya gerak"), Lang.T("Kecepatan dan pantulan island"),
-                    Seg(new[] { Lang.T("Tenang"), Lang.T("Bawaan"), Lang.T("Lincah") }, feel == "tenang" ? 0 : feel == "lincah" ? 2 : 1, i => island.SetChoice("motion.feel", i == 0 ? "tenang" : i == 2 ? "lincah" : "bawaan"))));
+                    Seg(new[] { Lang.T("Tenang"), Lang.T("Default"), Lang.T("Lincah") }, feel == "tenang" ? 0 : feel == "lincah" ? 2 : 1, i => island.SetChoice("motion.feel", i == 0 ? "tenang" : i == 2 ? "lincah" : "bawaan"))));
                 cap(Lang.T("Pembaca layar"));
                 add(Row(Lang.T("Umumkan ke pembaca layar"), null, Switch("a11y.announce", true, null)));
             }
@@ -822,7 +824,7 @@ namespace Tepi
                 // Links as listed on the Tepi site
                 cap(Lang.T("Pembuat"));
                 add(Row(Lang.T("Layanan luar"), Lang.T("Lirik, cuaca, integrasi, dan AI; semua bisa dimatikan"), Button(Lang.T("Rincian"), false, delegate { BeginInvoke(new Action(delegate { ShowGuide("privasi-layanan"); })); })));
-                add(Row(Lang.T("Traktir Tepi kopi"), Lang.T("QRIS, dari bank atau e-wallet mana pun"), Button(Lang.T("Traktir"), false, delegate { ShowSupport(true); })));
+                if (!Paket.Ada) add(Row(Lang.T("Traktir Tepi kopi"), Lang.T("QRIS, dari bank atau e-wallet mana pun"), Button(Lang.T("Traktir"), false, delegate { ShowSupport(true); })));
                 var maker = Row("R. Revaldo Vabiansyah", Lang.T("Membuat dan merawat Tepi"), null);
                 maker.Glyph = '\uE77B';
                 add(maker);

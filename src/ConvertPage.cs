@@ -43,7 +43,7 @@ namespace Tepi
 
         void RememberConvert(ConvJob job)
         {
-            string from = job.Files.Count == 1 ? Path.GetExtension(job.Files[0]).TrimStart('.').ToUpperInvariant() : Lang.F("{0} berkas", job.Files.Count);
+            string from = job.Files.Count == 1 ? Path.GetExtension(job.Files[0]).TrimStart('.').ToUpperInvariant() : Lang.F("{0} file", job.Files.Count);
             if (from.Length == 0) from = Path.GetFileName(job.Files[0].TrimEnd('\\'));
             foreach (var path in job.Outputs)
             {
@@ -83,9 +83,9 @@ namespace Tepi
 
         void PickConvertFiles(string label, ConvKind[] kinds)
         {
-            string all = Lang.T("Semua berkas") + "|*.*";
+            string all = Lang.T("Semua file") + "|*.*";
             string filter = kinds == null ? all : Lang.T(label) + "|" + Converter.Patterns(kinds) + "|" + all;
-            using (var d = new OpenFileDialog { Multiselect = true, Title = Lang.T("Pilih berkas untuk diubah"), RestoreDirectory = true, Filter = filter })
+            using (var d = new OpenFileDialog { Multiselect = true, Title = Lang.T("Pilih file untuk diubah"), RestoreDirectory = true, Filter = filter })
             {
                 if (FocusHome.Ask(d, this) != DialogResult.OK || d.FileNames.Length == 0) return;
                 OpenConvert(d.FileNames);
@@ -109,7 +109,7 @@ namespace Tepi
         {
             if (!ConvertSetting)
             {
-                float by = Empty(w, IcoConvert, Lang.T("Ubah format mati"), Lang.T("Berkas yang diseret ke island hanya bisa ditaruh di rak"));
+                float by = Empty(w, IcoConvert, Lang.T("Ubah format mati"), Lang.T("File yang diseret ke island hanya bisa ditaruh di rak"));
                 Button(new RectangleF(w / 2 - 74, by, 148, 34), "convOn", Lang.T("Nyalakan"), true, delegate { SetFlag("convert", true); });
                 return;
             }
@@ -138,7 +138,7 @@ namespace Tepi
             if (convHeroPaint == null) convHeroPaint = PaintConvertArt;
             LiveRect(convArt, convHeroPaint);
             float x = convArt.Right + 14, cy = box.Y + box.Height / 2;
-            p.Text(Lang.T("Seret berkas ke island"), Ink.Semi(15.5f), p.T.Text, x, cy - 10.5f, box.Right - x - 18, StringAlignment.Near);
+            p.Text(Lang.T("Seret file ke island"), Ink.Semi(15.5f), p.T.Text, x, cy - 10.5f, box.Right - x - 18, StringAlignment.Near);
             p.Text(Lang.T("atau klik di sini untuk memilih"), Ink.Text(12.5f), p.T.Sub, x, cy + 11.5f, box.Right - x - 18, StringAlignment.Near);
         }
 

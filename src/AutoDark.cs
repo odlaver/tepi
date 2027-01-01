@@ -14,6 +14,7 @@ namespace Tepi
         {
             get
             {
+                if (Paket.Ada) return "off";
                 string m = settings.Get("theme.auto", "off");
                 return m == "jam" || m == "matahari" ? m : "off";
             }

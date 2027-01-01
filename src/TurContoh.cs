@@ -485,7 +485,7 @@ namespace Tepi
             var map = new Dictionary<string, AgentSession> { { busy.Id, busy } };
             if (plan)
             {
-                string[] steps = { Lang.T("Baca berkas"), Lang.T("Susun halaman"), Lang.T("Tulis isi"), Lang.T("Atur warna"), Lang.T("Uji di HP"), Lang.T("Perbaiki galat"), Lang.T("Tulis ringkasan") };
+                string[] steps = { Lang.T("Baca file"), Lang.T("Susun halaman"), Lang.T("Tulis isi"), Lang.T("Atur warna"), Lang.T("Uji di HP"), Lang.T("Perbaiki error"), Lang.T("Tulis ringkasan") };
                 busy.Plan = new List<PlanStep>();
                 for (int i = 0; i < steps.Length; i++) busy.Plan.Add(new PlanStep { Text = steps[i], Status = i < 3 ? 2 : i == 3 ? 1 : 0 });
                 Sample(busy.Id, () => planOpen, v => planOpen = v);

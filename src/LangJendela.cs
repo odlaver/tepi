@@ -9,7 +9,7 @@ namespace Tepi
             "Desktop virtual di bar atas", "Virtual desktops in the top bar",
             "Satu titik per desktop, yang aktif terisi; klik membuka Task View", "One dot per desktop, the current one filled; click opens Task View",
             "Jendela dari semua desktop", "Windows from all desktops",
-            "Klik hanya memilih jendela di desktop ini. Jendela di desktop lain lewat pratinjau atau klik kanan", "A click only picks windows on this desktop. Others open from the preview or right-click",
+            "Klik hanya memilih jendela di desktop ini. Jendela di desktop lain lewat preview atau klik kanan", "A click only picks windows on this desktop. Others open from the preview or right-click",
             "Desktop {0}", "Desktop {0}",
             "Terbuka di {0}", "Open on {0}",
             "Terbuka di desktop lain", "Open on other desktops",

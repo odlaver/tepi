@@ -56,8 +56,8 @@ a:focus{outline-color:#f2f2f7}
         public static string List(IList<OutFile> files, string root, DateTime until, bool en)
         {
             var sb = new StringBuilder();
-            string hour = until.ToString(en ? "HH:mm" : "HH.mm", CultureInfo.InvariantCulture), get = Html(Lang.In(en, "Unduh"));
-            sb.Append("<p>").Append(Html(string.Format(CultureInfo.InvariantCulture, Lang.In(en, "Ketuk Unduh untuk menyimpan ke HP. Halaman ini berlaku sampai pukul {0}, atau sampai kartu di laptop ditutup."), hour))).Append("</p>\n<ul>\n");
+            string hour = until.ToString(en ? "HH:mm" : "HH.mm", CultureInfo.InvariantCulture), get = Html(Lang.In(en, "Download"));
+            sb.Append("<p>").Append(Html(string.Format(CultureInfo.InvariantCulture, Lang.In(en, "Ketuk Download untuk menyimpan ke HP. Halaman ini berlaku sampai pukul {0}, atau sampai kartu di laptop ditutup."), hour))).Append("</p>\n<ul>\n");
             for (int i = 0; i < files.Count; i++)
             {
                 string name = Html(QrOutbox.PhoneName(files[i].Name)), ext = Path.GetExtension(files[i].Name).TrimStart('.').ToUpperInvariant(), size = Size(files[i].Size, en);
@@ -65,8 +65,8 @@ a:focus{outline-color:#f2f2f7}
                 sb.Append(Html(ext.Length > 0 && ext.Length <= 5 ? ext + ", " + size : size)).Append("</span></div>");
                 sb.Append("<a href=\"").Append(root).Append('/').Append(i + 1).Append("\" aria-label=\"").Append(get).Append(' ').Append(name).Append("\">").Append(get).Append("</a></li>\n");
             }
-            sb.Append("</ul>\n<p>").Append(Html(Lang.In(en, "Kalau unduhan tidak mulai, buka alamat ini di browser utama HP, bukan dari dalam aplikasi lain."))).Append("</p>\n");
-            string title = files.Count == 1 ? Lang.In(en, "1 berkas dari laptop") : string.Format(CultureInfo.InvariantCulture, Lang.In(en, "{0} berkas dari laptop"), files.Count);
+            sb.Append("</ul>\n<p>").Append(Html(Lang.In(en, "Kalau download tidak mulai, buka alamat ini di browser utama HP, bukan dari dalam aplikasi lain."))).Append("</p>\n");
+            string title = files.Count == 1 ? Lang.In(en, "1 file dari laptop") : string.Format(CultureInfo.InvariantCulture, Lang.In(en, "{0} file dari laptop"), files.Count);
             return Shell(en, title, sb.ToString());
         }
 
@@ -76,18 +76,18 @@ a:focus{outline-color:#f2f2f7}
             string title, line;
             if (code == 404)
             {
-                title = "Tautan ini tidak berlaku";
-                line = "Kartu di laptop mungkin sudah ditutup. Buat QR baru di laptop, lalu pindai lagi.";
+                title = "Link ini tidak berlaku";
+                line = "Kartu di laptop mungkin sudah ditutup. Buat QR baru di laptop, lalu scan lagi.";
             }
             else if (code == 410)
             {
-                title = "Berkas ini tidak bisa dibaca";
-                line = "Di laptop, berkasnya mungkin sudah dipindah, dihapus, atau sedang dipakai program lain.";
+                title = "File ini tidak bisa dibaca";
+                line = "Di laptop, file-nya mungkin sudah dipindah, dihapus, atau sedang dipakai program lain.";
             }
             else
             {
                 title = "Permintaan ini tidak bisa dilayani";
-                line = "Pindai lagi QR di laptop dengan kamera HP.";
+                line = "Scan lagi QR di laptop dengan kamera HP.";
             }
             string body = "<p>" + Html(Lang.In(en, line)) + "</p>\n";
             if (back != null) body += "<a href=\"" + back + "\">" + Html(Lang.In(en, "Kembali ke daftar")) + "</a>\n";

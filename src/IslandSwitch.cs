@@ -196,7 +196,7 @@ namespace Tepi
                         if (s == null) return null;
                         n.Glyph = s.Failed ? IcoCross : IcoCheck;
                         n.Kind = s.Failed ? 3 : 1;
-                        n.Title = (s.Failed ? Lang.T("Berhenti, ada galat · ") : Lang.T("Selesai · ")) + s.Project;
+                        n.Title = (s.Failed ? Lang.T("Berhenti, ada error · ") : Lang.T("Selesai · ")) + s.Project;
                         string recap = TurnRecap(s);
                         string body = s.LastMessage.Length > 0 ? s.LastMessage : Lang.T("Menunggu balasanmu");
                         n.Detail = recap.Length > 0 ? recap + " · " + body : body;

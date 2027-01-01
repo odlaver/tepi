@@ -416,7 +416,7 @@ namespace Tepi
                 case "Write": return Lang.T("Tulis");
                 case "Edit": return "Edit";
                 case "Grep": return Lang.T("Cari");
-                case "Glob": return Lang.T("Cari berkas");
+                case "Glob": return Lang.T("Cari file");
                 case "WebFetch": return Lang.T("Buka web");
                 case "WebSearch": return Lang.T("Cari web");
                 case "Agent":

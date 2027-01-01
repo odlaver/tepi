@@ -527,7 +527,7 @@ namespace Tepi
         {
             added = null;
             string id = DatabaseId(link);
-            if (id == null) return Lang.T("Tautan database tidak dikenali");
+            if (id == null) return Lang.T("Link database tidak dikenali");
             var r = Call(token, "GET", "/v1/databases/" + id, null);
             if (r.Status == 404) return Lang.T("Database tidak ditemukan atau belum dibagikan");
             if (!r.Ok) return SourceResult.Http("Notion", r).Error;

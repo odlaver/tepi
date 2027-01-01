@@ -53,13 +53,13 @@ namespace Tepi
         {
             if (!ClipsOn)
             {
-                float by = Empty(w, '\uE77F', Lang.T("Riwayat clipboard mati"), Lang.T("Teks, gambar, dan berkas yang disalin disimpan di memori, kata sandi dan token dilewati"), true, 252, SegHead);
+                float by = Empty(w, '\uE77F', Lang.T("Riwayat clipboard mati"), Lang.T("Teks, gambar, dan file yang disalin disimpan di memori, password dan token dilewati"), true, 252, SegHead);
                 Button(new RectangleF(w / 2 - 74, by, 148, 34), "clipsOn", Lang.T("Nyalakan"), true, delegate { SetFlag("clipboard", true); });
                 return;
             }
             if (clips.Count == 0)
             {
-                Empty(w, '\uE77F', Lang.T("Belum ada yang disalin"), Lang.T("Teks, gambar, dan berkas yang kamu salin muncul di sini"), false, 252, SegHead);
+                Empty(w, '\uE77F', Lang.T("Belum ada yang disalin"), Lang.T("Teks, gambar, dan file yang kamu salin muncul di sini"), false, 252, SegHead);
                 return;
             }
             // A new panel opening starts a fresh search
@@ -255,7 +255,7 @@ namespace Tepi
             if (!int.TryParse(id.Substring(pin ? 7 : id.StartsWith("clipk", StringComparison.Ordinal) ? 5 : 4), out n)) return null;
             var c = clips.Find(x => x.Id == n);
             if (c == null) return null;
-            return pin ? (c.Pinned ? Lang.T("Lepas sematan") : Lang.T("Sematkan")) : ClipTitle(c);
+            return pin ? (c.Pinned ? Lang.T("Lepas pin") : Lang.T("Pin")) : ClipTitle(c);
         }
     }
 }

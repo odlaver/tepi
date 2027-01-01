@@ -186,7 +186,7 @@ namespace Tepi
         void OpenShelfItem(ShelfItem item)
         {
             try { ShellApp.Open(item.Path); }
-            catch (Exception ex) { Log.Write("shelf open: " + ex.Message); ShowFail('\uE7B8', Lang.T("Berkas tidak bisa dibuka"), item.Name, true); }
+            catch (Exception ex) { Log.Write("shelf open: " + ex.Message); ShowFail('\uE7B8', Lang.T("File tidak bisa dibuka"), item.Name, true); }
         }
 
         void RevealShelfItem(ShelfItem item)
@@ -245,25 +245,25 @@ namespace Tepi
         {
             if (!ShelfOn)
             {
-                float by = Empty(w, '\uE7B8', Lang.T("Rak mati"), Lang.T("Berkas yang diseret ke island tidak ditahan"), true, 252, SegHead);
+                float by = Empty(w, '\uE7B8', Lang.T("Rak mati"), Lang.T("File yang diseret ke island tidak ditahan"), true, 252, SegHead);
                 Button(new RectangleF(w / 2 - 74, by, 148, 34), "shelfOn", Lang.T("Nyalakan"), true, delegate { SetFlag("shelf", true); });
                 return;
             }
             if (shelf.Count == 0)
             {
-                float by = Empty(w, '\uE7B8', Lang.T("Rak kosong"), Lang.T("Seret berkas ke island, atau pilih dari folder"), true, 252, SegHead);
+                float by = Empty(w, '\uE7B8', Lang.T("Rak kosong"), Lang.T("Seret file ke island, atau pilih dari folder"), true, 252, SegHead);
                 if (KirimStart(w, by)) return;
                 if (shelfPaste)
                 {
-                    Button(new RectangleF(w / 2 - 148, by, 140, 34), "shelfPick", Lang.T("Pilih berkas"), true, PickShelfFiles);
+                    Button(new RectangleF(w / 2 - 148, by, 140, 34), "shelfPick", Lang.T("Pilih file"), true, PickShelfFiles);
                     Button(new RectangleF(w / 2 + 8, by, 140, 34), "shelfPasteBtn", Lang.T("Tempel"), false, PasteToShelf);
                 }
                 else if (TerimaFeature)
                 {
-                    Button(new RectangleF(w / 2 - 148, by, 140, 34), "shelfPick", Lang.T("Pilih berkas"), true, PickShelfFiles);
+                    Button(new RectangleF(w / 2 - 148, by, 140, 34), "shelfPick", Lang.T("Pilih file"), true, PickShelfFiles);
                     Button(new RectangleF(w / 2 + 8, by, 140, 34), "shelfTerimaBtn", Lang.T("Terima dari HP"), false, ToggleTerima);
                 }
-                else Button(new RectangleF(w / 2 - 74, by, 148, 34), "shelfPick", Lang.T("Pilih berkas"), true, PickShelfFiles);
+                else Button(new RectangleF(w / 2 - 74, by, 148, 34), "shelfPick", Lang.T("Pilih file"), true, PickShelfFiles);
                 return;
             }
             int cols = ShelfCols(w);
@@ -336,7 +336,7 @@ namespace Tepi
 
         void PickShelfFiles()
         {
-            using (var d = new OpenFileDialog { Multiselect = true, Title = Lang.T("Pilih berkas untuk rak"), RestoreDirectory = true })
+            using (var d = new OpenFileDialog { Multiselect = true, Title = Lang.T("Pilih file untuk rak"), RestoreDirectory = true })
             {
                 if (FocusHome.Ask(d, this) != DialogResult.OK || d.FileNames.Length == 0) return;
                 AddToShelf(d.FileNames);
@@ -433,7 +433,7 @@ namespace Tepi
         // Compact drop target and its thanks
         float ShelfDropWidth() { return dropActive ? (DropSplit ? 380 : 300) : p.G == null ? 260 : Clamp(DroppedNeed(), 200, 340); }
 
-        string DroppedLine() { return droppedCount > 0 ? Lang.F("{0} berkas di rak", shelf.Count) : Lang.T("Tidak ada yang bisa ditaruh"); }
+        string DroppedLine() { return droppedCount > 0 ? Lang.F("{0} file di rak", shelf.Count) : Lang.T("Tidak ada yang bisa ditaruh"); }
 
         // Disc of radius 13 and its line
         float DroppedNeed() { return PillEnd * 2 + 37 + InkEnd(DroppedLine(), Ink.Semi(13f)); }

@@ -176,7 +176,7 @@ namespace Tepi
                                 e.ExtractToFile(Path.Combine(LocalDir, e.Name), true);
                         }
                 }
-                catch (Exception ex) { Log.Write("whisper zip: " + ex.Message); return Lang.T("Berkas whisper.cpp rusak"); }
+                catch (Exception ex) { Log.Write("whisper zip: " + ex.Message); return Lang.T("File whisper.cpp rusak"); }
                 finally { try { File.Delete(zip); } catch (Exception) { } }
             }
             string model = Path.Combine(LocalDir, m.File);
@@ -209,7 +209,7 @@ namespace Tepi
                     DateTime next = DateTime.MinValue;
                     while ((n = input.Read(buf, 0, buf.Length)) > 0)
                     {
-                        if (cancelled()) { output.Close(); File.Delete(part); return Lang.T("Unduhan dibatalkan"); }
+                        if (cancelled()) { output.Close(); File.Delete(part); return Lang.T("Download dibatalkan"); }
                         output.Write(buf, 0, n);
                         hash.TransformBlock(buf, 0, n, null, 0);
                         got += n;
@@ -220,7 +220,7 @@ namespace Tepi
                     foreach (var b in hash.Hash) sb.Append(b.ToString("x2"));
                     output.Close();
                     // Pinned hash: a swapped file never runs
-                    if (sb.ToString() != sha) { File.Delete(part); Log.Write("sha beda: " + url); return Lang.T("Berkas unduhan tidak cocok, tidak dipakai"); }
+                    if (sb.ToString() != sha) { File.Delete(part); Log.Write("sha beda: " + url); return Lang.T("File download tidak cocok, tidak dipakai"); }
                 }
                 if (File.Exists(path)) File.Delete(path);
                 File.Move(part, path);
@@ -230,7 +230,7 @@ namespace Tepi
             {
                 Log.Write("unduh " + url + ": " + ex.Message);
                 try { if (File.Exists(part)) File.Delete(part); } catch (Exception) { }
-                return Lang.T("Unduhan gagal, cek internet");
+                return Lang.T("Download gagal, cek internet");
             }
         }
 
@@ -241,7 +241,7 @@ namespace Tepi
 
         static readonly string[] SetupErrors =
         {
-            "Model offline belum diunduh", "Butuh Visual C++ runtime dari Microsoft", "Windows memblokir whisper.cpp", "Prosesor ini tidak didukung whisper.cpp", "whisper.cpp tidak bisa dijalankan",
+            "Model offline belum di-download", "Butuh Visual C++ runtime dari Microsoft", "Windows memblokir whisper.cpp", "Prosesor ini tidak didukung whisper.cpp", "whisper.cpp tidak bisa dijalankan",
         };
 
         // Blocked or unsupported: retrying will not help
@@ -272,7 +272,7 @@ namespace Tepi
         public static SpeechResult Local(LocalModel m, byte[] wav, string lang, string prompt)
         {
             var res = new SpeechResult();
-            if (!LocalReady(m)) { res.Error = Lang.T("Model offline belum diunduh"); return res; }
+            if (!LocalReady(m)) { res.Error = Lang.T("Model offline belum di-download"); return res; }
             if (Needs.VcMissing()) { res.Error = Lang.T("Butuh Visual C++ runtime dari Microsoft"); return res; }
             string tmp = Path.Combine(Path.GetTempPath(), "tepi-dikte-" + Guid.NewGuid().ToString("N") + ".wav");
             try

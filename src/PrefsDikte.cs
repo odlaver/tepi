@@ -165,7 +165,7 @@ namespace Tepi
                 if (f != null && f.Running && f.Model == m.Id)
                 {
                     KitRow row = null;
-                    row = Row(Lang.T("Mengunduh"), "", Button(Lang.T("Batal"), false, delegate { f.Cancel = true; Rebuild(); }));
+                    row = Row(Lang.T("Men-download"), "", Button(Lang.T("Batal"), false, delegate { f.Cancel = true; Rebuild(); }));
                     add(row);
                     if (fetchTick == null)
                     {
@@ -184,15 +184,16 @@ namespace Tepi
                     // Setup page: downloaded, but dictation still elsewhere
                     if (fetching != null && Ai.SttId != Ai.Offline)
                     {
-                        add(Row(Lang.T("Model sudah diunduh"), Lang.F("{0} di laptop ini", Mb(Speech.LocalBytes())), Button(Lang.T("Pakai untuk dikte"), true, delegate { fetching(); Rebuild(); })));
+                        add(Row(Lang.T("Model sudah di-download"), Lang.F("{0} di laptop ini", Mb(Speech.LocalBytes())), Button(Lang.T("Pakai untuk dikte"), true, delegate { fetching(); Rebuild(); })));
                         return;
                     }
                     add(Row(Lang.T("Siap dipakai"), remote ? Lang.F("{0} di laptop ini, dipakai saat internet putus", Mb(Speech.LocalBytes())) : Lang.F("{0} di laptop ini", Mb(Speech.LocalBytes())),
                         Button(Lang.T("Hapus"), false, delegate { Speech.RemoveLocal(); Rebuild(); })));
                     return;
                 }
+                if (Paket.Ada) { add(Row(Lang.T("Download model"), Lang.T("Tidak tersedia di versi Microsoft Store"), null)); return; }
                 string note = f != null && f.Error != null && !f.Cancel && f.Model == m.Id ? f.Error : Lang.T("whisper.cpp dan model dari Hugging Face, dicek SHA-256");
-                add(Row(Lang.T("Unduh model"), Mb(Speech.Missing(m)) + " · " + note, Button(Lang.T("Unduh"), !remote, delegate { if (fetching != null) fetching(); island.FetchModel(m); Rebuild(); })));
+                add(Row(Lang.T("Download model"), Mb(Speech.Missing(m)) + " · " + note, Button(Lang.T("Download"), !remote, delegate { if (fetching != null) fetching(); island.FetchModel(m); Rebuild(); })));
             }
 
             KitRow fetchRow;

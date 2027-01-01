@@ -213,7 +213,7 @@ namespace Tepi
                 case ConvKind.Html: return "HTML";
                 case ConvKind.Zip: return "ZIP";
                 case ConvKind.Folder: return "Folder";
-                default: return Lang.T("Berkas");
+                default: return Lang.T("File");
             }
         }
 
@@ -704,7 +704,7 @@ namespace Tepi
 
         static void PdfPagesOut(ConvJob job, PdfDocument doc, string dir, string name, string id)
         {
-            if (doc.IsPasswordProtected) throw new InvalidOperationException(Lang.T("PDF dikunci kata sandi"));
+            if (doc.IsPasswordProtected) throw new InvalidOperationException(Lang.T("PDF dikunci password"));
             uint count = doc.PageCount;
             string outDir = count > 1 ? UniqueDir(dir, name) : dir;
             if (count > 1) Directory.CreateDirectory(outDir);
@@ -930,7 +930,7 @@ namespace Tepi
                     if (job.Cancelled) return;
                 }
                 var made = Directory.GetFiles(tmp);
-                if (made.Length == 0) throw new InvalidOperationException(Lang.T("LibreOffice tidak menghasilkan berkas"));
+                if (made.Length == 0) throw new InvalidOperationException(Lang.T("LibreOffice tidak menghasilkan file"));
                 File.Move(made[0], outPath);
             }
             finally { TryDelete(tmp); }
@@ -1054,7 +1054,7 @@ namespace Tepi
                     Shrunk(job, src, mp3, delegate { Ffmpeg(job, src, mp3, "-vn -c:a libmp3lame -b:a 128k"); });
                     break;
                 default:
-                    throw new NotSupportedException(Lang.T("Berkas ini tidak bisa dikompres"));
+                    throw new NotSupportedException(Lang.T("File ini tidak bisa dikompres"));
             }
         }
 
@@ -1272,7 +1272,7 @@ namespace Tepi
             }
             if (mine != null) mine.Dispose();
             if (error != null) throw error;
-            if (!File.Exists(outPath)) throw new InvalidOperationException(Lang.T("Word tidak menghasilkan berkas"));
+            if (!File.Exists(outPath)) throw new InvalidOperationException(Lang.T("Word tidak menghasilkan file"));
         }
 
         static object Com(object target, string name, BindingFlags how, params object[] args)

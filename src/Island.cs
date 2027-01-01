@@ -2148,7 +2148,7 @@ namespace Tepi
                     });
                 FillFocusMenu(focusItem);
                 updateItem.Visible = newVersion != null;
-                if (newVersion != null) updateItem.Text = newRebuild && newAsset != null ? Lang.T("Perbarui Tepi") : Lang.F(newAsset != null ? Lang.T("Perbarui ke Tepi {0}") : Lang.T("Unduh Tepi {0}"), newVersion);
+                if (newVersion != null) updateItem.Text = newRebuild && newAsset != null ? Lang.T("Perbarui Tepi") : Lang.F(newAsset != null ? Lang.T("Perbarui ke Tepi {0}") : Lang.T("Download Tepi {0}"), newVersion);
                 CheckLinks();
                 hookItem.DropDownItems.Clear();
                 hookItem.DropDownItems.Add(new ToolStripMenuItem("Claude Code" + (hookProfiles > 0 ? "" : Lang.T(" · tidak ditemukan")), null, delegate { ToggleHooks(); })

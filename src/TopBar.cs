@@ -797,7 +797,7 @@ namespace Tepi
                 bool en = Lang.English;
                 switch (id)
                 {
-                    case "m:file": return en ? "File" : "Berkas";
+                    case "m:file": return en ? "File" : "File";
                     case "m:edit": return "Edit";
                     case "m:view": return en ? "View" : "Tampilan";
                     case "m:window": return en ? "Window" : "Jendela";
@@ -853,7 +853,7 @@ namespace Tepi
                         add("Perkecil", Press(target, 0x11, 0xBD), "Ctrl+-", true);
                         add("Ukuran asli", Press(target, 0x11, 0x30), "Ctrl+0", true);
                         m.Items.Add(new ToolStripSeparator());
-                        add("Layar penuh", Press(target, 0x7A), "F11", true);
+                        add("Fullscreen", Press(target, 0x7A), "F11", true);
                         break;
                     case "m:window":
                         add("Minimalkan", delegate { ShellApp.Minimize(target); }, null, true);

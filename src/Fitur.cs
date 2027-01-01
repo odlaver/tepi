@@ -235,7 +235,7 @@ namespace Tepi
             }
             if (set) return null;
             string page = f.Page.Length > 0 ? f.Page : "keys";
-            return Mati(taken ? "Pintasannya dipakai aplikasi lain. Pasang yang baru." : "Pintasannya belum dipasang.", page, f.Row);
+            return Mati(taken ? "Shortcut-nya dipakai aplikasi lain. Pasang yang baru." : "Shortcut-nya belum dipasang.", page, f.Row);
         }
     }
 }

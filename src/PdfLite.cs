@@ -86,7 +86,7 @@ namespace Tepi
         {
             b = data;
             headerAt = Find(b, "%PDF-", 0, Math.Min(b.Length, 1024));
-            if (headerAt < 0) throw new InvalidDataException(Lang.T("Bukan berkas PDF"));
+            if (headerAt < 0) throw new InvalidDataException(Lang.T("Bukan file PDF"));
             Version = Encoding.ASCII.GetString(b, headerAt + 5, 3);
             try { LoadXref(); }
             catch (Exception ex) { Log.Write("pdf xref: " + ex.Message); Trailer = null; }
@@ -696,7 +696,7 @@ namespace Tepi
         public static Result Compress(string src, string dst, int maxSide, long quality, Action<float> progress)
         {
             var file = PdfFile.Open(src);
-            if (file.Encrypted) throw new InvalidOperationException(Lang.T("PDF dikunci kata sandi"));
+            if (file.Encrypted) throw new InvalidOperationException(Lang.T("PDF dikunci password"));
             var doc = new Doc();
             var imp = new Importer(file, doc);
             var root = imp.Copy(file.Trailer.Get("Root"));
@@ -740,7 +740,7 @@ namespace Tepi
             for (int f = 0; f < files.Count; f++)
             {
                 var file = PdfFile.Open(files[f]);
-                if (file.Encrypted) throw new InvalidOperationException(Path.GetFileName(files[f]) + ": " + Lang.T("PDF dikunci kata sandi"));
+                if (file.Encrypted) throw new InvalidOperationException(Path.GetFileName(files[f]) + ": " + Lang.T("PDF dikunci password"));
                 if (string.CompareOrdinal(file.Version, version) > 0) version = file.Version;
                 var imp = new Importer(file, doc);
                 var pages = file.Pages();

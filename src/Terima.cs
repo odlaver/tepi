@@ -74,7 +74,7 @@ namespace Tepi
             {
                 if (!ReferenceEquals(box, inbox)) return;
                 CloseTerima();
-                ShowWarn(IcoTerima, Lang.T("Terima berkas ditutup"), Lang.T("Terlalu banyak alamat salah dari jaringan"), true);
+                ShowWarn(IcoTerima, Lang.T("Terima file ditutup"), Lang.T("Terlalu banyak alamat salah dari jaringan"), true);
             });
             CloseKirim();
             if (!box.Start(TerimaPort())) { ShowFail(IcoTerima, Lang.T("Port tidak bisa dibuka"), at.ToString(), true); return; }
@@ -144,7 +144,7 @@ namespace Tepi
             t.Done = true;
             t.Got = t.Size;
             if (ShelfOn) AddToShelf(new[] { path });
-            ShowOk(IcoTerima, Lang.T("Berkas diterima"), name, true);
+            ShowOk(IcoTerima, Lang.T("File diterima"), name, true);
             if (toast != null && toast.View == View.Info && toast.Detail == name) toast.Data = TerimaTag;
             Kick();
         }
@@ -170,7 +170,7 @@ namespace Tepi
 
         string DescribeTerima()
         {
-            return inbox == null ? "" : Lang.T("Terima berkas lewat QR") + ". " + inbox.Bind + ":" + inbox.Port;
+            return inbox == null ? "" : Lang.T("Terima file lewat QR") + ". " + inbox.Bind + ":" + inbox.Port;
         }
 
         // Island view
@@ -203,7 +203,7 @@ namespace Tepi
             }
             // Ring top meets the tile top
             float x = tile.Right + 18, right = w - 16, cy = 27;
-            string title = inboxDraining ? Lang.T("Menyelesaikan kiriman") : Lang.T("Terima berkas");
+            string title = inboxDraining ? Lang.T("Menyelesaikan kiriman") : Lang.T("Terima file");
             p.Text(title, Ink.Semi(14f), p.T.Text, x, cy, right - x - (inboxDraining ? 0 : 66), StringAlignment.Near);
             p.Text(box.Bind + ":" + box.Port, Ink.Text(12f), p.T.Sub, x, cy + 20, right - x, StringAlignment.Near);
             if (!inboxDraining)
@@ -216,7 +216,7 @@ namespace Tepi
             if (inboxFiles.Count == 0)
             {
                 ry = 86;
-                p.Text(Lang.T("Pindai dengan kamera HP"), Ink.Text(12.5f), p.T.Text, x, ry + 2, right - x, StringAlignment.Near);
+                p.Text(Lang.T("Scan dengan kamera HP"), Ink.Text(12.5f), p.T.Text, x, ry + 2, right - x, StringAlignment.Near);
                 p.Text(Lang.T("Satu Wi-Fi dengan laptop"), Ink.Small(11.5f), p.T.Sub, x, ry + 22, right - x, StringAlignment.Near);
                 p.Text(Lang.F("Masuk ke {0} dan Rak", Path.GetFileName(TerimaDir().TrimEnd('\\'))), Ink.Small(11.5f), p.T.Sub, x, ry + 40, right - x, StringAlignment.Near);
             }
@@ -268,7 +268,7 @@ namespace Tepi
         // Tray: shown while the feature is on
         ToolStripMenuItem TerimaTrayItem()
         {
-            var item = new ToolStripMenuItem(Lang.T("Terima berkas lewat QR"), null, delegate { ToggleTerima(); }) { Visible = false };
+            var item = new ToolStripMenuItem(Lang.T("Terima file lewat QR"), null, delegate { ToggleTerima(); }) { Visible = false };
             menu.Opening += delegate
             {
                 item.Visible = TerimaFeature;
@@ -296,7 +296,7 @@ namespace Tepi
             // Terima berkas lewat QR sub page
             void TerimaRows(Action<string> cap, Action<KitRow> add)
             {
-                var main = Row(Lang.T("Terima berkas lewat QR"), Lang.T("HP satu Wi-Fi memindai QR di island, lalu mengunggah lewat browser"),
+                var main = Row(Lang.T("Terima file lewat QR"), Lang.T("HP satu Wi-Fi scan QR di island, lalu upload lewat browser"),
                     Switch("terima", false, on =>
                     {
                         island.SetFlag("terima", on);
@@ -306,7 +306,7 @@ namespace Tepi
                 main.Glyph = IcoTerima;
                 add(main);
                 bool on2 = settings.GetBool("terima", false);
-                if (!on2 && !listing) { add(Turunan("Mulai terima", "Folder tujuan", "Batas per berkas", "Tetap buka sesudah kiriman selesai")); return; }
+                if (!on2 && !listing) { add(Turunan("Mulai terima", "Folder tujuan", "Batas per file", "Tetap buka sesudah kiriman selesai")); return; }
                 var open = Button(Lang.T("Tampilkan QR"), false, delegate { island.OpenTerima(); });
                 open.Enabled = on2;
                 var openRow = Row(Lang.T("Mulai terima"), Lang.T("Port terbuka selama QR tampil, paling lama 5 menit. Juga dari tray dan Rak"), open);
@@ -318,7 +318,7 @@ namespace Tepi
                     if (settings.Get("terima.dir", "").Length > 0) settings.Set("terima.dir", "");
                     else
                     {
-                        using (var d = new FolderBrowserDialog { Description = Lang.T("Folder untuk berkas dari HP"), SelectedPath = island.TerimaDir() })
+                        using (var d = new FolderBrowserDialog { Description = Lang.T("Folder untuk file dari HP"), SelectedPath = island.TerimaDir() })
                         {
                             if (FocusHome.Ask(d, this) != DialogResult.OK || d.SelectedPath.StartsWith(@"\\")) return;
                             settings.Set("terima.dir", d.SelectedPath);
@@ -334,7 +334,7 @@ namespace Tepi
                 int mb = settings.GetInt("terima.max", 500);
                 var sizes = Popup(new[] { "100 MB", "500 MB", "1 GB", "2 GB" }, Math.Max(0, Array.IndexOf(TerimaSizes, mb)), i => { settings.Set("terima.max", TerimaSizes[i]); settings.Save(); });
                 sizes.Enabled = on2;
-                var sizeRow = Row(Lang.T("Batas per berkas"), Lang.T("Satu sesi menerima paling banyak 50 berkas dan 2 GB"), sizes);
+                var sizeRow = Row(Lang.T("Batas per file"), Lang.T("Satu sesi menerima paling banyak 50 file dan 2 GB"), sizes);
                 sizeRow.Glyph = (char)0xE7B8;
                 var keep = Switch("terima.keep", false, v => { settings.Set("terima.keep", v); settings.Save(); });
                 keep.Enabled = on2;

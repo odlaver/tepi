@@ -88,7 +88,7 @@ namespace Tepi
             var t = ShowToast(View.Info, 10, 2, true);
             if (t == null) return;
             t.Glyph = '\uE8B7';
-            t.Title = Lang.F("{0} berkas lepas di Downloads", n);
+            t.Title = Lang.F("{0} file lepas di Downloads", n);
             t.Detail = Lang.T("Klik untuk merapikan");
             t.Data = new Action(delegate { RunTidy(); });
             Kick();
@@ -179,8 +179,8 @@ namespace Tepi
                     var t = ShowToast(View.Info, 4, 3, true, true);
                     if (t == null) return;
                     t.Glyph = '\uE8B7';
-                    t.Title = moves.Count == 0 ? Lang.T("Downloads sudah rapi") : Lang.F("{0} berkas dirapikan", moves.Count);
-                    t.Detail = moves.Count == 0 ? (skipped > 0 ? Lang.F("{0} berkas sedang dipakai", skipped) : "") : Lang.T("Klik untuk mengurungkan");
+                    t.Title = moves.Count == 0 ? Lang.T("Downloads sudah rapi") : Lang.F("{0} file dirapikan", moves.Count);
+                    t.Detail = moves.Count == 0 ? (skipped > 0 ? Lang.F("{0} file sedang dipakai", skipped) : "") : Lang.T("Klik untuk mengurungkan");
                     if (moves.Count > 0) t.Data = new Action(delegate { UndoTidy(); });
                     Kick();
                 });
@@ -248,7 +248,7 @@ namespace Tepi
                     string here = TidyDir();
                     tidyNudged = here == null ? 0 : Loose(here).Count;
                     tidyNudgedUtc = DateTime.UtcNow;
-                    ShowOk('\uE7A7', Lang.F("{0} berkas dikembalikan", back), missing > 0 ? Lang.F("{0} sudah dipindah atau dihapus", missing) : "", true);
+                    ShowOk('\uE7A7', Lang.F("{0} file dikembalikan", back), missing > 0 ? Lang.F("{0} sudah dipindah atau dihapus", missing) : "", true);
                 });
             });
         }

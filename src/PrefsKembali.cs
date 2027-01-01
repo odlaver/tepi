@@ -187,7 +187,7 @@ namespace Tepi
                     foreach (var k in kembali)
                         if (settings.Get(k.Key, null) != k.Value[1]) { kembali = null; kembaliPage = null; break; }
                 bool undo = kembali != null;
-                kakiRow.Detail = undo ? Lang.T("Halaman dikembalikan ke bawaan") : Lang.T("Pilihan di halaman ini kembali ke bawaan. Bisa diurungkan.");
+                kakiRow.Detail = undo ? Lang.T("Halaman dikembalikan ke default") : Lang.T("Pilihan di halaman ini kembali ke default. Bisa diurungkan.");
                 kakiButton.Text = undo ? Lang.T("Urungkan") : Lang.T("Kembalikan");
                 kakiButton.Width = TextRenderer.MeasureText(kakiButton.Text, kakiButton.Font).Width + (int)(32 * Ui);
                 kakiButton.Enabled = undo || Berubah(section);

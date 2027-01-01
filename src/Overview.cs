@@ -24,7 +24,7 @@ namespace Tepi
         static readonly string[] HomeNotes =
         {
             "Saat pemakaian 70% ke atas", "Saat musik diputar", "Sesi agen dan izin yang menunggu", "Saat timer berjalan", "Kelas dan tenggat terdekat",
-            "Pesan yang belum dibuka", "Berkas di Rak", "Suhu dan peringatan hujan", "Laptop dan perangkat Bluetooth", "Teks terakhir yang disalin", "Waktu sholat berikutnya"
+            "Pesan yang belum dibuka", "File di Rak", "Suhu dan peringatan hujan", "Laptop dan perangkat Bluetooth", "Teks terakhir yang disalin", "Waktu sholat berikutnya"
         };
         static readonly char[] HomeGlyphs = { '\uEC4A', '\uE8D6', '\uE756', '\uE916', '\uE7BE', '\uE8BD', '\uE7B8', '\uE753', '\uE83F', '\uE77F', '\uE708' };
         const string DefaultHome = "quota,media,agents,timer,class,messages,shelf";
@@ -582,7 +582,7 @@ namespace Tepi
         void DrawShelfCard(RectangleF r)
         {
             CardBase(r, "homeShelf", HomeCard.Shelf, delegate { shelfSeg = 0; shelfSegX.Snap(0); SetPage(PageShelf, false); });
-            CardCaption(r, '\uE7B8', Lang.F("{0} berkas di rak", shelf.Count));
+            CardCaption(r, '\uE7B8', Lang.F("{0} file di rak", shelf.Count));
             int show = Math.Min(Math.Max(1, (int)((r.Width - 26) / 40)), shelf.Count);
             for (int i = 0; i < show; i++) DrawShelfThumb(shelf[i], new RectangleF(r.X + 16 + i * 40, r.Y + 42, 34, 34), 9);
         }

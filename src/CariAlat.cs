@@ -33,7 +33,7 @@ namespace Tepi
                 case SuruhHotkey: return "Ketik perintah, misalnya timer 10 menit";
                 case FixHotkey: return "Ejaan teks yang diblok dibetulkan di tempatnya";
                 case TranslateHotkey: return "Teks yang diblok diterjemahkan di tempatnya";
-                case SpotHotkey: return "Cari aplikasi, berkas, dan fitur Tepi";
+                case SpotHotkey: return "Cari aplikasi, file, dan fitur Tepi";
                 case AskHotkey: return "Kotaki bagian layar, AI menjelaskan tulisannya";
                 case NextWindowHotkey: return "Misalnya dari satu dokumen Word ke dokumen lain";
                 case ScreenRecHotkey: return "Mulai dan berhenti merekam layar";

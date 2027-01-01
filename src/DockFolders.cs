@@ -353,12 +353,12 @@ namespace Tepi
             protected override void Draw()
             {
                 p.Icon((char)0xE8B7, 14f, p.T.Sub, Pad + 12, 26);
-                p.Text(downloads ? Lang.T("Unduhan") : StackName(dir), Ink.Semi(14f), p.T.Text, Pad + 30, 26, W - Pad * 2 - 70, StringAlignment.Near);
+                p.Text(downloads ? Lang.T("Downloads") : StackName(dir), Ink.Semi(14f), p.T.Text, Pad + 30, 26, W - Pad * 2 - 70, StringAlignment.Near);
                 Button(new RectangleF(W - Pad - 29, 10, 34, 32), "view", grid ? (char)0xE8FD : (char)0xF0E2, grid ? Lang.T("Tampilkan sebagai daftar") : Lang.T("Tampilkan sebagai kisi"), 14f);
                 int n = Count;
                 if (n == 0)
                 {
-                    string empty = readList == null ? Lang.T("Membaca folder…") : error != null ? Lang.T("Folder tidak bisa dibaca") : downloads ? Lang.T("Belum ada unduhan") : Lang.T("Folder kosong");
+                    string empty = readList == null ? Lang.T("Membaca folder…") : error != null ? Lang.T("Folder tidak bisa dibaca") : downloads ? Lang.T("Belum ada download") : Lang.T("Folder kosong");
                     p.TextCenter(empty, Ink.Small(12.5f), p.T.Sub, W / 2, Head + 32);
                 }
                 else if (grid) DrawGrid(n);
@@ -368,7 +368,7 @@ namespace Tepi
                 float hk = HotK("open");
                 if (hk > 0) p.FillRound(open, 10, Ink.A(p.T.FillHover, hk));
                 p.Icon((char)0xE838, 13f, Ink.Mix(p.T.Sub, p.T.Text, hk), open.X + 18, open.Y + open.Height / 2);
-                p.Text(downloads ? Lang.T("Buka folder Unduhan") : Lang.T("Buka folder"), Ink.Small(12.5f), Ink.Mix(p.T.Sub, p.T.Text, hk), open.X + 36, open.Y + open.Height / 2, open.Width - 46, StringAlignment.Near);
+                p.Text(downloads ? Lang.T("Buka folder Downloads") : Lang.T("Buka folder"), Ink.Small(12.5f), Ink.Mix(p.T.Sub, p.T.Text, hk), open.X + 36, open.Y + open.Height / 2, open.Width - 46, StringAlignment.Near);
             }
 
             void DrawList(int n)

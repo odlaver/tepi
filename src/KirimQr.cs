@@ -112,11 +112,11 @@ namespace Tepi
             if (n == 0)
             {
                 if (card.Folders > 0) KirimSay(2, Lang.T("Folder tidak bisa dikirim"), Lang.T("Jadikan ZIP dulu, lalu kirim ZIP itu"));
-                else if (card.Remote > 0) KirimSay(2, Lang.T("Berkas jaringan tidak bisa dikirim"), Lang.T("Salin dulu ke laptop ini"));
-                else KirimSay(2, Lang.T("Berkasnya sudah tidak ada"), Lang.T("Mungkin sudah dipindah atau dihapus"));
+                else if (card.Remote > 0) KirimSay(2, Lang.T("File jaringan tidak bisa dikirim"), Lang.T("Salin dulu ke laptop ini"));
+                else KirimSay(2, Lang.T("File-nya sudah tidak ada"), Lang.T("Mungkin sudah dipindah atau dihapus"));
                 return;
             }
-            if (n > KirimMax) { KirimSay(2, Lang.T("Terlalu banyak berkas"), Lang.F("Paling banyak {0} sekali kirim. Jadikan satu ZIP dulu", KirimMax)); return; }
+            if (n > KirimMax) { KirimSay(2, Lang.T("Terlalu banyak file"), Lang.F("Paling banyak {0} sekali kirim. Jadikan satu ZIP dulu", KirimMax)); return; }
             if (spot == null) { KirimSay(3, Lang.T("Tidak ada jaringan lokal"), Lang.T("Sambungkan laptop ke Wi-Fi atau hotspot HP")); return; }
             // One session at a time
             CloseKirim();
@@ -138,7 +138,7 @@ namespace Tepi
             bool link = KirimIsLink(text);
             string raw = text.Trim();
             var dark = KirimFits(raw) ? Qr.Encode(raw) : null;
-            if (dark == null) { KirimSay(3, Lang.T("Teks terlalu panjang untuk QR"), Lang.T("Potong dulu, atau kirim sebagai berkas")); return; }
+            if (dark == null) { KirimSay(3, Lang.T("Teks terlalu panjang untuk QR"), Lang.T("Potong dulu, atau kirim sebagai file")); return; }
             CloseKirim();
             CloseTerima();
             PlaceKirim(new KirimCard { Dark = dark, Link = link, Text = Fmt.OneLine(Fmt.Visible(raw), 400) });
@@ -193,7 +193,7 @@ namespace Tepi
                 return true;
             }
             if (kirim == null || kirim.Box == null || kirim.Box.Sending == 0) return false;
-            KirimSay(2, Lang.T("Masih ada unduhan berjalan"), Lang.T("Tunggu selesai atau tutup kartunya dulu"));
+            KirimSay(2, Lang.T("Masih ada download berjalan"), Lang.T("Tunggu selesai atau tutup kartunya dulu"));
             return true;
         }
 
@@ -292,12 +292,12 @@ namespace Tepi
 
         const string KirimHelp = "HP harus memakai Wi-Fi yang sama dengan laptop. Wi-Fi kampus dan kantor sering memisahkan antar perangkat. Kalau begitu, nyalakan hotspot di HP, sambungkan laptop ke hotspot itu, lalu buat QR baru.";
 
-        static string KirimCount(int n) { return n == 1 ? Lang.T("1 unduhan") : Lang.F("{0} unduhan", n); }
+        static string KirimCount(int n) { return n == 1 ? Lang.T("1 download") : Lang.F("{0} download", n); }
 
         static string KirimAbout(KirimCard card)
         {
             int n = card.Files.Count;
-            return (n == 1 ? Lang.T("1 berkas") : Lang.F("{0} berkas", n)) + " · " + Fmt.Bytes(card.Bytes);
+            return (n == 1 ? Lang.T("1 file") : Lang.F("{0} file", n)) + " · " + Fmt.Bytes(card.Bytes);
         }
 
         // Rest of the list, skipped items
@@ -307,7 +307,7 @@ namespace Tepi
             int more = card.Files.Count - 3, lost = card.Gone + card.Remote;
             if (more > 0) parts.Add(Lang.F("+{0} lainnya", more));
             if (card.Folders > 0) parts.Add(card.Folders == 1 ? Lang.T("1 folder dilewati") : Lang.F("{0} folder dilewati", card.Folders));
-            if (lost > 0) parts.Add(lost == 1 ? Lang.T("1 berkas dilewati") : Lang.F("{0} berkas dilewati", lost));
+            if (lost > 0) parts.Add(lost == 1 ? Lang.T("1 file dilewati") : Lang.F("{0} file dilewati", lost));
             return string.Join(" · ", parts.ToArray());
         }
 
@@ -315,7 +315,7 @@ namespace Tepi
         {
             var card = kirim;
             if (card == null) return "";
-            return Lang.T("Kirim ke HP lewat QR") + ". " + (card.Box != null ? KirimAbout(card) : card.Link ? Lang.T("Tautan") : Lang.T("Teks")) + ". " + Lang.T("Pindai dengan kamera HP");
+            return Lang.T("Kirim ke HP lewat QR") + ". " + (card.Box != null ? KirimAbout(card) : card.Link ? Lang.T("Link") : Lang.T("Teks")) + ". " + Lang.T("Scan dengan kamera HP");
         }
 
         // Spoken names for this card
@@ -359,20 +359,20 @@ namespace Tepi
             if (ending) p.FillRound(tile, 18, Color.FromArgb(230, 255, 255, 255));
             // Ring top meets the tile top
             float x = tile.Right + 18, right = w - 16, cy = 27;
-            p.Text(ending ? Lang.T("Menyelesaikan unduhan") : Lang.T("Kirim ke HP"), Ink.Semi(14f), p.T.Text, x, cy, right - x - (ending ? 0 : 66), StringAlignment.Near);
+            p.Text(ending ? Lang.T("Menyelesaikan download") : Lang.T("Kirim ke HP"), Ink.Semi(14f), p.T.Text, x, cy, right - x - (ending ? 0 : 66), StringAlignment.Near);
             if (!ending)
             {
                 kirimRingAt = new RectangleF(right - 64, cy - 14, 64, 28);
                 if (kirimRing == null) kirimRing = PaintKirimRing;
                 LiveRect(kirimRingAt, kirimRing);
             }
-            p.Text(files ? KirimAbout(card) : card.Link ? Lang.T("Tautan") : Lang.T("Teks"), Ink.Text(12f), p.T.Sub, x, cy + 20, right - x, StringAlignment.Near);
+            p.Text(files ? KirimAbout(card) : card.Link ? Lang.T("Link") : Lang.T("Teks"), Ink.Text(12f), p.T.Sub, x, cy + 20, right - x, StringAlignment.Near);
             string close = Lang.T("Tutup"), first, second;
             bool good = false;
             if (!files)
             {
                 p.TextBox(card.Text, Ink.Text(12.5f), p.T.Text, new RectangleF(x, 72, right - x, 104));
-                first = Lang.T("Pindai dengan kamera HP");
+                first = Lang.T("Scan dengan kamera HP");
                 second = Lang.T("Tidak memakai jaringan");
             }
             else
@@ -383,8 +383,8 @@ namespace Tepi
                 p.Text(KirimRest(card), Ink.Small(11.5f), p.T.Sub, x, 160, right - x, StringAlignment.Near);
                 int n = box != null ? box.Downloads : 0;
                 good = box != null && box.Seen;
-                first = ending ? Lang.T("QR tidak berlaku lagi") : n > 0 ? KirimCount(n) : good ? Lang.T("Halaman terbuka di HP") : Lang.T("Pindai dengan kamera HP");
-                second = ending ? Lang.T("Kartu tertutup setelah ini") : n > 0 ? (KirimAll(card) ? Lang.T("Semua sudah diunduh") : Lang.T("Sebagian belum diunduh")) : good ? Lang.T("Belum ada unduhan") : Lang.T("di Wi-Fi yang sama");
+                first = ending ? Lang.T("QR tidak berlaku lagi") : n > 0 ? KirimCount(n) : good ? Lang.T("Halaman terbuka di HP") : Lang.T("Scan dengan kamera HP");
+                second = ending ? Lang.T("Kartu tertutup setelah ini") : n > 0 ? (KirimAll(card) ? Lang.T("Semua sudah di-download") : Lang.T("Sebagian belum di-download")) : good ? Lang.T("Belum ada download") : Lang.T("di Wi-Fi yang sama");
             }
             float cw = p.Measure(close, Ink.Semi(13f)) + 32, by = KirimH - 46, tx = good ? x + 14 : x;
             if (good) p.Circle(x + 4, by + 7, 4, p.T.Positive);
@@ -435,7 +435,7 @@ namespace Tepi
                 if (s.Live == 0 && idle-- <= 0) continue;
                 bool live = s.Live > 0;
                 float cy = r.Y + 12 + row++ * 26 - (live ? 3 : 0);
-                string state = live ? (int)(100 * s.Part) + "%" : s.Times > 1 ? Lang.F("Diunduh {0}x", s.Times) : s.Times == 1 ? Lang.T("Diunduh") : Fmt.Bytes(card.Files[i].Size);
+                string state = live ? (int)(100 * s.Part) + "%" : s.Times > 1 ? Lang.F("Di-download {0}x", s.Times) : s.Times == 1 ? Lang.T("Di-download") : Fmt.Bytes(card.Files[i].Size);
                 p.TextRight(state, Ink.Small(11f), p.T.Sub, r.Right, cy);
                 p.Text(card.Files[i].Name, Ink.Text(12.5f), p.T.Text, r.X, cy, r.Width - p.Measure(state, Ink.Small(11f)) - 10, StringAlignment.Near);
                 if (!live) continue;
@@ -462,7 +462,7 @@ namespace Tepi
 
         void PickKirim()
         {
-            using (var d = new OpenFileDialog { Multiselect = true, Title = Lang.T("Pilih berkas untuk HP"), RestoreDirectory = true })
+            using (var d = new OpenFileDialog { Multiselect = true, Title = Lang.T("Pilih file untuk HP"), RestoreDirectory = true })
                 if (FocusHome.Ask(d, this) == DialogResult.OK) KirimFiles(d.FileNames);
         }
 
@@ -472,7 +472,7 @@ namespace Tepi
             if (!KirimFeature) return false;
             bool three = shelfPaste || TerimaFeature;
             float bw = 144, x = w / 2 - (three ? bw * 1.5f + 12 : bw + 6);
-            Button(new RectangleF(x, y, bw, 34), "shelfPick", Lang.T("Pilih berkas"), true, PickShelfFiles);
+            Button(new RectangleF(x, y, bw, 34), "shelfPick", Lang.T("Pilih file"), true, PickShelfFiles);
             if (shelfPaste) Button(new RectangleF(x += bw + 12, y, bw, 34), "shelfPasteBtn", Lang.T("Tempel"), false, PasteToShelf);
             else if (TerimaFeature) Button(new RectangleF(x += bw + 12, y, bw, 34), "shelfTerimaBtn", Lang.T("Terima dari HP"), false, ToggleTerima);
             Button(new RectangleF(x + bw + 12, y, bw, 34), "shelfKirimBtn", Lang.T("Kirim ke HP"), false, PickKirim);
@@ -501,8 +501,8 @@ namespace Tepi
             if (some.Count == 0 && shelf.Count == 1) some = shelf;
             if (some.Count > 0) { KirimFiles(some.ConvertAll(s => s.Path)); return; }
             var m = new ContextMenuStrip();
-            m.Items.Add(Lang.F("Semua di Rak ({0} berkas)", shelf.Count), null, delegate { KirimFiles(shelf.ConvertAll(s => s.Path)); });
-            m.Items.Add(Lang.T("Pilih berkas…"), null, delegate { PickKirim(); });
+            m.Items.Add(Lang.F("Semua di Rak ({0} file)", shelf.Count), null, delegate { KirimFiles(shelf.ConvertAll(s => s.Path)); });
+            m.Items.Add(Lang.T("Pilih file…"), null, delegate { PickKirim(); });
             PopMenu(m, "shelfKirim");
         }
 
@@ -511,7 +511,7 @@ namespace Tepi
         {
             if (!KirimFeature) return;
             var paths = ShelfDragPaths(item);
-            m.Items.Add(paths.Length > 1 ? Lang.F("Kirim {0} berkas ke HP lewat QR", paths.Length) : Lang.T("Kirim ke HP lewat QR"), null, delegate { KirimFiles(paths); });
+            m.Items.Add(paths.Length > 1 ? Lang.F("Kirim {0} file ke HP lewat QR", paths.Length) : Lang.T("Kirim ke HP lewat QR"), null, delegate { KirimFiles(paths); });
         }
 
         // Right click on a clipboard row
@@ -519,13 +519,13 @@ namespace Tepi
         {
             var m = new ContextMenuStrip();
             m.Items.Add(Lang.T("Salin"), null, delegate { CopyClip(c); });
-            m.Items.Add(c.Pinned ? Lang.T("Lepas sematan") : Lang.T("Sematkan"), null, delegate { TogglePin(c); });
+            m.Items.Add(c.Pinned ? Lang.T("Lepas pin") : Lang.T("Pin"), null, delegate { TogglePin(c); });
             string send = Lang.T("Kirim ke HP lewat QR");
             if (c.Kind == ClipKind.Files && KirimFeature) m.Items.Add(send, null, delegate { KirimFiles(c.Files); });
             else if (c.Kind == ClipKind.Text)
             {
                 bool fits = KirimFits(c.Text.Trim()), secret = ClipGuard.Secret(c.Text);
-                var item = new ToolStripMenuItem(secret ? Lang.T("Kirim ke HP lewat QR (isinya kata sandi atau token)") : fits ? send : Lang.T("Kirim ke HP lewat QR (teks terlalu panjang)"), null, delegate { KirimText(c.Text); });
+                var item = new ToolStripMenuItem(secret ? Lang.T("Kirim ke HP lewat QR (isinya password atau token)") : fits ? send : Lang.T("Kirim ke HP lewat QR (teks terlalu panjang)"), null, delegate { KirimText(c.Text); });
                 item.Enabled = fits && !secret;
                 m.Items.Add(item);
             }
@@ -557,7 +557,7 @@ namespace Tepi
             // One row beside Terima
             KitRow KirimRow()
             {
-                var row = Row(Lang.T("Kirim ke HP lewat QR"), Lang.T("Klik kanan berkas di Rak. Port terbuka paling lama 5 menit, tanpa enkripsi"),
+                var row = Row(Lang.T("Kirim ke HP lewat QR"), Lang.T("Klik kanan file di Rak. Port terbuka paling lama 5 menit, tanpa enkripsi"),
                     Switch("kirimqr", false, on => { island.SetFlag("kirimqr", on); island.KirimOff(); }));
                 row.Glyph = IcoKirim;
                 return row;

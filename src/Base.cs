@@ -78,7 +78,7 @@ namespace Tepi
         static readonly string testDir = Environment.GetEnvironmentVariable("TEPI_DIR");
         public static bool TestMode { get { return !string.IsNullOrEmpty(testDir); } }
 
-        public static readonly string Dir = TestMode ? Path.GetFullPath(testDir) : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Tepi");
+        public static readonly string Dir = TestMode ? Path.GetFullPath(testDir) : Paket.DataDir(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Tepi"));
 
         // Agent config home; tests get a fake
         public static string Home
@@ -245,6 +245,7 @@ namespace Tepi
         {
             get
             {
+                if (Paket.Ada) return Paket.Startup;
                 using (var run = RunKey(false))
                     if (run == null || run.GetValue(Entry) == null) return false;
                 // Odd first byte: off in Task Manager
@@ -261,6 +262,7 @@ namespace Tepi
                     Log.Write("test mode: autostart untouched");
                     return;
                 }
+                if (Paket.Ada) { Paket.Startup = value; return; }
                 using (var run = RunKey(true))
                 {
                     if (!value) { run.DeleteValue(Entry, false); return; }
@@ -274,7 +276,7 @@ namespace Tepi
         // Tepi.exe moved: the entry follows
         public static void Follow()
         {
-            if (Settings.TestMode) return;
+            if (Settings.TestMode || Paket.Ada) return;
             using (var run = RunKey(true))
             {
                 string old = run.GetValue(Entry) as string;

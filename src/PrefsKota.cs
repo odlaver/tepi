@@ -36,8 +36,8 @@ namespace Tepi
                 before.Enabled = on2;
                 add(Row(Lang.T("Ingatkan sebelum"), null, before));
                 if (!on2) return;
-                add(Row(Lang.T("Suara adzan"), null, SoundSetting("sound.pray", Lang.T("Bawaan"))));
-                add(Row(Lang.T("Suara sebelum waktu"), null, SoundSetting("sound.pray.before", Lang.T("Bawaan"))));
+                add(Row(Lang.T("Suara adzan"), null, SoundSetting("sound.pray", Lang.T("Default"))));
+                add(Row(Lang.T("Suara sebelum waktu"), null, SoundSetting("sound.pray.before", Lang.T("Default"))));
             }
 
             KitRow CountryRow(City city)

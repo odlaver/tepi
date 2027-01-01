@@ -4,7 +4,7 @@
 
 Plugin Tepi adalah skrip atau program biasa yang berjalan di prosesnya sendiri dan bicara ke Tepi lewat [protokol](protokol.md). Tepi tidak memuat kode orang lain dan tidak pernah menjalankan perintah dari skrip. Tombol di island hanya mengembalikan label yang dipilih, lalu skripnya sendiri yang memutuskan langkah berikutnya.
 
-Keempat contoh di bawah butuh **Pengaturan › Agen coding › Skrip dan MCP › Aktivitas dari skrip** menyala. Simpan sebagai berkas `.ps1` dan jalankan dari PowerShell. Kalau Tepi tidak sedang jalan, perintah utamanya tetap berjalan seperti biasa, hanya tanpa island.
+Keempat contoh di bawah butuh **Pengaturan › Agen coding › Skrip dan MCP › Aktivitas dari skrip** menyala. Simpan sebagai file `.ps1` dan jalankan dari PowerShell. Kalau Tepi tidak sedang jalan, perintah utamanya tetap berjalan seperti biasa, hanya tanpa island.
 
 Semua contoh memakai dua baris pembuka yang sama:
 
@@ -37,7 +37,7 @@ else { Tepi --activity $id --fail --detail "kode $kode setelah $lama" }
 exit $kode
 ```
 
-Versi cmd, `bangun.cmd`. Di berkas `.cmd`, cmd menunggu `Tepi.exe` selesai dengan sendirinya. Ganti baris `set` dengan lokasi `Tepi.exe`, dan tulis perintahnya tanpa tanda kutip.
+Versi cmd, `bangun.cmd`. Di file `.cmd`, cmd menunggu `Tepi.exe` selesai dengan sendirinya. Ganti baris `set` dengan lokasi `Tepi.exe`, dan tulis perintahnya tanpa tanda kutip.
 
 ```bat
 @echo off
@@ -77,7 +77,7 @@ exit 1
 
 ## Render ffmpeg
 
-`render.ps1`: progres render dari `-progress pipe:1`, dibandingkan dengan durasi berkas masukan dari `ffprobe`.
+`render.ps1`: progres render dari `-progress pipe:1`, dibandingkan dengan durasi file masukan dari `ffprobe`.
 
 ```powershell
 # Pakai: .\render.ps1 masuk.mov keluar.mp4 [opsi ffmpeg lain]
@@ -102,7 +102,7 @@ else { Tepi --activity $id --fail --detail "ffmpeg kode $LASTEXITCODE" }
 
 Setiap pembaruan memperpanjang `--ttl 120`. Kalau ffmpeg macet atau skripnya dihentikan, aktivitasnya hilang sendiri dua menit kemudian.
 
-## Unduh dengan yt-dlp
+## Download dengan yt-dlp
 
 `unduh.ps1`: persen dan judul dari `--progress-template`. Baris lain dari yt-dlp tetap tampil di terminal.
 

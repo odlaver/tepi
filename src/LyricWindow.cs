@@ -210,12 +210,12 @@ namespace Tepi
                 base.OnDragDrop(e);
                 string path = DroppedLyric(e);
                 if (path == null) return;
-                if (!isle.mediaInfo.Present) { isle.ShowWarn(IcoLyricFile, Lang.T("Putar lagunya dulu"), Lang.T("Berkas lirik dipasang ke lagu yang sedang diputar"), true); return; }
+                if (!isle.mediaInfo.Present) { isle.ShowWarn(IcoLyricFile, Lang.T("Putar lagunya dulu"), Lang.T("File lirik dipasang ke lagu yang sedang diputar"), true); return; }
                 string text = ReadLyricFile(path);
-                if (text == null) { isle.ShowFail(IcoLyricFile, Lang.T("Berkas lirik tidak terbaca"), Path.GetFileName(path), true); return; }
+                if (text == null) { isle.ShowFail(IcoLyricFile, Lang.T("File lirik tidak terbaca"), Path.GetFileName(path), true); return; }
                 bool synced = LrcStamp.IsMatch(text);
                 isle.UseLyricVersion(new LyricVersion { Synced = synced ? text : null, Plain = synced ? null : text });
-                isle.ShowOk(IcoLyricFile, synced ? Lang.T("Lirik dari berkas dipakai") : Lang.T("Lirik tanpa waktu dipakai"), Path.GetFileName(path), true);
+                isle.ShowOk(IcoLyricFile, synced ? Lang.T("Lirik dari file dipakai") : Lang.T("Lirik tanpa waktu dipakai"), Path.GetFileName(path), true);
             }
 
             const char IcoLyricFile = '\uE8D6';

@@ -356,10 +356,10 @@ namespace Tepi
                     p.Text(n.Ssid, Ink.Semi(13f), p.T.Text, row.X + 46, cy - 8, row.Width - 140, StringAlignment.Near);
                     var now = isle.net.Current;
                     string sub = n.Connected && now.Captive ? Lang.T("Perlu login, klik untuk masuk") : n.Connected && now.Any && !now.Online ? Lang.T("Tersambung, tanpa internet")
-                               : n.Connected ? Lang.T("Tersambung") : n.Known ? Lang.T("Tersimpan") : n.Open ? Lang.T("Terbuka") : n.Personal ? Lang.T("Butuh kata sandi") : Lang.T("Masuk lewat Pengaturan");
+                               : n.Connected ? Lang.T("Tersambung") : n.Known ? Lang.T("Tersimpan") : n.Open ? Lang.T("Terbuka") : n.Personal ? Lang.T("Butuh password") : Lang.T("Masuk lewat Pengaturan");
                     if (turning) p.Text(joinState == Busy ? Lang.T("Menyambungkan…") : Lang.T("Memutus…"), Ink.Semi(11.5f), p.T.Text, row.X + 46, cy + 9, row.Width - 60, StringAlignment.Near);
                     else if (mine && joinState == Failed && !n.Connected)
-                        p.Text(n.Personal && !n.Known ? Lang.T("Gagal menyambung, cek kata sandi") : Lang.T("Gagal menyambung"), Ink.Semi(11.5f), p.T.Negative, row.X + 46, cy + 9, row.Width - 60, StringAlignment.Near);
+                        p.Text(n.Personal && !n.Known ? Lang.T("Gagal menyambung, cek password") : Lang.T("Gagal menyambung"), Ink.Semi(11.5f), p.T.Negative, row.X + 46, cy + 9, row.Width - 60, StringAlignment.Near);
                     else p.Text(sub, Ink.Small(11f), n.Connected ? p.T.AccentText : p.T.Sub, row.X + 46, cy + 9, row.Width - 140, StringAlignment.Near);
                     Unsquish(head, s);
                     p.Alpha = rowKeep;
@@ -407,7 +407,7 @@ namespace Tepi
                 float cy = box.Y + box.Height / 2;
                 var f = Ink.Semi(13f);
                 string shown = password.Length == 0 ? null : new string('•', password.Length);
-                if (shown == null) p.Text(Lang.T("Kata sandi"), Ink.Small(12f), p.T.Sub, box.X + 12, cy, box.Width - 20, StringAlignment.Near);
+                if (shown == null) p.Text(Lang.T("Password"), Ink.Small(12f), p.T.Sub, box.X + 12, cy, box.Width - 20, StringAlignment.Near);
                 else p.Text(shown, f, p.T.Text, box.X + 12, cy, box.Width - 20, StringAlignment.Near);
                 float caret = box.X + 12 + (shown != null ? Math.Min(box.Width - 24, p.Measure(shown, f)) + 1 : -2);
                 g.DrawLine(p.P(p.T.Text, 1.4f), caret, cy - 8, caret, cy + 8);

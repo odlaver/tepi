@@ -150,7 +150,7 @@ namespace Tepi
                 var d = PintasanDari(mark);
                 if (d == null) return null;
                 string combo = HotkeyText(d.Id);
-                return combo.Length > 0 ? combo : Lang.F("pintasan {0} (belum dipasang)", Lang.T(d.Name));
+                return combo.Length > 0 ? combo : Lang.F("shortcut {0} (belum dipasang)", Lang.T(d.Name));
             }
             if (mark == "kalimat:buka")
                 return settings.Get("panel.open", "hover") == "click" ? Lang.T("Klik island.") : Lang.T("Arahkan kursor ke island.");

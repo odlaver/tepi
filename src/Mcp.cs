@@ -218,7 +218,7 @@ namespace Tepi
         // Generic client entry: command and args
         internal static string McpConfig()
         {
-            return "{\r\n  \"mcpServers\": {\r\n    \"tepi\": {\r\n      \"command\": " + Json.Encode(Application.ExecutablePath) + ",\r\n      \"args\": [\"--mcp\"]\r\n    }\r\n  }\r\n}\r\n";
+            return "{\r\n  \"mcpServers\": {\r\n    \"tepi\": {\r\n      \"command\": " + Json.Encode(Paket.Exe) + ",\r\n      \"args\": [\"--mcp\"]\r\n    }\r\n  }\r\n}\r\n";
         }
 
         void CopyMcpConfig()

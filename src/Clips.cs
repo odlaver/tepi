@@ -345,7 +345,7 @@ namespace Tepi
             {
                 int pins = 0;
                 foreach (var x in clips) if (x.Pinned) pins++;
-                if (pins >= ClipPinMax) { ShowWarn('\uE718', Lang.F("Maksimal {0} sematan", ClipPinMax), "", true); return; }
+                if (pins >= ClipPinMax) { ShowWarn('\uE718', Lang.F("Maksimal {0} pin", ClipPinMax), "", true); return; }
             }
             clips.Remove(c);
             c.Pinned = !c.Pinned;
@@ -383,7 +383,7 @@ namespace Tepi
             var d = ClipData(c);
             if (d == null)
             {
-                if (c.Kind == ClipKind.Files) ShowWarn('\uE8B7', Lang.T("Berkasnya sudah tidak ada"), "", true);
+                if (c.Kind == ClipKind.Files) ShowWarn('\uE8B7', Lang.T("File-nya sudah tidak ada"), "", true);
                 else ShowWarn('\uEB9F', Lang.T("Gambar asli tidak disimpan"), Lang.T("Terlalu besar untuk riwayat"), true);
                 return false;
             }
@@ -431,9 +431,9 @@ namespace Tepi
         {
             string ago = Fmt.Ago(c.Utc);
             if (c.Kind == ClipKind.Text) return Lang.F("{0} karakter", c.Text.Length) + " · " + ago;
-            if (c.Kind == ClipKind.Image) return c.W + " × " + c.H + " · " + ago + (c.Png == null ? " · " + Lang.T("pratinjau saja") : "");
+            if (c.Kind == ClipKind.Image) return c.W + " × " + c.H + " · " + ago + (c.Png == null ? " · " + Lang.T("preview saja") : "");
             string dir = Path.GetDirectoryName(c.Files[0].TrimEnd('\\')) ?? "";
-            return Lang.F("{0} berkas", c.Files.Length) + " · " + ago + (dir.Length > 0 ? " · " + dir : "");
+            return Lang.F("{0} file", c.Files.Length) + " · " + ago + (dir.Length > 0 ? " · " + dir : "");
         }
     }
 }

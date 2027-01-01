@@ -90,7 +90,7 @@ namespace Tepi
                 if (id == "downloads")
                 {
                     float pr = DownloadProgress();
-                    return pr < 0 ? Lang.T("Unduhan") : Lang.T("Unduhan") + " · " + (int)Math.Round(pr * 100) + "%";
+                    return pr < 0 ? Lang.T("Downloads") : Lang.T("Downloads") + " · " + (int)Math.Round(pr * 100) + "%";
                 }
                 if (binItems > 0) return Lang.F("Recycle Bin · {0} item", binItems);
                 return "Recycle Bin";

@@ -96,13 +96,13 @@ send(q,0);
             var t = new Dictionary<string, object>
             {
                 { "max", fileMax }, { "wait", Lang.T("Menunggu") }, { "ok", Lang.T("Terkirim") }, { "big", Lang.T("Terlalu besar") },
-                { "many", Lang.T("Batas jumlah berkas") }, { "disk", Lang.T("Disk laptop penuh") }, { "gone", Lang.T("Sesi berakhir") },
-                { "fail", Lang.T("Gagal") }, { "sent", Lang.T("{0} berkas terkirim.") }, { "closed", Lang.T("Laptop sudah menutup sesi ini.") },
+                { "many", Lang.T("Batas jumlah file") }, { "disk", Lang.T("Disk laptop penuh") }, { "gone", Lang.T("Sesi berakhir") },
+                { "fail", Lang.T("Gagal") }, { "sent", Lang.T("{0} file terkirim.") }, { "closed", Lang.T("Laptop sudah menutup sesi ini.") },
             };
             return Shell.Replace("@LANG", english ? "en" : "id")
                 .Replace("@TITLE", WebUtility.HtmlEncode(Lang.F("Kirim ke {0}", Environment.MachineName)))
-                .Replace("@LINE", WebUtility.HtmlEncode(Lang.F("Berkas masuk ke laptop dan Rak Tepi. Paling besar {0} per berkas.", Fmt.Bytes(fileMax))))
-                .Replace("@PICK", WebUtility.HtmlEncode(Lang.T("Pilih berkas")))
+                .Replace("@LINE", WebUtility.HtmlEncode(Lang.F("File masuk ke laptop dan Rak Tepi. Paling besar {0} per file.", Fmt.Bytes(fileMax))))
+                .Replace("@PICK", WebUtility.HtmlEncode(Lang.T("Pilih file")))
                 .Replace("@JSON", Json.Encode(t));
         }
     }

@@ -43,7 +43,7 @@ namespace Tepi
             {
                 Finish(name, true, path);
                 AddToShelf(new[] { path });
-                ShowInfo(IcoPhone, Lang.T("Berkas dari HP"), name, true);
+                ShowInfo(IcoPhone, Lang.T("File dari HP"), name, true);
             });
             phone.Sent += name => Post(() => { Finish(name, false, null); ShowOk(IcoPhone, Lang.T("Terkirim ke HP"), name, true); });
             phone.Dropped += name => Post(() =>
@@ -238,8 +238,8 @@ namespace Tepi
             if (!PhonePaired) return;
             long size = 0;
             try { size = new FileInfo(path).Length; } catch (Exception) { }
-            if (size > PhoneLink.FileMax) { ShowFail(IcoPhone, Lang.T("Berkas lebih dari 500 MB"), Path.GetFileName(path), true); return; }
-            if (!phone.OfferFile(path)) { ShowFail(IcoPhone, Lang.T("Berkas tidak bisa dikirim"), Path.GetFileName(path), true); return; }
+            if (size > PhoneLink.FileMax) { ShowFail(IcoPhone, Lang.T("File lebih dari 500 MB"), Path.GetFileName(path), true); return; }
+            if (!phone.OfferFile(path)) { ShowFail(IcoPhone, Lang.T("File tidak bisa dikirim"), Path.GetFileName(path), true); return; }
             Moved(Path.GetFileName(path), 0, Math.Max(1, size), false, path);
             if (!phone.Online) ShowWarn(IcoPhone, Lang.T("Menunggu HP"), Path.GetFileName(path), true);
         }
@@ -341,10 +341,10 @@ namespace Tepi
         {
             Module(r, Ink.RadiusModule);
             float pad = Ink.ModulePad, hy = r.Y + XferHeadH / 2;
-            string label = Lang.T("Kirim berkas");
+            string label = Lang.T("Kirim file");
             float bw = p.Measure(label, Ink.Semi(13f)) + 32;
             var pill = new RectangleF(r.Right - pad - bw, hy - 15, bw, 30);
-            TextLead(Lang.T("Berkas"), Ink.Headline, p.T.Text, r.X + pad, hy - 8, pill.X - r.X - pad - 10);
+            TextLead(Lang.T("File"), Ink.Headline, p.T.Text, r.X + pad, hy - 8, pill.X - r.X - pad - 10);
             TextLead(Lang.T("Dari HP masuk ke Downloads\\Tepi dan Rak"), Ink.Small(11f), p.T.Sub, r.X + pad, hy + 9, pill.X - r.X - pad - 10);
             Pill(pill, "phoneSend", label, PillKind.Secondary, delegate { BeginInvoke(new Action(PickForPhone)); });
             for (int i = 0; i < transfers.Count; i++)

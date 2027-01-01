@@ -11,8 +11,8 @@ namespace Tepi
             "1 pilihan lagi setelah ini nyala: {0}", "1 more option once this is on: {0}",
             "{0} pilihan lagi setelah ini nyala: {1}", "{0} more options once this is on: {1}",
             "Kembalikan halaman ini", "Restore this page",
-            "Pilihan di halaman ini kembali ke bawaan. Bisa diurungkan.", "The options on this page go back to default. You can undo it.",
-            "Halaman dikembalikan ke bawaan", "Page restored to default",
+            "Pilihan di halaman ini kembali ke default. Bisa diurungkan.", "The options on this page go back to default. You can undo it.",
+            "Halaman dikembalikan ke default", "Page restored to default",
         };
 
         static bool jelasLoaded;

@@ -102,7 +102,7 @@ namespace Tepi
             return "'" + mount + char.ToLowerInvariant(exe[0]) + exe.Substring(2).Replace('\\', '/') + "' --relay";
         }
 
-        static string ExePath() { return System.Reflection.Assembly.GetEntryAssembly().Location; }
+        static string ExePath() { return Paket.Exe; }
 
         public static List<string> Linked(Settings s)
         {
@@ -223,7 +223,7 @@ namespace Tepi
             sb.Append(Lang.T("1. Di laptop, salin folder .tepi ke server:")).Append("\r\n");
             sb.Append("   scp -r \"").Append(tepi).Append("\" user@server:~/\r\n");
             sb.Append("   ssh user@server \"chmod 700 ~/.tepi && chmod 600 ~/.tepi/tepi-header\"\r\n\r\n");
-            sb.Append(Lang.T("2. Gabungkan hook dari folder hooks ke berkas yang sama di server:")).Append("\r\n");
+            sb.Append(Lang.T("2. Gabungkan hook dari folder hooks ke file yang sama di server:")).Append("\r\n");
             foreach (var m in made) sb.Append("   ").Append(m).Append("\r\n");
             sb.Append("\r\n").Append(Lang.T("3. Sambungkan dengan port Tepi diteruskan balik:")).Append("\r\n");
             sb.Append("   ssh -R ").Append(port).Append(":127.0.0.1:").Append(port).Append(" user@server\r\n\r\n");

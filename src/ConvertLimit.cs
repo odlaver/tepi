@@ -73,11 +73,11 @@ namespace Tepi
 
         static string FitError(Exception ex, ConvKind kind)
         {
-            if (ex is FitWriteException) return Lang.T("Folder tidak bisa ditulisi. Salin berkas ke folder lain");
+            if (ex is FitWriteException) return Lang.T("Folder tidak bisa ditulisi. Salin file ke folder lain");
             if (ex is OutOfMemoryException) return Lang.T("Memori tidak cukup. Tutup aplikasi lain lalu coba lagi");
-            if (ex is FileNotFoundException || ex is DirectoryNotFoundException) return Lang.T("Berkas tidak ditemukan. Pilih ulang berkasnya");
-            if (ex is UnauthorizedAccessException || ex is IOException) return Lang.T("Berkas tidak bisa dibaca. Tutup program yang memakainya");
-            if (ex is InvalidOperationException && ex.Message == Lang.T("PDF dikunci kata sandi")) return ex.Message;
+            if (ex is FileNotFoundException || ex is DirectoryNotFoundException) return Lang.T("File tidak ditemukan. Pilih ulang file-nya");
+            if (ex is UnauthorizedAccessException || ex is IOException) return Lang.T("File tidak bisa dibaca. Tutup program yang memakainya");
+            if (ex is InvalidOperationException && ex.Message == Lang.T("PDF dikunci password")) return ex.Message;
             return kind == ConvKind.Pdf ? Lang.T("PDF rusak atau tidak didukung") : Lang.T("Gambar rusak atau tidak didukung");
         }
 

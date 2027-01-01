@@ -508,7 +508,7 @@ namespace Tepi
             // Asked once, on the fifth visit
             void MaybeSupport()
             {
-                if (IsDisposed || !Visible || jelas != null || OwnedForms.Length > 0 || settings.GetBool("support.asked", false) || settings.GetInt("prefs.visits", 0) < SupportVisit) return;
+                if (Paket.Ada || IsDisposed || !Visible || jelas != null || OwnedForms.Length > 0 || settings.GetBool("support.asked", false) || settings.GetInt("prefs.visits", 0) < SupportVisit) return;
                 settings.Set("support.asked", true);
                 settings.Save();
                 ShowSupport(false);
@@ -533,7 +533,7 @@ namespace Tepi
             // Row stays until answered from the row or accepted
             void Offer()
             {
-                if (jelas != null || staged || settings.GetBool("support.row", false)) return;
+                if (Paket.Ada || jelas != null || staged || settings.GetBool("support.row", false)) return;
                 if (!settings.GetBool("support.asked", false) && settings.GetInt("prefs.visits", 0) < SupportVisit) return;
                 Action<bool> answer = yes =>
                 {
@@ -919,8 +919,8 @@ namespace Tepi
                 new[] { "Lirik di island", "\uE8D6" }, new[] { "Cari lirik online", "\uE721" }, new[] { "Visualizer", "\uE9E9" }, new[] { "Lagu favorit", "\uE734" },
                 new[] { "Notifikasi pesan", "\uE8BD" }, new[] { "Tampilkan isi pesan", "\uE8BD" }, new[] { "Caps Lock", "\uE765" }, new[] { "Ingatkan cabut charger", "\uE83E" }, new[] { "Cuaca dan hujan", "\uE753" }, new[] { "Mode rapat", "\uE720" },
                 new[] { "Num Lock, Scroll Lock", "\uE765" }, new[] { "Bahasa input", "\uE765" }, new[] { "Kelas yang berlangsung", "\uE7BE" },
-                new[] { "Progres unduhan", "\uE896" }, new[] { "Riwayat clipboard", "\uE77F" }, new[] { "Flashdisk", "\uE88E" },
-                new[] { "Preview screenshot", "\uE91B" }, new[] { "Rak berkas", "\uE7B8" }, new[] { "Istirahat fokus", "\uE916" }, new[] { "Tahan notifikasi saat fokus", "\uE7E7" },
+                new[] { "Progres download", "\uE896" }, new[] { "Riwayat clipboard", "\uE77F" }, new[] { "Flashdisk", "\uE88E" },
+                new[] { "Preview screenshot", "\uE91B" }, new[] { "Rak file", "\uE7B8" }, new[] { "Istirahat fokus", "\uE916" }, new[] { "Tahan notifikasi saat fokus", "\uE7E7" },
                 new[] { "Claude Code", "\uE756" }, new[] { "Kuota agen", "\uEC4A" }, new[] { "Menahan izin", "\uE72E" },
                 new[] { "Kulia", "\uE7BE" }, new[] { "Tugas dan jadwal", "\uE787" }, new[] { "Kolom tanggal", "\uE787" }, new[] { "Kolom selesai", "\uE73E" },
                 new[] { "Belum ada database", "\uE8F1" }, new[] { "Pengingat sholat", "\uE708" }, new[] { "Sholat", "\uE708" }, new[] { "Suara adzan", "\uE767" }, new[] { "Suara sebelum waktu", "\uE767" }, new[] { "Suara minum", "\uE767" }, new[] { "Suara istirahat mata", "\uE767" }, new[] { "Suara peregangan", "\uE767" }, new[] { "Tambah ibadah", "\uE710" }, new[] { "Nama", "\uE8AC" }, new[] { "Jam", "\uE823" }, new[] { "Hari", "\uE787" }, new[] { "Kota", "\uE707" }, new[] { "Metode waktu sholat", "\uE8EF" }, new[] { "Waktu Ashar", "\uE706" }, new[] { "Ingatkan sebelum", "\uEA8F" },
@@ -936,7 +936,7 @@ namespace Tepi
                 new[] { "Sembunyikan island", "\uED1A" }, new[] { "Navigasi keyboard", "\uE765" }, new[] { "Mini", "\uE898" }, new[] { "Mikrofon", "\uE720" },
                 new[] { "Catatan kilat", "\uE70B" }, new[] { "Cermin kamera", "\uE714" }, new[] { "Jeda dan lanjut", "\uE769" }, new[] { "Ulang dari awal", "\uE72C" },
                 new[] { "Mundur 5 detik", "\uE76B" }, new[] { "Maju 5 detik", "\uE76C" }, new[] { "Lebih cepat", "\uE710" }, new[] { "Lebih lambat", "\uE738" },
-                new[] { "Buka jendela teleprompter", "\uE8A7" }, new[] { "Hentikan", "\uE71A" }, new[] { "Pintasan bawaan", "\uE765" }, new[] { "Tambah aplikasi", "\uE710" }, new[] { "Format jam", "\uE823" }, new[] { "Pakai warna sendiri", "\uE790" }, new[] { "Simpan jadi paket", "\uE74E" }, new[] { "Pembuat paket", "\uE774" }, new[] { "Pindai dari HP", "\uED14" }, new[] { "Aplikasi chat tambahan", "\uE8BD" }, new[] { "Pengirim prioritas", "\uE77B" }, new[] { "Senyap ikut Windows", "\uE708" }, new[] { "Suara", "\uE767" }, new[] { "Simpan isi rak", "\uE74E" }, new[] { "Kosongkan rak otomatis", "\uE916" }, new[] { "Ambil warna", "\uE790" }, new[] { "Ekspor pengaturan", "\uEDE1" }, new[] { "Dikte", "\uE720" }, new[] { "Dengarkan terus", "\uE720" }, new[] { "Wajib sebut Tepi", "\uE765" }, new[] { "Peredam gema", "\uE767" },new[] { "Tombol dikte", "\uE765" }, new[] { "Bahasa ucapan", "\uE774" }, new[] { "Mesin dikte", "\uE720" }, new[] { "Key Groq", "\uE8D7" }, new[] { "Buat key Groq", "\uE774" }, new[] { "Model offline", "\uE896" }, new[] { "Siap dipakai", "\uE73E" }, new[] { "Mengunduh", "\uE896" }, new[] { "Unduh model", "\uE896" }, new[] { "Kamus dan snippet", "\uE70B" }, new[] { "Buang kata pengisi", "\uE74D" }, new[] { "Perintah baris baru", "\uE751" }, new[] { "Gaya per aplikasi", "\uE71D" }, new[] { "Kecilkan musik", "\uE8D6" }, new[] { "Tempel dikte terakhir", "\uE77F" }, new[] { "Rekam rapat", "\uE7C8" }, new[] { "Ringkasan dan to-do", "\uE8A5" }, new[] { "Folder transkrip", "\uE8B7" }, new[] { "Apa yang baru", "\uE789" }, new[] { "Tur Tepi", "\uE7C1" }, new[] { "Tur singkat", "\uE7C1" }, new[] { "Tur lengkap", "\uE8FD" }, new[] { "GitHub", "\uE943" }, new[] { "Kirim saran", "\uED15" }, new[] { "Bicara", "\uE720" }, new[] { "Suruh Tepi", "\uE765" }, new[] { "Instagram", "\uE722" }, new[] { "LinkedIn", "\uE716" }, new[] { "Impor pengaturan", "\uE8B5" }, new[] { "Setel ulang pengaturan", "\uE72C" },
+                new[] { "Buka jendela teleprompter", "\uE8A7" }, new[] { "Hentikan", "\uE71A" }, new[] { "Shortcut default", "\uE765" }, new[] { "Tambah aplikasi", "\uE710" }, new[] { "Format jam", "\uE823" }, new[] { "Pakai warna sendiri", "\uE790" }, new[] { "Simpan jadi paket", "\uE74E" }, new[] { "Pembuat paket", "\uE774" }, new[] { "Scan dari HP", "\uED14" }, new[] { "Aplikasi chat tambahan", "\uE8BD" }, new[] { "Pengirim prioritas", "\uE77B" }, new[] { "Senyap ikut Windows", "\uE708" }, new[] { "Suara", "\uE767" }, new[] { "Simpan isi rak", "\uE74E" }, new[] { "Kosongkan rak otomatis", "\uE916" }, new[] { "Ambil warna", "\uE790" }, new[] { "Ekspor pengaturan", "\uEDE1" }, new[] { "Dikte", "\uE720" }, new[] { "Dengarkan terus", "\uE720" }, new[] { "Wajib sebut Tepi", "\uE765" }, new[] { "Peredam gema", "\uE767" },new[] { "Tombol dikte", "\uE765" }, new[] { "Bahasa ucapan", "\uE774" }, new[] { "Mesin dikte", "\uE720" }, new[] { "Key Groq", "\uE8D7" }, new[] { "Buat key Groq", "\uE774" }, new[] { "Model offline", "\uE896" }, new[] { "Siap dipakai", "\uE73E" }, new[] { "Men-download", "\uE896" }, new[] { "Download model", "\uE896" }, new[] { "Kamus dan snippet", "\uE70B" }, new[] { "Buang kata pengisi", "\uE74D" }, new[] { "Perintah baris baru", "\uE751" }, new[] { "Gaya per aplikasi", "\uE71D" }, new[] { "Kecilkan musik", "\uE8D6" }, new[] { "Tempel dikte terakhir", "\uE77F" }, new[] { "Rekam rapat", "\uE7C8" }, new[] { "Ringkasan dan to-do", "\uE8A5" }, new[] { "Folder transkrip", "\uE8B7" }, new[] { "Apa yang baru", "\uE789" }, new[] { "Tur Tepi", "\uE7C1" }, new[] { "Tur singkat", "\uE7C1" }, new[] { "Tur lengkap", "\uE8FD" }, new[] { "GitHub", "\uE943" }, new[] { "Kirim saran", "\uED15" }, new[] { "Bicara", "\uE720" }, new[] { "Suruh Tepi", "\uE765" }, new[] { "Instagram", "\uE722" }, new[] { "LinkedIn", "\uE716" }, new[] { "Impor pengaturan", "\uE8B5" }, new[] { "Reset pengaturan", "\uE72C" },
                 new[] { "Banner pesan", "\uE8BD" }, new[] { "Banner Windows masih nyala", "\uE7BA" }, new[] { "Tepi penerima utama", "\uEA8F" }, new[] { "Mode berbagi layar", "\uE7F4" }, new[] { "Isi kiri", "\uE8A0" }, new[] { "Isi kanan", "\uE8A0" },
                 new[] { "Rapikan Downloads", "\uE8B7" }, new[] { "Susunan folder", "\uE8B7" }, new[] { "Tawarkan saat", "\uEA8F" }, new[] { "Rapikan sekarang", "\uE8B7" }, new[] { "Urungkan rapikan terakhir", "\uE7A7" },
                 new[] { "Layanan teks", "\uE8F2" }, new[] { "Mesin suara", "\uE720" }, new[] { "Yang dikirim", "\uE72E" }, new[] { "Perbaiki teks terpilih", "\uE8AC" }, new[] { "Terjemahkan teks terpilih", "\uE8C1" },
@@ -1001,7 +1001,7 @@ namespace Tepi
             // YouTube link opened by "lagu biasa" or "lagu favoritku"
             KitRow FavRow()
             {
-                string detail = Lang.T("Tautan YouTube untuk perintah \"lagu favoritku\"");
+                string detail = Lang.T("Link YouTube untuk perintah \"lagu favoritku\"");
                 var f = new KitField(Ui, false, "https://youtube.com/…", 500);
                 f.Size = new Size((int)(300 * Ui), (int)(30 * Ui));
                 f.Box.Text = settings.Get("fav.music", "");
@@ -1015,7 +1015,7 @@ namespace Tepi
                     if (text == settings.Get("fav.music", "")) return;
                     bool ok = text.Length == 0 || Island.FavUrl(text) != null;
                     if (ok) { settings.Set("fav.music", text); settings.Save(); }
-                    row.Detail = ok ? Lang.T("Tersimpan") : Lang.T("Tautan harus dari YouTube");
+                    row.Detail = ok ? Lang.T("Tersimpan") : Lang.T("Link harus dari YouTube");
                     row.Invalidate();
                     back.Stop();
                     back.Start();
@@ -1108,8 +1108,8 @@ namespace Tepi
             string HotkeyDetail(HotkeyDef d)
             {
                 if (island.HotkeyTaken(d.Id)) return Lang.T("Dipakai aplikasi lain");
-                string use = HotkeyUse(d.Id), keys = d.Fallback.Length == 0 || (use.Length > 0 && island.HotkeyText(d.Id) == Canonical(d.Fallback)) ? "" : Lang.F("Bawaan: {0}", d.Fallback);
-                if (use.Length == 0) return keys.Length > 0 ? keys : Lang.T("Tanpa pintasan bawaan");
+                string use = HotkeyUse(d.Id), keys = d.Fallback.Length == 0 || (use.Length > 0 && island.HotkeyText(d.Id) == Canonical(d.Fallback)) ? "" : Lang.F("Default: {0}", d.Fallback);
+                if (use.Length == 0) return keys.Length > 0 ? keys : Lang.T("Tanpa shortcut default");
                 return keys.Length > 0 ? Lang.T(use) + ". " + keys : Lang.T(use);
             }
 
@@ -1148,6 +1148,7 @@ namespace Tepi
             // Check now; found build installs here
             KitRow UpdateRow()
             {
+                if (Paket.Ada) return Row(Lang.T("Pembaruan"), Lang.T("Otomatis lewat Microsoft Store"), Button(Lang.T("Buka Store"), false, delegate { island.OpenSettings("ms-windows-store://downloadsandupdates"); }));
                 KitRow row = null;
                 KitButton b = null;
                 Action show = delegate

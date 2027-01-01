@@ -35,11 +35,11 @@ namespace Tepi
             "Membaca folder…", "Reading folder…",
             "Folder tidak bisa dibaca", "Folder cannot be read",
             "Folder kosong", "Folder is empty",
-            "Sematkan folder…", "Pin folder…",
+            "Pin folder…", "Pin folder…",
             "Pilih folder…", "Choose folder…",
             "Folder di Dock", "Folders in the Dock",
-            "Folder yang diseret ke Dock tersemat; isinya dibaca saat diklik", "A folder dragged to the Dock stays pinned; read only when clicked",
-            "{0} folder; klik untuk berkas terbaru sebagai daftar atau kisi", "{0} folders; click for the newest files as a list or a grid",
+            "Folder yang diseret ke Dock akan di-pin; isinya dibaca saat diklik", "A folder dragged to the Dock stays pinned; read only when clicked",
+            "{0} folder; klik untuk file terbaru sebagai daftar atau kisi", "{0} folders; click for the newest files as a list or a grid",
         };
     }
 }

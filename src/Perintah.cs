@@ -204,6 +204,7 @@ namespace Tepi
                 case "dark.off":
                     bool dark = key == "dark.on";
                     if (winDark != dark) ToggleWindowsDark();
+                    if (Paket.Ada && winDark != dark) return Done(IcoDarkMode, Lang.T("Diatur di Pengaturan Windows"));
                     return Done(IcoDarkMode, dark ? Lang.T("Mode gelap") : Lang.T("Mode terang"));
                 case "bright.up": return BrightTo(brightLevel + n);
                 case "bright.down": return BrightTo(brightLevel - n);

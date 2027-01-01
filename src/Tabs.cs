@@ -370,7 +370,7 @@ namespace Tepi
         {
             bool isClass = pg == PageClass;
             int seg = isClass ? classSeg : shelfSeg;
-            DrawSegments(w, pg, isClass ? Lang.T("Tugas") : Lang.T("Berkas"), isClass ? Lang.T("Jadwal") : Lang.T("Clipboard"));
+            DrawSegments(w, pg, isClass ? Lang.T("Tugas") : Lang.T("File"), isClass ? Lang.T("Jadwal") : Lang.T("Clipboard"));
             float k = Ease.OutCubic((float)((now - segSwitchUtc).TotalSeconds / 0.3));
             if (pg != page) k = 1;
             int dir = seg > prevSeg ? 1 : -1;

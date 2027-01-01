@@ -45,7 +45,7 @@ namespace Tepi
             // Popup + Coba; empty value = fallback label
             Control SoundField(string current, string emptyLabel, Action<string> changed)
             {
-                var items = new List<string> { emptyLabel, Lang.T("Tanpa suara"), Lang.T("Pilih berkas…") };
+                var items = new List<string> { emptyLabel, Lang.T("Tanpa suara"), Lang.T("Pilih file…") };
                 int at = 0;
                 if (current == SoundNone) at = 1;
                 else if (current.Length > 0)
@@ -187,7 +187,7 @@ namespace Tepi
                 var befores = new List<string>();
                 foreach (int b in BeforeSteps) befores.Add(b == 0 ? Lang.T("tidak") : b + Lang.T(" menit"));
                 add(Row(Lang.T("Ingatkan sebelum"), null, Popup(befores.ToArray(), Math.Max(0, Array.IndexOf(BeforeSteps, d.Before)), i => d.Before = BeforeSteps[i])));
-                add(Row(Lang.T("Suara"), null, SoundField(d.Sound, Lang.T("Bawaan"), v => d.Sound = v)));
+                add(Row(Lang.T("Suara"), null, SoundField(d.Sound, Lang.T("Default"), v => d.Sound = v)));
                 var cancel = Button(Lang.T("Batal"), false, delegate { ibadahEdit = -2; Relayout(); });
                 var save = Button(Lang.T("Simpan"), true, delegate
                 {

@@ -26,7 +26,7 @@ namespace Tepi
             if (screenRec != null) { StopScreenRec(); return; }
             if (areaPick != null && !areaPick.IsDisposed) { DeskPlace.Bring(areaPick); return; }
             if (shotCountdown > 0) return;
-            if (!ScreenRecOn) { ShowWarn(Ink.IcoCam, Lang.T("Rekam layar mati"), Lang.T("Nyalakan di Pengaturan › Berkas dan layar › Rekam layar"), true); return; }
+            if (!ScreenRecOn) { ShowWarn(Ink.IcoCam, Lang.T("Rekam layar mati"), Lang.T("Nyalakan di Pengaturan › File dan layar › Rekam layar"), true); return; }
             string exe = Converter.Tool("ffmpeg");
             if (exe == null) { FfmpegMissing(); return; }
             var pick = new AreaPick();
@@ -46,7 +46,7 @@ namespace Tepi
             t.Glyph = Ink.IcoCam;
             t.Kind = 2;
             t.Title = Lang.T("Rekam layar perlu ffmpeg");
-            t.Detail = Lang.T("Klik untuk mengunduh ffmpeg");
+            t.Detail = Lang.T("Klik untuk download ffmpeg");
             t.Data = new Action(delegate { OpenUrl("https://ffmpeg.org/download.html"); });
         }
 
@@ -598,7 +598,7 @@ namespace Tepi
                 var delayRow = Row(Lang.T("Screenshot tertunda"), Lang.T("Hitung mundur 3 atau 5 detik, dari menu tray"), Switch("shots.delay", false, null));
                 delayRow.Glyph = (char)0xE722;
                 add(delayRow);
-                var pinRow = Row(Lang.T("Sematkan screenshot"), Lang.T("Tombol di pratinjau. Gambar menempel di atas jendela lain"), Switch("shots.pin", false, null));
+                var pinRow = Row(Lang.T("Pin screenshot"), Lang.T("Tombol di preview. Gambar menempel di atas jendela lain"), Switch("shots.pin", false, null));
                 pinRow.Glyph = (char)0xE718;
                 add(pinRow);
                 add(SubRow("files-rec"));
@@ -620,7 +620,7 @@ namespace Tepi
                 var rates = Array.ConvertAll(ScreenRec.Rates, r => r.ToString());
                 var fps = Seg(rates, Math.Max(0, Array.IndexOf(ScreenRec.Rates, ScreenRec.Rate(settings.GetInt("screenrec.fps", 15)))), i => island.SetChoice("screenrec.fps", rates[i]));
                 fps.Enabled = recOn;
-                add(Row(Lang.T("Frame per detik"), Lang.T("Makin tinggi makin halus; CPU dan ukuran berkas ikut naik"), fps));
+                add(Row(Lang.T("Frame per detik"), Lang.T("Makin tinggi makin halus; CPU dan ukuran file ikut naik"), fps));
                 var cursor = Switch("screenrec.cursor", true, null);
                 cursor.Enabled = recOn;
                 add(Row(Lang.T("Rekam kursor"), null, cursor));

@@ -33,6 +33,8 @@ namespace Tepi
 
         bool SetWindowsDark(bool dark)
         {
+            // Registry writes stay inside the package
+            if (Paket.Ada) { OpenSettings("ms-settings:colors"); return false; }
             try
             {
                 using (var k = Registry.CurrentUser.CreateSubKey(PersonalizeKey))

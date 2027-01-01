@@ -93,7 +93,7 @@ namespace Tepi
 
         void StartUpdateCheck()
         {
-            if (!settings.GetBool("update.check", true) || Settings.TestMode) return;
+            if (!settings.GetBool("update.check", true) || Settings.TestMode || Paket.Ada) return;
             var t = new System.Windows.Forms.Timer { Interval = 60000 };
             t.Tick += delegate { t.Interval = 24 * 3600 * 1000; CheckUpdate(false); };
             t.Start();
@@ -155,7 +155,7 @@ namespace Tepi
         // Status line for Settings › About
         string UpdateText()
         {
-            if (updating) return Lang.T("Mengunduh pembaruan");
+            if (updating) return Lang.T("Men-download pembaruan");
             if (checking) return Lang.T("Memeriksa GitHub");
             if (newVersion != null) return newRebuild ? Lang.F("Build baru Tepi {0} tersedia", newVersion) : Lang.F("Tepi {0} tersedia", newVersion);
             if (checkFailed) return Lang.T("GitHub tidak terjangkau");
@@ -856,7 +856,7 @@ namespace Tepi
             // Working already says how long: no second clock
             if (s.State != AgentState.Working)
                 parts.Add(Lang.T("sesi ") + (min < 1 ? Lang.T("baru") : min < 60 ? min + Lang.T(" mnt") : (min / 60) + Lang.T(" j ") + (min % 60) + Lang.T(" mnt")));
-            if (s.Files.Count > 0) parts.Add(s.Files.Count + Lang.T(" berkas"));
+            if (s.Files.Count > 0) parts.Add(s.Files.Count + Lang.T(" file"));
             if (s.Commands > 0) parts.Add(s.Commands + Lang.T(" perintah"));
             return string.Join(" · ", parts);
         }

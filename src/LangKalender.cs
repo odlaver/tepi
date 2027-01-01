@@ -11,7 +11,7 @@ namespace Tepi
             "Hapus catatan", "Delete note",
             "+{0} lagi", "+{0} more",
             "Ke awal", "Back to top",
-            "Berkas catatan tidak bisa dibaca", "The notes file can't be read",
+            "File catatan tidak bisa dibaca", "The notes file can't be read",
             "Sebagian catatan rusak, salinan disimpan", "Some notes are damaged; a copy is saved",
             "Hari libur Indonesia", "Indonesian holidays",
             "Libur nasional dan cuti bersama di kartu kalender", "National holidays and joint leave in the calendar card",

@@ -193,10 +193,10 @@ namespace Tepi
                 send.Text = Lang.T("Kirim");
                 send.Primary = true;
                 send.Click += delegate { Submit(); };
-                keep.Text = Lang.T("Simpan templat");
+                keep.Text = Lang.T("Simpan template");
                 keep.Click += delegate { SaveTemplate(); };
-                tabs.Items = new[] { Lang.T("Riwayat"), Lang.T("Templat") };
-                tabs.AccessibleName = Lang.T("Riwayat dan templat");
+                tabs.Items = new[] { Lang.T("Riwayat"), Lang.T("Template") };
+                tabs.AccessibleName = Lang.T("Riwayat dan template");
                 tabs.Changed += i => FillList();
                 list.AccessibleName = Lang.T("Pesan tersimpan");
                 list.Picked += Use;
@@ -402,10 +402,10 @@ namespace Tepi
                 else
                 {
                     foreach (var t in templates) { list.Items.Add(t); list.Trail.Add(""); }
-                    list.Empty = Lang.T("Belum ada templat");
+                    list.Empty = Lang.T("Belum ada template");
                     note.Text = Lang.T("Hanya yang kamu simpan, di perangkat ini");
                 }
-                list.AccessibleDescription = note.Text + (list.Removable ? ". " + Lang.T("Delete menghapus templat") : "");
+                list.AccessibleDescription = note.Text + (list.Removable ? ". " + Lang.T("Delete menghapus template") : "");
                 list.Reset();
             }
 
@@ -621,7 +621,7 @@ namespace Tepi
             static string Stats(AgentSession s)
             {
                 var parts = new List<string> { Lang.F("Sesi {0}", Duration(DateTime.UtcNow - s.StartedUtc)) };
-                if (s.Files.Count > 0) parts.Add(s.Files.Count + Lang.T(" berkas"));
+                if (s.Files.Count > 0) parts.Add(s.Files.Count + Lang.T(" file"));
                 if (s.Commands > 0) parts.Add(s.Commands + Lang.T(" perintah"));
                 return string.Join(" · ", parts.ToArray());
             }
