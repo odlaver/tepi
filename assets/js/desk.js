@@ -27,7 +27,7 @@
     "isle.label": "Tepi island", "isle.panel": "Island panel", "isle.tabs": "Panel tabs",
     "pt.home": "Overview", "pt.music": "Music", "pt.agent": "Agents", "pt.rem": "Reminders",
     "m.play": "Play", "m.pause": "Pause", "m.lyrics": "Lyrics", "m.prev": "Previous song", "m.next": "Next song",
-    "t.start": "Start", "t.pause": "Pause", "t.reset": "Reset", "st.wait": "Loading settings…", "ag.plan": "Plan", "agp.1": "Read the profile component", "agp.2": "Tidy the photo spacing and size", "agp.3": "Changing the contact button colour", "agp.4": "Rebuild and check for errors", "agp.5": "Write a summary of the changes", "pr.title": "Prayer times", "pr.pick": "Choose a city", "st.all": "All apps", "st.recent": "Recent", "st.me": "You", "st.power": "Power", "st.sleep": "Sleep", "st.restart": "Restart", "ago.now": "just now", "ago.m": "{0} min ago", "ago.h": "{0} h ago", "ago.d": "{0} d ago", "cap.best": "Best match", "cap.wins": "Open windows", "cap.rows": "Tepi settings", "cap.web": "Web", "cap.webd": "Search the web", "cap.run": "Enter runs it", "cap.shotdir": "Pictures › Screenshots",
+    "t.start": "Start", "t.pause": "Pause", "t.reset": "Reset", "st.wait": "Loading settings…", "ag.plan": "Plan", "agp.1": "Read the profile component", "agp.2": "Tidy the photo spacing and size", "agp.3": "Changing the contact button colour", "agp.4": "Rebuild and check for errors", "agp.5": "Write a summary of the changes", "pr.title": "Prayer times", "pr.pick": "Choose a city", "st.all": "All apps", "st.recent": "Recent", "st.me": "You", "st.power": "Power", "st.sleep": "Sleep", "st.restart": "Restart", "ago.now": "just now", "ago.m": "{0} min ago", "ago.h": "{0} h ago", "ago.d": "{0} d ago", "cap.best": "Best match", "cap.wins": "Open windows", "cap.rows": "Tepi settings", "cap.web": "Web", "cap.webd": "Search the web", "cap.run": "Enter runs it", "cap.shotdir": "Pictures › Screenshots", "cap.feat": "Tepi features", "cap.guide": "Guide", "cap.find": "Search apps, files, settings, and Tepi features",
     "ag.sum.done": "situs-tepi · 5 of 5 steps",
     "msg.text": "I uploaded the report draft to the group folder.",
     "ag.wait": "waiting for permission", "ag.fin": "done",
@@ -36,7 +36,7 @@
     "r.drink": "Water", "r.set": "Set for 10 seconds",
     "r.eye": "Eye break", "r.stretch": "Stretch",
     "desk.icons": "Desktop icons",
-    "ico.new": "What's new 2.6.7", "ico.feat": "Features", "ico.perf": "Performance", "ico.priv": "Privacy", "ico.shots": "Screenshots", "ico.pack": "Theme packs", "ico.set": "Tepi settings",
+    "ico.new": "What's new 2.6.8", "ico.feat": "Features", "ico.perf": "Performance", "ico.priv": "Privacy", "ico.shots": "Screenshots", "ico.pack": "Theme packs", "ico.set": "Tepi settings",
     "hero.title": "A dynamic island, top bar, and Dock for Windows.",
     "hero.lead": "An island at the top edge for music, messages, timers, and coding agents. A top bar with the island as its notch. A Dock at the bottom edge that can replace the taskbar. All in clear Liquid glass.",
     "cta.download": "Download for Windows", "cta.android": "Download for Android",
@@ -46,10 +46,10 @@
     "trio.bar": "Top bar", "trio.bar.d": "The front app's menus, the tray, and the clock, with the island in the middle.",
     "trio.dock": "Apps, folders, and the Start card, replacing the taskbar if you want.",
     "hero.hint": "This page is a desktop: the island, top bar, and Dock on it work.",
-    "hero.new": "What's new in 2.6.7",
+    "hero.new": "What's new in 2.6.8",
     "foot.by": "Made by R. Revaldo Vabiansyah", "foot.social": "odlaver on social media", "foot.project": "Tepi project",
     "foot.pack": "Theme packs", "foot.src": "Source code", "foot.rel": "Releases", "foot.mit": "MIT License",
-    "new.title": "What's new in", "new.lead": "What changed since 2.6.6.",
+    "new.title": "What's new in", "new.lead": "What changed since 2.6.7.",
     "news.count.a": "Downloaded", "news.count.b": "times, across every Windows release",
     "fi.off": "Without the island",
     "fi.off.d": "Use the Dock alone. Notifications and reminders appear as cards above it. The island only comes out when it is needed, for example for an agent approval or dictation. The switch is in Settings › Island.",
@@ -77,24 +77,21 @@
     "lk.cair": "Liquid",
     "lk.buram": "Frosted",
     "alt.n.panduan": "The Island page in Settings, with an explanation card under the highlighted rows", "alt.n.pengaturan": "The Quick setup page in Tepi settings", "alt.n.kaca": "The Overview panel in Liquid glass over a wallpaper", "alt.n.dock": "The Dock with the Terminal icon grown in place and dots under the open apps", "alt.n.island": "A message card above the Dock", "alt.n.kota": "The city picker: Japan, then Tokyo, Yokohama, and Osaka", "alt.n.kirim": "The Send to phone card with a QR code and three files", "alt.n.kompres": "An application letter photo, 4.8 MB made 196 KB", "alt.n.ingat": "A 7 am reminder to take vitamins on the island", "alt.n.tidur": "A card saying the music will pause, with a Cancel button", "alt.n.kecil": "The bold clock on the island",
-    "nx.desktop": "Virtual desktops and full screen", "nx.desktop.d": "The Dock and app windows follow the desktop you are on. The desktop right-click menu is back, and a taskbar gap no longer blocks full-screen apps.",
-    "nx.kunci": "Win key and Alt+Tab", "nx.kunci.d": "The Win key no longer fires on its own. Alt+Tab in Edge, Show desktop in the bottom-right corner, and the All windows button in the Dock are fixed. Tepi leaves automated input from DataLoad alone.",
-    "nx.pintas": "A list of shortcuts", "nx.pintas.d": "Settings › Shortcuts lists the keys for Tepi, text, and windows. While the Dock replaces the taskbar, Win+number opens a Dock app and Win+T picks one from the keyboard.",
-    "nx.wifi": "Wi-Fi and USB", "nx.wifi.d": "The Wi-Fi list says why when it cannot read networks, and you can eject a USB drive from the Dock.",
-    "nx.bar": "Battery and tray icons", "nx.bar.d": "The battery percentage sits beside its icon in the top bar. You can hide every tray icon from the Dock.",
-    "nx.media": "Music players", "nx.media.d": "Tepi controls any player that shows up in the Windows media controls. AIMP 6 works right away; AIMP 5 and VLC need a plugin. You can hide the player on the island and keep its eyes and clock.",
-    "nx.atur": "Settings and theme packs", "nx.atur.d": "An open Settings window comes to the front when you call it again. Theme packs have a Reload button.",
-    "nx.admin": "Run as administrator", "nx.admin.d": "The Dock keeps responding while Windows waits for your approval.",
-    "nx.kulia": "Kulia schedule", "nx.kulia.d": "Classes from a finished semester no longer show up in the schedule.",
-    "nx.spark": "Spark notices", "nx.spark.d": "When Spark flashes on the taskbar, the island tells you there is new activity. Tepi does not connect to your Spark account.",
-    "na.notch": "Notch mode", "na.notch.d": "The pill sits against the top edge, right at the camera. It needs Tepi accessibility turned on or a hidden status bar. Otherwise Android keeps the pill below the status bar.",
-    "na.riwayat": "Notification history", "na.riwayat.d": "Home shows the latest notifications. Tap to open, swipe to delete. The phone keeps up to 120 entries, and you can clear them.",
-    "na.bank": "Bank mode", "na.bank.d": "The automatic list now holds 107 app IDs, including myBCA. Tepi removes the island and pauses its accessibility service when one of them opens. A banking app may still detect Tepi.",
-    "na.ukur": "Size and color", "na.ukur.d": "Pill width and thickness are set apart from the panel width. The panel can have a different color from the island.",
-    "na.suara": "Music by voice", "na.suara.d": "Hold the island, then say play, pause, next song, or previous song.",
-    "na.panel": "Panel and position", "na.panel.d": "The panel can reopen on the last page, and its open and close animations are fixed. The island adjusts its position when the phone is sideways.",
-    "na.periksa": "Check Tepi", "na.periksa.d": "Tepi explains what is blocking accessibility, including Advanced Protection on Android 16 and later.",
-    "na.kulia": "Kulia schedule", "na.kulia.d": "Classes from a finished semester no longer show up in the agenda.",
+    "nx.cari": "Find Tepi features", "nx.cari.d": "Type in the search capsule or Tepi's Start menu, such as pick a color or sleep timer. Results marked Run work right away, and results marked Guide open the explanation. All 203 features are there.",
+    "nx.pintas": "Shortcuts, explained", "nx.pintas.d": "Each row in Settings › Shortcuts says what it does, and nine of them have a Try button. The features work without setting a shortcut.",
+    "nx.alttab": "Alt+Tab from an empty desktop", "nx.alttab.d": "Window previews also appear when every window is minimized.",
+    "nx.teks": "Easier to read", "nx.teks.d": "Gray text is clearer. Text size, weight, and contrast, plus the opacity of the island and the Dock, are in Settings › Theme and color.",
+    "nx.kalender": "Calendar with notes and holidays", "nx.kalender.d": "Click a date in the Dock calendar to write a note. Indonesian national holidays and joint leave for 2026 and 2027 are marked, and you can turn them off in Settings › Dock.",
+    "nx.desktop": "Virtual desktops and full screen", "nx.desktop.d": "Click a desktop dot in the Dock to switch right away. Full screen is recognized in borderless games and on other monitors, and reminders wait until it ends.",
+    "nx.baiki": "Fixes", "nx.baiki.d": "Tepi no longer opens the clipboard right after another app copies, which made DataLoad and Oracle fail to paste. The Wi-Fi list, tray icon menus, the Show desktop button, Start with Windows, and ZIP theme packs are more reliable. Copilot users get lower memory use.",
+    "nx.sejak": "Since 2.6.7", "nx.sejak.d": "The Dock and windows follow the active desktop, USB drives eject from the Dock, tray icons and the player can be hidden, there are Win+S, A, N, X, and T shortcuts, and AIMP or VLC work in the island (AIMP 5 and VLC need a plugin).",
+    "na.salin": "Copy VA and tracking numbers", "na.salin.d": "A message card with a virtual account or tracking number has a copy button. The phone recognizes the number itself, so check it before you pay.",
+    "na.bank": "Bank mode", "na.bank.d": "When accessibility is turned off, Tepi sends a silent notification. A held island can come back without accessibility through the Show button on Tepi Home.",
+    "na.otp": "OTP codes are not stored", "na.otp.d": "A message with a code goes into the history without its title or text.",
+    "na.riwayat": "Cleaner history", "na.riwayat.d": "Progress, media, and group summaries are no longer logged. An old entry whose message cannot be reopened opens its app.",
+    "na.suara": "Voice commands", "na.suara.d": "More words are recognized, including pause, play, resume, next, and previous.",
+    "na.status": "Status bar", "na.status.d": "Without accessibility, the island no longer covers the status bar.",
+    "na.sejak": "Since 2.6.2", "na.sejak.d": "Notch mode, notification history on Home, separate pill size and panel color, music by voice, and Check Tepi explaining what is blocking accessibility.",
     "nw.panduan": "A guide to every feature", "nw.panduan.d": "Settings › Help › Guide lists every Tepi feature: what it does, how to use it, and a demonstration on screen for the ones that can be shown. Every Settings page also has an Explain this page button.",
     "nw.pengaturan": "Settings, rearranged", "nw.pengaturan.d": "Every main page is in the sidebar. Quick setup holds the options people change most, rarely used ones are folded under Advanced, and a single page can go back to its defaults.",
     "nw.kaca": "New glass", "nw.kaca.d": "Liquid glass is now drawn by Windows itself, without capturing the screen, so what is behind the panel keeps moving. While a video or page moves underneath, the island pill, Dock, and top bar turn plain to keep the laptop light. No more black strips in screen recordings.",
@@ -149,7 +146,7 @@
     "fm.share": "Screen sharing", "fm.share.d": "When Tepi sees a call sharing your screen, the island, Dock, and top bar leave the capture and message text is hidden. For an important presentation, turn it on yourself in Settings › Notifications.",
     "fm.focus": "Recap after focus", "fm.focus.d": "Ordinary messages wait during a focus session, then get summed up when it ends.",
     "fl.liquid.d": "Clear glass with a thin rim light along its edge, drawn by Windows itself without capturing the screen, so what is behind the panel keeps moving. Used by the island, Dock, cards, top bar, and right-click menus.",
-    "fl.clear.d": "Clear, Balanced, or Dense. Rim light follows the pointer, Liquid shapes, and Follow Windows transparency are under Advanced.",
+    "fl.clear.d": "The island and the Dock are set separately. Rim light follows the pointer, Liquid shapes, and Follow Windows transparency are under Advanced.",
     "fl.theme": "Theme and material", "fl.theme.d": "Liquid, the hazier Frosted, or Solid black. Dark, light, or automatic Windows dark mode by schedule or sun.",
     "fl.pack": "Theme packs", "fl.pack.d": "Your own emblem, mascot, colors, and sounds.", "style.pack": "Make your own theme pack",
     "fl.prof": "Profiles", "fl.prof.d": "Minimal, Classes, Coding, or Full, and Undo profile puts your previous settings back exactly.",
@@ -167,7 +164,7 @@
     "pf.r4": "Private memory, Music panel open", "pf.r5": "Peak memory while starting",
     "pf.real": "On a real screen with Liquid glass, Tepi and Windows together use 2.2% of one core at rest (2.6.5: 5.6%). Sweeping the pointer over the Dock nonstop: 29.2% (2.6.5: 33.6%). Opening and closing the island panel nonstop: 47.1% (2.6.5: 35.4%).",
     "pf.glass": "The glass is now drawn by Windows itself, with no screen capture. What is behind it is drawn along while the panel moves, and it is not redrawn when everything is still. While a video or page moves underneath, the pill, Dock, and top bar turn plain.",
-    "pf.exe": "one 2.6.7 exe, no installer, 15 KB more than 2.6.6.",
+    "pf.exe": "one 2.6.8 exe, no installer, 46 KB more than 2.6.7.",
     "pf.note": "Measured on 23 December 2026 on an Intel Core i3-1115G4 laptop, before the last motion and glass fixes. Table: 2.6.5 and 2.6.6 side by side off screen, 15 seconds to settle, then 60 seconds measured, median of 3 rounds. Real screen: median of 5 rounds, minus the load of the same screen without Tepi.",
     "pf.more": "Measurement details on GitHub",
     "priv.title": "Privacy and security", "priv.lead": "Most of your data stays on your laptop.",
@@ -182,7 +179,7 @@
     "priv.update": "Verified updates", "priv.update.d": "A new exe is downloaded only when you click Update, then its SHA-256 is checked against the digest from GitHub.",
     "priv.open": "Open", "priv.open.d": "Full source code on GitHub under the MIT license.",
     "droid.title": "The island is on your phone too.", "droid.body": "For phones, tablets, and foldables on Android 8 or later. The island sits around the front camera, grows when something happens, and pairs with Tepi on your laptop by QR code.",
-    "droid.cta": "Download APK", "droid.film": "Short film, 64 seconds", "droid.film.alt": "A short film of Tepi Android 2.6.1",
+    "droid.cta": "Download APK", "droid.film": "Short film, 60 seconds", "droid.film.alt": "A one-minute film of Tepi Android 2.6.3",
     "droid.s1": "Lyrics under the camera", "droid.s2": "Music player", "droid.s3": "Files from the laptop", "droid.s4": "Quick controls", "droid.s5": "Lyrics on the lock screen", "droid.s6": "Reply to a message",
     "droid.f1": "OTP codes and files straight to the laptop", "droid.f2": "Steps aside when a banking app opens", "droid.f3": "No server, just the same Wi-Fi",
     "droid.alt": "Six views of Tepi Android: lyrics under the camera, the music player, the Shelf, Controls, lyrics on the lock screen, and an incoming message", "droid.new": "What's new in Tepi Android",
@@ -200,13 +197,13 @@
     "alt.a.perangkat": "Tepi on a tablet, a foldable, and a phone held sideways", "alt.a.kunci": "Large lyrics between the clock and a message card on the lock screen", "alt.a.rak": "The Shelf on the island receiving a photo from the laptop",
     "alt.a.kaca": "The Home panel in four looks: black, liquid glass, frosted glass, and the light theme", "alt.a.setelan": "The front page of Tepi Settings on a phone",
     "news.all.android": "Android release notes",
-    "shot.film": "Short film", "shot.film.alt": "A short film of Tepi 2.6.6",
-    "shots.lead": "How Tepi 2.6.6 looks, with sample content.",
+    "shot.film": "Short film", "shot.film.alt": "A one-minute film of Tepi 2.6.8",
+    "shots.lead": "How Tepi looks, with sample content.",
     "set.nojs": "The settings on this page need JavaScript.", "set.dark": "Dark", "set.light": "Light",
-    "bn.title": "Glass clarity", "bn.bening": "Clear", "bn.seimbang": "Balanced", "bn.pekat": "Dense",
+    "bn.title": "Glass opacity", "bn.bening": "Clear", "bn.seimbang": "Balanced", "bn.pekat": "Dense",
     "bn.d.bening": "Clear adds a thin plate under text so it stays readable", "bn.d.seimbang": "A clear body with a light blur, the default", "bn.d.pekat": "Blurred and more colorful, like Frost",
     "dl.win": "Download", "dl.title": "One exe. Free.",
-    "dl.again": "Already have Tepi? Right-click the Tepi icon, then Update to Tepi 2.6.7. After that, Settings › General › Check for updates is enough.",
+    "dl.again": "Already have Tepi? Right-click the Tepi icon, then Update to Tepi 2.6.8. After that, Settings › General › Check for updates is enough.",
     "dl.req": "Requirements", "dl.req.d": "Windows 10 version 2004 or later, or Windows 11, 64-bit. .NET Framework 4.8 ships with Windows.",
     "dl.ss.d": "The exe is not signed yet, so Windows SmartScreen may show a warning. Choose More info, then Run anyway.",
     "dl.apk": "Tepi Android", "dl.apk.d": "Lite APK for Android 8 or later, any processor. The Full variant adds on-device translation and needs arm64. On Android 13 or later, open App info › ⋮ › Allow restricted settings before granting notification access.",
@@ -234,7 +231,7 @@
     "a.rem": "Have some water", "a.rem.d": "Glass 4 of 8", "a.copied": "Copied", "a.ask": "situs-tepi asks for permission",
     "cap.app": "Apps", "cap.set": "Settings", "cap.file": "Files", "cap.clip": "Clipboard", "cap.cmd": "Command", "cap.enter2": "Enter copies the result", "cap.shots": "Screenshots", "cap.filter": "Filter", "cap.f0": "All", "cap.f1": "Apps", "cap.f2": "Files", "cap.f3": "Settings", "cap.tab": "Tab to switch filter",
     "cap.enter": "Enter copies", "cap.open.w": "Open window", "cap.none": "No results for \"{0}\"", "cap.copied": "Copied to the clipboard",
-    "cmd.dark": "Switch to dark theme", "cmd.light": "Switch to light theme", "cmd.bening": "Glass clarity: Clear", "cmd.seimbang": "Glass clarity: Balanced", "cmd.pekat": "Glass clarity: Dense",
+    "cmd.dark": "Switch to dark theme", "cmd.light": "Switch to light theme", "cmd.bening": "Glass opacity: Clear", "cmd.seimbang": "Glass opacity: Balanced", "cmd.pekat": "Glass opacity: Dense",
     "cmd.en": "Switch to Indonesian", "cmd.tile": "Arrange all windows", "cmd.clip": "Open clipboard history",
     "i.copied": "Copied", "i.paste": "Paste with Ctrl+V", "i.focus.n": "Focus {0} min", "i.timer.n": "Timer {0}", "u.sec": "{0} sec", "u.min": "{0} min", "i.done.at": "done {0}",
     "i.focus.end": "Focus done", "i.break": "break {0} min", "i.timer.end": "Timer done", "t.stop": "Stop",
@@ -251,7 +248,7 @@
     "dk.t": "Buy Tepi a coffee", "dk.h": "Want to support the creator of Tepi?", "dk.d": "Tepi is free. Support goes through QRIS, from any bank or e-wallet.", "dk.later": "Not now", "dk.sure": "Sure",
     "kopi.s": "Buy a coffee", "kopi.t": "Thanks for downloading", "kopi.d": "Tepi is free. If it helps, buy it a coffee through QRIS.", "coffee.copy": "Copy image",
     "lk.t": "Try the looks", "lk.dock": "Island shape", "lk.notch": "Notch", "lk.float": "Floating", "lk.theme": "Theme", "lk.dark": "Dark", "lk.light": "Light",
-    "lk.clar": "Glass clarity", "lk.pekat": "Dense", "lk.seimbang": "Balanced", "lk.bening": "Clear",
+    "lk.clar": "Glass opacity", "lk.pekat": "Dense", "lk.seimbang": "Balanced", "lk.bening": "Clear",
     "lk.at.isle": "Settings › Island", "lk.at.look": "Settings › Theme and color",
     "fs.t": "Open in full screen?", "fs.d": "The top bar, island, and Dock show without the browser frame. Press Esc to leave again.", "fs.go": "Full screen", "fs.later": "Not now", "fs.enter": "Full screen", "fs.exit": "Exit full screen", "fs.later.s": "Full screen is in the View menu.",
     "doc.title": "Tepi: a free dynamic island, top bar, and Dock for Windows",
@@ -260,7 +257,7 @@
   // Indonesian strings that live only in code
   var ID = {
     "fs.exit": "Keluar dari layar penuh", "fs.later.s": "Layar penuh ada di menu Tampilan.",
-    "m.play": "Putar", "m.pause": "Jeda", "t.start": "Mulai", "st.wait": "Memuat pengaturan…", "ag.plan": "Rencana", "pr.title": "Waktu sholat", "pr.pick": "Pilih kota", "st.ph": "Cari aplikasi, berkas, dan pengaturan", "st.all": "Semua aplikasi", "st.recent": "Terbaru", "st.me": "Kamu", "st.power": "Daya", "st.sleep": "Tidur", "st.restart": "Mulai ulang", "ago.now": "baru saja", "ago.m": "{0} mnt lalu", "ago.h": "{0} jam lalu", "ago.d": "{0} hari lalu", "cap.best": "Terbaik", "cap.wins": "Jendela terbuka", "cap.rows": "Pengaturan Tepi", "cap.web": "Web", "cap.webd": "Cari di web", "cap.run": "Enter menjalankan", "cap.shotdir": "Gambar › Tangkapan layar", "t.pause": "Jeda", "t.reset": "Ulang",
+    "m.play": "Putar", "m.pause": "Jeda", "t.start": "Mulai", "st.wait": "Memuat pengaturan…", "ag.plan": "Rencana", "pr.title": "Waktu sholat", "pr.pick": "Pilih kota", "st.ph": "Cari aplikasi, berkas, dan pengaturan", "st.all": "Semua aplikasi", "st.recent": "Terbaru", "st.me": "Kamu", "st.power": "Daya", "st.sleep": "Tidur", "st.restart": "Mulai ulang", "ago.now": "baru saja", "ago.m": "{0} mnt lalu", "ago.h": "{0} jam lalu", "ago.d": "{0} hari lalu", "cap.best": "Terbaik", "cap.wins": "Jendela terbuka", "cap.rows": "Pengaturan Tepi", "cap.web": "Web", "cap.webd": "Cari di web", "cap.run": "Enter menjalankan", "cap.shotdir": "Gambar › Tangkapan layar", "cap.feat": "Fitur Tepi", "cap.guide": "Panduan", "t.pause": "Jeda", "t.reset": "Ulang",
     "ag.sum.done": "situs-tepi · 5 dari 5 langkah", "ag.wait": "menunggu izin", "ag.fin": "selesai",
     "ag.ok": "Diizinkan. Agent lanjut bekerja.", "ag.okall": "Diizinkan, juga untuk permintaan yang persis sama di sesi ini.", "ag.no": "Ditolak. Agent berhenti di sini.", "ag.again": "Minta lagi",
     "r.set": "Terpasang 10 detik",
@@ -276,7 +273,7 @@
     "a.rem": "Minum dulu", "a.rem.d": "Gelas ke-4 dari 8", "a.copied": "Tersalin", "a.ask": "situs-tepi minta izin",
     "ov.class": "Kelas berikutnya", "ov.class.run": "Kelas berjalan", "ov.until": "sampai {0}", "ov.exam": "UTS · {0} hari lagi", "cap.app": "Aplikasi", "cap.set": "Pengaturan", "cap.file": "Berkas", "cap.clip": "Clipboard", "cap.cmd": "Perintah", "cap.enter2": "Enter menyalin hasil", "cap.shots": "Tangkapan layar",
     "cap.enter": "Enter menyalin", "cap.open.w": "Buka jendela", "cap.none": "Tidak ada hasil untuk \"{0}\"", "cap.copied": "Tersalin ke clipboard",
-    "cmd.dark": "Ganti ke tema gelap", "cmd.light": "Ganti ke tema terang", "cmd.bening": "Kejernihan kaca: Bening", "cmd.seimbang": "Kejernihan kaca: Seimbang", "cmd.pekat": "Kejernihan kaca: Pekat",
+    "cmd.dark": "Ganti ke tema gelap", "cmd.light": "Ganti ke tema terang", "cmd.bening": "Kepekatan kaca: Bening", "cmd.seimbang": "Kepekatan kaca: Seimbang", "cmd.pekat": "Kepekatan kaca: Pekat",
     "cmd.en": "Ganti ke bahasa Inggris", "cmd.tile": "Tata semua jendela", "cmd.clip": "Buka riwayat clipboard",
     "i.copied": "Disalin", "i.paste": "Tempel dengan Ctrl+V", "i.focus.n": "Fokus {0} menit", "i.timer.n": "Timer {0}", "u.sec": "{0} detik", "u.min": "{0} menit", "i.done.at": "selesai {0}",
     "i.focus.end": "Fokus selesai", "i.break": "istirahat {0} menit", "i.timer.end": "Timer selesai", "t.stop": "Hentikan",
@@ -1385,7 +1382,7 @@
   // Search data only, for the capsule
   var dLoad = null;
   function dataLoad(again) {
-    if (!dLoad) dLoad = stScript("assets/js/setelan-data.js?v=267" + (again ? "&r=1" : "")).catch(function (e) { dLoad = null; throw e; });
+    if (!dLoad) dLoad = stScript("assets/js/setelan-data.js?v=268" + (again ? "&r=1" : "")).catch(function (e) { dLoad = null; throw e; });
     return dLoad;
   }
   // Into the cache, run later
@@ -1393,12 +1390,12 @@
   function stPrefetch() {
     if (stFetched || stLoad || !window.fetch) return;
     stFetched = true;
-    ["assets/js/setelan-data.js?v=267", "assets/js/setelan.js?v=266"].forEach(function (u) { fetch(u, { priority: "low" }).catch(function () { }); });
+    ["assets/js/setelan-data.js?v=268", "assets/js/setelan.js?v=268"].forEach(function (u) { fetch(u, { priority: "low" }).catch(function () { }); });
   }
   function settingsLoad(again) {
     var st = $("#st");
     if (st && !st.firstChild) st.setAttribute("data-wait", t("st.wait"));
-    if (!stLoad) stLoad = dataLoad(again).then(function () { return stScript("assets/js/setelan.js?v=266" + (again ? "&r=1" : "")); }).catch(function () {
+    if (!stLoad) stLoad = dataLoad(again).then(function () { return stScript("assets/js/setelan.js?v=268" + (again ? "&r=1" : "")); }).catch(function () {
       stLoad = dLoad = null;
       // One retry while the window is open
       if (!again && WINS.pengaturan && WINS.pengaturan.open) setTimeout(function () { settingsLoad(true); }, 600);
@@ -1909,7 +1906,7 @@
   badge();
 
   // Films show only once their file exists
-  if (window.IntersectionObserver) [["#film", "film-266"], ["#film-a", "film-android-261"]].forEach(function (pair) {
+  if (window.IntersectionObserver) [["#film", "film-268"], ["#film-a", "film-android-263"]].forEach(function (pair) {
     var film = $(pair[0]), file = "assets/img/" + pair[1];
     if (!film) return;
     var seen = new IntersectionObserver(function (es) {
@@ -2102,9 +2099,17 @@
       });
     });
     pages.sort(bySc); rows.sort(bySc);
+    var feats = [], G = window.TepiPanduan;
+    if (G && ql.length > 1) G.bab.forEach(function (b) {
+      b.f.forEach(function (x) {
+        var fs = mscore(L(x[0]), ql);
+        if (fs >= 550) feats.push({ sec: "cap.feat", title: L(x[0]), sub: t("cap.guide") + " · " + L(x[1]).split(". ")[0].replace(/\.$/, ""), glyph: "E736", s: fs, run: function () { openSettings("panduan-" + b.id); } });
+      });
+    });
+    feats.sort(bySc);
     if (f === 1) return apps.slice(0, 60);
     if (f === 2) return files.slice(0, 30);
-    if (f === 3) return pages.concat(rows).slice(0, 99);
+    if (f === 3) return feats.concat(pages, rows).slice(0, 99);
     // Perintah: one row
     var cmd = null;
     var p = percentOf(q), cv = convert(q), c = p === null && !cv ? calc(q) : null, ans = p !== null ? p : c;
@@ -2123,7 +2128,7 @@
     if (appWins) out.push(best);
     if (cmd) out.push(cmd);
     if (best && !appWins) out.push(best);
-    out = out.concat(apps.slice(0, 6));
+    out = out.concat(apps.slice(0, 6), feats.slice(0, 3));
     START.forEach(function (id) { if (WINS[id] && WINS[id].open && mscore(titleOf(id), ql, KW[id]) > 0 && out.filter(function (o) { return o.sec === "cap.wins"; }).length < 4) out.push({ sec: "cap.wins", id: id, title: titleOf(id), sub: "Tepi", tile: appTile(id) }); });
     if (ql.length > 1) CLIPS.filter(function (c) { return c.text.toLowerCase().indexOf(ql) >= 0; }).slice(0, 3).forEach(function (c) { out.push({ sec: "cap.clip", title: c.text, copy: c.text, sub: t("cap.enter"), glyph: "E8C8" }); });
     out = out.concat(files.slice(0, 5), pages.slice(0, 4), rows.slice(0, 4));
@@ -2199,6 +2204,12 @@
   function capPick(i) {
     if (pickItem(CAP.items[i], function () { capClose(true); return CAP.anchor; })) capFoot.textContent = t("cap.copied");
   }
+  // Guide names for the capsule
+  var gdLoad = null;
+  function guideLoad() {
+    if (window.TepiPanduan || gdLoad) return;
+    gdLoad = stScript("assets/js/setelan-panduan.js?v=268").then(function () { if (CAP.open && capQ.value) capRender(); }, function () { gdLoad = null; });
+  }
   // Warm search code before typing
   var capWarmed = false;
   function capWarm() {
@@ -2212,6 +2223,7 @@
     closeOverlays(capSelf);
     CAP.open = true;
     dataLoad().then(function () { warmLater(capWarm); }, function () { });
+    guideLoad();
     stPrefetch();
     CAP.anchor = anchor || document.activeElement;
     clearTimeout(CAP.t);

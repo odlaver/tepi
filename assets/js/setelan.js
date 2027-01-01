@@ -266,7 +266,15 @@
         b.addEventListener("click", function () { grab(b, r); });
         b._k = r.k;
         b._r = r;
-        return b;
+        if (!r.b) return b;
+        // Try button before the keys
+        var kp = el("span", "st-pair st-try"), tb = el("button", "st-btn", esc(L(r.b)));
+        tb.type = "button";
+        tb.setAttribute("aria-describedby", id);
+        tb.addEventListener("click", function () { act(r, tb, row); });
+        kp.appendChild(tb);
+        kp.appendChild(b);
+        return kp;
       case "pl":
         b = el("span", "st-place");
         b.setAttribute("role", "radiogroup");
@@ -524,7 +532,7 @@
     if (window.TepiPanduan) return Promise.resolve(window.TepiPanduan);
     if (!gLoad) gLoad = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "assets/js/setelan-panduan.js?v=266";
+      s.src = "assets/js/setelan-panduan.js?v=268";
       s.onload = function () { res(window.TepiPanduan); };
       s.onerror = function () { gLoad = null; s.remove(); rej(); };
       document.body.appendChild(s);

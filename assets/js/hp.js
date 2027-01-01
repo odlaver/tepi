@@ -44,7 +44,8 @@
     belok: '<path d="M18.5 20V13.5Q18.5 8.5 13.5 8.5H4.5M9.5 3.5 4.5 8.5 9.5 13.5"/>',
     layar: '<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M12 8.5V13M12 16V16.1"/>',
     chat: '<path d="M4 6Q4 4 6 4H18Q20 4 20 6V14Q20 16 18 16H10L5.5 20V16Q4 16 4 14z"/>',
-    tetes: '<path d="M12 3.5Q18.5 10.5 18.5 14.5A6.5 6.5 0 0 1 5.5 14.5Q5.5 10.5 12 3.5z"/>'
+    tetes: '<path d="M12 3.5Q18.5 10.5 18.5 14.5A6.5 6.5 0 0 1 5.5 14.5Q5.5 10.5 12 3.5z"/>',
+    kopi: '<path d="M4 9.7h12v5.04a5.16 5.16 0 0 1-5.16 5.16H9.16A5.16 5.16 0 0 1 4 14.74zM16 11.5h1.56a2.64 2.64 0 0 1 0 5.28h-1.92M7.6 4.06c-.72.96.72 1.68 0 2.64M11.2 4.06c-.72.96.72 1.68 0 2.64"/>'
   };
   const ic = (n, s) => { const f = IC[n][0] === "!"; return `<svg class="hp-i${f ? " f" : ""}" width="${s || 18}" height="${s || 18}" viewBox="0 0 24 24" aria-hidden="true">${f ? IC[n].slice(1) : IC[n]}</svg>`; };
   const cincin = (s, w, k) => { const r = (s - w) / 2, c = s / 2; return `<svg class="hp-cincin" width="${s}" height="${s}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" stroke-width="${w}"/><circle data-c="${k}" cx="${c}" cy="${c}" r="${r}" stroke-width="${w}" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/></svg>`; };
@@ -320,7 +321,7 @@
   }
 
   // Pages
-  const TABS = [["rumah", "Beranda", "Home"], ["musik", "Musik", "Music"], ["rak", "Rak", "Shelf"], ["atur", "Kontrol", "Controls"], ["timer", "Timer", "Timer"]];
+  const TABS = [["rumah", "Beranda", "Home"], ["musik", "Musik", "Music"], ["rak", "Rak", "Shelf"], ["atur", "Kontrol", "Controls"], ["timer", "Timer", "Timer"], ["kopi", "Traktir", "Support"]], UJUNG = TABS.length - 1;
   const hals = $(".hp-hals", tab), bar = $(".hp-tabs", tab), C = { vol: 62, senter: false, dering: 0, layar: false };
   let hal = [], tbs = [], tanda = null, lw = [], kunciLayar = null;
   const DR = [["dering", "Dering", "Ring"], ["getar", "Getar", "Vibrate"], ["senyap", "Senyap", "Silent"]];
@@ -339,7 +340,9 @@
       `${kepala("rak", t("Rak", "Shelf"), t("Laptop tersambung", "Laptop connected"))}<div data-rak></div>`,
       `${kepala("atur", t("Kontrol cepat", "Quick controls"))}<div class="hp-vol"><i data-vi></i>${ic("suara")}<b>Volume</b><span data-vt></span><input type="range" min="0" max="100" data-vol aria-label="Volume"></div>
        <div class="hp-ubin"><button type="button" class="hp-tb" data-a="senter"></button><button type="button" class="hp-tb" data-a="dering"></button><button type="button" class="hp-tb" data-a="tahan"></button><button type="button" class="hp-tb" data-a="kunci">${ic("gembok")}${t("Kunci", "Lock")}</button></div>`,
-      `${kepala("timer", "Timer", "<span data-jenis></span>")}<div data-timer></div>`
+      `${kepala("timer", "Timer", "<span data-jenis></span>")}<div data-timer></div>`,
+      `${kepala("kopi", t("Traktir Tepi kopi", "Buy Tepi a coffee"), "QRIS")}<div class="hp-qris"><a href="assets/img/qris-revaldo.jpeg" aria-label="${t("Buka QRIS ukuran penuh", "Open the full-size QRIS")}"><img src="assets/img/qris-kode.png" width="462" height="462" alt="${t("Kode QRIS atas nama Revaldo", "QRIS code for Revaldo")}"></a>
+       <div><b>Revaldo</b><small>${t("Bisa dari semua bank dan e‑wallet.", "Works with Indonesian banks and e‑wallets.")}</small><a class="hp-tb kuat" href="assets/img/qris-revaldo.jpeg" download="QRIS-Revaldo.jpeg">${t("Simpan QRIS", "Save QRIS")}</a></div></div>`
     ].map((h, i) => `<div class="hp-hal" role="tabpanel" id="hp-h${i}" aria-labelledby="hp-t${i}">${h}</div>`).join("");
     bar.setAttribute("aria-label", t("Tab island", "Island tabs"));
     bar.innerHTML = "<i></i>" + TABS.map((b, i) => `<button type="button" role="tab" id="hp-t${i}" aria-controls="hp-h${i}" data-tab="${i}" aria-label="${t(b[1], b[2])}">${ic(b[0])}<span>${t(b[1], b[2])}</span></button>`).join("");
@@ -360,11 +363,11 @@
   // Tab bar waits while opening
   let barB = 0;
   function lukisTab() {
-    const p = G.x.v, a = clamp(Math.floor(p), 0, 4), z = Math.min(4, a + 1), f = clamp(p - a, 0, 1), dalam = pw - 16;
+    const p = G.x.v, a = clamp(Math.floor(p), 0, UJUNG), z = Math.min(UJUNG, a + 1), f = clamp(p - a, 0, 1), dalam = pw - 16;
     hal.forEach((h, i) => { const o = i - p, d = Math.abs(o); h.style.visibility = d < 1 ? "inherit" : "hidden"; h.style.transform = tenang.matches ? "" : `translateX(${o * pw}px)`; h.style.opacity = clamp(1 - d * 1.35, 0, 1); });
     if (barB && now.t === "tab" && G.b.v > barB - 1) barB = 0;
     bar.style.transform = `translateY(${(barB || G.b.v) - SB - 56}px)`;
-    const w1 = i => lw[i] + 48, dasar = lerp((dalam - w1(a)) / 4, (dalam - w1(z)) / 4, f);
+    const w1 = i => lw[i] + 48, dasar = lerp((dalam - w1(a)) / UJUNG, (dalam - w1(z)) / UJUNG, f);
     let x = 0; const xs = [];
     tbs.forEach((e, i) => {
       const q = clamp(1 - Math.abs(i - p), 0, 1), w = lerp(dasar, w1(i), q);
@@ -688,7 +691,7 @@
   D.addEventListener("keydown", e => {
     if (e.key === "Escape" && besar(now)) { e.preventDefault(); return tutup(); }
     if (now.t !== "tab" || !e.target.closest || !e.target.closest(".hp-pil,.hp-tabs")) return;
-    const i = { ArrowRight: Math.min(4, aktif + 1), ArrowLeft: Math.max(0, aktif - 1), Home: 0, End: 4 }[e.key];
+    const i = { ArrowRight: Math.min(UJUNG, aktif + 1), ArrowLeft: Math.max(0, aktif - 1), Home: 0, End: UJUNG }[e.key];
     if (i === undefined) return;
     e.preventDefault(); tangan = true; keHal(i); tbs[i].b.focus({ preventScroll: true });
   });
@@ -732,9 +735,9 @@
     if (g.s === "hal") {
       tangan = true;
       let p = g.p0 - (e.clientX - g.x) / pw;
-      if (p < 0) p *= .25; if (p > 4) p = 4 + (p - 4) * .25;
+      if (p < 0) p *= .25; if (p > UJUNG) p = UJUNG + (p - UJUNG) * .25;
       G.x.v = G.x.to = p; G.x.s = 0;
-      const a = clamp(Math.floor(p), 0, 4), z = Math.min(4, a + 1);
+      const a = clamp(Math.floor(p), 0, UJUNG), z = Math.min(UJUNG, a + 1);
       G.b.v = G.b.to = lerp(ukuran({ t: "tab", i: a }).b, ukuran({ t: "tab", i: z }).b, clamp(p - a, 0, 1)); G.b.s = 0;
       hal.forEach((h, i) => { h.inert = false; }); lukis();
     }
@@ -747,7 +750,7 @@
     if (k.s === "tutup") { const p = sr.p; akhirSeret(); if (e.type === "pointerup" && (p < .65 || k.vy < -600)) tutup(Math.min(0, k.vy)); else tampil(sr.ke.v); }
     if (k.s === "hal") {
       const d = G.x.v - k.p0; let i = Math.round(k.p0);
-      if (e.type === "pointerup" && (Math.abs(d) > .3 || Math.abs(k.vx) > 500)) i = clamp(i + Math.sign(Math.abs(k.vx) > 500 ? -k.vx : d), 0, 4);
+      if (e.type === "pointerup" && (Math.abs(d) > .3 || Math.abs(k.vx) > 500)) i = clamp(i + Math.sign(Math.abs(k.vx) > 500 ? -k.vx : d), 0, UJUNG);
       keHal(i, -k.vx / pw);
     }
   }
@@ -809,7 +812,7 @@
   const intip = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     intip.disconnect();
-    adaBerkas("film-android-261-9x16.mp4").then(y => { if (!y) return; const v = $("#hp-film video"); v.poster = "assets/img/film-android-261-9x16.webp"; v.src = "assets/img/film-android-261-9x16.mp4"; $("#hp-film").hidden = false; });
+    adaBerkas("film-android-263-9x16.mp4").then(y => { if (!y) return; const v = $("#hp-film video"); v.poster = "assets/img/film-android-263-9x16.webp"; v.src = "assets/img/film-android-263-9x16.mp4"; $("#hp-film").hidden = false; });
     adaBerkas("a-perangkat.webp").then(y => { if (!y) return; $("#hp-alat img").src = "assets/img/a-perangkat.webp"; $("#hp-alat").hidden = false; });
   }, { rootMargin: "200% 0px" });
 
