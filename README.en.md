@@ -20,37 +20,19 @@ Tepi sits quietly at the top edge of the screen and grows when something happens
 
 There is also [Tepi Android](https://github.com/odlaver/tepi-android): an island around the front camera of the phone, which connects to the laptop by scanning a QR code.
 
-## New in 2.6.7
+## New in 2.6.8
 
-- **Kulia schedules.** Semesters marked `semester_frozen` no longer count as active schedules.
-- **Virtual desktops.** The Dock and app windows follow the active desktop. Windows from the main desktop stay there instead of appearing on a new desktop; desktop context menus are available, and a taskbar gap that blocked full-screen apps is fixed.
-- **Keyboard and automation input.** Fixes cover unintended Win-key activation, Alt+Tab in Edge, the bottom-right Show desktop button, the Dock's All windows button not opening Task View, and the Win hook skipping synthetic DataLoad input. Running an app as administrator from the Dock no longer makes the Dock UI wait on the UAC prompt.
-- **Dock and top bar.** The Wi-Fi list now shows results or an error reason, USB drives can be ejected from the Dock, battery percentage sits beside its icon in the top bar, and tray icons can be hidden completely.
-- **Themes and media players.** Theme packs can be reloaded, with clearer installation instructions. Tepi reads and controls players that publish Windows SMTC sessions; hiding the player leaves the island's eyes and clock visible. AIMP 5 needs the Windows Media Control plugin, AIMP 6 has built-in support, and VLC needs an SMTC plugin. See the [media player guide](docs/media-windows.md).
-- **Settings window.** Reopening Settings from Tepi or the taskbar restores an existing window and brings it to the front.
-- **Shortcuts.** **Settings › Shortcuts** lists keys for Tepi actions, text tools, and windows. When the Dock replaces the taskbar, Win+S opens Search, Win+A Quick Controls, Win+N Calendar, Win+X the Windows menu, and Win+T selects an app. Win+number opens a Dock app; Shift starts a new window, Ctrl cycles windows, and Alt opens its Jump List.
-- **Spark notice.** When a `Spark.exe` window flashes on the taskbar, Tepi shows a general “New activity from Spark” notification. Tepi does not connect to a Spark account or server.
+- **Find Tepi features**: type a name or what you need in the search capsule (Win+Alt+Space) or Tepi's Start menu, such as "pick a color", "left half", or "sleep timer". Results marked **Run** work right away, and results marked **Guide** open the explanation. All 203 features can be found there.
+- **Shortcuts, explained**: each row in **Settings › Shortcuts** says what it does, and nine of them have a **Try** button, so the features work without setting a shortcut.
+- **Alt+Tab from an empty desktop**: window previews also appear when every window is minimized.
+- **Easier to read**: gray text is clearer. Text size, weight, and contrast, plus the opacity of the island and the Dock, are in **Settings › Theme and color**.
+- **Calendar with notes and holidays**: click a date in the Dock calendar to write a note. Indonesian national holidays and joint leave for 2026 and 2027 are marked; turn them off in **Settings › Dock**.
+- **Virtual desktops and full screen**: click a desktop dot in the Dock to switch right away. Full screen is recognized in borderless games and on other monitors, and reminders wait until it ends.
+- **Fixes**: Tepi waits before reading the clipboard, so it stays out of the way of DataLoad and Oracle. The Wi-Fi list, tray icon menus, the Show desktop button, Start with Windows, and ZIP theme packs are more reliable. Copilot users get lower memory use.
 
-### 2.6.7 testing notes
+Since 2.6.7: **the Dock and windows follow the active desktop**, **USB drives eject from the Dock**, **tray icons and the player can be hidden**, **Win+S, A, N, X, and T shortcuts**, and [AIMP or VLC](docs/media-windows.md) in the island.
 
-The Windows build succeeded and the installed app launched. Direct feature checks for Run as administrator, virtual desktops, keyboard input, full-screen behavior, AIMP/VLC, DataLoad, USB, Wi-Fi, and Spark were not recorded. Spark notices are triggered by taskbar flashing, not by an account or server connection.
-
-## New in 2.6.6
-
-- **A guide to every feature**: **Settings › Help › Guide** lists every Tepi feature: what it does, how to use it, and a demonstration on screen for the ones that can be shown. Every Settings page also has an **Explain this page** button.
-- **Settings, rearranged**: every main page is in the sidebar, the options people change most are in **Quick setup**, and rarely used ones are folded under **Advanced**. A single page can go back to its defaults, and search understands everyday words such as "bold clock" or "dark mode".
-- **New glass**: Windows draws liquid glass itself without capturing the screen, so what is behind the panel keeps moving. The island pill, Dock, and top bar turn plain while a video or page moves underneath, to stay light. No more black strips in screen recordings.
-- **A Dock that stays put**: the icon you point at grows in place without pushing the others, and open apps get one dot per window, up to three. The old way is in **Settings › Dock › Appearance**.
-- **The island can be turned off**: use the Dock alone, with notifications and reminders as cards above it; the island still appears for agent approvals. The switch is in **Settings › Island**.
-- **Cities from all over the world**: pick a country, then a city, from 246 countries and territories and 10,777 cities, in **Settings › Location and reminders**. Weather and prayer times follow its time zone.
-- **Send to phone by QR**: turn it on in **Settings › Files and screen › Send to phone by QR**, right-click a file on the Shelf, then scan the QR. A phone on the same Wi-Fi downloads it in the browser with no app, and the way in is open only while the QR shows, except for downloads already running.
-- **Compress to an upload limit**: through **Convert**, a photo or PDF is made smaller until it is under 200 KB, 500 KB, 1 MB, or 2 MB. If it cannot get that small, Tepi tells you the smallest size.
-- **Your own reminders and countdowns**: you set the name, the time, and the days. Reminders are in **Settings › Location and reminders**, important dates in **Settings › Island › When idle**.
-- **Sleep timer**: right-click the island or the tray icon, **Timer › Sleep timer**, or use the Controls tab, to pause the music or lock the laptop after 15, 30, 60, or 90 minutes. A card with a **Cancel** button appears one minute before.
-- **Dock and virtual desktops**: an app opened on a new desktop stays there and no longer throws you back to the first one. Tray icons that never reach the Dock show up as stand-ins.
-- **Small additions**: a bold clock font (**Settings › Island › When idle**), a Calendar widget for the Dock (**Settings › Dock › Widgets**), and how long the PC has been on. The feature tour always matches what the island shows.
-
-New features that keep running in the background stay off until you turn them on in Settings.
+Since 2.6.6: **a guide to every feature**, **reorganized Settings**, **glass drawn by Windows**, **the Dock without the island**, **cities from around the world**, **send to your phone by QR**, **compress to an upload limit**, **your own reminders and countdowns**, and **a sleep timer**.
 
 Since 2.6.5: **clear liquid glass**, **full clipboard history**, **screen recording** and **delayed screenshots**, **receiving files by QR**, **window tiling**, **folders and groups in the Dock**, **hot corners**, **search capsule with profiles**, an **MCP server** for agents, and **tidier Settings**.
 
@@ -126,6 +108,16 @@ build.cmd
 ```
 
 The result is `Tepi.exe` in the same folder. Environment variables for development are listed in [Settings](docs/pengaturan.md#pengaturan-lanjutan).
+
+## Linux, Mac, and other platforms
+
+Tepi is made for Windows and Android. Versions for Linux, Mac, iPhone, and other platforms are open for collaboration, because they cannot be tested here yet. If you use one of them every day and want to work on it:
+
+1. Open an [issue](https://github.com/odlaver/tepi/issues/new) with the platform in the title, such as "Linux: GNOME on Wayland". Write down your device and the part you want to work on.
+2. Start small: the pill on the top edge of the screen, then music, then notifications.
+3. This Windows code uses WinForms and Win32, so other versions are written with the platform's own tools. How each feature behaves is in [Features and usage](docs/fitur.md) (in Indonesian).
+
+Work on them also happens here when time allows, with no release date.
 
 ## Security
 

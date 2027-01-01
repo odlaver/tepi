@@ -20,6 +20,20 @@ namespace Tepi
         {
             new Note
             {
+                Version = "2.6.8",
+                Items = new[]
+                {
+                    new[] { "Cari fitur Tepi", "Ketik di kapsul cari atau menu Start Tepi, misalnya ambil warna, separuh kiri, atau timer tidur. Yang bertanda Jalankan langsung bekerja, yang bertanda Panduan membuka penjelasannya. Semua fitur ada di sana.", "\uE721" },
+                    new[] { "Pintasan yang dijelaskan", "Tiap baris di Pengaturan › Pintasan sekarang menyebut gunanya, dan sembilan di antaranya punya tombol Coba. Fiturnya bisa dipakai tanpa memasang pintasan.", "\uE765" },
+                    new[] { "Alt+Tab dari desktop kosong", "Pratinjau jendela sekarang muncul juga saat semua jendela sedang diperkecil. Sebelumnya Windows langsung berpindah tanpa pratinjau.", "\uE7C4" },
+                    new[] { "Teks lebih mudah dibaca", "Teks abu-abu dibuat lebih jelas. Ukuran, ketebalan, dan kontras teks diatur di Pengaturan › Tema dan warna, begitu juga kepekatan island dan Dock.", "\uE8D2" },
+                    new[] { "Kalender dengan catatan dan hari libur", "Klik tanggal di kalender Dock untuk menulis catatan. Libur nasional dan cuti bersama Indonesia 2026 dan 2027 ditandai, dan bisa dimatikan di Pengaturan › Dock.", "\uE787" },
+                    new[] { "Desktop virtual dan layar penuh", "Klik titik desktop di Dock untuk langsung pindah. Layar penuh dikenali di game tanpa bingkai dan di monitor lain, dan pengingat menunggu sampai selesai.", "\uE740" },
+                    new[] { "Perbaikan dari masukan kalian", "Tepi menunggu sebelum membaca clipboard, supaya tidak mengganggu DataLoad dan Oracle. Daftar Wi-Fi, menu ikon tray, tombol Tampilkan desktop, Mulai bersama Windows, dan paket tema ZIP lebih andal. Memori lebih hemat bagi pemakai Copilot.", "\uE90F" },
+                },
+            },
+            new Note
+            {
                 Version = "2.6.7",
                 Items = new[]
                 {

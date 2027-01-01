@@ -20,37 +20,19 @@ Tepi duduk tenang di tepi atas layar, lalu membesar saat ada yang terjadi: lagu 
 
 Sekarang juga ada [Tepi Android](https://github.com/odlaver/tepi-android): island di sekitar kamera depan HP, yang tersambung ke laptop dengan memindai QR.
 
-## Baru di 2.6.7
+## Baru di 2.6.8
 
-- **Jadwal Kulia.** Semester dengan penanda `semester_frozen` tidak lagi dianggap sebagai jadwal aktif.
-- **Desktop virtual.** Dock dan jendela aplikasi mengikuti desktop aktif. Jendela dari desktop utama tidak ikut berpindah ke desktop baru; menu klik kanan desktop tersedia, dan celah taskbar yang menghalangi layar penuh diperbaiki.
-- **Keyboard dan input otomatis.** Perbaikan mencakup tombol Win yang terpicu sendiri, Alt+Tab di Edge, tombol Tampilkan desktop di pojok kanan bawah, tombol Semua jendela di Dock yang tidak membuka Task View, serta hook Win yang melewatkan input sintetis dari DataLoad. Membuka aplikasi sebagai administrator dari Dock tidak lagi menunggu prompt UAC di UI Dock.
-- **Dock dan bar atas.** Daftar Wi-Fi menampilkan hasil atau alasan kegagalan, USB bisa dikeluarkan dari Dock, persentase baterai tampil terpisah dari ikon di bar atas, dan ikon tray bisa disembunyikan sepenuhnya.
-- **Tema dan pemutar media.** Paket tema bisa dimuat ulang dan petunjuk pemasangannya diperjelas. Pemutar yang menerbitkan sesi SMTC Windows bisa dibaca dan dikendalikan; opsi menyembunyikan pemutar tidak menyembunyikan mata atau jam island. AIMP 5 perlu plugin Windows Media Control, AIMP 6 punya dukungan bawaan, dan VLC perlu plugin SMTC. Lihat [panduan pemutar musik](docs/media-windows.md).
-- **Jendela Pengaturan.** Saat dipanggil lagi dari Tepi atau taskbar, jendela yang sudah terbuka dipulihkan dan dibawa ke depan.
-- **Pintasan.** **Pengaturan › Pintasan** merangkum tombol untuk perintah Tepi, teks, dan jendela. Saat Dock menggantikan taskbar, Win+S membuka Cari, Win+A Kontrol cepat, Win+N Kalender, Win+X menu Windows, dan Win+T memilih aplikasi. Win+angka membuka aplikasi Dock; Shift membuat jendela baru, Ctrl berpindah ke jendela berikutnya, dan Alt membuka Jump List.
-- **Peringatan Spark.** Jika jendela `Spark.exe` berkedip di taskbar, Tepi menampilkan notifikasi umum “Aktivitas baru dari Spark”. Tepi tidak terhubung ke akun atau server Spark.
+- **Cari fitur Tepi**: ketik nama atau kegunaannya di kapsul cari (Win+Alt+Space) atau menu Start Tepi, misalnya "ambil warna", "separuh kiri", atau "timer tidur". Yang bertanda **Jalankan** langsung bekerja, yang bertanda **Panduan** membuka penjelasannya. Semua 203 fitur bisa ditemukan di sana.
+- **Pintasan yang dijelaskan**: tiap baris di **Pengaturan › Pintasan** menyebut gunanya, dan sembilan di antaranya punya tombol **Coba**, jadi fiturnya bisa dipakai tanpa memasang pintasan.
+- **Alt+Tab dari desktop kosong**: pratinjau jendela muncul juga saat semua jendela sedang diperkecil.
+- **Teks lebih mudah dibaca**: teks abu-abu lebih jelas. Ukuran, ketebalan, dan kontras teks, serta kepekatan island dan Dock, diatur di **Pengaturan › Tema dan warna**.
+- **Kalender dengan catatan dan hari libur**: klik tanggal di kalender Dock untuk menulis catatan. Libur nasional dan cuti bersama Indonesia 2026 dan 2027 ditandai; matikan di **Pengaturan › Dock**.
+- **Desktop virtual dan layar penuh**: klik titik desktop di Dock untuk langsung pindah. Layar penuh dikenali di game tanpa bingkai dan di monitor lain, dan pengingat menunggu sampai selesai.
+- **Perbaikan**: Tepi menunggu sebelum membaca clipboard, supaya tidak mengganggu DataLoad dan Oracle. Daftar Wi-Fi, menu ikon tray, tombol Tampilkan desktop, Mulai bersama Windows, dan paket tema ZIP lebih andal. Memori lebih hemat bagi pemakai Copilot.
 
-### Catatan uji 2.6.7
+Sejak 2.6.7: **Dock dan jendela mengikuti desktop aktif**, **USB dikeluarkan dari Dock**, **ikon tray dan pemutar bisa disembunyikan**, **pintasan Win+S, A, N, X, dan T**, dan [AIMP atau VLC](docs/media-windows.md) di island.
 
-Build Windows berhasil dan aplikasi terpasang berhasil dibuka. Uji langsung per fitur untuk Run as administrator, desktop virtual, tombol keyboard, layar penuh, AIMP/VLC, DataLoad, USB, Wi-Fi, dan Spark belum tercatat. Peringatan Spark hanya dipicu oleh kedipan taskbar, bukan koneksi akun atau server.
-
-## Baru di 2.6.6
-
-- **Panduan semua fitur**: **Pengaturan › Bantuan › Panduan** memuat semua fitur Tepi: penjelasan, cara memakai, dan peragaan di layar untuk fitur yang bisa ditunjukkan. Tiap halaman Pengaturan juga punya tombol **Jelaskan halaman ini**.
-- **Pengaturan disusun ulang**: semua halaman utama ada di daftar samping, pilihan yang paling sering diubah ada di **Mulai cepat**, dan yang jarang dipakai terlipat di **Lanjutan**. Satu halaman bisa dikembalikan ke bawaan, dan pencariannya mengerti kata sehari-hari seperti "jam tebal" atau "azan".
-- **Kaca baru**: liquid glass digambar langsung oleh Windows tanpa memotret layar, jadi isi di belakang panel ikut bergerak. Pil island, Dock, dan bar atas jadi polos selama video atau halaman di bawahnya bergerak, supaya tetap ringan. Tidak ada lagi pita hitam di rekaman layar.
-- **Dock yang diam**: ikon yang ditunjuk membesar di tempatnya tanpa menggeser ikon lain, dan aplikasi yang terbuka bertitik satu per jendela, sampai tiga. Cara lama ada di **Pengaturan › Dock › Tampilan**.
-- **Island bisa dimatikan**: pakai Dock saja, dengan notifikasi dan pengingat sebagai kartu di atas Dock; island masih muncul untuk izin agen. Sakelarnya di **Pengaturan › Island**.
-- **Kota dari seluruh dunia**: pilih negara lalu kota dari 246 negara dan wilayah serta 10.777 kota, di **Pengaturan › Lokasi dan pengingat**. Cuaca dan waktu sholat mengikuti zona waktunya.
-- **Kirim ke HP lewat QR**: nyalakan di **Pengaturan › Berkas dan layar › Kirim ke HP lewat QR**, klik kanan berkas di Rak, lalu pindai QR-nya. HP di Wi-Fi yang sama mengunduh lewat browser tanpa aplikasi, dan jalurnya hanya terbuka selama QR tampil, kecuali untuk unduhan yang sedang berjalan.
-- **Kompres sampai batas unggah**: lewat **Ubah format**, foto atau PDF dikecilkan sampai di bawah 200 KB, 500 KB, 1 MB, atau 2 MB. Kalau tidak bisa sekecil itu, Tepi menyebut ukuran terkecilnya.
-- **Pengingat dan hitung mundur buatanmu**: nama, jam, dan harinya kamu yang tentukan. Pengingat ada di **Pengaturan › Lokasi dan pengingat**, tanggal penting di **Pengaturan › Island › Saat diam**.
-- **Timer tidur**: klik kanan island atau ikon tray, **Timer › Timer tidur**, atau lewat tab Kontrol, untuk menjeda lagu atau mengunci laptop setelah 15, 30, 60, atau 90 menit. Satu menit sebelumnya muncul kartu dengan tombol **Batal**.
-- **Dock dan desktop virtual**: aplikasi yang dibuka di desktop baru tetap di sana, tidak lagi melempar ke desktop pertama. Ikon tray yang tidak sampai ke Dock tampil sebagai pengganti.
-- **Tambahan kecil**: huruf jam tebal (**Pengaturan › Island › Saat diam**), widget Kalender di Dock (**Pengaturan › Dock › Widget**), dan lama PC menyala. Tur fitur selalu cocok dengan yang tampil di island.
-
-Fitur baru yang berjalan terus di latar mati sampai dinyalakan di Pengaturan.
+Sejak 2.6.6: **Panduan semua fitur**, **Pengaturan yang disusun ulang**, **kaca yang digambar Windows**, **pakai Dock saja tanpa island**, **kota dari seluruh dunia**, **kirim ke HP lewat QR**, **kompres sampai batas unggah**, **pengingat dan hitung mundur buatanmu**, dan **timer tidur**.
 
 Sejak 2.6.5: **liquid glass yang bening**, **clipboard lengkap**, **rekam layar** dan **screenshot tertunda**, **terima berkas lewat QR**, **tata jendela**, **folder dan grup di Dock**, **sudut aktif**, **kapsul cari dengan profil**, **server MCP** untuk agen, dan **Pengaturan yang lebih ringkas**.
 
@@ -125,6 +107,16 @@ build.cmd
 ```
 
 Hasilnya `Tepi.exe` di folder yang sama. Variabel lingkungan untuk pengembangan ada di [Pengaturan](docs/pengaturan.md#pengaturan-lanjutan).
+
+## Linux, Mac, dan platform lain
+
+Tepi dibuat untuk Windows dan Android. Versi Linux, Mac, iPhone, dan platform lain terbuka untuk kolaborasi, karena belum bisa diuji langsung di sini. Kalau kamu memakainya sehari-hari dan mau ikut mengerjakan:
+
+1. Buka [issue](https://github.com/odlaver/tepi/issues/new) dengan nama platformnya di judul, misalnya "Linux: GNOME di Wayland". Tulis perangkatmu dan bagian yang mau kamu kerjakan.
+2. Mulai dari bagian kecil: pil di tepi atas layar, lalu lagu, lalu notifikasi.
+3. Kode Windows ini memakai WinForms dan Win32, jadi versi lain ditulis dengan alat bawaan platformnya. Perilaku tiap fitur ada di [Fitur dan cara pakai](docs/fitur.md).
+
+Versi itu juga diusahakan dari sini kalau ada waktu senggang, tanpa tanggal rilis.
 
 ## Keamanan
 
