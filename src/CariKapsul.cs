@@ -466,7 +466,7 @@ namespace Tepi
             {
                 sig = sig * 31 + (cmd == null ? 7 : cmd.Name.GetHashCode());
                 sig = sig * 31 + (run == null ? 7 : run.Name.GetHashCode());
-                foreach (var list in new[] { winHits, rowHits, clipHits })
+                foreach (var list in new[] { winHits, rowHits, clipHits, toolHits })
                     for (int i = 0; i < list.Count && i < 4; i++) sig = sig * 31 + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(list[i]);
                 return sig;
             }
@@ -476,6 +476,9 @@ namespace Tepi
                 Done();
                 switch (e.Kind)
                 {
+                    case KindTool:
+                        isle.RunAlat((Alat)e.Data, toolTo);
+                        break;
                     case KindCmd:
                         var plan = (OfflinePlan)e.Data;
                         if (plan.Answer != null)

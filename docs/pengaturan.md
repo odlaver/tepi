@@ -36,7 +36,8 @@ Pilihan yang paling sering diubah. Baris di halaman ini juga ada di halaman masi
 ### Tema dan warna
 
 - **Tema**: Gelap, Terang, atau Otomatis mengikuti mode aplikasi Windows, dan **Jadwal gelap Windows** (Mati, Jadwal, atau Matahari).
-- **Kaca**: **Gaya kaca** (Cair, Buram, atau Hitam pekat) dan **Kejernihan kaca** (Bening, Seimbang, atau Pekat).
+- **Kaca**: **Gaya kaca** (Cair, Buram, atau Hitam pekat), **Kepekatan island**, dan **Kepekatan Dock** (0 sampai 100%, bawaannya 35%; Bar atas ikut Dock).
+- **Teks**: **Ukuran teks** (Biasa, Besar, atau Terbesar), **Ketebalan teks**, dan **Kontras teks** untuk island, Dock, dan jendela Tepi.
 - **Warna**: warna aksen (termasuk dari sampul album), **Pakai warna sendiri** (latar, teks, dan aksen; kontras teks ditampilkan, dan hasilnya bisa disimpan jadi paket tema), serta halaman **Paket tema** (paket, suara sapaan, pembuat paket, dan folder paket).
 - **Lanjutan**: kilau ikut kursor, ikuti transparansi Windows, dan bentuk cair.
 
@@ -132,7 +133,7 @@ Hubungkan atau lepas tiap agen, satu sakelar **Kuota agen**, suara agen, dan **R
 
 ### Pintasan
 
-Ganti atau kosongkan setiap pintasan: klik pintasannya lalu tekan kombinasi baru (Backspace mengosongkan, Esc batal). Pintasan dibagi jadi **Utama**, **Teks**, dan **Lainnya**; pintasan tata jendela ada di halaman **Tata jendela**, pintasan teleprompter di halaman **Teleprompter**. Rekam layar dan Tempel teks polos kosong sampai dipasang. Kombinasi yang sudah dipakai aplikasi lain ditolak saat itu juga, dan saat Tepi dibuka island memberi tahu kalau ada pintasan yang direbut aplikasi lain. **Kembalikan** di baris **Pintasan bawaan** memasang lagi semua pintasan bawaan. Di keyboard yang punya AltGr (misalnya Jerman atau Polandia), AltGr tetap mengetik karakternya walau kombinasinya sama dengan pintasan Ctrl+Alt Tepi.
+Ganti atau kosongkan setiap pintasan: klik pintasannya lalu tekan kombinasi baru (Backspace mengosongkan, Esc batal). Pintasan dibagi jadi **Utama**, **Teks**, dan **Lainnya**, masing-masing dengan kegunaannya, dan tombol **Coba** menjalankan fiturnya tanpa pintasan; pintasan tata jendela ada di halaman **Tata jendela**, pintasan teleprompter di halaman **Teleprompter**. Rekam layar dan Tempel teks polos kosong sampai dipasang. Kombinasi yang sudah dipakai aplikasi lain ditolak saat itu juga, dan saat Tepi dibuka island memberi tahu kalau ada pintasan yang direbut aplikasi lain. **Kembalikan** di baris **Pintasan bawaan** memasang lagi semua pintasan bawaan. Di keyboard yang punya AltGr (misalnya Jerman atau Polandia), AltGr tetap mengetik karakternya walau kombinasinya sama dengan pintasan Ctrl+Alt Tepi.
 
 ### Aksesibilitas
 

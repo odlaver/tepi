@@ -150,6 +150,40 @@ namespace Tepi
 
         public bool HotkeyTaken(int id) { return hotkeysTaken.Contains(id); }
 
+        // One shortcut's action
+        void RunHotkey(int id)
+        {
+            switch (id)
+            {
+                case HideHotkey: ToggleHidden(); break;
+                case PrompterHotkey: TogglePrompter(); break;
+                case PrompterFaster: NudgeSpeed(1); break;
+                case PrompterSlower: NudgeSpeed(-1); break;
+                case PrompterSetupKey: BeginInvoke(new Action(OpenPrompter)); break;
+                case PrompterRestart: RestartPrompter(); break;
+                case PrompterStop: StopPrompter(); break;
+                case PrompterBack: SeekPrompter(-5); break;
+                case PrompterAhead: SeekPrompter(5); break;
+                case KeysHotkey: EnterKeyboard(); break;
+                case MiniHotkey: ToggleMini(); break;
+                case MicHotkey: ToggleMic(); break;
+                case NoteHotkey: BeginInvoke(new Action(OpenNote)); break;
+                case MirrorHotkey: ToggleMirror(); break;
+                case PickerHotkey: BeginInvoke(new Action(OpenPicker)); break;
+                case ScreenTextHotkey: BeginInvoke(new Action(ReadScreenText)); break;
+                case DictPasteHotkey: BeginInvoke(new Action(PasteLastDictation)); break;
+                case RapatHotkey: ToggleRapat(); break;
+                case SuruhHotkey: BeginInvoke(new Action(OpenSuruh)); break;
+                case FixHotkey: BeginInvoke(new Action(delegate { RewriteSelection(false); })); break;
+                case TranslateHotkey: BeginInvoke(new Action(delegate { RewriteSelection(true); })); break;
+                case SpotHotkey: BeginInvoke(new Action(OpenSpot)); break;
+                case AskHotkey: BeginInvoke(new Action(AskScreen)); break;
+                case ScreenRecHotkey: BeginInvoke(new Action(ToggleScreenRec)); break;
+                case PlainHotkey: BeginInvoke(new Action(PastePlain)); break;
+                default: if (IsWindowHotkey(id)) BeginInvoke(new Action(delegate { WindowHotkey(id); })); break;
+            }
+        }
+
         bool RegisterOne(HotkeyDef d)
         {
             if (hotkeysHeld || hotkeysOn.Contains(d.Id)) return true;

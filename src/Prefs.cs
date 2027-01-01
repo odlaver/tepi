@@ -1084,8 +1084,12 @@ namespace Tepi
             KitRow HotkeyRow(HotkeyDef d)
             {
                 var field = new KitHotkey { Font = UiFont(12.5f) };
-                var row = Row(Lang.T(d.Name), HotkeyDetail(d), field);
                 field.Size = new Size(TextRenderer.MeasureText("Ctrl+Alt+Shift+PageDown", field.Font).Width + (int)(32 * Ui), (int)(30 * Ui));
+                Control own = field;
+                if (Array.IndexOf(KeysTry, d.Id) >= 0) own = Pair(Button(Lang.T("Coba"), false, delegate { island.BeginInvoke(new Action(delegate { island.RunHotkey(d.Id); })); }), field);
+                var row = Row(Lang.T(d.Name), HotkeyDetail(d), own);
+                field.AccessibleName = Lang.T(d.Name);
+                field.AccessibleDescription = row.Detail;
                 field.Combo = island.HotkeyText(d.Id);
                 field.Begin = delegate { island.HoldHotkeys(true); };
                 field.End = delegate { island.HoldHotkeys(false); };
@@ -1104,7 +1108,9 @@ namespace Tepi
             string HotkeyDetail(HotkeyDef d)
             {
                 if (island.HotkeyTaken(d.Id)) return Lang.T("Dipakai aplikasi lain");
-                return d.Fallback.Length == 0 ? Lang.T("Tanpa pintasan bawaan") : Lang.F("Bawaan: {0}", d.Fallback);
+                string use = HotkeyUse(d.Id), keys = d.Fallback.Length == 0 || (use.Length > 0 && island.HotkeyText(d.Id) == Canonical(d.Fallback)) ? "" : Lang.F("Bawaan: {0}", d.Fallback);
+                if (use.Length == 0) return keys.Length > 0 ? keys : Lang.T("Tanpa pintasan bawaan");
+                return keys.Length > 0 ? Lang.T(use) + ". " + keys : Lang.T(use);
             }
 
             KitButton Button(string text, bool primary, Action click)

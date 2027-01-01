@@ -426,32 +426,7 @@ namespace Tepi
                     break;
                 case 0x0312: // WM_HOTKEY
                     if (GiveBackAltGr(m.LParam)) return;
-                    if (m.WParam.ToInt32() == HideHotkey) ToggleHidden();
-                    else if (m.WParam.ToInt32() == PrompterHotkey) TogglePrompter();
-                    else if (m.WParam.ToInt32() == PrompterFaster) NudgeSpeed(1);
-                    else if (m.WParam.ToInt32() == PrompterSlower) NudgeSpeed(-1);
-                    else if (m.WParam.ToInt32() == PrompterSetupKey) BeginInvoke(new Action(OpenPrompter));
-                    else if (m.WParam.ToInt32() == PrompterRestart) RestartPrompter();
-                    else if (m.WParam.ToInt32() == PrompterStop) StopPrompter();
-                    else if (m.WParam.ToInt32() == PrompterBack) SeekPrompter(-5);
-                    else if (m.WParam.ToInt32() == PrompterAhead) SeekPrompter(5);
-                    else if (m.WParam.ToInt32() == KeysHotkey) EnterKeyboard();
-                    else if (m.WParam.ToInt32() == MiniHotkey) ToggleMini();
-                    else if (m.WParam.ToInt32() == MicHotkey) ToggleMic();
-                    else if (m.WParam.ToInt32() == NoteHotkey) BeginInvoke(new Action(OpenNote));
-                    else if (m.WParam.ToInt32() == MirrorHotkey) ToggleMirror();
-                    else if (m.WParam.ToInt32() == PickerHotkey) BeginInvoke(new Action(OpenPicker));
-                    else if (m.WParam.ToInt32() == ScreenTextHotkey) BeginInvoke(new Action(ReadScreenText));
-                    else if (m.WParam.ToInt32() == DictPasteHotkey) BeginInvoke(new Action(PasteLastDictation));
-                    else if (m.WParam.ToInt32() == RapatHotkey) ToggleRapat();
-                    else if (m.WParam.ToInt32() == SuruhHotkey) BeginInvoke(new Action(OpenSuruh));
-                    else if (m.WParam.ToInt32() == FixHotkey) BeginInvoke(new Action(delegate { RewriteSelection(false); }));
-                    else if (m.WParam.ToInt32() == TranslateHotkey) BeginInvoke(new Action(delegate { RewriteSelection(true); }));
-                    else if (m.WParam.ToInt32() == SpotHotkey) BeginInvoke(new Action(OpenSpot));
-                    else if (m.WParam.ToInt32() == AskHotkey) BeginInvoke(new Action(AskScreen));
-                    else if (IsWindowHotkey(m.WParam.ToInt32())) { int wk = m.WParam.ToInt32(); BeginInvoke(new Action(delegate { WindowHotkey(wk); })); }
-                    else if (m.WParam.ToInt32() == ScreenRecHotkey) BeginInvoke(new Action(ToggleScreenRec));
-                    else if (m.WParam.ToInt32() == PlainHotkey) BeginInvoke(new Action(PastePlain));
+                    RunHotkey(m.WParam.ToInt32());
                     return;
                 case 0x020E: // WM_MOUSEHWHEEL: sideways swipe changes tab
                     if (expanded) WheelTab((short)((m.WParam.ToInt64() >> 16) & 0xFFFF));

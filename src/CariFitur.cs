@@ -41,6 +41,29 @@ namespace Tepi
             }
         }
 
+        // Rows: id, name, everyday words, text
+        public CariFitur(List<string[]> rows)
+        {
+            foreach (var r in rows)
+            {
+                string nama = Norm(r[1]), kata = Norm(r[2]);
+                items.Add(new Item { F = new Fitur { Id = r[0] }, At = items.Count, Nama = nama, Judul = Split(nama), Kata = Split(kata), Frasa = " " + kata + " ", Teks = Split(Norm(r[3])) });
+            }
+        }
+
+        // Ids with scores; loose and text-only hits left out
+        public List<KeyValuePair<string, int>> Nilai(string query)
+        {
+            bool close;
+            var list = new List<KeyValuePair<string, int>>();
+            foreach (var f in Rank(query, out close))
+            {
+                int score = items.Find(i => i.F == f).Score;
+                if (!close && score >= 50) list.Add(new KeyValuePair<string, int>(f.Id, score));
+            }
+            return list;
+        }
+
         // Lower case letters and digits only
         internal static string Norm(string s)
         {

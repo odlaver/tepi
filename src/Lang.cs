@@ -2221,6 +2221,7 @@ namespace Tepi
             Merge(enBuatan);
             Merge(enBatas);
             Merge(enKalender);
+            Merge(enAlat);
 
         }
 

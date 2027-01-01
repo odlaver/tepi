@@ -223,6 +223,7 @@ namespace Tepi
                 LoadPins();
                 LoadRecent();
                 PrimeMore();
+                PrimeTools();
                 isle.BeginInvoke(new Action(delegate { if (!IsDisposed) PrimeRows(); }));
             }
 
@@ -544,6 +545,7 @@ namespace Tepi
                 settingHits.Clear();
                 best = null;
                 FindMore();
+                FindTools();
                 if (!Searching) return;
                 string learned = StartUsage.PickFor(mq.Lower);
                 if (catalog != null && filter <= 1) Rank(catalog, results, learned, 0);
@@ -564,7 +566,7 @@ namespace Tepi
                 if (filter == 0 || filter == 3) Rank(SettingsPages.All(), settingHits, learned, -15);
                 if (filter != 0) return;
                 List<AppEntry> from = null;
-                foreach (var list in new[] { results, settingHits, fileHits })
+                foreach (var list in new[] { results, settingHits, fileHits, toolHits })
                     if (list.Count > 0 && list[0].Score >= AppMatch.Strong && (best == null || list[0].Score > best.Score)) { best = list[0]; from = list; }
                 if (from != null) from.RemoveAt(0);
             }
@@ -745,6 +747,7 @@ namespace Tepi
                 }
                 if (appWins) y = MoreTop(x, y, w);
                 if (filter <= 1) y = Rows(1, Lang.T("Aplikasi"), results, filter == 0 ? 6 : 60, x, y, w);
+                y = ToolRowsAt(x, y, w);
                 y = MoreMiddle(x, y, w);
                 if (filter == 0 || filter == 2)
                 {
@@ -910,7 +913,7 @@ namespace Tepi
                 p.Icon((char)0xE721, 15f, p.T.Sub, box.X + 22, box.Y + box.Height / 2);
                 float tx = box.X + 42, cy = box.Y + box.Height / 2;
                 var f = Ink.Semi(14f);
-                if (query.Length == 0) p.Text(Lang.T("Cari aplikasi, berkas, dan pengaturan"), f, p.T.Sub, tx, cy, box.Width - 56, StringAlignment.Near);
+                if (query.Length == 0) p.Text(Lang.T("Cari aplikasi, berkas, pengaturan, dan fitur Tepi"), f, p.T.Sub, tx, cy, box.Width - 56, StringAlignment.Near);
                 else p.Text(query, f, p.T.Text, tx, cy, box.Width - 56, StringAlignment.Near);
                 float caret = tx + (query.Length > 0 ? Math.Min(box.Width - 60, p.Measure(query, f)) + 1 : -2);
                 g.DrawLine(p.P(p.T.Text, 1.4f), caret, cy - 9, caret, cy + 9);

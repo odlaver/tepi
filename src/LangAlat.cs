@@ -1,0 +1,57 @@
+namespace Tepi
+{
+    // English text, pairs: Indonesian then English
+    static partial class Lang
+    {
+        static readonly string[] enAlat =
+        {
+            "Cari fitur Tepi", "Find Tepi features",
+            "Ketik di kapsul cari atau menu Start Tepi, misalnya ambil warna, separuh kiri, atau timer tidur. Yang bertanda Jalankan langsung bekerja, yang bertanda Panduan membuka penjelasannya. Semua fitur ada di sana.",
+            "Type in the search capsule or Tepi's Start menu, for example pick a color, left half, or sleep timer. Results marked Run work right away, and results marked Guide open the explanation. Every feature is there.",
+            "Pintasan yang dijelaskan", "Shortcuts, explained",
+            "Tiap baris di Pengaturan › Pintasan sekarang menyebut gunanya, dan sembilan di antaranya punya tombol Coba. Fiturnya bisa dipakai tanpa memasang pintasan.",
+            "Each row in Settings › Shortcuts now says what it does, and nine of them have a Try button. The features work without setting a shortcut.",
+            "Alt+Tab dari desktop kosong", "Alt+Tab from an empty desktop",
+            "Pratinjau jendela sekarang muncul juga saat semua jendela sedang diperkecil. Sebelumnya Windows langsung berpindah tanpa pratinjau.",
+            "Window previews now also appear when every window is minimized. Before, Windows switched right away without previews.",
+            "Teks lebih mudah dibaca", "Easier to read",
+            "Teks abu-abu dibuat lebih jelas. Ukuran, ketebalan, dan kontras teks diatur di Pengaturan › Tema dan warna, begitu juga kepekatan island dan Dock.",
+            "Gray text is clearer. Text size, weight, and contrast are in Settings › Theme and color, along with the opacity of the island and the Dock.",
+            "Kalender dengan catatan dan hari libur", "Calendar with notes and holidays",
+            "Klik tanggal di kalender Dock untuk menulis catatan. Libur nasional dan cuti bersama Indonesia 2026 dan 2027 ditandai, dan bisa dimatikan di Pengaturan › Dock.",
+            "Click a date in the Dock calendar to write a note. Indonesian national holidays and joint leave for 2026 and 2027 are marked, and can be turned off in Settings › Dock.",
+            "Klik titik desktop di Dock untuk langsung pindah. Layar penuh dikenali di game tanpa bingkai dan di monitor lain, dan pengingat menunggu sampai selesai.",
+            "Click a desktop dot in the Dock to switch right away. Full screen is recognized in borderless games and on other monitors, and reminders wait until it ends.",
+            "Perbaikan dari masukan kalian", "Fixes from your feedback",
+            "Tepi menunggu sebelum membaca clipboard, supaya tidak mengganggu DataLoad dan Oracle. Daftar Wi-Fi, menu ikon tray, tombol Tampilkan desktop, Mulai bersama Windows, dan paket tema ZIP lebih andal. Memori lebih hemat bagi pemakai Copilot.",
+            "Tepi waits before reading the clipboard, so it stays out of the way of DataLoad and Oracle. The Wi-Fi list, tray icon menus, the Show desktop button, Start with Windows, and ZIP theme packs are more reliable. Copilot users get lower memory use.",
+            "Fitur Tepi", "Tepi features",
+            "Cari aplikasi, berkas, pengaturan, dan fitur Tepi", "Search apps, files, settings, and Tepi features",
+            "Coba", "Try",
+            "Buka dulu jendela yang mau dipakai", "Open the window you want to use first",
+            "Island hilang dari layar sampai ditekan lagi", "The island leaves the screen until you press it again",
+            "Panel dibuka dan dipakai tanpa mouse", "Opens the panel and lets you use it without a mouse",
+            "Island mengecil jadi garis tipis", "The island shrinks to a thin line",
+            "Mikrofon laptop mati atau menyala", "Mutes or unmutes the laptop microphone",
+            "Satu baris catatan, lalu Enter", "Type a one-line note, then press Enter",
+            "Melihat wajahmu sebelum rapat", "See your face before a call",
+            "Klik satu titik di layar, kode warnanya disalin", "Click any point on the screen to copy its color code",
+            "Kotaki tulisan di gambar atau video, teksnya disalin", "Box in writing in a picture or video to copy its text",
+            "Hasil dikte terbaru ditempel lagi", "Pastes your latest dictation again",
+            "Teks yang disalin ditempel tanpa warna dan huruf aslinya", "Pastes copied text without its color and font",
+            "Percakapan panggilan ditulis jadi teks", "Writes a call down as text",
+            "Ketik perintah, misalnya timer 10 menit", "Type a command, for example timer 10 minutes",
+            "Ejaan teks yang diblok dibetulkan di tempatnya", "Corrects the spelling of selected text in place",
+            "Teks yang diblok diterjemahkan di tempatnya", "Translates selected text in place",
+            "Cari aplikasi, berkas, dan fitur Tepi", "Find apps, files, and Tepi features",
+            "Kotaki bagian layar, AI menjelaskan tulisannya", "Box in part of the screen and AI explains its text",
+            "Misalnya dari satu dokumen Word ke dokumen lain", "For example from one Word document to another",
+            "Mulai dan berhenti merekam layar", "Starts and stops a screen recording",
+            "Jendela pindah ke tengah, ukurannya tetap", "Moves the window to the center at the same size",
+            "Jendela memenuhi layar tanpa dimaksimalkan", "The window fills the screen without being maximized",
+            "Jendela yang dipakai mengisi separuh layar", "The window you are using fills half of the screen",
+            "Jendela yang dipakai mengisi sepertiga layar", "The window you are using fills a third of the screen",
+            "Jendela yang dipakai mengisi seperempat layar", "The window you are using fills a quarter of the screen",
+        };
+    }
+}
