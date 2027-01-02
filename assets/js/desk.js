@@ -37,11 +37,11 @@
     "r.eye": "Eye break", "r.stretch": "Stretch",
     "desk.icons": "Desktop icons",
     "ico.new": "What's new 2.6.8", "ico.feat": "Features", "ico.perf": "Performance", "ico.priv": "Privacy", "ico.shots": "Screenshots", "ico.pack": "Theme packs", "ico.set": "Tepi settings",
-    "hero.title": "A dynamic island, top bar, and Dock for Windows.",
-    "hero.lead": "An island at the top edge for music, messages, timers, and coding agents. A top bar with the island as its notch. A Dock at the bottom edge that can replace the taskbar. All in clear Liquid glass.",
+    "hero.title": "A dynamic island for Windows and Android.",
+    "hero.lead": "On a laptop, the island sits at the top edge for music, messages, timers, and coding agents, next to a top bar and a Dock that can replace the taskbar. On a phone, it sits around the front camera and connects to the laptop with a QR code.",
     "cta.download": "Download for Windows", "cta.android": "Download for Android",
     "meta.free": "Free", "meta.os": "Windows 10 and 11", "meta.dl": "downloads", "hero.source": "Source code",
-    "note.platform": "Tepi is available for Windows 10 and 11, and Android 8 or later.",
+    "note.platform": "Tepi is available for Windows 10 and 11, and Android 8 or later.", "note.kolab": "Linux, Mac, and iPhone versions are open for collaboration",
     "trio.isle": "Grows when something happens, then settles back. Rest the cursor on it for the panel.",
     "trio.bar": "Top bar", "trio.bar.d": "The front app's menus, the tray, and the clock, with the island in the middle.",
     "trio.dock": "Apps, folders, and the Start card, replacing the taskbar if you want.",
@@ -90,7 +90,7 @@
     "na.otp": "OTP codes are not stored", "na.otp.d": "A message with a code goes into the history without its title or text.",
     "na.riwayat": "Cleaner history", "na.riwayat.d": "Progress, media, and group summaries are no longer logged. An old entry whose message cannot be reopened opens its app.",
     "na.suara": "Voice commands", "na.suara.d": "More words are recognized, including pause, play, resume, next, and previous.",
-    "na.status": "Status bar", "na.status.d": "Without accessibility, the island no longer covers the status bar.",
+    "na.status": "Status bar", "na.status.d": "Without accessibility, the island no longer covers the status bar. The Show without accessibility toggle sets whether it stays visible or hides.",
     "na.sejak": "Since 2.6.2", "na.sejak.d": "Notch mode, notification history on Home, separate pill size and panel color, music by voice, and Check Tepi explaining what is blocking accessibility.",
     "nw.panduan": "A guide to every feature", "nw.panduan.d": "Settings › Help › Guide lists every Tepi feature: what it does, how to use it, and a demonstration on screen for the ones that can be shown. Every Settings page also has an Explain this page button.",
     "nw.pengaturan": "Settings, rearranged", "nw.pengaturan.d": "Every main page is in the sidebar. Quick setup holds the options people change most, rarely used ones are folded under Advanced, and a single page can go back to its defaults.",
@@ -197,7 +197,7 @@
     "alt.a.perangkat": "Tepi on a tablet, a foldable, and a phone held sideways", "alt.a.kunci": "Large lyrics between the clock and a message card on the lock screen", "alt.a.rak": "The Shelf on the island receiving a photo from the laptop",
     "alt.a.kaca": "The Home panel in four looks: black, liquid glass, frosted glass, and the light theme", "alt.a.setelan": "The front page of Tepi Settings on a phone",
     "news.all.android": "Android release notes",
-    "shot.film": "Short film", "shot.film.alt": "A one-minute film of Tepi 2.6.8",
+    "shot.film": "Short film", "shot.film.alt": "A one-minute film of Tepi on Windows and Android",
     "shots.lead": "How Tepi looks, with sample content.",
     "set.nojs": "The settings on this page need JavaScript.", "set.dark": "Dark", "set.light": "Light",
     "bn.title": "Glass opacity", "bn.bening": "Clear", "bn.seimbang": "Balanced", "bn.pekat": "Dense",
@@ -251,8 +251,8 @@
     "lk.clar": "Glass opacity", "lk.pekat": "Dense", "lk.seimbang": "Balanced", "lk.bening": "Clear",
     "lk.at.isle": "Settings › Island", "lk.at.look": "Settings › Theme and color",
     "fs.t": "Open in full screen?", "fs.d": "The top bar, island, and Dock show without the browser frame. Press Esc to leave again.", "fs.go": "Full screen", "fs.later": "Not now", "fs.enter": "Full screen", "fs.exit": "Exit full screen", "fs.later.s": "Full screen is in the View menu.",
-    "doc.title": "Tepi: a free dynamic island, top bar, and Dock for Windows",
-    "doc.desc": "Tepi puts a dynamic island at the top edge of your Windows screen, a top bar with the island as its notch, and a Dock that can replace the taskbar. Clear Liquid glass, music and lyrics, coding agents, clipboard, and window tiling. Free and open source, also on Android."
+    "doc.title": "Tepi: a free dynamic island for Windows and Android",
+    "doc.desc": "Tepi puts a dynamic island at the top edge of your Windows screen and around the front camera of your Android phone: music and lyrics, messages, timers, and files sent between phone and laptop. On Windows there is also a top bar and a Dock that can replace the taskbar. Free and open source."
   };
   // Indonesian strings that live only in code
   var ID = {
@@ -1906,7 +1906,7 @@
   badge();
 
   // Films show only once their file exists
-  if (window.IntersectionObserver) [["#film", "film-268"], ["#film-a", "film-android-263"]].forEach(function (pair) {
+  if (window.IntersectionObserver) [["#film", "film-gabungan-268"], ["#film-a", "film-android-263"]].forEach(function (pair) {
     var film = $(pair[0]), file = "assets/img/" + pair[1];
     if (!film) return;
     var seen = new IntersectionObserver(function (es) {
