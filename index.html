@@ -79,10 +79,10 @@
     d.documentElement.classList.add("hp");
     d.querySelector('meta[name="theme-color"]').content = "#000000";
   }
-  d.write('<link rel="stylesheet" href="assets/css/' + (hp ? "hp.css?v=263" : "desk.css?v=266") + '">');
+  d.write('<link rel="stylesheet" href="assets/css/' + (hp ? "hp.css?v=268" : "desk.css?v=268") + '">');
 })(document, location.search, navigator.userAgent);
 </script>
-<noscript><link rel="stylesheet" href="assets/css/desk.css?v=266"></noscript>
+<noscript><link rel="stylesheet" href="assets/css/desk.css?v=268"></noscript>
 </head>
 <body>
 <div id="hp">
@@ -140,6 +140,7 @@
   <div role="main">
     <div class="hp-hari" id="hp-hari">
       <div class="hp-panggung">
+        <fieldset class="hp-seg hp-bhs" id="hp-bhs"><legend class="hp-sr" data-en="Language">Bahasa</legend><label><input type="radio" name="hp-bhs" value="id" aria-label="Bahasa Indonesia"><span lang="id">ID</span></label><label><input type="radio" name="hp-bhs" value="en" aria-label="English"><span lang="en">EN</span></label></fieldset>
         <svg class="hp-jam" width="1" height="1" aria-hidden="true"><text>06.30</text><text>06.30</text></svg>
 
         <section class="hp-mo hp-awal">
@@ -257,6 +258,7 @@
         <nav aria-label="Link" data-en-label="Links">
           <a href="https://github.com/odlaver/tepi-android" data-en="Source code">Kode sumber</a>
           <a href="https://github.com/odlaver/tepi-android/releases/latest" data-en="Release notes">Catatan rilis</a>
+          <a href="https://www.instagram.com/tepi.app/">Instagram @tepi.app</a>
           <a href="https://github.com/odlaver/tepi-android/issues" data-en="Report a problem">Laporkan masalah</a>
           <a href="assets/img/qris-revaldo.jpeg" data-en="Buy Tepi a coffee (QRIS)">Traktir Tepi kopi (QRIS)</a>
           <button type="button" id="hp-bahasa" lang="en">English</button>
@@ -485,6 +487,7 @@
     <li><a class="dico" href="#unduh" data-open="unduh"><span class="tile t-white"><svg class="ic"><use href="#i-down"/></svg></span><span class="dlbl">Tepi.exe</span></a></li>
     <li><a class="dico" href="#tampilan" data-open="tampilan"><span class="tile t-slate"><svg class="ic"><use href="#i-sun"/></svg></span><span class="dlbl" data-i18n="lk.t">Coba tampilan</span></a></li>
     <li><a class="dico js-coffee" href="assets/img/qris-revaldo.jpeg" aria-haspopup="dialog"><span class="tile t-stone"><svg class="ic"><use href="#i-cup"/></svg></span><span class="dlbl" data-i18n="kopi.s">Traktir kopi</span></a></li>
+    <li><a class="dico js-ig" href="https://www.instagram.com/tepi.app/" target="_blank" rel="noopener" data-goatcounter-click="instagram-desktop"><span class="tile t-ig"><svg class="ic"><use href="#i-ig"/></svg><b class="badge" id="ig-n" aria-hidden="true" hidden>1</b></span><span class="dlbl" data-i18n="ico.ig">Instagram</span></a></li>
   </ul>
 
   <section class="win" id="tentang" aria-labelledby="tentang-t" data-w="640" data-h="720" data-x="0.44" data-y="0.5">
@@ -1090,7 +1093,7 @@
   </form>
 </dialog>
 
-<script>document.write('<script src="assets/js/' + (document.documentElement.classList.contains("hp") ? "hp.js?v=263b" : "desk.js?v=268d") + '" defer><\/script>');</script>
+<script>document.write('<script src="assets/js/' + (document.documentElement.classList.contains("hp") ? "hp.js?v=268" : "desk.js?v=268e") + '" defer><\/script>');</script>
 <script data-goatcounter="https://tepi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

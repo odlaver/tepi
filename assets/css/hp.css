@@ -143,6 +143,14 @@ html:not(.hp-apel) .hp-ios,.hp-apel .hp-bukan-ios{display:none!important}
 .hp-lagu{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:9px 8px 9px 11px;border-radius:14px;background:var(--isi)}
 .hp-lagu>span:nth-child(2){flex:1;min-width:0}
 .hp-lagu b{display:block}
+#hp .hp-ig{padding-right:11px;text-decoration:none}
+.hp-ig:active{background:var(--isi2)}
+.hp-avatar{position:relative;flex:none;width:40px;height:40px}
+#hp .hp-avatar img{width:100%;height:100%;transform:scale(1.123)}
+.hp-avatar i{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:7px;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%);color:#fff}
+.hp-lagu.hp-ig b{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.hp-ig b small{font-weight:400}
+.hp-ig b+small{color:var(--ink)}
 .hp-putar{position:relative}
 .hp-putar .hp-cincin{position:absolute;inset:3px}
 .hp-pemutar{display:flex;align-items:center;gap:13px;margin-bottom:4px}
@@ -194,7 +202,7 @@ html:not(.hp-apel) .hp-ios,.hp-apel .hp-bukan-ios{display:none!important}
 .hp-terang #hp .hp-unduh{background:#0b0b0d;color:#fff}
 
 /* The day */
-.hp-petunjuk{position:fixed;z-index:4;top:calc(52px + var(--sat));left:50%;width:max-content;max-width:calc(100vw - 40px);transform:translateX(-50%);font-size:min(.8125rem,17px);line-height:1.35;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s linear,visibility 0s .25s}
+.hp-petunjuk{position:fixed;z-index:4;top:calc(52px + var(--sat));left:50%;width:max-content;max-width:calc(100vw - 2*var(--m) - 196px);transform:translateX(-50%);text-wrap:balance;font-size:min(.8125rem,17px);line-height:1.35;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s linear,visibility 0s .25s}
 .hp-petunjuk{color:#f5f5f7e0}
 .hp-petunjuk.on{opacity:1;visibility:visible;transition:opacity .25s linear}
 .hp-terang .hp-petunjuk{color:#0b0b0d!important}
@@ -239,6 +247,11 @@ html:not(.hp-apel) .hp-ios,.hp-apel .hp-bukan-ios{display:none!important}
 .hp-seg span{display:grid;place-items:center;min-height:44px;padding:4px;border-radius:11px;font-size:.875rem;font-weight:600;line-height:1.15;text-align:center}
 .hp-seg input:checked+span{background:#fff;color:#000}
 .hp-seg input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.hp-bhs{position:absolute;z-index:2;top:calc(50px + var(--sat));right:calc(var(--m) + env(safe-area-inset-right,0px));width:auto;opacity:0;visibility:hidden;transition:opacity .2s linear,visibility 0s .2s}
+.hp-bhs.on{opacity:1;visibility:visible;transition:opacity .2s linear}
+.hp-bhs.tutup{opacity:0;visibility:hidden}
+.hp-bhs label{flex:none;width:44px}
+.hp-bhs span{min-height:38px;padding:0;font-size:.8125rem}
 
 /* Lock screen */
 .hp-kunci{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none}
@@ -277,6 +290,7 @@ html:not(.hp-apel) .hp-ios,.hp-apel .hp-bukan-ios{display:none!important}
 .hp-cipta a{display:flex;flex-wrap:wrap;align-items:center;gap:0 .3em;width:fit-content;min-height:44px;color:inherit;text-decoration:none}
 .hp-cipta u{text-decoration-thickness:1px;text-underline-offset:.22em}
 
+@media (max-width:639px){.hp-petunjuk{display:flex;align-items:center;min-height:36px;top:calc(54px + var(--sat));left:var(--m);max-width:calc(100vw - 2*var(--m) - 106px);transform:none;text-align:left}}
 @media (max-width:359px){html.hp{--m:20px}.hp-tabs span{font-size:.75rem}.hp-ubin{grid-template-columns:repeat(2,1fr)}#hp .hp-ubin button{flex-direction:row;min-height:48px;font-size:.75rem}.hp-seg span{font-size:.8125rem}}
 
 /* Tablets and sideways phones */
@@ -314,6 +328,9 @@ html.hp{--m:clamp(28px,5vw,64px)}
 #hp .hp-btn{min-height:44px;font-size:.875rem;padding-inline:16px}
 .hp-awal .hp-utama,.hp-dua .hp-btn{min-height:48px!important;margin-top:14px}
 .hp-ctl{padding-top:12px}
+#hp-h0{padding-top:12px}
+.hp-sapa{margin-bottom:6px}
+.hp-lagu{margin-bottom:6px;padding-block:6px}
 html:not(.hp-besar) .hp-kartu .hp-kode{position:absolute;right:16px;top:16px;margin:0}
 }
 

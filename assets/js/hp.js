@@ -45,6 +45,7 @@
     layar: '<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M12 8.5V13M12 16V16.1"/>',
     chat: '<path d="M4 6Q4 4 6 4H18Q20 4 20 6V14Q20 16 18 16H10L5.5 20V16Q4 16 4 14z"/>',
     tetes: '<path d="M12 3.5Q18.5 10.5 18.5 14.5A6.5 6.5 0 0 1 5.5 14.5Q5.5 10.5 12 3.5z"/>',
+    ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r=".6" fill="currentColor"/>',
     kopi: '<path d="M4 9.7h12v5.04a5.16 5.16 0 0 1-5.16 5.16H9.16A5.16 5.16 0 0 1 4 14.74zM16 11.5h1.56a2.64 2.64 0 0 1 0 5.28h-1.92M7.6 4.06c-.72.96.72 1.68 0 2.64M11.2 4.06c-.72.96.72 1.68 0 2.64"/>'
   };
   const ic = (n, s) => { const f = IC[n][0] === "!"; return `<svg class="hp-i${f ? " f" : ""}" width="${s || 18}" height="${s || 18}" viewBox="0 0 24 24" aria-hidden="true">${f ? IC[n].slice(1) : IC[n]}</svg>`; };
@@ -330,6 +331,7 @@
   function bangunHal() {
     hals.innerHTML = [
       `<div class="hp-sapa"><span><small data-sapa></small><b data-jam></b></span><small data-hari></small></div>
+       <a class="hp-lagu hp-ig" href="https://www.instagram.com/tepi.app/" draggable="false" aria-label="${t("Instagram, @tepi.app: Check out the new Update! Buka profilnya", "Instagram, @tepi.app: Check out the new Update! Open the profile")}"><span class="hp-avatar"><img src="assets/img/tepi-256.png" width="40" height="40" alt="" draggable="false"><i>${ic("ig", 12)}</i></span><span><b>@tepi.app<small>Instagram · ${t("baru", "now")}</small></b><small>Check out the new Update! 👀</small></span></a>
        <div class="hp-lagu"><span class="hp-sampul" data-sampul style="width:40px;height:40px;border-radius:10px"></span><span><b data-judul></b><small data-artis></small></span><span class="hp-putar">${cincin(38, 2.6, "lagu")}${putarTb(16)}</span></div>
        <div class="hp-tombol">${tb("fokus25", t("Fokus 25", "Focus 25"), "timer", 1)}${tb("menu-bahan", t("Bahan island", "Material"), "tetes")}</div>`,
       `<div class="hp-pemutar"><span class="hp-sampul" data-sampul style="width:50px;height:50px;border-radius:12px"></span><span><b data-judul></b><small data-artis></small></span></div>
@@ -470,7 +472,7 @@
   const LATAR = [0, 1, 2, 1, 1, 3, 4, 5, 3], TERANG = [0, 1, 1, 1, 1, 0, 0, 0, 0], N = ADE.length;
   const hari = $("#hp-hari"), panggung = $(".hp-panggung"), lembar = $("#hp-lembar"), mo = $$(".hp-mo"), walls = $$(".hp-w"), jam = $(".hp-jam"), jamT = $$("text", jam);
   const bars = [$(".hp-bar")]; bars.push(bars[0].cloneNode(true)); bars[1].classList.add("gelap"); bars[0].after(bars[1]);
-  const jamK = $$(".hp-jamkecil"), daya = $$(".hp-daya"), rute = $("#hp-rute"), mobil = $("#hp-mobil"), unduh = $(".hp-unduh");
+  const jamK = $$(".hp-jamkecil"), daya = $$(".hp-daya"), rute = $("#hp-rute"), mobil = $("#hp-mobil"), unduh = $(".hp-unduh"), saklar = $("#hp-bhs");
   let idx = -1, luar = false, alir = false, step = 700, H = 700, vw = 0, menit = 390, J = { x: 24, y: 0, u: 100, h: 0, w: 0, ky: 0 }, geserInk = {}, tg = 0;
   const adegan = () => luar ? "luar" : ADE[Math.max(0, idx)];
   mo.forEach((m, i) => m.classList.add(TERANG[i] ? "hp-siang" : "hp-gelap"));
@@ -554,6 +556,7 @@
     R.classList.toggle("hp-diluar", keluar); R.classList.toggle("hp-terang", !keluar && tinta > .5);
     unduh.classList.toggle("on", !IOS && (alir ? mo[0].getBoundingClientRect().bottom < 120 : q > .42));
     unduh.inert = !unduh.classList.contains("on");
+    saklar.classList.toggle("on", alir ? i === 0 : q < .42); saklar.inert = !saklar.classList.contains("on");
     const l2 = lt < H * .4;
     if (i !== idx || l2 !== luar) masuk(i, l2);
     if (now.t === "tab" && aktif === 0) teks("[data-jam]", js);
@@ -588,6 +591,7 @@
     const tutup = (e, y, x, w, kena) => e.classList.toggle("tutup", kena && b > y && x < kanan && x + w > kiri);
     tgl.classList.toggle("tutup", tutup(jam, (kunci ? J.ky : J.y) - J.h, J.x, J.w, true) && kunci);
     tulis.forEach((l, i) => l.forEach(h => tutup(h, mo[i].offsetTop + (h.matches(".hp-ctl") ? h.firstElementChild : h).offsetTop, mo[i].offsetLeft + h.offsetLeft, h.offsetWidth, i === idx)));
+    tutup(saklar, saklar.offsetTop, saklar.offsetLeft, saklar.offsetWidth, a === "awal");
     tutup(potret, SB + 26, J.x, potret.offsetWidth, a === "kirim"); tutup(lir, Kz.y, J.x, Kz.w, kunci);
     Array.from(kk.children).forEach((e, i) => tutup(e, Kz.atas + i * (TK + SELA), J.x, Kz.w, kunci));
   }
@@ -700,6 +704,7 @@
     if (e.target.matches("[data-geser]")) { tangan = true; loncat(+e.target.value); }
   });
   hp.addEventListener("change", e => {
+    if (e.target.name === "hp-bhs") return pakaiBahasa(e.target.value === "en");
     if (e.target.name !== "hp-bahan" && e.target.name !== "hp-tema") return;
     isl.dataset[e.target.name.slice(3)] = e.target.value; St.bahan = 1;
     $("#hp-pekat").textContent = isl.dataset.tema === "terang" ? t("Putih", "White") : t("Hitam", "Black");
@@ -789,11 +794,13 @@
     const c = D.querySelector('link[rel="canonical"]'); if (c) c.href = "https://odlaver.github.io/tepi/" + (en ? "?lang=en" : "");
     $$(".js-win").forEach(a => { a.setAttribute("href", "?desktop" + (en ? "&lang=en" : "")); });
     const b = $("#hp-bahasa"); b.textContent = t("English", "Bahasa Indonesia"); b.lang = t("en", "id");
+    $(`[name="hp-bhs"][value="${R.lang}"]`).checked = true;
     $("#hp-tanggal").textContent = tanggal();
     if (ring) { ring.el.remove(); ring = null; } if (kartu) { kartu.el.remove(); kartu = null; }
     kk.innerHTML = ""; bangunHal();
   }
-  $("#hp-bahasa").addEventListener("click", () => { en = !en; S.lang = t("id", "en"); try { localStorage.setItem("tepi.desk", JSON.stringify(S)); } catch (e) { } bahasa(); now = diam(); tata(); tombolAdegan(); });
+  const pakaiBahasa = y => { en = y; S.lang = t("id", "en"); try { localStorage.setItem("tepi.desk", JSON.stringify(S)); } catch (e) { } bahasa(); now = diam(); tata(); tombolAdegan(); };
+  $("#hp-bahasa").addEventListener("click", () => pakaiBahasa(!en));
 
   if (!IOS) fetch("https://api.github.com/repos/odlaver/tepi-android/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } }).then(r => r.ok ? r.json() : []).then(l => {
     const r = l.find(x => !x.draft && !x.prerelease), a = r && r.assets.find(x => /\.apk$/i.test(x.name) && !/full/i.test(x.name));

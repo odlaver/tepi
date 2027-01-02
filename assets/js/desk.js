@@ -36,7 +36,7 @@
     "r.drink": "Water", "r.set": "Set for 10 seconds",
     "r.eye": "Eye break", "r.stretch": "Stretch",
     "desk.icons": "Desktop icons",
-    "ico.new": "What's new 2.6.8", "ico.feat": "Features", "ico.perf": "Performance", "ico.priv": "Privacy", "ico.shots": "Screenshots", "ico.pack": "Theme packs", "ico.set": "Tepi settings",
+    "ico.new": "What's new 2.6.8", "ico.feat": "Features", "ico.perf": "Performance", "ico.priv": "Privacy", "ico.shots": "Screenshots", "ico.pack": "Theme packs", "ico.set": "Tepi settings", "ico.ig": "Instagram",
     "hero.title": "A dynamic island for Windows and Android.",
     "hero.lead": "On a laptop, the island sits at the top edge for music, messages, timers, and coding agents, next to a top bar and a Dock that can replace the taskbar. On a phone, it sits around the front camera and connects to the laptop with a QR code.",
     "cta.download": "Download for Windows", "cta.android": "Download for Android",
@@ -1488,7 +1488,8 @@
   var LINKS = [
     { k: "foot.src", href: "https://github.com/odlaver/tepi", icon: "i-gh" },
     { k: "foot.pack", href: "pack/", icon: "i-swatch" },
-    { k: "kopi.s", coffee: true, icon: "i-cup" }
+    { k: "kopi.s", coffee: true, icon: "i-cup" },
+    { k: "ico.ig", href: "https://www.instagram.com/tepi.app/", icon: "i-ig", tile: "t-ig", tab: true }
   ];
   // Recent: the site's documents and pictures
   var RECENT = [{ id: "baru", m: 25 }, { shot: 0, m: 62 }, { id: "performa", m: 190 }, { shot: 6, m: 300 }];
@@ -1496,8 +1497,8 @@
   function coffeeTile() { return $(".dico.js-coffee .tile").outerHTML; }
   function scTile(id) { return '<li><a class="sc-t" href="#' + id + '" data-open="' + id + '">' + appTile(id) + "<span>" + esc(titleOf(id)) + "</span></a></li>"; }
   function linkTile(l) {
-    var inner = (l.coffee ? coffeeTile() : '<span class="tile t-slate"><svg class="ic"><use href="#' + l.icon + '"/></svg></span>') + "<span>" + esc(t(l.k)) + "</span>";
-    return "<li>" + (l.coffee ? '<button type="button" class="sc-t" data-coffee="1" aria-haspopup="dialog">' + inner + "</button>" : '<a class="sc-t" href="' + l.href + '">' + inner + "</a>") + "</li>";
+    var inner = (l.coffee ? coffeeTile() : '<span class="tile ' + (l.tile || "t-slate") + '"><svg class="ic"><use href="#' + l.icon + '"/></svg></span>') + "<span>" + esc(t(l.k)) + "</span>";
+    return "<li>" + (l.coffee ? '<button type="button" class="sc-t" data-coffee="1" aria-haspopup="dialog">' + inner + "</button>" : '<a class="sc-t" href="' + l.href + '"' + (l.tab ? ' target="_blank" rel="noopener"' : "") + ">" + inner + "</a>") + "</li>";
   }
   // Fmt.Ago
   function scAgo(m) { return m < 1 ? t("ago.now") : m < 60 ? f2(t("ago.m"), m) : m < 1440 ? f2(t("ago.h"), Math.floor(m / 60)) : f2(t("ago.d"), Math.floor(m / 1440)); }
@@ -2079,6 +2080,7 @@
     function L(p) { return p ? (lang === "en" && p[1] ? p[1] : p[0]) : ""; }
     var apps = START.map(function (id) { return { sec: "cap.app", id: id, title: titleOf(id), tile: appTile(id), s: ql ? mscore(titleOf(id), ql, KW[id]) : 1 }; })
       .concat([{ sec: "cap.app", title: t("kopi.s"), tile: coffeeTile(), s: ql ? mscore(t("kopi.s"), ql, KW.kopi) : 1, run: openCoffee }])
+      .concat([{ sec: "cap.app", title: "Instagram", tile: $(".dico.js-ig .t-ig").outerHTML.replace(/<b.*<\/b>/, ""), s: ql ? mscore("Instagram", ql, "ig tepi.app") : 1, run: function () { igSeen(); window.open("https://www.instagram.com/tepi.app/", "_blank", "noopener"); } }])
       .filter(function (a) { return a.s > 0; }).sort(bySc);
     var files = shotImgs.map(function (img, i) {
       var cp = img.closest("figure").querySelector("figcaption").textContent;
@@ -3094,6 +3096,12 @@
     if (!img.getAttribute("src")) img.src = "assets/img/qris-revaldo.jpeg";
     if (qris.showModal) qris.showModal(); else qris.setAttribute("open", "");
   }
+  // Instagram badge clears once opened
+  var igNew = $("#ig-n");
+  try { igNew.hidden = localStorage.getItem("tepi.ig") === "1"; } catch (e) { igNew.hidden = false; }
+  function igSeen() { igNew.hidden = true; try { localStorage.setItem("tepi.ig", "1"); } catch (e) { } }
+  on($(".dico.js-ig"), "click", igSeen);
+  on($(".dico.js-ig"), "auxclick", function (e) { if (e.button === 1) igSeen(); });
   $$(".js-coffee").forEach(function (b) { on(b, "click", function (e) { e.preventDefault(); openCoffee(); }); });
   // Copy the QRIS picture as PNG
   var qCopy = $(".js-qcopy");
